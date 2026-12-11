@@ -23,7 +23,7 @@ use tg_mcp::{Args, RegistryError, ToolContext, ToolError, ToolRegistry};
 use tl_api::{enums, functions, types};
 
 use crate::app::{
-    App, Target, account_arg, core_entity, entity_type, error_reply, failure_of, resolve_entity,
+    App, Target, account_arg, core_entity, entity_type, error_reply, resolve_entity,
     validate_target, with_account,
 };
 use crate::runtime::Account;
@@ -64,14 +64,7 @@ fn rpc_reply(tool: &str, e: tg_client::Error) -> String {
 
 /// `log_and_format_error(tool, error, prefix=...)` for a client request failure.
 fn rpc_reply_prefixed(tool: &str, e: &ResolveError, prefix: ErrorCategory) -> String {
-    format_error(
-        tool,
-        &failure_of(e),
-        CodePrefix::Category(prefix),
-        None,
-        |_, _| String::new(),
-    )
-    .text
+    crate::app::error_reply_full(tool, e, CodePrefix::Category(prefix), None)
 }
 
 /// `log_and_format_error(tool, error)` for an exception that is not a Telegram error
