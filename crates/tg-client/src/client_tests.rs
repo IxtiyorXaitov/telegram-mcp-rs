@@ -129,7 +129,7 @@ async fn serve(dc: i32, mode: Mode, mut rx: mpsc::Receiver<Vec<u8>>, tx: mpsc::S
                     let msg = format!("USER_MIGRATE_{to}");
                     reply.push(msg.len() as u8);
                     reply.extend_from_slice(msg.as_bytes());
-                    while (reply.len() - 12) % 4 != 0 {
+                    while !(reply.len() - 12).is_multiple_of(4) {
                         reply.push(0);
                     }
                 }
