@@ -9,9 +9,11 @@ publish = false
 
 [dependencies]
 tl-api.workspace = true
+tg-crypto.workspace = true
+getrandom.workspace = true
 tg-mtproto.workspace = true
 tg-mtsender.workspace = true
-tokio = { workspace = true, features = ["time", "sync"] }
+tokio = { workspace = true, features = ["time", "sync", "rt"] }
 thiserror.workspace = true
 tracing.workspace = true
 

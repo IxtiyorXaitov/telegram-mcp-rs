@@ -534,6 +534,8 @@ version = "0.1.0"
 name = "tg-client"
 version = "0.1.0"
 dependencies = [
+ "getrandom",
+ "tg-crypto",
  "tg-mtproto",
  "tg-mtsender",
  "thiserror",
