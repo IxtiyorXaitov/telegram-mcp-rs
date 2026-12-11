@@ -26,7 +26,7 @@ Work in progress.
 - the MCP server layer, over stdio and streamable HTTP;
 - account discovery from the environment;
 - the policy layer: allow/block lists, aliases, forum-topic limits, flood gate;
-  (a tool without a handler answers with an error saying so);
+  `ffprobe` on the PATH);
 - signed media links over HTTP (`prepare_upload`, and `download_url` from `download_media`);
 - voice transcription through Telegram, Groq or an OpenAI-compatible endpoint, sharing the
 
