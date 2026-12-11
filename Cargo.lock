@@ -1430,6 +1430,16 @@ dependencies = [
 [[package]]
 name = "tg-tools"
 version = "0.1.0"
+dependencies = [
+ "tg-client",
+ "tg-net",
+ "tg-session",
+ "tg-updates",
+ "thiserror",
+ "tl-api",
+ "tokio",
+ "tracing",
+]
 
 [[package]]
 name = "tg-updates"
