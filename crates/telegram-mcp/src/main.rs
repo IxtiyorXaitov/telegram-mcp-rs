@@ -33,9 +33,22 @@ async fn start_accounts() -> Result<App, String> {
         .ok()
         .and_then(|p| p.parent().map(std::path::Path::to_path_buf))
         .unwrap_or_else(|| cwd.clone());
-    let specs = runtime::discover_accounts(&vars, |name| {
-        runtime::resolve_session_path(name, &project_root, &cwd)
-    })
+    let specs = runtime::discover_accounts(
+        &vars,
+        |name| runtime::resolve_session_path(name, &project_root, &cwd),
+        |pool| {
+            let locks = tg_tools::singleton::default_lock_dir(env);
+            let root = locks.parent().unwrap_or(&locks);
+            let idx = tg_tools::singleton::claim_pool_slot(pool, root)
+                .map_err(runtime::RuntimeError::Start)?;
+            report(&format!(
+                "Using Telegram session slot {}/{}.",
+                idx + 1,
+                pool.len()
+            ));
+            Ok(idx)
+        },
+    )
     .map_err(|e| e.to_string())?;
     let accounts = runtime::start(specs, &creds, env, Arc::new(report))
         .await

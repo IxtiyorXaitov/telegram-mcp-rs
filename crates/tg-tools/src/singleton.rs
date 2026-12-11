@@ -245,16 +245,7 @@ impl SessionLock {
     /// # Errors
     /// The directory cannot be created.
     pub fn new(identity: &[u8], lock_dir: &Path) -> io::Result<Self> {
-        if let Some(parent) = lock_dir.parent().filter(|p| !p.as_os_str().is_empty()) {
-            std::fs::create_dir_all(parent)?;
-        }
-        let mut builder = std::fs::DirBuilder::new();
-        #[cfg(unix)]
-        std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
-        match builder.create(lock_dir) {
-            Err(e) if e.kind() == io::ErrorKind::AlreadyExists && lock_dir.is_dir() => {}
-            other => other?,
-        }
+        create_private_dir(lock_dir)?;
         Ok(Self {
             path: lock_dir.join(lock_file_name(identity)),
             file: None,
@@ -383,6 +374,63 @@ fn read_holder_pid(path: &Path) -> Option<u64> {
         .parse::<u64>()
         .ok()
         .filter(|&pid| pid > 0)
+}
+
+/// Creates `dir` (mode 0700) and its missing parents; an existing directory is fine.
+fn create_private_dir(dir: &Path) -> io::Result<()> {
+    if let Some(parent) = dir.parent().filter(|p| !p.as_os_str().is_empty()) {
+        std::fs::create_dir_all(parent)?;
+    }
+    let mut builder = std::fs::DirBuilder::new();
+    #[cfg(unix)]
+    std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
+    match builder.create(dir) {
+        Err(e) if e.kind() == io::ErrorKind::AlreadyExists && dir.is_dir() => Ok(()),
+        other => other,
+    }
+}
+
+/// Lock files of the held `TELEGRAM_SESSION_STRINGS` slots, kept open until the process exits.
+static POOL_SLOTS: std::sync::Mutex<Vec<File>> = std::sync::Mutex::new(Vec::new());
+
+/// lock file in `<lock root>/session-locks` named after the entry's SHA-1, and returns its
+/// 0-based index. The lock is kept until the process exits.
+///
+/// # Errors
+/// be created.
+pub fn claim_pool_slot(pool: &[String], lock_root: &Path) -> Result<usize, String> {
+    let dir = lock_root.join("session-locks");
+    create_private_dir(&dir).map_err(|e| e.to_string())?;
+    for (idx, session) in pool.iter().enumerate() {
+        let digest = sha1::Sha1::digest(session.as_bytes());
+        let mut name = String::from("session-");
+        for b in digest.iter().take(8) {
+            let _ = write!(name, "{b:02x}");
+        }
+        name.push_str(".lock");
+        let Ok(Some(file)) = try_lock_file(&dir.join(name), false) else {
+            continue;
+        };
+        {
+            let mut f = &file;
+            let _ = f
+                .set_len(0)
+                .and_then(|()| f.seek(SeekFrom::Start(0)))
+                .and_then(|_| writeln!(f, "pid={}", std::process::id()))
+                .and_then(|()| f.flush());
+        }
+        if let Ok(mut held) = POOL_SLOTS.lock() {
+            held.push(file);
+        }
+        return Ok(idx);
+    }
+    Err(format!(
+        "All {} pooled Telegram session(s) are already claimed by other live clients, so this \
+         one has no session to use. Add another session to TELEGRAM_SESSION_STRINGS (generate \
+         it with `uv run session_string_generator.py`) \u{2014} one slot per concurrent client \
+         \u{2014} or stop one of the other clients.",
+        pool.len()
+    ))
 }
 
 #[cfg(test)]
@@ -568,5 +616,24 @@ mod tests {
         }
         std::fs::remove_file(&path).unwrap();
         assert_eq!(read_holder_pid(&path), None);
+    }
+
+    #[test]
+    fn pool_slots_are_claimed_once_each() {
+        let dir = tempfile::tempdir().unwrap();
+        let pool = vec!["a".to_owned(), "b".to_owned()];
+        assert_eq!(claim_pool_slot(&pool, dir.path()), Ok(0));
+        assert!(
+            dir.path()
+                .join("session-locks")
+                .join("session-86f7e437faa5a7fc.lock")
+                .is_file()
+        );
+        assert_eq!(claim_pool_slot(&pool, dir.path()), Ok(1));
+        let err = claim_pool_slot(&pool, dir.path()).unwrap_err();
+        assert!(err.starts_with(
+            "All 2 pooled Telegram session(s) are already claimed by other live clients"
+        ));
+        assert!(err.contains("client \u{2014} or stop"));
     }
 }
