@@ -1,0 +1,13 @@
+[package]
+name = "tg-auth"
+description = "Login flows: phone code, 2FA SRP, QR."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+
+[lints]
+workspace = true

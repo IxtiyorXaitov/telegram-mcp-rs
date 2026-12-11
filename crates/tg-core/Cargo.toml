@@ -1,0 +1,13 @@
+[package]
+name = "tg-core"
+description = "Policy, sanitization, flood gate, audit and formatting shared by tools."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+
+[lints]
+workspace = true

@@ -1,0 +1,13 @@
+[package]
+name = "tl-api"
+description = "Generated Telegram API (api.tl) types and RPC error kinds."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+
+[lints]
+workspace = true

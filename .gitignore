@@ -1,0 +1,7 @@
+/target
+**/*.rs.bk
+*.redb
+*.session
+.env
+
+# local assistant notes

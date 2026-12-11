@@ -1,0 +1,13 @@
+[package]
+name = "tg-net"
+description = "Transports and proxies (TCP framings, obfuscation, SOCKS, HTTP, MTProxy)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+
+[lints]
+workspace = true

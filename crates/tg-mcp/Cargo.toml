@@ -1,0 +1,13 @@
+[package]
+name = "tg-mcp"
+description = "MCP server: JSON-RPC layer, transports, auth, events extension."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+
+[lints]
+workspace = true

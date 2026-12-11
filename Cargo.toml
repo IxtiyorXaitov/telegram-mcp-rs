@@ -1,0 +1,141 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "Apache-2.0"
+
+[workspace.dependencies]
+# internal
+tl-parser = { path = "crates/tl-parser" }
+tl-gen = { path = "crates/tl-gen" }
+tl-mtproto = { path = "crates/tl-mtproto" }
+tl-api = { path = "crates/tl-api" }
+tg-crypto = { path = "crates/tg-crypto" }
+tg-mtproto = { path = "crates/tg-mtproto" }
+tg-net = { path = "crates/tg-net" }
+tg-mtsender = { path = "crates/tg-mtsender" }
+tg-session = { path = "crates/tg-session" }
+tg-updates = { path = "crates/tg-updates" }
+tg-client = { path = "crates/tg-client" }
+tg-auth = { path = "crates/tg-auth" }
+tg-core = { path = "crates/tg-core" }
+tg-tools = { path = "crates/tg-tools" }
+tg-mcp = { path = "crates/tg-mcp" }
+
+# runtime (Tokio LTS line, see 06_ENGINEERING_RULES 2.2)
+tokio = { version = "~1.53", default-features = false }
+tokio-util = { version = "0.7.20", default-features = false }
+futures = { version = "0.3.34", default-features = false, features = ["std"] }
+bytes = { version = "1.12.2", default-features = false, features = ["std"] }
+
+# serialization / errors / logging
+serde = { version = "1.0.230", default-features = false, features = ["std", "derive"] }
+serde_json = { version = "1.0.157", default-features = false, features = ["std", "preserve_order"] }
+thiserror = { version = "2.0.21", default-features = false, features = ["std"] }
+anyhow = { version = "1.0.105", default-features = false, features = ["std"] }
+tracing = { version = "0.1.44", default-features = false, features = ["std", "attributes"] }
+tracing-subscriber = { version = "0.3.23", default-features = false, features = ["std", "fmt", "env-filter", "json", "ansi"] }
+
+# MCP / HTTP
+rmcp = { version = "3.13.0", default-features = false }
+schemars = { version = "1.2.3", default-features = false, features = ["std", "derive"] }
+axum = { version = "0.8.9", default-features = false }
+tower = { version = "0.5.3", default-features = false }
+tower-http = { version = "0.7.1", default-features = false }
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "json", "stream", "http2"] }
+
+# crypto
+aes = { version = "0.9.4", default-features = false }
+ige = { version = "0.2.1", default-features = false }
+ctr = { version = "0.10.1", default-features = false }
+sha1 = { version = "0.11.0", default-features = false }
+sha2 = { version = "0.11.3", default-features = false }
+hmac = { version = "0.13.0", default-features = false }
+pbkdf2 = { version = "0.13.0", default-features = false, features = ["hmac"] }
+crypto-bigint = { version = "0.7.12", default-features = false, features = ["alloc"] }
+crypto-primes = { version = "0.7.2", default-features = false }
+rand = { version = "0.10.5", default-features = false, features = ["std", "thread_rng"] }
+getrandom = { version = "0.4.4", default-features = false }
+zeroize = { version = "1.9.2", default-features = false, features = ["std", "derive"] }
+subtle = { version = "2.6.1", default-features = false, features = ["std"] }
+chacha20poly1305 = { version = "0.11.0", default-features = false }
+crc32fast = { version = "1.5.6", default-features = false, features = ["std"] }
+md5 = { version = "0.8.1", default-features = false, features = ["std"] }
+
+# storage / misc
+redb = { version = "5.0.1", default-features = false }
+rusqlite = { version = "0.44.0", default-features = false, features = ["bundled"] }
+flate2 = { version = "1.1.11", default-features = false, features = ["zlib-rs"] }
+base64 = { version = "0.23.1", default-features = false, features = ["std"] }
+hashbrown = { version = "0.17.2", default-features = false, features = ["default-hasher", "inline-more"] }
+foldhash = { version = "0.2.0", default-features = false, features = ["std"] }
+indexmap = { version = "2.14.2", default-features = false, features = ["std"] }
+smallvec = { version = "1.16.6", default-features = false, features = ["const_generics", "union"] }
+arc-swap = { version = "1.9.5", default-features = false }
+parking_lot = { version = "0.13.0", default-features = false }
+mimalloc = { version = "0.1.52", default-features = false }
+jiff = { version = "1.1.1", default-features = false, features = ["std"] }
+uuid = { version = "1.29.3", default-features = false, features = ["std", "v4", "v7"] }
+itoa = { version = "1.0.19", default-features = false }
+ryu = { version = "1.0.23", default-features = false }
+fs4 = { version = "1.1.1", default-features = false, features = ["sync"] }
+socket2 = { version = "0.6.5", default-features = false }
+
+# tests
+proptest = { version = "1.12.0", default-features = false, features = ["std"] }
+insta = { version = "1.49.0", default-features = false }
+criterion = { version = "0.8.2", default-features = false }
+tempfile = { version = "3.27.0", default-features = false }
+hex = { version = "0.4.3", default-features = false, features = ["std"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+unused_must_use = "deny"
+unreachable_pub = "warn"
+rust_2024_compatibility = { level = "warn", priority = -1 }
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+await_holding_lock = "deny"
+await_holding_refcell_ref = "deny"
+large_futures = "deny"
+large_enum_variant = "warn"
+mem_forget = "deny"
+exit = "deny"
+indexing_slicing = "warn"
+arithmetic_side_effects = "warn"
+cast_possible_truncation = "warn"
+string_slice = "deny"
+module_name_repetitions = "allow"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "unwind"
+overflow-checks = true
+debug = "line-tables-only"
+incremental = false
+
+[profile.release.package."*"]
+overflow-checks = false
+
+[profile.bench]
+inherits = "release"
+
+[profile.dev.package."*"]
+opt-level = 2

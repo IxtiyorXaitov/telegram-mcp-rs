@@ -1,0 +1,13 @@
+[package]
+name = "tg-updates"
+description = "Update gap handling (MessageBox) as pure logic."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+
+[lints]
+workspace = true
