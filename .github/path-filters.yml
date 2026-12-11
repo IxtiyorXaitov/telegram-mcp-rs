@@ -1,0 +1,19 @@
+# Which paths each part of the pipeline cares about. ci.yml runs only the jobs whose paths
+# changed; a change under .github/ runs everything.
+rust: &rust
+  - 'crates/**'
+  - 'schema/**'
+  - 'fixtures/**'
+  - 'Cargo.toml'
+  - 'Cargo.lock'
+  - 'rust-toolchain.toml'
+  - 'clippy.toml'
+  - 'rustfmt.toml'
+  - 'deny.toml'
+site:
+  - 'site/**'
+  # The tool table on the page is generated from the catalog and the handler modules.
+  - 'crates/tg-mcp/data/tools.json'
+  - 'crates/tg-tools/src/tools/**'
+workflows:
+  - '.github/**'

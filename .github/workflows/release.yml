@@ -1,0 +1,89 @@
+# Release: pushing a tag vX.Y.Z builds telegram-mcp and telegram-mcp-login for the four targets
+# and publishes them as a GitHub release. Asset names carry no version, so
+# releases/latest/download/telegram-mcp-<target>.tar.gz (the links on the site) always points
+# at the newest build.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  build:
+    name: build ${{ matrix.target }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu, archive: tar.gz }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, archive: tar.gz }
+          - { os: macos-latest, target: aarch64-apple-darwin, archive: tar.gz }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, archive: zip }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Toolchain
+        shell: bash
+        run: rustup target add ${{ matrix.target }}
+      - name: Version matches the tag
+        shell: bash
+        run: |
+          version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "telegram-mcp") | .version')
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match the crate version $version"; exit 1
+          fi
+      - name: release build
+        run: cargo build --release --locked --target ${{ matrix.target }} -p telegram-mcp -p telegram-mcp-login
+      - name: Package
+        shell: bash
+        run: |
+          name=telegram-mcp-${{ matrix.target }}
+          bin=target/${{ matrix.target }}/release
+          mkdir -p "dist/$name"
+          ext=""; [ "${{ runner.os }}" = Windows ] && ext=.exe
+          cp "$bin/telegram-mcp$ext" "$bin/telegram-mcp-login$ext" README.md LICENSE NOTICE CHANGELOG.md "dist/$name/"
+          cd "dist/$name"
+          if [ "${{ matrix.archive }}" = zip ]; then
+            7z a -tzip "../$name.zip" . > /dev/null
+          else
+            tar czf "../$name.tar.gz" .
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: dist/telegram-mcp-${{ matrix.target }}.${{ matrix.archive }}
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        run: cd dist && sha256sum -- * > SHA256SUMS
+      - name: Release notes from CHANGELOG.md
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" '$0 ~ "^## \\[?"v"\\]?" {on=1; next} on && /^## / {exit} on {print}' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "See CHANGELOG.md." > notes.md
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
