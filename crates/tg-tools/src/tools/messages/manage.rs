@@ -127,6 +127,7 @@ pub(crate) fn exception_class(e: &ResolveError) -> String {
             "ConnectionError".into()
         }
         ResolveError::NotFound(_) | ResolveError::Rpc(_) => "ValueError".into(),
+        ResolveError::Denied(_) => "ChatAccessDeniedError".into(),
     }
 }
 

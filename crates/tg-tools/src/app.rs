@@ -27,6 +27,10 @@ struct CallScope {
     flooded: std::cell::Cell<bool>,
     /// A write tool touched a blocklisted chat: its reply is withheld.
     redact: std::cell::Cell<bool>,
+    /// with the kind of action the tool performs.
+    targets: std::cell::RefCell<Vec<(Target, PolicyAction)>>,
+    /// The tool's shared state, for the checks `resolve_entity` makes.
+    app: Option<Arc<App>>,
 }
 
 fn lock(gate: &std::sync::Mutex<Floodgate>) -> std::sync::MutexGuard<'_, Floodgate> {
@@ -43,14 +47,22 @@ fn current_call() -> (String, Option<Arc<std::sync::Mutex<Floodgate>>>) {
         .unwrap_or_default()
 }
 
+fn current_app_and_targets() -> (Option<Arc<App>>, Vec<(Target, PolicyAction)>) {
+    CALL.try_with(|c| (c.app.clone(), c.targets.borrow().clone()))
+        .unwrap_or_default()
+}
+
 /// Runs `fut` with `label` as the account the flood gate charges; returns whether a flood
 /// wait was reported meanwhile.
 async fn charged<T>(label: Option<String>, fut: impl Future<Output = T>) -> (T, bool, bool) {
     let (tool, gate) = current_call();
+    let (app, targets) = current_app_and_targets();
     let scope = CallScope {
         tool,
         gate,
         label,
+        app,
+        targets: std::cell::RefCell::new(targets),
         ..CallScope::default()
     };
     CALL.scope(scope, async move {
@@ -80,6 +92,7 @@ pub fn with_call_scope(reg: &ToolRegistry<App>) -> ToolRegistry<App> {
             let scope = CallScope {
                 tool: tool.clone(),
                 gate: Some(Arc::clone(&ctx.state().floodgate)),
+                app: Some(ctx.state_arc()),
                 ..CallScope::default()
             };
             CALL.scope(scope, async move { handler.call(ctx, args).await })
@@ -308,6 +321,9 @@ pub async fn validate_target(
         IdCheck::NeedsTitleLookup(_) => unreachable_title(),
         IdCheck::Invalid(msg) => return Err(validation_reply(tool, &msg)),
     };
+    if is_chat_param(param) {
+        let _ = CALL.try_with(|c| c.targets.borrow_mut().push((target.clone(), action)));
+    }
     if is_chat_param(param) && app.policy.has_chat_policy() {
         if action == PolicyAction::Write && app.policy.is_blocked(Some(target.ident()), None) {
             let _ = CALL.try_with(|c| c.redact.set(true));
@@ -417,12 +433,12 @@ fn marked_candidates(id: i64) -> Vec<i64> {
     vec![-1_000_000_000_000 - id, -id]
 }
 
-/// `resolve_entity`: the client lookup, a dialog warm-up on a cold cache, and the marked-id
-/// fallback for a bare positive id (not for an id from an alias).
-///
-/// # Errors
-/// The last resolution error.
-pub async fn resolve_entity(account: &Account, target: &Target) -> Result<Entity, ResolveError> {
+/// The client lookup, a dialog warm-up on a cold cache, and the marked-id fallback.
+async fn resolve_lookup(
+    account: &Account,
+    target: &Target,
+    try_marked: bool,
+) -> Result<Entity, ResolveError> {
     let c = &account.client;
     let first = match c.get_entity(target.peer_ref()).await {
         Err(ResolveError::NotFound(_)) => {
@@ -438,7 +454,7 @@ pub async fn resolve_entity(account: &Account, target: &Target) -> Result<Entity
         Err(e @ ResolveError::Rpc(_)) => return Err(e),
         Err(e) => e,
     };
-    if let Target::Id(id) = target {
+    if let (Target::Id(id), true) = (target, try_marked) {
         let candidates = marked_candidates(*id);
         for m in &candidates {
             if let Ok(e) = c.get_entity(PeerRef::Id(*m)).await {
@@ -453,6 +469,58 @@ pub async fn resolve_entity(account: &Account, target: &Target) -> Result<Entity
         }
     }
     Err(err)
+}
+
+/// `resolve_entity`: the client lookup, a dialog warm-up on a cold cache, and the marked-id
+/// fallback for a bare positive id (not for an id from an alias). For a chat argument that went
+/// through `validate_target` while a chat policy is set, the resolved peer is checked again as
+/// writing tool withheld), and under an allowlist the peer must be the allowed one.
+///
+/// # Errors
+/// The last resolution error, or [`ResolveError::Denied`].
+pub async fn resolve_entity(account: &Account, target: &Target) -> Result<Entity, ResolveError> {
+    let (app, targets) = current_app_and_targets();
+    let checked = app
+        .as_ref()
+        .filter(|a| a.policy.has_chat_policy())
+        .and_then(|a| {
+            targets
+                .iter()
+                .find(|(t, _)| t.ident() == target.ident())
+                .map(|(_, action)| (Arc::clone(a), *action))
+        });
+    let Some((app, action)) = checked else {
+        return resolve_lookup(account, target, true).await;
+    };
+    let policy = &app.policy;
+    let allowlist_applies = policy.allowlist_enabled();
+    let entity = resolve_lookup(account, target, !allowlist_applies).await?;
+    let resolved_id = entity.marked_id().unwrap_or_default();
+    let core = core_entity(&entity);
+    if policy.is_blocked(Some(ChatIdent::Int(resolved_id)), Some(&core))
+        || policy.is_blocked(Some(target.ident()), None)
+    {
+        if action == PolicyAction::Read {
+            return Err(ResolveError::Denied(None));
+        }
+        let _ = CALL.try_with(|c| c.redact.set(true));
+    }
+    if allowlist_applies {
+        if let Target::Id(id) | Target::Alias { id, .. } = target
+            && resolved_id != *id
+        {
+            return Err(ResolveError::Denied(Some(
+                "Resolved Telegram peer does not match the allowed ID.".to_owned(),
+            )));
+        }
+        if !policy.is_allowed(Some(ChatIdent::Int(resolved_id)), Some(&core), action) {
+            return Err(ResolveError::Denied(Some(
+                "Access to the resolved chat is restricted by TELEGRAM_ALLOWED_CHAT_IDS."
+                    .to_owned(),
+            )));
+        }
+    }
+    Ok(entity)
 }
 
 /// The `Failure` a client error stands for.
@@ -474,6 +542,9 @@ pub fn failure_of(e: &ResolveError) -> Failure {
             }
         }
         ResolveError::Rpc(tg_client::Error::Decode(_)) => Failure::SchemaDrift,
+        ResolveError::Denied(message) => Failure::AccessDenied {
+            public_message: message.clone(),
+        },
         _ => Failure::Other,
     }
 }
@@ -595,4 +666,22 @@ where
         return Err(ToolError::Failed(joined));
     }
     Ok(joined)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn denied_resolution_reads_like_reference() {
+        assert_eq!(
+            error_reply("get_chat", &ResolveError::Denied(None)),
+            "Access to chat is restricted by privacy policy (TELEGRAM_BLOCKED_CHAT_IDS)."
+        );
+        let msg = "Resolved Telegram peer does not match the allowed ID.";
+        assert_eq!(
+            error_reply("get_chat", &ResolveError::Denied(Some(msg.into()))),
+            msg
+        );
+    }
 }
