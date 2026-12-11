@@ -533,6 +533,52 @@ async fn resolve_lookup(
 /// The last resolution error, or [`ResolveError::Denied`].
 pub async fn resolve_entity(account: &Account, target: &Target) -> Result<Entity, ResolveError> {
     let (app, targets) = current_app_and_targets();
+    match resolve_with_policy(account, target, app.as_ref(), &targets).await {
+        Err(e) if is_peer_failure(&e) => match app.as_deref().and_then(|a| ask_user(a, target)) {
+            Some(ask) => Err(ask),
+            None => Err(e),
+        },
+        other => other,
+    }
+}
+
+/// `ValueError` and the peer errors there).
+fn is_peer_failure(e: &ResolveError) -> bool {
+    match e {
+        ResolveError::NotFound(_) => true,
+        ResolveError::Rpc(tg_client::Error::Rpc(r)) => {
+            tg_core::errors::is_peer_error(r.code, &r.message)
+        }
+        _ => false,
+    }
+}
+
+/// that did not resolve.
+fn ask_user(app: &App, target: &Target) -> Option<ResolveError> {
+    use tg_core::aliases::{AliasRef, Reference, alias_failure};
+    let alias;
+    let (original, identifier) = match target {
+        Target::Id(id) => (Reference::Id(*id), Reference::Id(*id)),
+        Target::Alias { id, wording } => {
+            alias = AliasRef {
+                id: *id,
+                wording: wording.clone(),
+            };
+            (Reference::Alias(&alias), Reference::Id(*id))
+        }
+        Target::Handle(h) => (Reference::Text(h), Reference::Text(h)),
+    };
+    alias_failure(original, identifier, &app.load_aliases(), app.fuzzy)
+        .map(|ask| ResolveError::AskUser(ask.payload))
+}
+
+/// [`resolve_entity`] without the ask-the-user answer.
+async fn resolve_with_policy(
+    account: &Account,
+    target: &Target,
+    app: Option<&Arc<App>>,
+    targets: &[(Target, PolicyAction)],
+) -> Result<Entity, ResolveError> {
     let checked = app
         .as_ref()
         .filter(|a| a.policy.has_chat_policy())
@@ -637,6 +683,9 @@ pub fn error_reply_full(
     prefix: CodePrefix,
     message: Option<&str>,
 ) -> String {
+    if let ResolveError::AskUser(payload) = e {
+        return payload.clone();
+    }
     let reply = format_error(tool, &failure_of(e), prefix, message, |_, _| String::new());
     note_flood(tool, reply.flood_wait_seconds);
     reply.text

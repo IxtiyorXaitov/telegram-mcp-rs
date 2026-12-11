@@ -410,7 +410,7 @@ impl Call<'_> {
         let peer_error = match &e {
             ResolveError::NotFound(_) => true,
             ResolveError::Rpc(tg_client::Error::Rpc(r)) => is_peer_error(r.code, &r.message),
-            ResolveError::Rpc(_) | ResolveError::Denied(_) => false,
+            ResolveError::Rpc(_) | ResolveError::Denied(_) | ResolveError::AskUser(_) => false,
         };
         if !peer_error {
             return Fail::Client(e);

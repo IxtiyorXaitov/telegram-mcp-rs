@@ -1384,7 +1384,7 @@ fn is_skippable(e: &ResolveError) -> bool {
         ResolveError::Rpc(tg_client::Error::Rpc(r)) => {
             tg_core::errors::is_peer_error(r.code, &r.message)
         }
-        ResolveError::Rpc(_) | ResolveError::Denied(_) => false,
+        ResolveError::Rpc(_) | ResolveError::Denied(_) | ResolveError::AskUser(_) => false,
     }
 }
 
