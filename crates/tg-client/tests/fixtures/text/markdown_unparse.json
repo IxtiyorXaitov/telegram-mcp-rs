@@ -1,0 +1,6242 @@
+{
+ "meta": {
+  "generator": "fixture generator",
+  "lib_version": "1.46.0",
+  "runtime_version": "3.12.13",
+  "offsets": "UTF-16 code units"
+ },
+ "cases": [
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "abc",
+   "entities": [],
+   "output": "abc"
+  },
+  {
+   "text": "<b>&amp;",
+   "entities": [],
+   "output": "<b>&amp;"
+  },
+  {
+   "text": "Hi Ali!",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 3,
+     "length": 3,
+     "user_id": 123456789
+    }
+   ],
+   "output": "Hi [Ali](tg://user?id=123456789)!"
+  },
+  {
+   "text": "\ud83d\ude00 ok",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 2,
+     "document_id": 5368324170671202286
+    }
+   ],
+   "output": "\ud83d\ude00 ok"
+  },
+  {
+   "text": "fn main() {}",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 12,
+     "language": "rust"
+    }
+   ],
+   "output": "```fn main() {}```"
+  },
+  {
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 1,
+     "language": ""
+    }
+   ],
+   "output": "```x```"
+  },
+  {
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 1,
+     "language": "a\"b'<c>&\ud83d\ude00"
+    }
+   ],
+   "output": "```x```"
+  },
+  {
+   "text": "secret",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 0,
+     "length": 6
+    }
+   ],
+   "output": "secret"
+  },
+  {
+   "text": "under",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 0,
+     "length": 5
+    }
+   ],
+   "output": "under"
+  },
+  {
+   "text": "q",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 1,
+     "collapsed": true
+    }
+   ],
+   "output": "q"
+  },
+  {
+   "text": "q",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 1,
+     "collapsed": false
+    }
+   ],
+   "output": "q"
+  },
+  {
+   "text": "q",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 1,
+     "collapsed": null
+    }
+   ],
+   "output": "q"
+  },
+  {
+   "text": "see https://a.b",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 4,
+     "length": 11
+    }
+   ],
+   "output": "see https://a.b"
+  },
+  {
+   "text": "mail me@x.y",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 5,
+     "length": 6
+    }
+   ],
+   "output": "mail me@x.y"
+  },
+  {
+   "text": "q",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "https://e.x/?a=1&b=\"2\""
+    }
+   ],
+   "output": "[q](https://e.x/?a=1&b=\"2\")"
+  },
+  {
+   "text": "q",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": ""
+    }
+   ],
+   "output": "q"
+  },
+  {
+   "text": "q",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "\ud83d\ude00<>"
+    }
+   ],
+   "output": "[q](\ud83d\ude00<>)"
+  },
+  {
+   "text": "abcdef",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 2,
+     "length": 4
+    }
+   ],
+   "output": "**ab__cd**ef__"
+  },
+  {
+   "text": "abc",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 0,
+     "length": 3
+    }
+   ],
+   "output": "**__~~abc~~__**"
+  },
+  {
+   "text": "a\ud83d\ude00b",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 2,
+     "length": 2
+    }
+   ],
+   "output": "a\ud83d\ude00**b**"
+  },
+  {
+   "text": "a\ud83d\ude00b",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 1,
+     "length": 1
+    }
+   ],
+   "output": "a**\ud83d\ude00**b"
+  },
+  {
+   "text": "\ud83d\ude00b",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 1,
+     "length": 2
+    }
+   ],
+   "output": "\ufffd**\ufffdb**",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "\ud83d\ude00\ud83d\ude00",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 1,
+     "length": 2
+    }
+   ],
+   "output": "\ufffd`\ufffd\ud83d\ude00`",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "\ud83d\ude00\ud83d\ude00",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 1,
+     "length": 2
+    }
+   ],
+   "output": "\ud83d\ude00\ud83d\ude00"
+  },
+  {
+   "text": "a\ud83d\ude00b",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 2,
+     "length": 2
+    }
+   ],
+   "output": "a\ud83d\ude00b"
+  },
+  {
+   "text": "a\ud83d\ude00b",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 2
+    }
+   ],
+   "output": "a\ud83d\ude00b"
+  },
+  {
+   "text": "abc",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 3,
+     "length": 0
+    }
+   ],
+   "output": "abc``"
+  },
+  {
+   "text": "abc",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 0
+    }
+   ],
+   "output": "``abc"
+  },
+  {
+   "text": "<&>\"'",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 1,
+     "length": 2
+    }
+   ],
+   "output": "<**&>**\"'"
+  },
+  {
+   "text": "<&>\"'",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 1,
+     "length": 2
+    }
+   ],
+   "output": "<&>\"'"
+  },
+  {
+   "text": "#tag @user",
+   "entities": [
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 0,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityMention",
+     "offset": 5,
+     "length": 5
+    }
+   ],
+   "output": "#tag @user"
+  },
+  {
+   "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67!",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 8
+    }
+   ],
+   "output": "**\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67**!"
+  },
+  {
+   "text": "abc",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": -1,
+     "length": 1
+    }
+   ],
+   "output": "**ab**c"
+  },
+  {
+   "text": "abc",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": -2,
+     "length": 5
+    }
+   ],
+   "output": "abc****"
+  },
+  {
+   "text": "abc",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 1,
+     "length": 10
+    }
+   ],
+   "output": "a**bc**"
+  },
+  {
+   "text": "abc",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 5,
+     "length": 2
+    }
+   ],
+   "output": "abc****"
+  },
+  {
+   "text": "abc",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 2,
+     "length": -1
+    }
+   ],
+   "output": "a**b**c"
+  },
+  {
+   "text": "abc",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": -10,
+     "length": 2
+    }
+   ],
+   "output": "****abc"
+  },
+  {
+   "text": "a<b>c",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": -1,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": -3,
+     "length": 2
+    }
+   ],
+   "output": "**a<b>**____c"
+  },
+  {
+   "text": "a<b>c",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": -3,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": -1,
+     "length": 1
+    }
+   ],
+   "output": "**a<b>**____c"
+  },
+  {
+   "text": "a&c\ud83d\ude00",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": -2,
+     "length": 1,
+     "url": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 2
+    }
+   ],
+   "output": "**a&**c\ufffd](\ud83d\ude00[)\ufffd",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "abc",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "output": "****a****bc"
+  },
+  {
+   "text": "abc",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 1,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 1,
+     "length": 1
+    }
+   ],
+   "output": "__a**`b`**c__"
+  },
+  {
+   "text": "hello world",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 0,
+     "length": 5,
+     "user_id": 1
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 6,
+     "length": 5,
+     "url": "https://w"
+    }
+   ],
+   "output": "[hello](tg://user?id=1) [world](https://w)"
+  },
+  {
+   "text": "hello",
+   "entities": [
+    {
+     "_": "InputMessageEntityMentionName",
+     "offset": 0,
+     "length": 5,
+     "user_id": {
+      "_": "InputUser",
+      "user_id": 5,
+      "access_hash": -6
+     }
+    }
+   ],
+   "output": "hello"
+  },
+  {
+   "text": "hello",
+   "entities": [
+    {
+     "_": "MessageEntityBotCommand",
+     "offset": 0,
+     "length": 5
+    },
+    {
+     "_": "MessageEntityCashtag",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityPhone",
+     "offset": 1,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBankCard",
+     "offset": 2,
+     "length": 1
+    }
+   ],
+   "output": "hello"
+  },
+  {
+   "text": "a\nb",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 3,
+     "language": "x"
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 1,
+     "length": 1
+    }
+   ],
+   "output": "```a**\n**b```"
+  },
+  {
+   "text": "*_`[",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 4
+    }
+   ],
+   "output": "***_`[**"
+  },
+  {
+   "text": "**x**",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 2,
+     "length": 1
+    }
+   ],
+   "output": "**__x__**"
+  },
+  {
+   "text": "\ud83d\ude00",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 2,
+     "document_id": -1
+    }
+   ],
+   "output": "\ud83d\ude00"
+  },
+  {
+   "text": "\ud83d\ude00",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 2,
+     "document_id": 9223372036854775807
+    }
+   ],
+   "output": "\ud83d\ude00"
+  },
+  {
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 0,
+     "length": 1,
+     "user_id": -9223372036854775808
+    }
+   ],
+   "output": "[x](tg://user?id=-9223372036854775808)"
+  },
+  {
+   "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 3,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 6,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 9,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 12,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 15,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 18,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 21,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 24,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 27,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 30,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 33,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 36,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 39,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 42,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 45,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 48,
+     "length": 1
+    }
+   ],
+   "output": "**x**xx**x**xx**x**xx**x**xx**x**xx**x**xx**x**xx**x**xx**x**xx**x**xx**x**xx**x**xx**x**xx**x**xx**x**xx**x**xx**x**x"
+  },
+  {
+   "text": "ab",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 1,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 1,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 2,
+     "collapsed": null
+    }
+   ],
+   "output": "**`a__~~b`~~__**"
+  },
+  {
+   "text": "[",
+   "entities": [],
+   "output": "["
+  },
+  {
+   "text": " \u0416\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\n_<[\n",
+   "entities": [],
+   "output": " \u0416\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\n_<[\n"
+  },
+  {
+   "text": "\u0416) \ud83d\udc4d\ud83c\udffda>\u0416\ud83c\uddfa\ud83c\uddff\u00a0\u0416",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 16,
+     "length": 0,
+     "url": "\ud83d\ude00"
+    }
+   ],
+   "output": "\u0416) \ud83d\udc4d\ud83c\udffda>\u0416\ud83c\uddfa\ud83c\uddff\u00a0\u0416[](\ud83d\ude00)"
+  },
+  {
+   "text": "\ud83d\udc4d\ud83c\udffdbc'_",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 13,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 1,
+     "length": 6
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 2,
+     "length": 4
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": -2,
+     "length": 13
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 4,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 5,
+     "length": 2
+    }
+   ],
+   "output": "\ufffd~~\ufffd\ud83c\udffdbc'~~_____",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "]https://t.me&",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 4,
+     "length": 4,
+     "collapsed": true
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 0,
+     "length": 2,
+     "user_id": 1
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 0,
+     "length": 7
+    }
+   ],
+   "output": "[]h](tg://user?id=1)ttps://t.me&"
+  },
+  {
+   "text": "\n",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 1,
+     "collapsed": true
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 1,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 0,
+     "document_id": -3
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 1,
+     "length": 0
+    }
+   ],
+   "output": "\n__~~~~__"
+  },
+  {
+   "text": "\n]<\"",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 1,
+     "length": 2
+    }
+   ],
+   "output": "\n~~]<~~\""
+  },
+  {
+   "text": "&] \n <\u00e9]<word",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 9,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 8,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 10,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 13,
+     "length": 0,
+     "language": "<\"'>"
+    }
+   ],
+   "output": "&] \n <\u00e9]<w~~ord```~~```"
+  },
+  {
+   "text": ")]'` (``\ud83d\ude00\n",
+   "entities": [],
+   "output": ")]'` (``\ud83d\ude00\n"
+  },
+  {
+   "text": "\ud83c\uddfa\ud83c\uddff`https://t.me\ud83d\ude00bc<",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 26,
+     "length": -3,
+     "language": "c++"
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": -5,
+     "length": -1,
+     "collapsed": false
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 4,
+     "length": 0,
+     "language": ""
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 10,
+     "length": 0
+    }
+   ],
+   "output": "\ud83c\uddfa\ud83c\uddff```````https____://t.me\ud83d\ude00bc<``````"
+  },
+  {
+   "text": ")]\u00a0)\"ahttps://t.me\u00e9aword",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 14,
+     "length": 3,
+     "language": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 20,
+     "length": -2,
+     "url": ""
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 23,
+     "length": 1
+    }
+   ],
+   "output": ")]\u00a0)\"ahttps://```t.m```e\u00e9aword"
+  },
+  {
+   "text": " \u0416(\ud83d\udc4d\ud83c\udffd",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 5,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 8,
+     "length": 8
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 2,
+     "length": 3
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 5,
+     "length": 1
+    }
+   ],
+   "output": " \u0416(\ud83d\udc4d~~\ud83c\udffd~~"
+  },
+  {
+   "text": ">\u00e9\u00a0]\ud83c\uddfa\ud83c\uddff",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 7,
+     "length": 0,
+     "document_id": -3
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 1,
+     "length": 7,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 8,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 7,
+     "length": 0,
+     "url": "\"q\""
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": -1,
+     "length": -3,
+     "language": "<\"'>"
+    }
+   ],
+   "output": ">\u00e9\u00a0]\ud83c\uddfa\ud83c\uddff](\"q\")``````["
+  },
+  {
+   "text": "<\ud83d\ude00*\"<\n\ud835\udd04",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 6,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": -5,
+     "length": 10,
+     "language": "<\"'>"
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 8,
+     "length": 0,
+     "collapsed": null
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 7,
+     "length": 2,
+     "collapsed": true
+    }
+   ],
+   "output": "<\ud83d\ude00*\"``````<\n\ud835\udd04"
+  },
+  {
+   "text": "\ud835\udd04_",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 3,
+     "length": 0,
+     "collapsed": true
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 2,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 3,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "output": "__\ufffd__\ufffd~~_~~",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "\u00a0word`\ud83d\ude00\ud83d\udc4d\ud83c\udffd'\ud83d\ude00\n)",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 6,
+     "length": 11
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 9,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 5,
+     "length": 7
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 2,
+     "length": 3
+    }
+   ],
+   "output": "\u00a0w__ord__`\ud83d\ude00\ud83d\udc4d\ud83c\udffd'\ud83d\ude00\n)"
+  },
+  {
+   "text": "`bc\nhttps://t.me]",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 2,
+     "length": 12
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 6,
+     "length": 2,
+     "collapsed": true
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 4,
+     "length": 9,
+     "user_id": 1
+    }
+   ],
+   "output": "`bc\n[https://t](tg://user?id=1).me]"
+  },
+  {
+   "text": "a*\n\ud835\udd04'_(\") ",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 2,
+     "length": 0,
+     "collapsed": null
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 6,
+     "length": 0,
+     "user_id": 777000
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 1,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 14,
+     "length": 9
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 8,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 3,
+     "length": 6
+    }
+   ],
+   "output": "a*\n\ud835\udd04'](tg://user?id=777000)[_(~~~~\") ~~~~"
+  },
+  {
+   "text": "_[*\n",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 4,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 2,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 1,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 1,
+     "length": 3,
+     "language": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 1,
+     "length": 0
+    }
+   ],
+   "output": "[_](\ud83d\ude00)```[*\n```"
+  },
+  {
+   "text": " a\")\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67]",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 4,
+     "length": 12
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 7,
+     "length": 6
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 11,
+     "length": 2,
+     "collapsed": false
+    }
+   ],
+   "output": " a\")**\ud83d\udc68\u200d**\ud83d\udc69\u200d\ud83d\udc67]****"
+  },
+  {
+   "text": "]bc((`a>(_",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 7,
+     "length": 1,
+     "user_id": 777000
+    }
+   ],
+   "output": "]bc((`a[>](tg://user?id=777000)(_"
+  },
+  {
+   "text": " '",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 1,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 1,
+     "length": 1,
+     "url": ""
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 2,
+     "length": 0,
+     "collapsed": false
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 6,
+     "length": -2,
+     "document_id": -3
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 1,
+     "length": 0
+    }
+   ],
+   "output": " ~~``~~'"
+  },
+  {
+   "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\ude00* \n*[\ud835\udd04)",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 16,
+     "length": 2,
+     "user_id": 7012345678
+    }
+   ],
+   "output": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\ude00* \n*[\ud835\udd04[)](tg://user?id=7012345678)"
+  },
+  {
+   "text": "\ud83c\uddfa\ud83c\uddff \"&\"_ >_",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 1,
+     "length": 9,
+     "language": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 2,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": -4,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 10,
+     "length": 2
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 7,
+     "length": 5
+    }
+   ],
+   "output": "\ufffd```\ufffd\ud83c\uddff \"&\"_ `````>_",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "`https://t.me(\"",
+   "entities": [],
+   "output": "`https://t.me(\""
+  },
+  {
+   "text": "('`\u00e9wordbc<\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67&<",
+   "entities": [
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 7,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 16,
+     "length": 2,
+     "collapsed": null
+    }
+   ],
+   "output": "('`\u00e9wordbc<\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67&<"
+  },
+  {
+   "text": ">&\ud83d\ude00\n>bc'[\ud835\udd04",
+   "entities": [],
+   "output": ">&\ud83d\ude00\n>bc'[\ud835\udd04"
+  },
+  {
+   "text": "]&",
+   "entities": [
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 1,
+     "collapsed": null
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 0,
+     "length": 2
+    }
+   ],
+   "output": "~~]&~~"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 0,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 0,
+     "length": 0,
+     "user_id": 1
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": -2,
+     "length": -2,
+     "collapsed": null
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 0,
+     "collapsed": false
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": " ]\n*`\ud83d\udc4d\ud83c\udffd]\ud83c\uddfa\ud83c\uddff>",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 0,
+     "length": 6
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 12,
+     "length": 2
+    }
+   ],
+   "output": " ]\n*`\ud83d\udc4d\ud83c\udffd]\ud83c\uddfa~~\ud83c\uddff~~>"
+  },
+  {
+   "text": "word\"_\n\n\u0416\u00e9]",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 8,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 9,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 2,
+     "length": 5
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 7,
+     "length": 2
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 7,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 9,
+     "length": 2
+    }
+   ],
+   "output": "wo**rd\"_\n**\n`\u0416`~~\u00e9]~~"
+  },
+  {
+   "text": "\"[]\n>\u0416'\u00e9word",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 4,
+     "length": -3
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 2,
+     "length": 10
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": -3,
+     "length": 7
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 7,
+     "length": 5
+    }
+   ],
+   "output": "\"**[**]\n**>\u0416'**\u00e9word****"
+  },
+  {
+   "text": "(\u00a0\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67&\ud835\udd04\u00e9\u00a0*\ud83c\uddfa\ud83c\uddff",
+   "entities": [],
+   "output": "(\u00a0\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67&\ud835\udd04\u00e9\u00a0*\ud83c\uddfa\ud83c\uddff"
+  },
+  {
+   "text": "\ud83c\uddfa\ud83c\uddff<)\u00a0\"(\ud835\udd04\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 21,
+     "length": 18
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 9,
+     "length": 4
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 1,
+     "length": 12
+    }
+   ],
+   "output": "\ud83c\uddfa\ud83c\uddff<)\u00a0\"(__\ud835\udd04\ud83d\udc68__\u200d\ud83d\udc69\u200d\ud83d\udc67"
+  },
+  {
+   "text": "https://t.me",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 11,
+     "language": ""
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 6,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 3,
+     "length": 8,
+     "language": "py"
+    }
+   ],
+   "output": "```htt```ps://t.m``````e"
+  },
+  {
+   "text": "\u00e9",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": -1,
+     "length": 5,
+     "url": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 1,
+     "length": -2
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 1,
+     "length": 0
+    }
+   ],
+   "output": "``\u00e9`](\ud83d\ude00[`)"
+  },
+  {
+   "text": "\ud83d\udc4d\ud83c\udffd\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u00a0(\ud83d\ude00*\ud835\udd04",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 12,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 18,
+     "length": 5
+    }
+   ],
+   "output": "\ud83d\udc4d\ud83c\udffd\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u00a0(\ud83d\ude00*\ud835\udd04``"
+  },
+  {
+   "text": "_",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 1,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 1,
+     "length": 0
+    }
+   ],
+   "output": "_"
+  },
+  {
+   "text": "_\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 7,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 0,
+     "length": 8,
+     "user_id": 777000
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 4,
+     "length": 4,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 2,
+     "length": 5
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 2,
+     "length": 6,
+     "language": "<\"'>"
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 2,
+     "length": 0,
+     "user_id": 777000
+    }
+   ],
+   "output": "[_\ud83d\udc68](tg://user?id=777000)```[\u200d\ud83d\udc69\u200d`\ud83d\udc67```](tg://user?id=777000)`"
+  },
+  {
+   "text": " \n`\"\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67''word)'",
+   "entities": [],
+   "output": " \n`\"\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67''word)'"
+  },
+  {
+   "text": "<_\u00e9\ud83d\ude00>\u00a0",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 6,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 5,
+     "length": 0,
+     "user_id": 1
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": -4,
+     "length": 0,
+     "url": ""
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 3,
+     "length": 4
+    }
+   ],
+   "output": "<_\u00e9\ud83d\ude00](tg://user?id=1)[>\u00a0"
+  },
+  {
+   "text": "\ud83c\uddfa\ud83c\uddff[`<https://t.me\u0416\u00a0\u00e9",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 7,
+     "length": 11,
+     "language": ""
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 9,
+     "length": 6
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 18,
+     "length": 1,
+     "language": "c++"
+    }
+   ],
+   "output": "\ud83c\uddfa\ud83c\uddff[`<```https://t.m``````e```\u0416\u00a0\u00e9"
+  },
+  {
+   "text": "[&",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 2,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 1,
+     "length": 1
+    }
+   ],
+   "output": "[~~&~~``"
+  },
+  {
+   "text": "(https://t.me\u0416",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 10,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 4,
+     "length": 18
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 13,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 4,
+     "length": 0
+    }
+   ],
+   "output": "(https://t.me**\u0416**"
+  },
+  {
+   "text": "\u00e9*[",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "output": "\u00e9*["
+  },
+  {
+   "text": "\ud83d\ude00\u00e9_>\ud835\udd04\ud83c\uddfa\ud83c\uddff\u00e9\u0416word",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 16,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 14,
+     "length": 0,
+     "collapsed": false
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 0,
+     "length": 17
+    }
+   ],
+   "output": "~~\ud83d\ude00\u00e9_>\ud835\udd04\ud83c\uddfa\ud83c\uddff\u00e9\u0416wor____d~~"
+  },
+  {
+   "text": "()",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 2,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 1,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 2,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 2,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 1,
+     "length": 1
+    }
+   ],
+   "output": "~~(~~**)__**______"
+  },
+  {
+   "text": "https://t.me'\ud835\udd04\ud835\udd04]\"[https://t.me\u0416 ",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 19,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 13,
+     "length": 6
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 4,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": -2,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 30,
+     "length": 1
+    }
+   ],
+   "output": "https://t.me'\ud835\udd04\ud835\udd04]\"[https://t.me\u0416 "
+  },
+  {
+   "text": "\n\ud83d\ude00[ ",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 2,
+     "length": 5
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 1,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 5,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 2,
+     "length": 1,
+     "user_id": 7012345678
+    }
+   ],
+   "output": "\n__\ud83d\ude00**[](tg://user?id=7012345678)__[ **"
+  },
+  {
+   "text": "\u00a0\ud835\udd04_word**",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 1,
+     "length": 15,
+     "user_id": 777000
+    }
+   ],
+   "output": "\u00a0[\ud835\udd04_word**](tg://user?id=777000)"
+  },
+  {
+   "text": ")\ud83d\ude00*<",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": -1,
+     "length": 6,
+     "document_id": -3
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": -3,
+     "length": -1,
+     "url": "\"q\""
+    }
+   ],
+   "output": ")\ufffd](\"q\")[\ufffd*<",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "&_<",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": -3,
+     "length": 8,
+     "document_id": -3
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 3,
+     "length": 0,
+     "document_id": -3
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 2,
+     "length": 1,
+     "user_id": 7012345678
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 1,
+     "length": 1,
+     "url": "https://a.b/?x=1&y=2"
+    }
+   ],
+   "output": "**&[_](https://a.b/?x=1&y=2)**[<](tg://user?id=7012345678)"
+  },
+  {
+   "text": "\u00e9\n\u00e9\ud83c\uddfa\ud83c\uddff",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 6,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 6,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 2,
+     "length": 5
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 1,
+     "length": 0
+    }
+   ],
+   "output": "\u00e9\n\u00e9\ud83c\uddfa\ud83c\uddff``"
+  },
+  {
+   "text": "\ud835\udd04",
+   "entities": [
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 1,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 1,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 1,
+     "length": 0,
+     "language": "c++"
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 1,
+     "length": 1
+    }
+   ],
+   "output": "____\ufffd``````\ufffd",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "\u00e9'",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 1,
+     "length": 0,
+     "document_id": -3
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 2,
+     "length": -1
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 2,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": -3,
+     "length": 4,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "output": "\u00e9'____"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 0,
+     "language": "c++"
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": -4,
+     "length": 1,
+     "collapsed": null
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 0,
+     "length": 0
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": -4,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 0,
+     "document_id": -3
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 0,
+     "url": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 0,
+     "collapsed": true
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 0,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 0,
+     "collapsed": false
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "\u00e9` \ud83c\uddfa\ud83c\uddff`\u00a0\u0416",
+   "entities": [],
+   "output": "\u00e9` \ud83c\uddfa\ud83c\uddff`\u00a0\u0416"
+  },
+  {
+   "text": "\nhttps://t.me(https://t.me&\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u00e9",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 0,
+     "length": 13
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 29,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 6,
+     "length": 9,
+     "language": "c++"
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 4,
+     "length": 20
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 21,
+     "length": 10,
+     "language": "py"
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 22,
+     "length": 18
+    }
+   ],
+   "output": "\nhttps```://t.me(h```ttps:/```/t.me&\ud83d\udc68`\u200d\ud83d\udc69````\u200d\ud83d\udc67\u00e9"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 0,
+     "language": "c++"
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 0
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": ") \u00e9",
+   "entities": [],
+   "output": ") \u00e9"
+  },
+  {
+   "text": "word\u00a0<\ud83d\ude00'\"\ud835\udd04`",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 7,
+     "length": 16
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 3,
+     "length": 2
+    }
+   ],
+   "output": "word\u00a0<\ud83d\ude00~~'\"\ud835\udd04`~~"
+  },
+  {
+   "text": "https://t.me\ud83d\ude00>",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 12,
+     "length": 1
+    }
+   ],
+   "output": "https://t.me**\ud83d\ude00**>"
+  },
+  {
+   "text": "[&>\u00e9a\ud83d\ude00\u0416\u00a0",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 6,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 4,
+     "length": 3,
+     "url": "https://a.b/?x=1&y=2"
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 6,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 8,
+     "length": 0
+    }
+   ],
+   "output": "[&>\u00e9[a\ud83d\ude00](https://a.b/?x=1&y=2)\u0416~~~~\u00a0"
+  },
+  {
+   "text": "\u0416\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u0416",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": -2,
+     "length": 15
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 5,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 9,
+     "length": 13,
+     "user_id": 7012345678
+    }
+   ],
+   "output": "\u0416\ud83d\udc68\u200d\ud83d\udc69~~\u200d\ud83d\udc67~~[\u0416](t**g://user?id=701234567**8)"
+  },
+  {
+   "text": "(a\ud835\udd04word\ud83c\uddfa\ud83c\uddff \ud835\udd04__",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 8,
+     "length": 2,
+     "collapsed": false
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 17,
+     "length": 0,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 3,
+     "length": 6
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 14,
+     "length": 1
+    }
+   ],
+   "output": "(a\ud835\udd04word\ud83c\uddfa\ud83c\uddff \ud835\udd04__"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 0,
+     "document_id": -3
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 0,
+     "length": 0,
+     "user_id": 7012345678
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 0
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 0
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": ">\"]word",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 2,
+     "length": 1,
+     "url": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 9,
+     "length": 6
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 7,
+     "length": 0,
+     "user_id": 7012345678
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 3,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": -1,
+     "length": 1,
+     "collapsed": false
+    }
+   ],
+   "output": ">\"[]](\ud83d\ude00)word](tg://user?id=7012345678)[****"
+  },
+  {
+   "text": "bc* a_\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 4,
+     "length": 4,
+     "collapsed": null
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 11,
+     "length": 3,
+     "url": "\"q\""
+    }
+   ],
+   "output": "bc* a_\ud83d\udc68\u200d\ud83d\udc69[\u200d\ud83d\udc67](\"q\")"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 0,
+     "document_id": 5368324170671202286
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 0,
+     "length": 0
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "'\ud83d\udc4d\ud83c\udffd<bc>",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 9,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 8,
+     "length": 1,
+     "url": "tg://user?id=9"
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 8,
+     "length": 1,
+     "collapsed": true
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 2,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 3,
+     "length": 4
+    }
+   ],
+   "output": "`'\ud83d\udc4d`__\ud83c\udffd__<bc[>](tg://user?id=9)____"
+  },
+  {
+   "text": "https://t.me*\ud83c\uddfa\ud83c\uddffa_",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 7,
+     "length": 7
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 12,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 13,
+     "length": 20,
+     "document_id": -3
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 2,
+     "length": 18
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 17,
+     "length": 1
+    }
+   ],
+   "output": "https://t.me~~*\ud83c\uddfa~~\ud83c\uddffa_"
+  },
+  {
+   "text": "\u0416\ud835\udd04<\u00e9",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 5,
+     "length": 0,
+     "url": "https://a.b/?x=1&y=2"
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 5,
+     "length": 0,
+     "user_id": 1
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 4,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 5,
+     "length": 0,
+     "user_id": 7012345678
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 3,
+     "length": 0
+    }
+   ],
+   "output": "\u0416\ud835\udd04<\u00e9](tg://user?id=7012345678)](tg://user?id=1)[](https://a.b/?x=1&y=2)[["
+  },
+  {
+   "text": "",
+   "entities": [],
+   "output": ""
+  },
+  {
+   "text": " ",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 6,
+     "length": 3,
+     "user_id": 777000
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 1,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "output": "` `](tg:[//user?id=777000)"
+  },
+  {
+   "text": "a",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 1,
+     "length": 0
+    }
+   ],
+   "output": "~~a~~"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": -5,
+     "length": 3,
+     "url": ""
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 4,
+     "length": 1,
+     "collapsed": false
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": -4,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 0,
+     "language": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 1,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": -3,
+     "length": -3,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 0
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "\u00e9&",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 1,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 2,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 0,
+     "url": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 2,
+     "length": 0,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 1,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 2,
+     "language": "c++"
+    }
+   ],
+   "output": "](\ud83d\ude00)[```\u00e9****&```____"
+  },
+  {
+   "text": "_",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 1,
+     "length": 0,
+     "url": ""
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 1,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 1,
+     "length": 0,
+     "language": "<\"'>"
+    }
+   ],
+   "output": "_``````"
+  },
+  {
+   "text": "\ud83d\ude00\u00e9)",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 2,
+     "length": 2,
+     "user_id": 7012345678
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 2,
+     "length": 9,
+     "user_id": 777000
+    }
+   ],
+   "output": "\ud83d\ude00[[\u00e9)](tg://user?id=7012345678)](tg://user?id=777000)"
+  },
+  {
+   "text": "word\ud83c\uddfa\ud83c\uddffword",
+   "entities": [],
+   "output": "word\ud83c\uddfa\ud83c\uddffword"
+  },
+  {
+   "text": "",
+   "entities": [],
+   "output": ""
+  },
+  {
+   "text": "\u0416(``\"<(a*\u00a0",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 5
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 1,
+     "length": 7,
+     "url": "\"q\""
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 10,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 6,
+     "length": 11,
+     "user_id": 777000
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 0,
+     "length": 3
+    }
+   ],
+   "output": "**\u0416[(``\"**<[(a](\"q\")*\u00a0](tg://user?id=777000)"
+  },
+  {
+   "text": "_< )'",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 2,
+     "length": 2,
+     "url": ""
+    }
+   ],
+   "output": "_< )'"
+  },
+  {
+   "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83c\uddfa\ud83c\uddff worda(_a",
+   "entities": [],
+   "output": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83c\uddfa\ud83c\uddff worda(_a"
+  },
+  {
+   "text": "*\u00a0\ud83d\ude00word\u00a0 \ud83d\ude00\n",
+   "entities": [],
+   "output": "*\u00a0\ud83d\ude00word\u00a0 \ud83d\ude00\n"
+  },
+  {
+   "text": "\u00a0bc_>bc",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 7,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 5,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 1,
+     "length": 5,
+     "url": "https://a.b/?x=1&y=2"
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 5,
+     "length": 1
+    }
+   ],
+   "output": "\u00a0[bc_>``__b__](https://a.b/?x=1&y=2)c"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 0,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 0,
+     "length": 0,
+     "user_id": 7012345678
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "]\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67word ])a*word",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 20,
+     "length": 1
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 2,
+     "length": 12
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 19,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 3,
+     "length": 9,
+     "url": "https://a.b/?x=1&y=2"
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 7,
+     "length": 4
+    }
+   ],
+   "output": "]\ud83d\udc68[\u200d\ud83d\udc69\u200d\ud83d\udc67wor](https://a.b/?x=1&y=2)d ])a*w`o`rd"
+  },
+  {
+   "text": "a\ud83d\ude00_\u00a0",
+   "entities": [],
+   "output": "a\ud83d\ude00_\u00a0"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 0,
+     "length": 0,
+     "user_id": 777000
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 0,
+     "length": 0,
+     "user_id": 7012345678
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": ">)\ud83c\uddfa\ud83c\uddffa",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 7,
+     "length": 0,
+     "url": ""
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 8,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 6,
+     "length": 1,
+     "url": "\"q\""
+    }
+   ],
+   "output": ">)\ud83c\uddfa\ud83c\uddff[a](\"q\")``"
+  },
+  {
+   "text": "_*bc_]) < ",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 2,
+     "length": 8,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 3,
+     "length": 3,
+     "language": "c++"
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 8,
+     "length": 0,
+     "user_id": 1
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 4,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 13,
+     "length": 13,
+     "collapsed": null
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 1,
+     "length": 8
+    }
+   ],
+   "output": "_~~*b```c_]```) ](tg://user?id=1)[<~~ "
+  },
+  {
+   "text": "\n\ud835\udd04a\ud835\udd04&)<&",
+   "entities": [],
+   "output": "\n\ud835\udd04a\ud835\udd04&)<&"
+  },
+  {
+   "text": "\ud83d\ude00\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67)<bc\"\u00e9\u00a0\nhttps://t.me",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 0,
+     "url": "\"q\""
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 2,
+     "length": 15
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 28,
+     "length": 0
+    }
+   ],
+   "output": "[](\"q\")\ud83d\ude00\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67)<bc\"\u00e9\u00a0\nhttps://t.me"
+  },
+  {
+   "text": "\u00a0)bc[",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 3,
+     "length": 2,
+     "collapsed": false
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 2,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 1,
+     "length": 0,
+     "user_id": 777000
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 5,
+     "length": 0,
+     "url": "\ud83d\ude00"
+    }
+   ],
+   "output": "\u00a0](tg://user?id=777000)[)`bc[](\ud83d\ude00)`["
+  },
+  {
+   "text": ")\u00a0&(word<\u00e9_\u00e9",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 2,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 4,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 11,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 6,
+     "length": 4,
+     "language": "\ud83d\ude00"
+    }
+   ],
+   "output": ")\u00a0&(wo```rd<\u00e9```_\u00e9"
+  },
+  {
+   "text": ")> _",
+   "entities": [],
+   "output": ")> _"
+  },
+  {
+   "text": "]\u00e9",
+   "entities": [],
+   "output": "]\u00e9"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": -5,
+     "length": -1
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 0,
+     "length": 0
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "\n_\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67worda\"",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 10,
+     "length": 5,
+     "document_id": 5368324170671202286
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 10,
+     "length": 0,
+     "user_id": 7012345678
+    }
+   ],
+   "output": "\n_\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67](tg://user?id=7012345678)[worda\""
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": -3,
+     "length": -2
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 0,
+     "document_id": -3
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 0
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "\ud83d\ude00\ud835\udd04",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 2,
+     "length": 0,
+     "document_id": 5368324170671202286
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 2,
+     "length": 2
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 0,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 4,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 4,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 3,
+     "length": 1
+    }
+   ],
+   "output": "\ud83d\ude00\ud835\udd04____"
+  },
+  {
+   "text": "\ud83d\udc4d\ud83c\udffd*\u0416'*>",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 5,
+     "length": 0,
+     "user_id": 7012345678
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 2,
+     "length": 7
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 1,
+     "length": 6,
+     "document_id": -3
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 5,
+     "length": 4
+    }
+   ],
+   "output": "\ud83d\udc4d\ud83c\udffd*[](tg://user?id=7012345678)\u0416'*>"
+  },
+  {
+   "text": "\n(https://t.me)*\ud83c\uddfa\ud83c\uddff*",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 12,
+     "length": 2,
+     "url": "\"q\""
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 21,
+     "length": 16
+    }
+   ],
+   "output": "\n(https://t.[me](\"q\"))*\ud83c\uddfa\ud83c\uddff*"
+  },
+  {
+   "text": "]' \u00e9)a\ud835\udd04",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 6,
+     "length": 1,
+     "url": "https://a.b/?x=1&y=2"
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 3,
+     "length": 5,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 1,
+     "length": 5,
+     "user_id": 1
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 7,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 8,
+     "length": 0
+    }
+   ],
+   "output": "][' \u00e9)a](tg://user?id=1)[\ud835\udd04](https://a.b/?x=1&y=2)``"
+  },
+  {
+   "text": ")>*\ud83d\udc4d\ud83c\udffd \u00a0\u00e9",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 6,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 11,
+     "length": 0
+    }
+   ],
+   "output": ")>*\ud83d\udc4d\ud83c\udffd \u00a0\u00e9"
+  },
+  {
+   "text": "`\ud835\udd04\ud83c\uddfa\ud83c\uddff((_\"",
+   "entities": [],
+   "output": "`\ud835\udd04\ud83c\uddfa\ud83c\uddff((_\""
+  },
+  {
+   "text": "\u00e9a\u0416",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 1,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 3,
+     "length": 0,
+     "user_id": 1
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 2,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 3,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 3,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 2,
+     "length": 1,
+     "user_id": 7012345678
+    }
+   ],
+   "output": "\u00e9__a[\u0416](tg://user?id=7012345678)](tg://user?id=1)__["
+  },
+  {
+   "text": "&<",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 1,
+     "length": 0,
+     "url": "https://a.b/?x=1&y=2"
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 2,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 1,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 1,
+     "length": 0
+    }
+   ],
+   "output": "&__~~[](https://a.b/?x=1&y=2)~~__<~~~~"
+  },
+  {
+   "text": "))`word[)\u00e9>",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 3,
+     "length": 6
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 5,
+     "length": 0,
+     "user_id": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 8,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 9,
+     "length": 0
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 6,
+     "length": 5
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 3,
+     "length": 4
+    }
+   ],
+   "output": "))`**wo](tg://user?id=1)[rd[**)__**__\u00e9**>"
+  },
+  {
+   "text": "*&_bc&]\u0416\ud83c\uddfa\ud83c\uddff\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\"",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 4,
+     "length": 11
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 13,
+     "length": 8
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 8,
+     "length": 12,
+     "language": "<\"'>"
+    }
+   ],
+   "output": "*&_bc&]\u0416```\ud83c\uddfa\ud83c\uddff\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67```\""
+  },
+  {
+   "text": "\u0416 *",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 1,
+     "length": 1
+    }
+   ],
+   "output": "\u0416 *"
+  },
+  {
+   "text": "\ud835\udd04'\ud835\udd04\n",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 4,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 2,
+     "length": 2,
+     "user_id": 7012345678
+    }
+   ],
+   "output": "\ud835\udd04['\ud835\udd04](tg://user?id=7012345678)\n"
+  },
+  {
+   "text": ")(https://t.me\n\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 9,
+     "length": 8,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 1,
+     "length": 22,
+     "url": "https://a.b/?x=1&y=2"
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 21,
+     "length": 0,
+     "collapsed": null
+    }
+   ],
+   "output": ")[(https://t.me\n\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67](https://a.b/?x=1&y=2)"
+  },
+  {
+   "text": "\ud83c\uddfa\ud83c\uddff\ud83d\ude00>[<[",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 6,
+     "length": 14,
+     "collapsed": false
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 2,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 4,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": -2,
+     "length": -1
+    }
+   ],
+   "output": "\ud83c\uddfa\ud83c\uddff**\ud83d\ude00**>[<["
+  },
+  {
+   "text": "bc<word\"\u00e9(",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 2,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 11,
+     "length": -2
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": -3,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 9,
+     "length": 0,
+     "url": "\"q\""
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 9,
+     "length": 0,
+     "user_id": 7012345678
+    }
+   ],
+   "output": "b~~c**<wo**rd\"\u00e9](tg://user?id=7012345678)](\"q\")~~[[~~(~~"
+  },
+  {
+   "text": "a)word",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 2,
+     "length": 2,
+     "language": "c++"
+    }
+   ],
+   "output": "a)```wo```rd"
+  },
+  {
+   "text": "\u00e9*\u00e9",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 3,
+     "length": 0,
+     "user_id": 777000
+    }
+   ],
+   "output": "\u00e9*\u00e9[](tg://user?id=777000)"
+  },
+  {
+   "text": "]bc`",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 3,
+     "length": 1
+    }
+   ],
+   "output": "]bc```"
+  },
+  {
+   "text": "]&`\ud83d\ude00[word",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 7,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 5,
+     "length": 3
+    }
+   ],
+   "output": "]&`\ud83d\ude00~~[w~~o~~~~rd"
+  },
+  {
+   "text": ">",
+   "entities": [],
+   "output": ">"
+  },
+  {
+   "text": "[`",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 0,
+     "length": 0,
+     "user_id": 777000
+    }
+   ],
+   "output": "[](tg://user?id=777000)[`"
+  },
+  {
+   "text": "\u0416>word\ud83c\uddfa\ud83c\uddff]\u00e9[&",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 14,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 1,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 2,
+     "length": 9,
+     "language": ""
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 6,
+     "length": 10
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 5,
+     "length": 8
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 17,
+     "length": 2,
+     "language": ""
+    }
+   ],
+   "output": "\u0416~~>```wo~~rd\ud83c\uddfa\ud83c\uddff]```\u00e9[&****``````"
+  },
+  {
+   "text": "a'",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 1,
+     "length": 0,
+     "collapsed": true
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 6,
+     "length": 6,
+     "document_id": -3
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 1,
+     "length": 1
+    }
+   ],
+   "output": "a~~'~~"
+  },
+  {
+   "text": "(\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 2,
+     "length": -2
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 11,
+     "length": 3,
+     "collapsed": true
+    }
+   ],
+   "output": "(\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67"
+  },
+  {
+   "text": "https://t.me\n\u00a0[[<",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 10,
+     "length": 14
+    }
+   ],
+   "output": "https://t.me\n\u00a0[[<"
+  },
+  {
+   "text": "\u00e9\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67(\n\ud83d\ude00",
+   "entities": [],
+   "output": "\u00e9\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67(\n\ud83d\ude00"
+  },
+  {
+   "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67_)\ud83d\ude00a>'*",
+   "entities": [],
+   "output": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67_)\ud83d\ude00a>'*"
+  },
+  {
+   "text": "\ud83d\udc4d\ud83c\udffd)[*<",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 1,
+     "length": 4
+    }
+   ],
+   "output": "\ud83d\udc4d\ud83c\udffd)[*<"
+  },
+  {
+   "text": "`\ud83c\uddfa\ud83c\uddff\u00a0*\u0416\ud83d\udc4d\ud83c\udffd(word",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 15,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 16,
+     "length": 0,
+     "url": "https://a.b/?x=1&y=2"
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 3,
+     "length": 17,
+     "url": "tg://user?id=9"
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 22,
+     "length": 16
+    }
+   ],
+   "output": "`\ud83c\uddfa[\ud83c\uddff\u00a0*\u0416\ud83d\udc4d\ud83c\udffd(wor](https://a.b/?x=1&y=2)[d](tg://user?id=9)"
+  },
+  {
+   "text": "\" \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67_>\"\n",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 9,
+     "length": 5
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 12,
+     "length": 0
+    }
+   ],
+   "output": "\" \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67`_>\"\n`"
+  },
+  {
+   "text": "*\ud83c\uddfa\ud83c\uddff\nbcbc\ud83c\uddfa\ud83c\uddff'",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 3,
+     "length": 9
+    }
+   ],
+   "output": "*\ud83c\uddfa\ud83c\uddff\nbcbc\ud83c\uddfa\ud83c\uddff'"
+  },
+  {
+   "text": "\ud835\udd04https://t.mebc\"a]>bcbc\n",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 16,
+     "length": 21
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 9,
+     "length": 9,
+     "user_id": 777000
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 24,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 6,
+     "length": 15,
+     "url": ""
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 5,
+     "length": 4,
+     "url": "https://a.b/?x=1&y=2"
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 7,
+     "length": 11
+    }
+   ],
+   "output": "\ud835\udd04htt[ps:/](https://a.b/?x=1&y=2)[/t.mebc~~\"a](tg://user?id=777000)]>bcbc\n~~"
+  },
+  {
+   "text": "\"",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": -2,
+     "length": -3,
+     "language": ""
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 1,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 1,
+     "length": 0
+    }
+   ],
+   "output": "``````\""
+  },
+  {
+   "text": "\u0416)_\ud83d\ude00word_",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 9,
+     "length": 1,
+     "document_id": 5368324170671202286
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 1,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 8,
+     "length": 0,
+     "url": "https://a.b/?x=1&y=2"
+    }
+   ],
+   "output": "\u0416)_\ud83d\ude00wor](https://a.b/?x=1&y=2)[d_"
+  },
+  {
+   "text": "word\n",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 5,
+     "length": 0,
+     "document_id": 5368324170671202286
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 4,
+     "length": 0,
+     "document_id": -3
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 4,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 3,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 4,
+     "length": 1
+    }
+   ],
+   "output": "wor____d`__\n__`"
+  },
+  {
+   "text": "bc[word>",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 4,
+     "length": 13
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 7,
+     "length": 0,
+     "document_id": -3
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 8,
+     "length": 0,
+     "language": "py"
+    }
+   ],
+   "output": "bc[w__ord>``````__"
+  },
+  {
+   "text": "\u0416\ud83d\ude00&\ud835\udd04[",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 4,
+     "length": 2
+    }
+   ],
+   "output": "\u0416\ud83d\ude00&\ud835\udd04["
+  },
+  {
+   "text": "_[\n\u0416\u00e9\n\u00a0)&",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 1,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 8,
+     "length": 0
+    }
+   ],
+   "output": "_[\n\u0416\u00e9\n\u00a0)&"
+  },
+  {
+   "text": ">`<",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": -2,
+     "length": 4,
+     "language": ""
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 2,
+     "language": "c++"
+    }
+   ],
+   "output": "```>``````````<"
+  },
+  {
+   "text": "\n\ud83c\uddfa\ud83c\uddff'\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67<\ud83d\ude00>\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 13,
+     "length": 2
+    }
+   ],
+   "output": "\n\ud83c\uddfa\ud83c\uddff'\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67`<`\ud83d\ude00>\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67"
+  },
+  {
+   "text": " ]\ud83c\uddfa\ud83c\uddff\ud835\udd04'_\u00e9bc\u0416word",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 19,
+     "length": 16
+    }
+   ],
+   "output": " ]\ud83c\uddfa\ud83c\uddff\ud835\udd04'_\u00e9bc\u0416word"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 0,
+     "language": "<\"'>"
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 0,
+     "language": "c++"
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "\n>\u00a0>\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud835\udd04`\"\ud83d\ude00",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 18,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 8,
+     "length": 8
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 8,
+     "length": 10
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 18,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 15,
+     "length": 3,
+     "language": ""
+    }
+   ],
+   "output": "\n>\u00a0>\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud835\udd04````\"\ud83d\ude00```____"
+  },
+  {
+   "text": "\u0416]https://t.me ",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 12,
+     "length": 0,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 7,
+     "length": 7,
+     "language": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": -1,
+     "length": 15
+    }
+   ],
+   "output": "\u0416]https```://t.me````` "
+  },
+  {
+   "text": "aa<https://t.mea\nword&",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 22,
+     "length": 0,
+     "collapsed": false
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 18,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 8,
+     "length": 10
+    }
+   ],
+   "output": "aa<https**://t.mea\nw**ord&"
+  },
+  {
+   "text": "]\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67<https://t.mea(((a_",
+   "entities": [],
+   "output": "]\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67<https://t.mea(((a_"
+  },
+  {
+   "text": ")>a>",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 4,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 4,
+     "length": 0
+    }
+   ],
+   "output": ")>a>``"
+  },
+  {
+   "text": "]word'\ud83d\ude00 \ud83c\uddfa\ud83c\uddff",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 8,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 5,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 10,
+     "length": 3
+    }
+   ],
+   "output": "]word'\ud83d\ude00__ \ud83c\uddfa`__\ud83c\uddff`"
+  },
+  {
+   "text": "\ud83d\ude00\ud83d\ude00\u00a0\ud835\udd04\ud835\udd04word'",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 12,
+     "length": 2
+    }
+   ],
+   "output": "\ud83d\ude00\ud83d\ude00\u00a0\ud835\udd04\ud835\udd04wor__d'__"
+  },
+  {
+   "text": "*https://t.me",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 9,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 3,
+     "length": 6,
+     "url": "https://a.b/?x=1&y=2"
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 10,
+     "length": 2,
+     "user_id": 1
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 0,
+     "length": 11,
+     "user_id": 777000
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 13,
+     "length": 9
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 15,
+     "length": 17,
+     "document_id": 1
+    }
+   ],
+   "output": "[*ht[tps://](https://a.b/?x=1&y=2)t[.](tg://user?id=777000)m](tg://user?id=1)e****"
+  },
+  {
+   "text": "&*`)bc(\ud83c\uddfa\ud83c\uddff",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 1,
+     "length": 8
+    }
+   ],
+   "output": "&__*`)bc(\ud83c\uddfa__\ud83c\uddff"
+  },
+  {
+   "text": "\ud835\udd04*\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud835\udd04\ud83c\uddfa\ud83c\uddff\ud83d\udc4d\ud83c\udffd",
+   "entities": [],
+   "output": "\ud835\udd04*\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud835\udd04\ud83c\uddfa\ud83c\uddff\ud83d\udc4d\ud83c\udffd"
+  },
+  {
+   "text": "\")https://t.me)()>&*\n",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 19,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 7,
+     "length": 8,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 3,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 4,
+     "length": 10,
+     "language": "\ud83d\ude00"
+    }
+   ],
+   "output": "\")ht```tps://t.me```)()>&*\n"
+  },
+  {
+   "text": "*`<\n*\ud835\udd04_)<",
+   "entities": [
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 6,
+     "length": 8
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 10,
+     "length": 0,
+     "user_id": 777000
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 7,
+     "length": 1
+    }
+   ],
+   "output": "*`<\n*\ud835\udd04`_`)<](tg://user?id=777000)["
+  },
+  {
+   "text": "\"`<<'[)\u00a0>&",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 6,
+     "length": 3
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 0,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": -5,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 6,
+     "length": 0,
+     "document_id": -3
+    }
+   ],
+   "output": "\"`<<'[~~)~~~~\u00a0>~~&"
+  },
+  {
+   "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67`\ud83c\uddfa\ud83c\uddff]\ud835\udd04( \u0416>",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 18,
+     "length": 0
+    }
+   ],
+   "output": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67`\ud83c\uddfa\ud83c\uddff]\ud835\udd04( ``\u0416>"
+  },
+  {
+   "text": "\u00e9&&>)\u0416`(\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67*",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 9,
+     "length": 16
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 6,
+     "length": 5,
+     "document_id": -3
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 2,
+     "length": 10
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 1,
+     "length": 16
+    }
+   ],
+   "output": "\u00e9__&&>)\u0416`(\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67*__"
+  },
+  {
+   "text": "a\ud83d\udc4d\ud83c\udffd\"bc*",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 3,
+     "length": 1,
+     "user_id": 777000
+    }
+   ],
+   "output": "a\ud83d\udc4d[\ud83c\udffd](tg://user?id=777000)\"bc*"
+  },
+  {
+   "text": "\"\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc4d\ud83c\udffd(",
+   "entities": [],
+   "output": "\"\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc4d\ud83c\udffd("
+  },
+  {
+   "text": "\u00a0\ud83c\uddfa\ud83c\uddff\u00e9[>``[\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 7,
+     "length": 5
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 7,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 24,
+     "length": 10
+    }
+   ],
+   "output": "\u00a0\ud83c\uddfa\ud83c\uddff\u00e9[>``[\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67____"
+  },
+  {
+   "text": "&\n\ud835\udd04)",
+   "entities": [],
+   "output": "&\n\ud835\udd04)"
+  },
+  {
+   "text": "\"'\u00a0word'\u00e9)",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 5,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 7,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 4,
+     "length": 10
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 6,
+     "length": 4,
+     "language": ""
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 9,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 5,
+     "length": 2,
+     "user_id": 1
+    }
+   ],
+   "output": "\"'\u00a0w`o`[r````d](tg://user?id=1)'\u00e9)````"
+  },
+  {
+   "text": "",
+   "entities": [],
+   "output": ""
+  },
+  {
+   "text": "(\ud835\udd04word>]",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 5,
+     "length": 1
+    }
+   ],
+   "output": "(\ud835\udd04word>]"
+  },
+  {
+   "text": "https://t.me\ud83c\uddfa\ud83c\uddff`bc])\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67bc\u0416\u00e9",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 20,
+     "length": 31,
+     "user_id": 7012345678
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 19,
+     "length": 7
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 15,
+     "length": 5,
+     "collapsed": true
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 9,
+     "length": 1
+    }
+   ],
+   "output": "https://t.me\ud83c\uddfa\ud83c\uddff`bc][)\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67bc\u0416\u00e9](tg://user?id=7012345678)"
+  },
+  {
+   "text": "\ud83d\udc4d\ud83c\udffd",
+   "entities": [],
+   "output": "\ud83d\udc4d\ud83c\udffd"
+  },
+  {
+   "text": "\"[\ud835\udd04'\u0416a\ud83d\ude00\ud83d\udc4d\ud83c\udffd ",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 14,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 4,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 2,
+     "length": 2
+    }
+   ],
+   "output": "\"[**\ud835\udd04**'\u0416a\ud83d\ude00\ud83d\udc4d\ud83c\udffd ``"
+  },
+  {
+   "text": "\">'\ud83c\uddfa\ud83c\uddff\nbc\ud835\udd04",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 8,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 11,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 7,
+     "length": 2,
+     "url": "tg://user?id=9"
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 1,
+     "length": 7,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 15,
+     "length": -1
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 7,
+     "length": 2,
+     "user_id": 1
+    }
+   ],
+   "output": "\">'\ud83c\uddfa\ud83c\uddff[[\n`b](tg://user?id=1)](tg://user?id=9)c\ud835\udd04`"
+  },
+  {
+   "text": "\ud83d\ude00bc\u00a0'<\"\ud83d\udc4d\ud83c\udffd<*",
+   "entities": [],
+   "output": "\ud83d\ude00bc\u00a0'<\"\ud83d\udc4d\ud83c\udffd<*"
+  },
+  {
+   "text": "`\u0416\u00a0'",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 2,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 2,
+     "length": 2,
+     "language": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 4,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 3,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 1,
+     "length": 1,
+     "language": "<\"'>"
+    }
+   ],
+   "output": "````\u0416```****```\u00a0'```"
+  },
+  {
+   "text": "']'`",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 9,
+     "length": 9
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 3,
+     "length": 1,
+     "user_id": 1
+    }
+   ],
+   "output": "']'[`](tg://user?id=1)"
+  },
+  {
+   "text": "bc<word\u0416a\ud83d\udc4d\ud83c\udffd",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 4,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 6,
+     "length": 16
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 2,
+     "length": 9
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 0,
+     "length": 11,
+     "user_id": 777000
+    }
+   ],
+   "output": "[bc<wor**d\u0416a\ud83d\udc4d](tg://user?id=777000)\ud83c\udffd**"
+  },
+  {
+   "text": "_`]\n&)\u00a0\n",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 7,
+     "length": 0
+    }
+   ],
+   "output": "_`]\n&)\u00a0\n"
+  },
+  {
+   "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 ",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 6,
+     "language": "py"
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 5,
+     "length": 1,
+     "user_id": 7012345678
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 7,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 7,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 2,
+     "length": 10,
+     "language": "py"
+    }
+   ],
+   "output": "```\ud83d\udc68```\u200d\ud83d\udc69[\u200d](tg://user?id=7012345678)```\ud83d\udc67**** ```"
+  },
+  {
+   "text": "\ud83d\udc4d\ud83c\udffd&)<&\ud83d\udc4d\ud83c\udffd\n",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 2,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 7,
+     "length": 8
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 7,
+     "length": 1
+    }
+   ],
+   "output": "\ud83d\udc4d\ud83c\udffd&)<__&\ud83d\udc4d\ud83c\udffd\n__"
+  },
+  {
+   "text": "\n_\u00a0\u0416>",
+   "entities": [],
+   "output": "\n_\u00a0\u0416>"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 2,
+     "length": 0,
+     "url": "https://a.b/?x=1&y=2"
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": -5,
+     "length": 5
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": -1,
+     "collapsed": null
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": ")\" ",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 2,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 2,
+     "length": 0
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 2,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 3,
+     "length": 0,
+     "user_id": 777000
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 0,
+     "length": 3
+    }
+   ],
+   "output": "____)\"~~****~~ ](tg://user?id=777000)["
+  },
+  {
+   "text": "https://t.me]a\u00e9",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 15,
+     "length": 0,
+     "language": "<\"'>"
+    }
+   ],
+   "output": "https://t.me]a\u00e9``````"
+  },
+  {
+   "text": "\n",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 1,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 1,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "output": "`\n`~~~~~~~~"
+  },
+  {
+   "text": "wordbc\ud835\udd04\ud83d\udc4d\ud83c\udffd",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 7,
+     "length": 0
+    }
+   ],
+   "output": "wordbc\ud835\udd04~~~~\ud83d\udc4d\ud83c\udffd"
+  },
+  {
+   "text": "\ud835\udd04\u00a0 \n",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": -3,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": -1,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 5,
+     "length": 0,
+     "language": "<\"'>"
+    }
+   ],
+   "output": "~~\ud835\udd04\u00a0 \n```~~```"
+  },
+  {
+   "text": "\ud83d\udc4d\ud83c\udffd\ud83d\udc4d\ud83c\udffd)\ud83c\uddfa\ud83c\uddff",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 4,
+     "length": 1,
+     "language": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 0,
+     "length": 7
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 2,
+     "length": 11
+    }
+   ],
+   "output": "~~\ud83d\udc4d\ud83c\udffd```\ud83d\udc4d```\ud83c\udffd~~)\ud83c\uddfa\ud83c\uddff"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 2,
+     "length": -3
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 0
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "\n\ud83d\ude00\ud83d\ude00\"\ud835\udd04\u0416",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 6,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 4,
+     "length": 4,
+     "language": ""
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 9,
+     "length": 4,
+     "url": "https://a.b/?x=1&y=2"
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 6,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 5,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 7,
+     "collapsed": null
+    }
+   ],
+   "output": "\n\ud83d\ude00\ud83d\ude00```**\"****\ud835\udd04**```\u0416[](https://a.b/?x=1&y=2)"
+  },
+  {
+   "text": ">a\u0416\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67_https://t.me\u0416",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 13,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 7,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 12,
+     "length": 11
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 15,
+     "length": 1,
+     "collapsed": null
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 19,
+     "length": 0,
+     "user_id": 1
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 25,
+     "length": 0,
+     "url": "\ud83d\ude00"
+    }
+   ],
+   "output": ">a\u0416\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67_`h__t__tps:/](tg://user?id=1)[/t.m`e\u0416](\ud83d\ude00)["
+  },
+  {
+   "text": "bc\u0416'<[",
+   "entities": [],
+   "output": "bc\u0416'<["
+  },
+  {
+   "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u00e9",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 2,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 1,
+     "length": 3,
+     "user_id": 1
+    }
+   ],
+   "output": "\ufffd[\ufffd\u200d\ud83d\udc69](tg://user?id=1)\u200d\ud83d\udc67\u00e9",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "<\ud83d\udc4d\ud83c\udffd)bcbc[*)>\u0416",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 6,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 6,
+     "length": 5,
+     "language": ""
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 10,
+     "length": 1
+    }
+   ],
+   "output": "<\ud83d\udc4d\ud83c\udffd)```bcbc~~[~~```*)>\u0416"
+  },
+  {
+   "text": "bc\ud83d\ude00aa\ud83d\ude00word",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 4,
+     "length": 6
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 3,
+     "length": 2
+    }
+   ],
+   "output": "bc\ud83d\ude00`aa\ud83d\ude00wo`rd"
+  },
+  {
+   "text": "\u00e9\ud83d\ude00> word\ud83d\ude00bc\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 11,
+     "length": 8
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 21,
+     "length": 0,
+     "collapsed": false
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 10,
+     "length": 6
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 1,
+     "length": 10
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 9,
+     "length": 2
+    }
+   ],
+   "output": "\u00e9\ud83d\ude00> word\ud83d\ude00__bc\ud83d\udc68\u200d__\ud83d\udc69\u200d\ud83d\udc67"
+  },
+  {
+   "text": "\"\ud83c\uddfa\ud83c\uddff'\n (\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [],
+   "output": "\"\ud83c\uddfa\ud83c\uddff'\n (\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67"
+  },
+  {
+   "text": " ]>",
+   "entities": [
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 2,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 3,
+     "length": 0,
+     "language": "c++"
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 0,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 3,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 3,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": -5,
+     "length": 5
+    }
+   ],
+   "output": " ]>``````"
+  },
+  {
+   "text": "\n",
+   "entities": [],
+   "output": "\n"
+  },
+  {
+   "text": "\ud835\udd04word(]",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 5,
+     "length": 2,
+     "url": ""
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 3,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 5,
+     "length": 1,
+     "document_id": 5368324170671202286
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 0,
+     "length": 4
+    }
+   ],
+   "output": "~~\ud835\udd04wo~~rd(]"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 0,
+     "length": 0
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "<&\u0416\ud83d\udc4d\ud83c\udffd( https://t.me\ud83d\ude00\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 25,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 11,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 17,
+     "length": 12,
+     "collapsed": true
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 5,
+     "length": 19
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 7,
+     "length": 4
+    }
+   ],
+   "output": "<&\u0416\ud83d\udc4d**\ud83c\udffd__( ht__tps://t.me\ud83d\ude00\ud83d\udc68**\u200d\ud83d\udc69\u200d\ud83d\udc67"
+  },
+  {
+   "text": "&\u00a0bc",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 3,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 2,
+     "length": 2,
+     "url": ""
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 2,
+     "length": 0,
+     "url": "tg://user?id=9"
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 4,
+     "length": 0
+    }
+   ],
+   "output": "&\u00a0](tg://user?id=9)[b~~c__~~__"
+  },
+  {
+   "text": "]_`*[\u00e9&",
+   "entities": [],
+   "output": "]_`*[\u00e9&"
+  },
+  {
+   "text": "\u00e9word&'\ud83c\uddfa\ud83c\uddff\ud83c\uddfa\ud83c\uddff",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 10,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 14,
+     "length": -2
+    }
+   ],
+   "output": "\u00e9word&'\ud83c\uddfa\ud83c\uddff\ud83c\uddfa**\ud83c\uddff**"
+  },
+  {
+   "text": "\u0416",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 1,
+     "length": 0,
+     "language": "<\"'>"
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 1,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 1,
+     "length": 0,
+     "user_id": 777000
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 1,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 1,
+     "length": 0
+    }
+   ],
+   "output": "\u0416`__](tg://user?id=777000)``````[__`"
+  },
+  {
+   "text": "&",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 1,
+     "length": 0,
+     "document_id": -3
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 1,
+     "length": 0
+    }
+   ],
+   "output": "____&"
+  },
+  {
+   "text": "&\u0416))(https://t.me\ud83d\ude00&*",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 4,
+     "length": 13
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 21,
+     "length": 0,
+     "user_id": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 1,
+     "length": 5
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 20,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 20,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 8,
+     "length": 0,
+     "language": "c++"
+    }
+   ],
+   "output": "&__\u0416))(h__tt``````ps://t.me\ud83d\ude00&__~~__*~~](tg://user?id=1)["
+  },
+  {
+   "text": "[\u0416&<\ud83d\udc4d\ud83c\udffdbc",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 0,
+     "length": 4
+    }
+   ],
+   "output": "~~[\u0416&<~~\ud83d\udc4d\ud83c\udffdbc"
+  },
+  {
+   "text": "[\ud835\udd04&\ud83d\udc4d\ud83c\udffd)\ud83c\uddfa\ud83c\uddff_a",
+   "entities": [],
+   "output": "[\ud835\udd04&\ud83d\udc4d\ud83c\udffd)\ud83c\uddfa\ud83c\uddff_a"
+  },
+  {
+   "text": "&https://t.mehttps://t.me(&\" \ud83d\udc4d\ud83c\udffd\ud83c\uddfa\ud83c\uddff",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 23,
+     "length": 0,
+     "user_id": 777000
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 26,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 33,
+     "length": 4
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 33,
+     "length": 3
+    }
+   ],
+   "output": "&https://t.mehttps://t.[](tg://user?id=777000)me(&\" \ud83d\udc4d\ud83c\udffd\ud83c\uddfa\ud83c\uddff"
+  },
+  {
+   "text": "\u00e9a)'*(\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67'\n",
+   "entities": [],
+   "output": "\u00e9a)'*(\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67'\n"
+  },
+  {
+   "text": "a_",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 0,
+     "collapsed": true
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 1,
+     "length": -1
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 2,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 0,
+     "language": "c++"
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "output": "```__```a___"
+  },
+  {
+   "text": "'\ud83d\udc4d\ud83c\udffda \ud835\udd04\ud83c\uddfa\ud83c\uddff(\u00e9\ud83d\udc4d\ud83c\udffd`",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 6,
+     "length": 11,
+     "document_id": 1
+    }
+   ],
+   "output": "'\ud83d\udc4d\ud83c\udffda \ud835\udd04\ud83c\uddfa\ud83c\uddff(\u00e9\ud83d\udc4d\ud83c\udffd`"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 0,
+     "url": ""
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 4,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": -3,
+     "length": 3,
+     "url": "https://a.b/?x=1&y=2"
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 2,
+     "length": -3
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 0,
+     "url": ""
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "\ud83c\uddfa\ud83c\uddff)<\u00a0\ud83d\udc4d\ud83c\udffd\n'",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 1,
+     "length": 8,
+     "collapsed": null
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": -4,
+     "length": 7
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 6,
+     "length": 8
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 10,
+     "length": 0
+    }
+   ],
+   "output": "\ud83c\uddfa\ud83c\uddff__)<\u00a0\ud83d\udc4d\ud83c\udffd~~__~~\n'"
+  },
+  {
+   "text": "https://t.me&\u00a0)) >[",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 13,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 11,
+     "length": 6,
+     "collapsed": null
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 7,
+     "length": 14,
+     "document_id": -3
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 13,
+     "length": 6
+    }
+   ],
+   "output": "https://t.me&**\u00a0)) >[**"
+  },
+  {
+   "text": "https://t.mea\u00a0",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 5,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 6,
+     "length": 1,
+     "collapsed": null
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 7,
+     "length": 4
+    }
+   ],
+   "output": "https____://t.mea\u00a0"
+  },
+  {
+   "text": "(bc",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 3,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 3,
+     "url": ""
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 2,
+     "length": 1
+    }
+   ],
+   "output": "(bc~~~~"
+  },
+  {
+   "text": "\u00a0\u00e9_\ud83d\udc4d\ud83c\udffd\u00e9\ud83d\udc4d\ud83c\udffd\u0416",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 2,
+     "length": 11,
+     "collapsed": true
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 7,
+     "length": 1,
+     "url": ""
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 3,
+     "length": -1
+    }
+   ],
+   "output": "\u00a0\u00e9_____\ud83d\udc4d\ud83c\udffd\u00e9\ud83d\udc4d\ud83c\udffd\u0416"
+  },
+  {
+   "text": "`",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 1,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": -1,
+     "length": -1
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 3,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "output": "```"
+  },
+  {
+   "text": "\n\ud83d\udc4d\ud83c\udffd\n\u0416`\ud83d\udc4d\ud83c\udffd",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 5,
+     "length": 0,
+     "language": ""
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 9,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 8,
+     "length": 1,
+     "language": "py"
+    }
+   ],
+   "output": "\n\ud83d\udc4d\ud83c\udffd``````\n\u0416````\ud83d\udc4d```\ud83c\udffd"
+  },
+  {
+   "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u0416'*'",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 5,
+     "length": 3
+    }
+   ],
+   "output": "\ud83d\udc68\u200d\ud83d\udc69~~\u200d\ud83d\udc67~~\u0416'*'"
+  },
+  {
+   "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u0416\n\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u0416>\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 11,
+     "length": 6,
+     "url": "https://a.b/?x=1&y=2"
+    }
+   ],
+   "output": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u0416\n\ud83d\udc68[\u200d\ud83d\udc69\u200d\ud83d\udc67](https://a.b/?x=1&y=2)\u0416>\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67"
+  },
+  {
+   "text": "word\u0416[*\u00e9\ud83c\uddfa\ud83c\uddff",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": -2,
+     "length": 9
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 2,
+     "length": 2
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 4,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 4,
+     "length": 4
+    }
+   ],
+   "output": "wo**rd**\u0416[***\u00e9\ud83c\uddfa**\ud83c\uddff"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": -4,
+     "length": -1,
+     "language": ""
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 4,
+     "length": -3
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 3,
+     "length": 0
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "_\u00a0'\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc4d\ud83c\udffdword> ",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 15,
+     "length": 3,
+     "user_id": 777000
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 9,
+     "length": 9,
+     "language": "c++"
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 21,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 2,
+     "length": 9
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 14,
+     "length": 3,
+     "url": "https://a.b/?x=1&y=2"
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 14,
+     "length": 6
+    }
+   ],
+   "output": "_\u00a0__'\ud83d\udc68\u200d\ud83d\udc69\u200d```\ud83d\udc67__\ud83d\udc4d\ud83c\udffd[[wo](https://a.b/?x=1&y=2)r```](tg://user?id=777000)d> ~~~~"
+  },
+  {
+   "text": "[]\nhttps://t.me*\ud83c\uddfa\ud83c\uddff[\"",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 6,
+     "length": 11
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 10,
+     "length": 8
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 15,
+     "length": 3,
+     "url": "tg://user?id=9"
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 4,
+     "length": 12
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 3,
+     "length": 16,
+     "url": "\ud83d\ude00"
+    }
+   ],
+   "output": "[]\n[h~~tt~~ps:/**/t.me[*~~\ud83c\uddfa~~](tg://user?id=9)**\ud83c\uddff](\ud83d\ude00)[\""
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 0,
+     "length": 0,
+     "user_id": 1
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": -4,
+     "length": 2,
+     "user_id": 7012345678
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 0,
+     "collapsed": false
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "\ud83d\udc4d\ud83c\udffd*\ud835\udd04_(",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 3,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 11,
+     "length": 3
+    }
+   ],
+   "output": "\ud83d\udc4d\ud83c\udffd~~~~*\ud835\udd04_("
+  },
+  {
+   "text": "'a",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 1,
+     "length": 0,
+     "url": "https://a.b/?x=1&y=2"
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 0,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 2,
+     "url": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": -1,
+     "length": 6
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 6,
+     "length": 4
+    }
+   ],
+   "output": "['[](https://a.b/?x=1&y=2)a](\ud83d\ude00)"
+  },
+  {
+   "text": "\ud83d\udc4d\ud83c\udffdbc",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 4,
+     "length": -1
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 1,
+     "length": 0
+    }
+   ],
+   "output": "\ufffd~~~~\ufffd\ud83c\udffdbc",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 0,
+     "language": "c++"
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 0,
+     "url": "https://a.b/?x=1&y=2"
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "bc\"'\ud835\udd04\u0416\ud835\udd04\u00e9\u00a0a",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 12,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": -2,
+     "length": 8
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 5
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 10,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 7,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 6,
+     "length": 0,
+     "document_id": -3
+    }
+   ],
+   "output": "`bc\"'\ud835\udd04`**\u0416\ud835\udd04\u00e9~~\u00a0a~~__**__"
+  },
+  {
+   "text": "&bc'<)&\u00e9`word",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 9
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 11,
+     "length": 0,
+     "url": "tg://user?id=9"
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 9,
+     "length": -3
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 6,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 16,
+     "length": -1
+    }
+   ],
+   "output": "__&bc'<)&\u00e9`__wo](tg://user?id=9)[rd"
+  },
+  {
+   "text": ")\n\"* [",
+   "entities": [
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 6,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 1,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 5,
+     "length": 1,
+     "url": "tg://user?id=9"
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 4,
+     "length": 0,
+     "url": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 5,
+     "length": 0,
+     "collapsed": true
+    }
+   ],
+   "output": ")\n\"*](\ud83d\ude00)[ [[](tg://user?id=9)"
+  },
+  {
+   "text": "&",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 1,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 0
+    }
+   ],
+   "output": "****&``"
+  },
+  {
+   "text": "https://t.me_([\ud83c\uddfa\ud83c\uddff\u00a0",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 19,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 17,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 8,
+     "length": 2,
+     "document_id": -3
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 0,
+     "length": 22
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 22,
+     "length": 14
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 19,
+     "length": 0
+    }
+   ],
+   "output": "https://t.me_([\ud83c\uddfa__\ud83c\uddff____\u00a0__"
+  },
+  {
+   "text": "**word`a\ud83c\uddfa\ud83c\uddff[\"",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 11,
+     "length": 3,
+     "document_id": 5368324170671202286
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 7,
+     "length": 7
+    }
+   ],
+   "output": "**word`a\ud83c\uddfa\ud83c\uddff[\""
+  },
+  {
+   "text": "bc\u00a0bca\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67'\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67<",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 5,
+     "length": 0,
+     "collapsed": false
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 9,
+     "length": 12
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 3,
+     "length": 18
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 18,
+     "length": 5
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 23,
+     "length": 1
+    }
+   ],
+   "output": "bc\u00a0bca\ud83d\udc68\u200d**\ud83d\udc69\u200d\ud83d\udc67'\ud83d\udc68\u200d__\ud83d\udc69\u200d**\ud83d\udc67__<"
+  },
+  {
+   "text": "a\ud83d\udc4d\ud83c\udffd\u00e9]\ud83c\uddfa\ud83c\uddff",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 9,
+     "length": 0,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 8,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 10,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 1,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 3,
+     "length": 2,
+     "url": "tg://user?id=9"
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 1,
+     "length": 8,
+     "language": ""
+    }
+   ],
+   "output": "a__```\ud83d\udc4d[\ud83c\udffd__](tg://user?id=9)\u00e9]\ud83c\uddfa```\ud83c\uddff"
+  },
+  {
+   "text": "bc*\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 [(\u00a0",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 12,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 3,
+     "length": 11,
+     "user_id": 7012345678
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 8,
+     "length": 10
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 4,
+     "length": 4,
+     "document_id": 5368324170671202286
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 14,
+     "length": 0,
+     "document_id": 1
+    }
+   ],
+   "output": "bc*[\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 [(](tg://user?id=7012345678)\u00a0"
+  },
+  {
+   "text": "\"\u00e9(\u00a0\n<",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 5,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 4,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 6,
+     "length": 0,
+     "url": "tg://user?id=9"
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 1,
+     "length": 4
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 0,
+     "length": 5
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 6,
+     "length": 0
+    }
+   ],
+   "output": "\"\u00e9(\u00a0~~~~\n``<`](tg://user?id=9)[`"
+  },
+  {
+   "text": "\n \u0416\u00e9\u00a0<https://t.me",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 4,
+     "length": 13
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 9,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 1,
+     "length": 6
+    }
+   ],
+   "output": "\n \u0416\u00e9\u00a0<https://t.me"
+  },
+  {
+   "text": ">](\u00e9bc]",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 6,
+     "length": 1,
+     "url": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 3,
+     "length": 0
+    }
+   ],
+   "output": ">](``\u00e9bc[]](\ud83d\ude00)"
+  },
+  {
+   "text": ")&word<\n<\ud835\udd04*<",
+   "entities": [],
+   "output": ")&word<\n<\ud835\udd04*<"
+  },
+  {
+   "text": "a",
+   "entities": [],
+   "output": "a"
+  },
+  {
+   "text": "",
+   "entities": [],
+   "output": ""
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 0,
+     "url": "\"q\""
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 0
+    }
+   ],
+   "output": ""
+  }
+ ]
+}
