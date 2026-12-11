@@ -89,6 +89,11 @@ impl Default for RunnerConfig {
 pub struct OwnUpdates(mpsc::Sender<enums::Updates>);
 
 impl OwnUpdates {
+    #[cfg(test)]
+    pub(crate) fn for_tests(tx: mpsc::Sender<enums::Updates>) -> Self {
+        Self(tx)
+    }
+
     /// Feeds an `Updates` answer. Never blocks; if the runner is far behind it is dropped and
     /// the gap is recovered with a difference.
     pub fn feed(&self, updates: enums::Updates) {
