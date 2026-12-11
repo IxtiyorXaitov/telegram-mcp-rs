@@ -2,7 +2,6 @@
 //! send-as tools `get_send_as` / `set_default_send_as`, with the parse-mode, rich-message,
 //! date-chip and custom-emoji handling they share.
 
-use std::hash::{BuildHasher as _, Hasher as _};
 use std::sync::Arc;
 
 use serde_json::{Value, json};
@@ -52,12 +51,7 @@ pub(crate) fn generic_error(tool: &str) -> String {
 }
 
 pub(crate) fn random_id() -> i64 {
-    let mut h = std::collections::hash_map::RandomState::new().build_hasher();
-    let nanos = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| d.as_nanos());
-    h.write_u128(nanos);
-    i64::try_from(h.finish() >> 2).unwrap_or(0)
+    tg_client::random_id() & (i64::MAX >> 1)
 }
 
 /// The current time as an aware UTC datetime.
@@ -862,7 +856,6 @@ async fn send_message_on(app: &App, acc: Arc<Account>, args: &Args) -> Result<St
         "chat_id",
         &raw_arg(args, "chat_id"),
         PolicyAction::Write,
-        false,
     )
     .await
     {
@@ -1026,7 +1019,6 @@ async fn send_scheduled_on(app: &App, acc: Arc<Account>, args: &Args) -> Result<
         "chat_id",
         &raw_arg(args, "chat_id"),
         PolicyAction::Write,
-        false,
     )
     .await
     {
@@ -1125,7 +1117,6 @@ async fn edit_message_on(app: &App, acc: Arc<Account>, args: &Args) -> Result<St
         "chat_id",
         &raw_arg(args, "chat_id"),
         PolicyAction::Write,
-        false,
     )
     .await
     {
@@ -1225,7 +1216,6 @@ async fn get_send_as_on(app: &App, acc: Arc<Account>, args: &Args) -> Result<Str
         "chat_id",
         &raw_arg(args, "chat_id"),
         PolicyAction::Read,
-        false,
     )
     .await
     {
@@ -1298,7 +1288,6 @@ async fn set_default_send_as_on(
         "chat_id",
         &raw_arg(args, "chat_id"),
         PolicyAction::Write,
-        false,
     )
     .await
     {

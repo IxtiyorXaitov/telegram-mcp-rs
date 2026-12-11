@@ -1,7 +1,7 @@
 //! Allowed roots and file-path checks for the file tools (`_resolve_readable_file_path` and
 //!
-//! The application state does not carry the server roots or the extension allowlists yet, so
-//! server reads them at start-up.
+//! The server roots and the extension allowlists are read here once from the process arguments
+//! through these helpers.
 
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;

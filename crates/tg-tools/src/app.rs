@@ -8,7 +8,9 @@ use tg_client::{Entity, PeerRef, ResolveError};
 use tg_core::aliases::{AliasStore, Aliases, fuzzy_aliases_enabled};
 use tg_core::errors::{CodePrefix, Failure, format_error};
 use tg_core::ids::{Entity as CoreEntity, EntityKind};
-use tg_core::policy::{ChatIdent, ChatPolicy, PolicyAction, is_chat_param};
+use tg_core::policy::{
+    ChatIdent, ChatPolicy, PolicyAction, is_chat_param, topic_limited_tool_message,
+};
 use tg_core::validate::{IdCheck, IdValue, after_title_lookup, check_id, dialog_title_key};
 use tg_mcp::ToolError;
 use tl_api::enums;
@@ -348,7 +350,58 @@ pub async fn validate_target(
             return Err(privacy_reply(tool, &err));
         }
     }
+    if is_chat_param(param)
+        && !TOPIC_AWARE_TOOLS.contains(&tool)
+        && let Some(topics) = topic_limit(app, account, &target).await
+    {
+        let err = topic_limited_tool_message(&target, &topics, tool);
+        return Err(privacy_reply(tool, &err));
+    }
     Ok(target)
+}
+
+/// Tools that keep to a chat's allowed forum topics themselves
+/// (`validate_id(topic_aware=True)`); every other tool is refused a chat limited to topics.
+const TOPIC_AWARE_TOOLS: [&str; 14] = [
+    "get_chat",
+    "list_topics",
+    "get_messages",
+    "list_messages",
+    "get_message_context",
+    "search_messages",
+    "get_history",
+    "transcribe_voice",
+    "get_media_info",
+    "open_photo",
+    "view_video",
+    "inspect_document",
+    "wait_for_events",
+    "get_messages_after",
+];
+
+/// first, since the limit may be listed under the chat's id; a chat that does not resolve is
+/// matched as written.
+async fn topic_limit(
+    app: &App,
+    account: Option<&Account>,
+    target: &Target,
+) -> Option<std::collections::BTreeSet<tg_core::strconv::WideInt>> {
+    let topics = app.policy.topics();
+    if !topics.enabled() {
+        return None;
+    }
+    if !matches!(target, Target::Handle(_)) && !topics.need_entity() {
+        return app.policy.allowed_topics(Some(target.ident()), None);
+    }
+    let entity = match account {
+        Some(acc) => resolve_entity(acc, target)
+            .await
+            .ok()
+            .map(|e| core_entity(&e)),
+        None => None,
+    };
+    app.policy
+        .allowed_topics(Some(target.ident()), entity.as_ref())
 }
 
 const fn unreachable_title() -> Target {
@@ -480,6 +533,52 @@ async fn resolve_lookup(
 /// The last resolution error, or [`ResolveError::Denied`].
 pub async fn resolve_entity(account: &Account, target: &Target) -> Result<Entity, ResolveError> {
     let (app, targets) = current_app_and_targets();
+    match resolve_with_policy(account, target, app.as_ref(), &targets).await {
+        Err(e) if is_peer_failure(&e) => match app.as_deref().and_then(|a| ask_user(a, target)) {
+            Some(ask) => Err(ask),
+            None => Err(e),
+        },
+        other => other,
+    }
+}
+
+/// `ValueError` and the peer errors there).
+fn is_peer_failure(e: &ResolveError) -> bool {
+    match e {
+        ResolveError::NotFound(_) => true,
+        ResolveError::Rpc(tg_client::Error::Rpc(r)) => {
+            tg_core::errors::is_peer_error(r.code, &r.message)
+        }
+        _ => false,
+    }
+}
+
+/// that did not resolve.
+fn ask_user(app: &App, target: &Target) -> Option<ResolveError> {
+    use tg_core::aliases::{AliasRef, Reference, alias_failure};
+    let alias;
+    let (original, identifier) = match target {
+        Target::Id(id) => (Reference::Id(*id), Reference::Id(*id)),
+        Target::Alias { id, wording } => {
+            alias = AliasRef {
+                id: *id,
+                wording: wording.clone(),
+            };
+            (Reference::Alias(&alias), Reference::Id(*id))
+        }
+        Target::Handle(h) => (Reference::Text(h), Reference::Text(h)),
+    };
+    alias_failure(original, identifier, &app.load_aliases(), app.fuzzy)
+        .map(|ask| ResolveError::AskUser(ask.payload))
+}
+
+/// [`resolve_entity`] without the ask-the-user answer.
+async fn resolve_with_policy(
+    account: &Account,
+    target: &Target,
+    app: Option<&Arc<App>>,
+    targets: &[(Target, PolicyAction)],
+) -> Result<Entity, ResolveError> {
     let checked = app
         .as_ref()
         .filter(|a| a.policy.has_chat_policy())
@@ -566,23 +665,28 @@ fn note_flood(tool: &str, seconds: Option<f64>) {
 /// `log_and_format_error(tool, error)` with the prefix derived from the tool name.
 #[must_use]
 pub fn error_reply(tool: &str, e: &ResolveError) -> String {
-    let reply = format_error(tool, &failure_of(e), CodePrefix::Auto, None, |_, _| {
-        String::new()
-    });
-    note_flood(tool, reply.flood_wait_seconds);
-    reply.text
+    error_reply_full(tool, e, CodePrefix::Auto, None)
 }
 
 /// `log_and_format_error(tool, error, user_message=...)`.
 #[must_use]
 pub fn error_reply_with(tool: &str, e: &ResolveError, message: &str) -> String {
-    let reply = format_error(
-        tool,
-        &failure_of(e),
-        CodePrefix::Auto,
-        Some(message),
-        |_, _| String::new(),
-    );
+    error_reply_full(tool, e, CodePrefix::Auto, Some(message))
+}
+
+/// `log_and_format_error(tool, error, prefix=..., user_message=...)`. Every client failure
+/// reply goes through here so that a flood wait reaches the flood gate whatever the prefix.
+#[must_use]
+pub fn error_reply_full(
+    tool: &str,
+    e: &ResolveError,
+    prefix: CodePrefix,
+    message: Option<&str>,
+) -> String {
+    if let ResolveError::AskUser(payload) = e {
+        return payload.clone();
+    }
+    let reply = format_error(tool, &failure_of(e), prefix, message, |_, _| String::new());
     note_flood(tool, reply.flood_wait_seconds);
     reply.text
 }

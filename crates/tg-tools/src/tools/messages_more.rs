@@ -341,28 +341,7 @@ async fn validate_chat(
     chat: &Value,
     action: PolicyAction,
 ) -> Result<Target, String> {
-    let target = validate_target(app, Some(acc), tool, "chat_id", chat, action).await?;
-    let limits = app.policy.topics();
-    if !limits.enabled() {
-        return Ok(target);
-    }
-    let topics = if matches!(target, Target::Handle(_)) || limits.need_entity() {
-        let entity = resolve_entity(acc, &target)
-            .await
-            .ok()
-            .map(|e| core_entity(&e));
-        app.policy
-            .allowed_topics(Some(target.ident()), entity.as_ref())
-    } else {
-        app.policy.allowed_topics(Some(target.ident()), None)
-    };
-    match topics {
-        Some(topics) => Err(tg_core::errors::privacy_refusal(
-            tool,
-            Some(&topic_limited_tool_message(&target, &topics, tool)),
-        )),
-        None => Ok(target),
-    }
+    validate_target(app, Some(acc), tool, "chat_id", chat, action).await
 }
 
 /// The General topic of a forum.
@@ -2877,115 +2856,6 @@ async fn public_posts_body(
 // Exports
 // ---------------------------------------------------------------------------------------------
 
-fn env(name: &str) -> Option<String> {
-    std::env::var(name).ok()
-}
-
-/// Server roots: command-line roots, then `TELEGRAM_ALLOWED_ROOTS`, created and resolved.
-fn server_roots() -> &'static Vec<std::path::PathBuf> {
-    static ROOTS: std::sync::OnceLock<Vec<std::path::PathBuf>> = std::sync::OnceLock::new();
-    ROOTS.get_or_init(|| {
-        let raw = tg_mcp::Settings::from_process().map_or_else(
-            |_| files::parse_allowed_roots_env(env("TELEGRAM_ALLOWED_ROOTS").as_deref()),
-            |s| s.allowed_roots,
-        );
-        let home = env("HOME").map(std::path::PathBuf::from);
-        files::configure_server_roots(&raw, None, home.as_deref()).unwrap_or_default()
-    })
-}
-
-/// The extension allowlists: defaults merged with `TELEGRAM_FILE_EXTENSIONS`.
-fn allowlists() -> &'static files::ExtensionAllowlists {
-    static LISTS: std::sync::OnceLock<files::ExtensionAllowlists> = std::sync::OnceLock::new();
-    LISTS.get_or_init(|| {
-        let overrides =
-            files::parse_file_extension_overrides(env("TELEGRAM_FILE_EXTENSIONS").as_deref())
-                .unwrap_or_default();
-        let names: Vec<String> = overrides.keys().cloned().collect();
-        let names: Vec<&str> = names.iter().map(String::as_str).collect();
-        files::apply_file_extension_overrides(overrides, &names).unwrap_or_default()
-    })
-}
-
-#[allow(deprecated)]
-async fn effective_roots(ctx: &ToolContext<App>) -> files::EffectiveRoots {
-    let config = files::RootsConfig {
-        server_roots: server_roots().clone(),
-        server_roots_only: files::server_roots_only_enabled(
-            env("TELEGRAM_SERVER_ROOTS_ONLY").as_deref(),
-        ),
-        allow_server_fallback: files::server_roots_fallback_enabled(
-            env("TELEGRAM_ALLOW_SERVER_ROOTS_FALLBACK").as_deref(),
-        ),
-        request_timeout: files::roots_request_timeout(
-            env("TELEGRAM_ROOTS_TIMEOUT_SECONDS").as_deref(),
-        ),
-    };
-    let Some(peer) = ctx.peer() else {
-        return files::decide_effective_roots(&config, files::RootsOutcome::NoContext);
-    };
-    if !config.should_request_client_roots() {
-        return files::decide_effective_roots(&config, files::RootsOutcome::Listed(Vec::new()));
-    }
-    let request = peer.list_roots();
-    let answer = match config.request_timeout {
-        Some(secs) => {
-            match tokio::time::timeout(std::time::Duration::from_secs_f64(secs), request).await {
-                Ok(a) => a,
-                Err(_) => {
-                    return files::decide_effective_roots(&config, files::RootsOutcome::Timeout);
-                }
-            }
-        }
-        None => request.await,
-    };
-    let outcome = match answer {
-        Ok(listed) => {
-            let uris: Vec<String> = listed.roots.into_iter().map(|r| r.uri).collect();
-            let bare: Vec<String> = uris
-                .iter()
-                .filter(|u| !u.contains("://"))
-                .cloned()
-                .collect();
-            if !uris.is_empty() && bare.len() == uris.len() {
-                files::RootsOutcome::Failed {
-                    recovered_paths: files::recover_bare_root_paths(&bare),
-                    unsupported: false,
-                }
-            } else {
-                files::RootsOutcome::Listed(uris)
-            }
-        }
-        Err(e) => {
-            let shown = format!("{e:?}");
-            let code = shown.contains("-32601").then_some(-32601);
-            files::RootsOutcome::Failed {
-                recovered_paths: Vec::new(),
-                unsupported: files::is_roots_unsupported_error(code, &e.to_string()),
-            }
-        }
-    };
-    files::decide_effective_roots(&config, outcome)
-}
-
-async fn writable_path(
-    ctx: &ToolContext<App>,
-    raw_path: Option<&str>,
-    default_filename: &str,
-    tool: &str,
-) -> Result<std::path::PathBuf, String> {
-    let roots = effective_roots(ctx).await;
-    let subdir = env("TELEGRAM_DOWNLOAD_SUBDIR");
-    files::resolve_writable_file_path(
-        raw_path,
-        default_filename,
-        &roots,
-        tool,
-        allowlists(),
-        Some(subdir.as_deref().unwrap_or(files::DEFAULT_DOWNLOAD_SUBDIR)),
-    )
-}
-
 fn load_export_state(out: &std::path::Path, resume: bool) -> Option<Map<String, Value>> {
     let mut result = Map::new();
     if resume
@@ -3088,8 +2958,13 @@ async fn export_unread_messages(ctx: ToolContext<App>, args: Args) -> Result<Str
     Box::pin(with_account(app, account_arg(&args), true, |acc| {
         let (chat_ids, output_path) = (&chat_ids, &output_path);
         async move {
-            let out = match writable_path(ctx, output_path.as_deref(), "unread_messages.json", TOOL)
-                .await
+            let out = match super::media::files::writable(
+                ctx,
+                output_path.as_deref(),
+                "unread_messages.json",
+                TOOL,
+            )
+            .await
             {
                 Ok(p) => p,
                 Err(e) => return Ok(e),
@@ -3227,7 +3102,7 @@ async fn export_chat_history(ctx: ToolContext<App>, args: Args) -> Result<String
     Box::pin(with_account(app, account_arg(&args), true, |acc| {
         let (chat_id, output_path, offset_date) = (&chat_id, &output_path, &offset_date);
         async move {
-            let out = match writable_path(ctx, output_path.as_deref(), "chat_history.json", TOOL)
+            let out = match super::media::files::writable(ctx, output_path.as_deref(), "chat_history.json", TOOL)
                 .await
             {
                 Ok(p) => p,

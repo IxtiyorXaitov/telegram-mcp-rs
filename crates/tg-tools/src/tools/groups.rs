@@ -8,7 +8,7 @@ use serde_json::{Map, Value};
 use tg_client::entity::{input_channel_of, input_user_of};
 use tg_client::{Entity, ResolveError, RpcError};
 use tg_core::aliases::{AliasRef, Reference, alias_failure};
-use tg_core::errors::{CodePrefix, ErrorCategory, Failure, format_error};
+use tg_core::errors::{CodePrefix, Failure, format_error};
 use tg_core::format::person_name;
 use tg_core::policy::{ChatIdent, PolicyAction};
 use tg_core::sanitize::{format_tool_result, sanitize_name};
@@ -16,8 +16,8 @@ use tg_mcp::{Args, RegistryError, ToolContext, ToolError, ToolRegistry};
 use tl_api::{enums, functions, types};
 
 use crate::app::{
-    App, Target, account_arg, core_entity, error_reply, error_reply_with, failure_of,
-    resolve_entity, validate_target, with_account,
+    App, Target, account_arg, core_entity, failure_of, resolve_entity, validate_target,
+    with_account,
 };
 use crate::runtime::Account;
 
@@ -124,18 +124,8 @@ pub(crate) fn fail_reply(
     prefix: CodePrefix,
     user_message: Option<&str>,
 ) -> String {
-    // The shared helpers also feed a flood wait to the flood gate; use them whenever they
-    // produce the same code.
-    let same_code = match prefix {
-        CodePrefix::Auto => true,
-        CodePrefix::Category(c) => ErrorCategory::for_function(tool) == Some(c),
-        CodePrefix::Validation => false,
-    };
-    if same_code && let Fail::Resolve(e) = fail {
-        return match user_message {
-            Some(m) => error_reply_with(tool, e, m),
-            None => error_reply(tool, e),
-        };
+    if let Fail::Resolve(e) = fail {
+        return crate::app::error_reply_full(tool, e, prefix, user_message);
     }
     format_error(tool, &fail.failure(), prefix, user_message, |_, _| {
         String::new()
@@ -197,7 +187,7 @@ pub(crate) fn ask_or(app: &App, target: &Target, err: ResolveError) -> Fail {
         ResolveError::Rpc(tg_client::Error::Rpc(r)) => {
             tg_core::errors::is_peer_error(r.code, &r.message)
         }
-        ResolveError::Rpc(_) | ResolveError::Denied(_) => false,
+        ResolveError::Rpc(_) | ResolveError::Denied(_) | ResolveError::AskUser(_) => false,
     };
     if !peer_error {
         return Fail::Resolve(err);

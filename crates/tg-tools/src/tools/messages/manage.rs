@@ -4,7 +4,6 @@
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
-use std::hash::{BuildHasher as _, Hasher as _};
 use std::sync::Mutex;
 use std::time::Duration;
 
@@ -128,6 +127,7 @@ pub(crate) fn exception_class(e: &ResolveError) -> String {
         }
         ResolveError::NotFound(_) | ResolveError::Rpc(_) => "ValueError".into(),
         ResolveError::Denied(_) => "ChatAccessDeniedError".into(),
+        ResolveError::AskUser(_) => "AliasNeedsUser".into(),
     }
 }
 
@@ -219,13 +219,7 @@ fn record_audit(
 
 /// A random 64-bit request id (`random_id`).
 fn random_id() -> i64 {
-    let mut h = std::collections::hash_map::RandomState::new().build_hasher();
-    let nanos = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_nanos();
-    h.write_u128(nanos);
-    i64::from_ne_bytes(h.finish().to_ne_bytes())
+    tg_client::random_id()
 }
 
 /// The update the runner should see for a `messages.affected*` answer.
@@ -269,7 +263,6 @@ async fn write_chat(app: &App, acc: &Account, tool: &str, args: &Args) -> Result
         "chat_id",
         &raw_arg(args, "chat_id"),
         PolicyAction::Write,
-        false,
     )
     .await
 }
@@ -337,7 +330,6 @@ async fn forward_chats(
         "from_chat_id",
         &raw_arg(args, "from_chat_id"),
         PolicyAction::Write,
-        false,
     )
     .await?;
     let to = chat_arg(
@@ -347,7 +339,6 @@ async fn forward_chats(
         "to_chat_id",
         &raw_arg(args, "to_chat_id"),
         PolicyAction::Write,
-        false,
     )
     .await?;
     Ok((from, to))

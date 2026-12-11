@@ -1,7 +1,6 @@
 //! `upload.saveBigFilePart`) and `download_media` (`upload.getFile` in chunks, on the DC that
 //! holds the file).
 
-use std::hash::{BuildHasher, Hasher};
 use std::io::Read;
 use std::path::Path;
 
@@ -13,13 +12,7 @@ use crate::runtime::TgClient;
 
 /// A random 64-bit id (`helpers.generate_random_long`).
 pub(crate) fn random_long() -> i64 {
-    let mut h = std::collections::hash_map::RandomState::new().build_hasher();
-    let nanos = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| d.as_nanos());
-    h.write_u128(nanos);
-    h.write_usize(std::process::id() as usize);
-    i64::from_ne_bytes(h.finish().to_ne_bytes())
+    tg_client::random_id()
 }
 
 /// `utils.get_appropriated_part_size`, in KiB.

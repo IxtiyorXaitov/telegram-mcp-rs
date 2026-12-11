@@ -10,7 +10,9 @@ use crate::entity::{PeerRef, ResolveError, input_channel_of};
 use crate::messages::{Message, entity_map};
 use crate::store::SessionStore;
 
-fn random_id() -> i64 {
+/// A random 64-bit id from the OS generator, for `random_id`, file ids and the like.
+#[must_use]
+pub fn random_id() -> i64 {
     let mut b = [0u8; 8];
     if getrandom::fill(&mut b).is_err() {
         tracing::error!("OS random number generator failed");

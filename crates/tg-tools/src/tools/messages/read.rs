@@ -104,7 +104,6 @@ async fn get_messages(ctx: ToolContext<App>, args: Args) -> Result<String, ToolE
             "chat_id",
             &raw_arg(args, "chat_id"),
             PolicyAction::Read,
-            true,
         )
         .await
         {
@@ -267,7 +266,6 @@ async fn list_messages(ctx: ToolContext<App>, args: Args) -> Result<String, Tool
             "chat_id",
             &raw_arg(args, "chat_id"),
             PolicyAction::Read,
-            true,
         )
         .await
         {
@@ -429,7 +427,6 @@ async fn get_message_context(ctx: ToolContext<App>, args: Args) -> Result<String
             "chat_id",
             &raw_arg(args, "chat_id"),
             PolicyAction::Read,
-            true,
         )
         .await
         {
@@ -589,7 +586,6 @@ async fn get_scheduled_messages(ctx: ToolContext<App>, args: Args) -> Result<Str
             "chat_id",
             &raw_arg(args, "chat_id"),
             PolicyAction::Read,
-            false,
         )
         .await
         {
