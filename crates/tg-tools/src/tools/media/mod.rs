@@ -6,10 +6,8 @@ pub(crate) mod files;
 mod mp4;
 mod photos;
 mod sheet;
-// `view_video` waits for the transcription engines; see `video::speech_without_engine`.
 pub(crate) mod transfer;
 pub(crate) mod util;
-#[allow(dead_code)]
 mod video;
 
 use std::collections::{BTreeSet, HashMap, HashSet};
@@ -58,6 +56,7 @@ pub fn register(reg: &mut ToolRegistry<App>) -> Result<(), RegistryError> {
     reg.register("inspect_document", document::inspect_document)?;
     reg.register("prepare_upload", document::prepare_upload)?;
     reg.register("get_photo_sheet", sheet::get_photo_sheet)?;
+    reg.register("view_video", video::view_video)?;
     Ok(())
 }
 

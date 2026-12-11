@@ -1,5 +1,5 @@
 //! Voice and video-note transcription: the `transcribe_voice` tool of
-//! (configuration, the engines, the SQLite transcript cache and the per-recording lock).
+//! per-recording lock, and the timed transcription of a video's sound track).
 //!
 //! Engines:
 //! - `telegram`: `messages.transcribeAudio`, Premium only, re-asked every 2 s (up to 10 times)
@@ -52,6 +52,11 @@ const HTTP_DEFAULT_TIMEOUT_SECONDS: f64 = 120.0;
 const GROQ_DEFAULT_MAX_MB: f64 = 25.0;
 const MIB: f64 = 1_048_576.0;
 const NOTE: &str = "Machine transcript, not a verbatim quote.";
+/// How a video's extracted sound track is uploaded.
+const AUDIO_NAME: &str = "audio.flac";
+const AUDIO_MIME: &str = "audio/flac";
+/// Engines that refuse `verbose_json` answer with one of these; the plain format still works.
+const FORMAT_REJECTED: [u16; 4] = [400, 404, 415, 422];
 
 /// `TELEGRAM_TRANSCRIBE`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -225,6 +230,14 @@ fn http_engine_config(engine: Engine) -> Option<HttpEngineConfig> {
         }
         Engine::Telegram | Engine::Whisper => None,
     }
+}
+
+/// The upload ceiling of an HTTP engine in bytes (`http_engine_config(engine).max_bytes`);
+/// `None` for telegram and whisper, and for a ceiling of 0.
+pub(crate) fn upload_limit(engine: Engine) -> Option<u64> {
+    http_engine_config(engine)
+        .map(|cfg| cfg.max_bytes)
+        .filter(|b| *b > 0)
 }
 
 /// download. The local whisper engine never can (there is no faster-whisper here).
@@ -474,6 +487,14 @@ async fn save_transcript(
 const POLL_ATTEMPTS: u32 = 10;
 const POLL_INTERVAL: Duration = Duration::from_secs(2);
 
+/// One timed piece of a transcript (`{"start", "end", "text"}`), in seconds.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct Segment {
+    pub(crate) start: f64,
+    pub(crate) end: f64,
+    pub(crate) text: String,
+}
+
 #[derive(Debug)]
 pub(crate) enum Outcome {
     /// `{"status": "ok", ...}`.
@@ -484,6 +505,8 @@ pub(crate) enum Outcome {
         cached: bool,
         duration: Option<i64>,
         source: String,
+        /// Timed pieces of the text; only `transcribe_audio` gives them.
+        segments: Vec<Segment>,
     },
     /// Telegram is still transcribing.
     Pending,
@@ -492,9 +515,7 @@ pub(crate) enum Outcome {
     /// `{"status": "error", "error": ..., "exception"?: ...}`; `reason: "too_large"` when the
     /// recording is above the upload limit.
     Error {
-        #[allow(dead_code)]
         error: String,
-        #[allow(dead_code)]
         too_large: bool,
         exception: Option<ResolveError>,
     },
@@ -516,6 +537,7 @@ impl Outcome {
             cached: false,
             duration: None,
             source: String::new(),
+            segments: Vec::new(),
         }
     }
 }
@@ -678,14 +700,45 @@ fn splitext_ext(name: &str) -> String {
     }
 }
 
+/// status, the status (`httpx.HTTPStatusError`).
+#[derive(Debug)]
+struct PostError {
+    status: Option<u16>,
+    message: String,
+}
+
+impl std::fmt::Display for PostError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
+impl PostError {
+    #[expect(clippy::needless_pass_by_value, reason = "used as a map_err callback")]
+    fn other(e: impl ToString) -> Self {
+        Self {
+            status: None,
+            message: e.to_string(),
+        }
+    }
+}
+
+/// The parts of one upload besides the engine's settings.
+struct Upload<'a> {
+    data: &'a [u8],
+    filename: &'a str,
+    mime: &'a str,
+    response_format: &'a str,
+    language: Option<&'a str>,
+    /// Extra form fields, sent after the others.
+    extra: &'a [(&'a str, &'a str)],
+}
+
 async fn post_audio(
     cfg: &HttpEngineConfig,
     url: &str,
-    data: Vec<u8>,
-    filename: String,
-    mime: &str,
-    language: Option<&str>,
-) -> Result<Value, String> {
+    up: &Upload<'_>,
+) -> Result<Value, PostError> {
     let timeout = Duration::try_from_secs_f64(cfg.timeout)
         .unwrap_or(Duration::from_secs_f64(HTTP_DEFAULT_TIMEOUT_SECONDS));
     let client = reqwest::Client::builder()
@@ -693,23 +746,26 @@ async fn post_audio(
         .read_timeout(timeout)
         .redirect(reqwest::redirect::Policy::none())
         .build()
-        .map_err(|e| e.to_string())?;
+        .map_err(PostError::other)?;
     let mut form = reqwest::multipart::Form::new()
         .text("model", cfg.model.clone())
-        .text("response_format", cfg.response_format);
-    if let Some(language) = language {
+        .text("response_format", up.response_format.to_owned());
+    if let Some(language) = up.language {
         form = form.text("language", language.to_owned());
     }
-    let part = reqwest::multipart::Part::bytes(data.clone()).file_name(filename.clone());
-    let part = part
-        .mime_str(mime)
-        .unwrap_or_else(|_| reqwest::multipart::Part::bytes(data).file_name(filename));
+    for (name, value) in up.extra {
+        form = form.text((*name).to_owned(), (*value).to_owned());
+    }
+    let part = reqwest::multipart::Part::bytes(up.data.to_vec()).file_name(up.filename.to_owned());
+    let part = part.mime_str(up.mime).unwrap_or_else(|_| {
+        reqwest::multipart::Part::bytes(up.data.to_vec()).file_name(up.filename.to_owned())
+    });
     form = form.part("file", part);
     let mut req = client.post(url).multipart(form);
     if let Some(key) = &cfg.api_key {
         req = req.bearer_auth(key);
     }
-    let resp = req.send().await.map_err(|e| e.to_string())?;
+    let resp = req.send().await.map_err(PostError::other)?;
     let status = resp.status();
     if status.is_client_error() || status.is_server_error() {
         let kind = if status.is_client_error() {
@@ -717,13 +773,16 @@ async fn post_audio(
         } else {
             "Server error"
         };
-        return Err(format!(
-            "{kind} '{} {}' for url '{url}'",
-            status.as_u16(),
-            status.canonical_reason().unwrap_or_default()
-        ));
+        return Err(PostError {
+            status: Some(status.as_u16()),
+            message: format!(
+                "{kind} '{} {}' for url '{url}'",
+                status.as_u16(),
+                status.canonical_reason().unwrap_or_default()
+            ),
+        });
     }
-    resp.json::<Value>().await.map_err(|e| e.to_string())
+    resp.json::<Value>().await.map_err(PostError::other)
 }
 
 async fn via_openai_compatible(acc: &Account, msg: &Message, cfg: &HttpEngineConfig) -> Outcome {
@@ -736,7 +795,17 @@ async fn via_openai_compatible(acc: &Account, msg: &Message, cfg: &HttpEngineCon
     };
     let (filename, mime) = upload_name(msg);
     let language = transcribe_language();
-    let payload = match post_audio(cfg, url, data, filename, &mime, language.as_deref()).await {
+    let upload = Upload {
+        data: &data,
+        filename: &filename,
+        mime: &mime,
+        response_format: cfg.response_format,
+        language: language.as_deref(),
+        extra: &[],
+    };
+    let sent = post_audio(cfg, url, &upload).await;
+    drop(data);
+    let payload = match sent {
         Ok(p) => p,
         Err(e) => return Outcome::error(format!("{} request failed: {e}", cfg.engine.name())),
     };
@@ -792,6 +861,149 @@ async fn transcribe(
     }
 }
 
+fn parse_float_str(value: &Value) -> Option<f64> {
+    match value {
+        Value::Number(n) => n.as_f64(),
+        Value::Bool(b) => Some(if *b { 1.0 } else { 0.0 }),
+        Value::String(s) => strconv::parse_float(s),
+        _ => None,
+    }
+}
+
+fn truthy(value: &Value) -> bool {
+    match value {
+        Value::Null => false,
+        Value::Bool(b) => *b,
+        Value::Number(n) => n.as_f64().is_some_and(|x| x != 0.0),
+        Value::String(s) => !s.is_empty(),
+        Value::Array(a) => !a.is_empty(),
+        Value::Object(o) => !o.is_empty(),
+    }
+}
+
+/// not a number, a list that is not iterable).
+fn segments(raw: Option<&Value>) -> Option<Vec<Segment>> {
+    let items = match raw {
+        Some(Value::Array(items)) => items,
+        // Nothing (`raw or []`), or iterating a string or an object, which gives strings and
+        // they have no segment fields.
+        None | Some(Value::Null | Value::String(_) | Value::Object(_)) => return Some(Vec::new()),
+        Some(v) if !truthy(v) => return Some(Vec::new()),
+        Some(_) => return None,
+    };
+    let mut out = Vec::new();
+    for item in items {
+        let Value::Object(fields) = item else {
+            continue;
+        };
+        let text = match fields.get("text") {
+            Some(v) if truthy(v) => match v {
+                Value::String(t) => strconv::strip(t).to_owned(),
+                _ => return None,
+            },
+            _ => String::new(),
+        };
+        let start = fields.get("start").filter(|v| !v.is_null());
+        let end = fields.get("end").filter(|v| !v.is_null());
+        let (Some(start), Some(end)) = (start, end) else {
+            continue;
+        };
+        if text.is_empty() {
+            continue;
+        }
+        out.push(Segment {
+            start: parse_float_str(start)?,
+            end: parse_float_str(end)?,
+            text,
+        });
+    }
+    Some(out)
+}
+
+/// video's sound track, uploaded as FLAC), with per-segment timestamps when the engine gives
+/// them. Nothing is cached. The telegram engine only transcribes messages, so it is refused.
+pub(crate) async fn transcribe_audio(data: Vec<u8>, engine: Engine) -> Outcome {
+    if engine == Engine::Telegram {
+        return Outcome::error(
+            "the telegram engine only transcribes voice messages and video notes",
+        );
+    }
+    // The local whisper engine stops here: there is no faster-whisper to run.
+    if let Some(error) = engine_config_error(engine) {
+        return Outcome::error(error);
+    }
+    let language = transcribe_language();
+    let Some(cfg) = http_engine_config(engine) else {
+        return Outcome::error(format!("Unknown engine '{}'", engine.name()));
+    };
+    let size = u64::try_from(data.len()).unwrap_or(u64::MAX);
+    if size > cfg.max_bytes {
+        return too_large(size, cfg.max_bytes, &cfg);
+    }
+    let Some(url) = cfg.url.as_deref() else {
+        return Outcome::error(engine_config_error(cfg.engine).unwrap_or_default());
+    };
+    let timed = Upload {
+        data: &data,
+        filename: AUDIO_NAME,
+        mime: AUDIO_MIME,
+        response_format: "verbose_json",
+        language: language.as_deref(),
+        extra: &[("timestamp_granularities[]", "segment")],
+    };
+    let sent = match post_audio(&cfg, url, &timed).await {
+        Err(PostError {
+            status: Some(status),
+            ..
+        }) if FORMAT_REJECTED.contains(&status) && cfg.response_format != "verbose_json" => {
+            let plain = Upload {
+                response_format: cfg.response_format,
+                extra: &[],
+                ..timed
+            };
+            post_audio(&cfg, url, &plain).await
+        }
+        other => other,
+    };
+    let engine_name = cfg.engine.name();
+    let payload = match sent {
+        Ok(p) => p,
+        Err(e) => return Outcome::error(format!("{engine_name} request failed: {e}")),
+    };
+    let Some(payload) = payload.as_object() else {
+        return Outcome::error(format!("{engine_name} request failed: unexpected reply"));
+    };
+    let text = match payload.get("text") {
+        Some(v) if truthy(v) => match v {
+            Value::String(s) => strconv::strip(s).to_owned(),
+            _ => {
+                return Outcome::error(format!("{engine_name} request failed: unexpected reply"));
+            }
+        },
+        _ => String::new(),
+    };
+    if text.is_empty() {
+        return Outcome::error(format!("empty transcript from {engine_name}"));
+    }
+    let Some(segments) = segments(payload.get("segments")) else {
+        return Outcome::error(format!("{engine_name} request failed: unexpected reply"));
+    };
+    let lang = payload
+        .get("language")
+        .and_then(Value::as_str)
+        .filter(|l| !l.is_empty())
+        .map(str::to_owned)
+        .or(language);
+    Outcome::Ok {
+        text,
+        lang,
+        cached: false,
+        duration: None,
+        source: String::new(),
+        segments,
+    }
+}
+
 // ---------------------------------------------------------------------------------------------
 // One paid call per recording
 // ---------------------------------------------------------------------------------------------
@@ -840,6 +1052,7 @@ fn cached_result(row: CachedTranscript) -> Outcome {
         cached: true,
         duration: row.duration,
         source: row.source,
+        segments: Vec::new(),
     }
 }
 
@@ -885,6 +1098,7 @@ pub(crate) async fn transcribe_cached(
                 cached: false,
                 duration,
                 source: engine.name().to_owned(),
+                segments: Vec::new(),
             }
         }
         other => other,
@@ -1105,6 +1319,44 @@ mod tests {
         assert_eq!(splitext_ext(".bashrc"), "");
         assert_eq!(splitext_ext("voice"), "");
         assert_eq!(splitext_ext("x.OGA"), ".OGA");
+    }
+
+    #[test]
+    fn segments_follow_reference() {
+        let raw = json!([
+            {"start": 0, "end": 1.5, "text": " Hello "},
+            {"start": 1.5, "end": 2.0, "text": "   "},
+            {"start": null, "end": 3.0, "text": "no start"},
+            {"start": "3", "end": 4, "text": "string time"},
+            "not a segment",
+        ]);
+        assert_eq!(
+            segments(Some(&raw)),
+            Some(vec![
+                Segment {
+                    start: 0.0,
+                    end: 1.5,
+                    text: "Hello".to_owned()
+                },
+                Segment {
+                    start: 3.0,
+                    end: 4.0,
+                    text: "string time".to_owned()
+                },
+            ])
+        );
+        assert_eq!(segments(None), Some(Vec::new()));
+        assert_eq!(segments(Some(&json!({"a": 1}))), Some(Vec::new()));
+        assert_eq!(segments(Some(&json!(0))), Some(Vec::new()));
+        assert_eq!(segments(Some(&json!(5))), None);
+        assert_eq!(
+            segments(Some(&json!([{"start": 0, "end": 1, "text": 7}]))),
+            None
+        );
+        assert_eq!(
+            segments(Some(&json!([{"start": "x", "end": 1, "text": "a"}]))),
+            None
+        );
     }
 
     #[test]
