@@ -12,6 +12,9 @@
 
 ### Fixed
 
+- Tool replies that report a failure (a Telegram error, a privacy refusal, a rejected value)
+  are returned with `isError: true`, so clients can tell them from results. The text is
+  unchanged.
 - Argument errors read as one line per argument, e.g. `chat_id: Input should be a valid integer
   or a valid string (got a boolean)`, instead of listing every union member with internal type
   labels and a literal dump of the input.

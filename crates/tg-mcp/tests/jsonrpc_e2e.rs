@@ -12,7 +12,8 @@ use serde_json::{Value, json};
 use tg_mcp::catalog::TOOLS_JSON;
 use tg_mcp::transport::serve_io;
 use tg_mcp::{
-    Args, Catalog, ServerOptions, TelegramMcpServer, ToolContext, ToolError, ToolRegistry,
+    Args, Catalog, ServerOptions, TelegramMcpServer, ToolContext, ToolError, ToolOutput,
+    ToolRegistry,
 };
 use tokio::io::DuplexStream;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader, Lines, ReadHalf, WriteHalf};
@@ -126,6 +127,12 @@ async fn explode(_ctx: ToolContext<()>, args: Args) -> Result<String, ToolError>
     Err(ToolError::failed("flood wait"))
 }
 
+async fn refused(_ctx: ToolContext<()>, _args: Args) -> Result<ToolOutput, ToolError> {
+    Ok(ToolOutput::Error(
+        "Access to chat '7' is restricted by privacy policy.".to_owned(),
+    ))
+}
+
 async fn photo(_ctx: ToolContext<()>, _args: Args) -> Result<Vec<ContentBlock>, ToolError> {
     Ok(vec![
         ContentBlock::text("Photo 1"),
@@ -143,6 +150,8 @@ fn server(options: ServerOptions) -> TelegramMcpServer<()> {
         .register("get_drafts", explode)
         .unwrap()
         .register("open_photo", photo)
+        .unwrap()
+        .register("mark_as_read", refused)
         .unwrap();
     TelegramMcpServer::new(
         Catalog::embedded().unwrap(),
@@ -294,6 +303,15 @@ async fn unimplemented_failing_and_panicking_tools_return_error_results() {
         result["content"][0]["text"],
         json!("Error executing tool get_drafts: internal error: the tool handler panicked")
     );
+
+    // A failure reply built by the handler keeps its text and is flagged as an error.
+    let result = client.call("mark_as_read", json!({"chat_id": 7})).await;
+    assert_eq!(result["isError"], json!(true));
+    assert_eq!(
+        result["content"][0]["text"],
+        json!("Access to chat '7' is restricted by privacy policy.")
+    );
+    assert!(result.get("structuredContent").is_none());
 
     // The session survives a panicking handler.
     assert_eq!(client.result("ping", None).await, json!({}));
