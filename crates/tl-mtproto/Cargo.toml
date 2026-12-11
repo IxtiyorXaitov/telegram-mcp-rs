@@ -1,6 +1,6 @@
 [package]
 name = "tl-mtproto"
-description = "Generated MTProto (mtproto.tl) types."
+description = "TL runtime and generated MTProto (mtproto.tl) types."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -8,6 +8,7 @@ license.workspace = true
 publish = false
 
 [dependencies]
+thiserror.workspace = true
 
 [lints]
 workspace = true
