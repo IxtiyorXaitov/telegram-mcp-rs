@@ -313,6 +313,25 @@ pub enum ConnectOutcome {
     Skipped(String),
 }
 
+/// (default 60, negative means 0, anything else not an integer means 60).
+fn flood_sleep_threshold(raw: Option<String>) -> u64 {
+    let raw = raw.unwrap_or_else(|| "60".to_owned());
+    let Some(v) = tg_core::strconv::parse_int(tg_core::strconv::strip(&raw)) else {
+        tracing::warn!("Invalid TELEGRAM_FLOOD_SLEEP_THRESHOLD; falling back to default 60s");
+        return 60;
+    };
+    match v.as_i64() {
+        Some(n) if n < 0 => {
+            tracing::warn!("Negative TELEGRAM_FLOOD_SLEEP_THRESHOLD clamped to 0 (fail-fast mode)");
+            0
+        }
+        Some(n) => u64::try_from(n).unwrap_or(u64::MAX),
+        // An integer beyond 64 bits: negative clamps to 0, positive sleeps through anything.
+        None if raw.trim_start().starts_with('-') => 0,
+        None => u64::MAX,
+    }
+}
+
 /// Connection attempts while Telegram answers `AUTH_KEY_DUPLICATED`.
 const AUTH_KEY_DUPLICATED_ATTEMPTS: u32 = 4;
 
@@ -343,6 +362,9 @@ pub async fn connect_account(
         );
         let mut cfg = ClientConfig::new(creds.api_id);
         cfg.init = init_params(creds.api_id, &get);
+        cfg.retry.flood_sleep_threshold = std::time::Duration::from_secs(flood_sleep_threshold(
+            get("TELEGRAM_FLOOD_SLEEP_THRESHOLD"),
+        ));
         let duplicated = |e: &tg_client::Error| matches!(e, tg_client::Error::Rpc(r) if r.message == "AUTH_KEY_DUPLICATED");
         let outcome = match Client::connect(cfg, net, store.clone()).await {
             Ok((client, incoming)) => {
@@ -853,5 +875,16 @@ mod tests {
         assert_eq!(f("10"), Some(30.0));
         assert_eq!(f(" 90.5 "), Some(90.5));
         assert_eq!(f("1e3"), Some(1000.0));
+    }
+
+    #[test]
+    fn flood_sleep_threshold_follows_reference() {
+        let f = |v: Option<&str>| flood_sleep_threshold(v.map(str::to_owned));
+        assert_eq!(f(None), 60);
+        assert_eq!(f(Some(" 120 ")), 120);
+        assert_eq!(f(Some("-3")), 0);
+        assert_eq!(f(Some("abc")), 60);
+        assert_eq!(f(Some("1.5")), 60);
+        assert_eq!(f(Some("0")), 0);
     }
 }
