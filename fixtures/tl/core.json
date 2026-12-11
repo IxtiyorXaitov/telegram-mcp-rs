@@ -1,0 +1,161 @@
+{
+ "meta": {
+  "generator": "fixture generator",
+  "lib_version": "1.46.0",
+  "tl_layer": 237,
+  "runtime_version": "3.12"
+ },
+ "count": 6,
+ "frames": [
+  {
+   "name": "rpc_result_object",
+   "note": "rpc_result with plain object body; keeps body as raw remaining bytes",
+   "bytes_hex": "016d5cf301304d138383fb64c573773401304d138383fb642a00000000000000",
+   "consumed": 32,
+   "parsed_type": "RpcResult",
+   "to_dict": {
+    "_": "RpcResult",
+    "req_msg_id": 7276554221934948353,
+    "body": {
+     "$bytes": "c573773401304d138383fb642a00000000000000"
+    },
+    "error": null
+   },
+   "str_form": "RpcResult(req_msg_id=7276554221934948353, body=b'\\xc5sw4\\x010M\\x13\\x83\\x83\\xfbd*\\x00\\x00\\x00\\x00\\x00\\x00\\x00', error=None)"
+  },
+  {
+   "name": "rpc_result_error",
+   "note": "rpc_result with rpc_error",
+   "bytes_hex": "016d5cf301304d138383fb6419ca4421a40100000d464c4f4f445f574149545f31370000",
+   "consumed": 36,
+   "parsed_type": "RpcResult",
+   "to_dict": {
+    "_": "RpcResult",
+    "req_msg_id": 7276554221934948353,
+    "body": null,
+    "error": {
+     "$tlobject": {
+      "_": "RpcError",
+      "error_code": 420,
+      "error_message": "FLOOD_WAIT_17"
+     }
+    }
+   },
+   "str_form": "RpcResult(req_msg_id=7276554221934948353, body=None, error=RpcError(error_code=420, error_message='FLOOD_WAIT_17'))"
+  },
+  {
+   "name": "rpc_result_gzip",
+   "note": "rpc_result with gzip_packed body (gunzipped)",
+   "bytes_hex": "016d5cf301304d138383fb64a1cf72303e1f8b08000000000002137bf5bc5856f4c856190620c0463302e9e6333b36323108808418b4182080ebc2840bbb2fecb8d87861030300131ebdbd4400000000",
+   "consumed": 80,
+   "parsed_type": "RpcResult",
+   "to_dict": {
+    "_": "RpcResult",
+    "req_msg_id": 7276554221934948353,
+    "body": {
+     "$bytes": "eae7731d15c4b51c0000000015c4b51c0000000015c4b51c0000000015c4b51c0100000083ccb8b102001000000000002a000000000000000ad090d0bbd0b8d181d0b000"
+    },
+    "error": null
+   },
+   "str_form": "RpcResult(req_msg_id=7276554221934948353, body=b'\\xea\\xe7s\\x1d\\x15\\xc4\\xb5\\x1c\\x00\\x00\\x00\\x00\\x15\\xc4\\xb5\\x1c\\x00\\x00\\x00\\x00\\x15\\xc4\\xb5\\x1c\\x00\\x00\\x00\\x00\\x15\\xc4\\xb5\\x1c\\x01\\x00\\x00\\x00\\x83\\xcc\\xb8\\xb1\\x02\\x00\\x10\\x00\\x00\\x00\\x00\\x00*\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\n\\xd0\\x90\\xd0\\xbb\\xd0\\xb8\\xd1\\x81\\xd0\\xb0\\x00', error=None)"
+  },
+  {
+   "name": "gzip_packed",
+   "note": "gzip_packed object",
+   "bytes_hex": "a1cf72303e1f8b08000000000002137bf5bc5856f4c856190620c0463302e9e6333b36323108808418b4182080ebc2840bbb2fecb8d87861030300131ebdbd4400000000",
+   "consumed": 68,
+   "parsed_type": "GzipPacked",
+   "to_dict": {
+    "_": "GzipPacked",
+    "data": {
+     "$bytes": "eae7731d15c4b51c0000000015c4b51c0000000015c4b51c0000000015c4b51c0100000083ccb8b102001000000000002a000000000000000ad090d0bbd0b8d181d0b000"
+    }
+   },
+   "str_form": "GzipPacked(data=b'\\xea\\xe7s\\x1d\\x15\\xc4\\xb5\\x1c\\x00\\x00\\x00\\x00\\x15\\xc4\\xb5\\x1c\\x00\\x00\\x00\\x00\\x15\\xc4\\xb5\\x1c\\x00\\x00\\x00\\x00\\x15\\xc4\\xb5\\x1c\\x01\\x00\\x00\\x00\\x83\\xcc\\xb8\\xb1\\x02\\x00\\x10\\x00\\x00\\x00\\x00\\x00*\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\n\\xd0\\x90\\xd0\\xbb\\xd0\\xb8\\xd1\\x81\\xd0\\xb0\\x00')"
+  },
+  {
+   "name": "msg_container",
+   "note": "msg_container with 3 messages (ack, new_session, rpc_result)",
+   "bytes_hex": "dcf8f1730300000005304d138383fb64010000001400000059b4d66215c4b51c0100000001304d138383fb6409304d138383fb64020000001c0000000809c29e01304d138383fb64feffffffffffffff03000000000000000d304d138383fb640300000024000000016d5cf301304d138383fb6419ca44212f0100000f50484f4e455f4d4947524154455f34",
+   "consumed": 140,
+   "parsed_type": "MessageContainer",
+   "to_dict": {
+    "_": "MessageContainer",
+    "messages": [
+     {
+      "_": "TLMessage",
+      "msg_id": 7276554221934948357,
+      "seq_no": 1,
+      "obj": {
+       "$tlobject": {
+        "_": "MsgsAck",
+        "msg_ids": [
+         7276554221934948353
+        ]
+       }
+      }
+     },
+     {
+      "_": "TLMessage",
+      "msg_id": 7276554221934948361,
+      "seq_no": 2,
+      "obj": {
+       "$tlobject": {
+        "_": "NewSessionCreated",
+        "first_msg_id": 7276554221934948353,
+        "unique_id": -2,
+        "server_salt": 3
+       }
+      }
+     },
+     {
+      "_": "TLMessage",
+      "msg_id": 7276554221934948365,
+      "seq_no": 3,
+      "obj": {
+       "$tlobject": {
+        "_": "RpcResult",
+        "req_msg_id": 7276554221934948353,
+        "body": null,
+        "error": {
+         "$tlobject": {
+          "_": "RpcError",
+          "error_code": 303,
+          "error_message": "PHONE_MIGRATE_4"
+         }
+        }
+       }
+      }
+     }
+    ]
+   },
+   "str_form": "MessageContainer(messages=[TLMessage(msg_id=7276554221934948357, seq_no=1, obj=MsgsAck(msg_ids=[7276554221934948353])), TLMessage(msg_id=7276554221934948361, seq_no=2, obj=NewSessionCreated(first_msg_id=7276554221934948353, unique_id=-2, server_salt=3)), TLMessage(msg_id=7276554221934948365, seq_no=3, obj=RpcResult(req_msg_id=7276554221934948353, body=None, error=RpcError(error_code=303, error_message='PHONE_MIGRATE_4')))])"
+  },
+  {
+   "name": "gzip_if_smaller_threshold",
+   "note": "gzip_if_smaller(content_related, data): only when content_related and len(data) > 512 and the gzipped result is smaller. Output bytes depend on zlib + mtime, so only the decision and decompressed payload are recorded.",
+   "cases": [
+    {
+     "content_related": true,
+     "len": 512,
+     "gzipped": false
+    },
+    {
+     "content_related": true,
+     "len": 608,
+     "gzipped": true
+    },
+    {
+     "content_related": false,
+     "len": 512,
+     "gzipped": false
+    },
+    {
+     "content_related": false,
+     "len": 608,
+     "gzipped": false
+    }
+   ]
+  }
+ ]
+}

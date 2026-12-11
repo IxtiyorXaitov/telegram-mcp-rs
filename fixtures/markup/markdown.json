@@ -1,0 +1,1121 @@
+{
+ "meta": {
+  "generator": "fixture generator",
+  "lib_version": "1.46.0",
+  "tl_layer": 237,
+  "runtime_version": "3.12"
+ },
+ "module": "tl.extensions.markdown",
+ "offsets": "UTF-16 code units",
+ "parse_count": 43,
+ "unparse_only_count": 18,
+ "parse": [
+  {
+   "name": "empty",
+   "input": "",
+   "text": "",
+   "text_utf16_len": 0,
+   "entities": [],
+   "entities_str": [],
+   "unparse": ""
+  },
+  {
+   "name": "plain",
+   "input": "just text",
+   "text": "just text",
+   "text_utf16_len": 9,
+   "entities": [],
+   "entities_str": [],
+   "unparse": "just text"
+  },
+  {
+   "name": "bold",
+   "input": "**bold**",
+   "text": "bold",
+   "text_utf16_len": 4,
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 4
+    }
+   ],
+   "entities_str": [
+    "MessageEntityBold(offset=0, length=4)"
+   ],
+   "unparse": "**bold**"
+  },
+  {
+   "name": "italic",
+   "input": "__italic__",
+   "text": "italic",
+   "text_utf16_len": 6,
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 6
+    }
+   ],
+   "entities_str": [
+    "MessageEntityItalic(offset=0, length=6)"
+   ],
+   "unparse": "__italic__"
+  },
+  {
+   "name": "strike",
+   "input": "~~strike~~",
+   "text": "strike",
+   "text_utf16_len": 6,
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 0,
+     "length": 6
+    }
+   ],
+   "entities_str": [
+    "MessageEntityStrike(offset=0, length=6)"
+   ],
+   "unparse": "~~strike~~"
+  },
+  {
+   "name": "code",
+   "input": "`code`",
+   "text": "code",
+   "text_utf16_len": 4,
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 4
+    }
+   ],
+   "entities_str": [
+    "MessageEntityCode(offset=0, length=4)"
+   ],
+   "unparse": "`code`"
+  },
+  {
+   "name": "pre_no_lang",
+   "input": "```pre block```",
+   "text": "pre block",
+   "text_utf16_len": 9,
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 9,
+     "language": ""
+    }
+   ],
+   "entities_str": [
+    "MessageEntityPre(offset=0, length=9, language='')"
+   ],
+   "unparse": "```pre block```"
+  },
+  {
+   "name": "pre_with_lang_line",
+   "input": "```text\nprint(1)\n```",
+   "text": "text\nprint(1)",
+   "text_utf16_len": 15,
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 15,
+     "language": ""
+    }
+   ],
+   "entities_str": [
+    "MessageEntityPre(offset=0, length=15, language='')"
+   ],
+   "unparse": "```text\nprint(1)```"
+  },
+  {
+   "name": "pre_keeps_inner_markup",
+   "input": "```**not bold** __x__```",
+   "text": "**not bold** __x__",
+   "text_utf16_len": 18,
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 18,
+     "language": ""
+    }
+   ],
+   "entities_str": [
+    "MessageEntityPre(offset=0, length=18, language='')"
+   ],
+   "unparse": "```**not bold** __x__```"
+  },
+  {
+   "name": "code_keeps_inner_markup",
+   "input": "`**x**` and **y**",
+   "text": "**x** and y",
+   "text_utf16_len": 11,
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 5
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 10,
+     "length": 1
+    }
+   ],
+   "entities_str": [
+    "MessageEntityCode(offset=0, length=5)",
+    "MessageEntityBold(offset=10, length=1)"
+   ],
+   "unparse": "`**x**` and **y**"
+  },
+  {
+   "name": "nested_bold_italic",
+   "input": "**bold __both__ bold**",
+   "text": "bold both bold",
+   "text_utf16_len": 14,
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 14
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 5,
+     "length": 4
+    }
+   ],
+   "entities_str": [
+    "MessageEntityBold(offset=0, length=14)",
+    "MessageEntityItalic(offset=5, length=4)"
+   ],
+   "unparse": "**bold __both__ bold**"
+  },
+  {
+   "name": "adjacent",
+   "input": "**a**__b__~~c~~",
+   "text": "abc",
+   "text_utf16_len": 3,
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 1,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 2,
+     "length": 1
+    }
+   ],
+   "entities_str": [
+    "MessageEntityBold(offset=0, length=1)",
+    "MessageEntityItalic(offset=1, length=1)",
+    "MessageEntityStrike(offset=2, length=1)"
+   ],
+   "unparse": "**a**__b__~~c~~"
+  },
+  {
+   "name": "overlapping",
+   "input": "**a __b** c__",
+   "text": "a b c",
+   "text_utf16_len": 5,
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 2,
+     "length": 3
+    }
+   ],
+   "entities_str": [
+    "MessageEntityBold(offset=0, length=3)",
+    "MessageEntityItalic(offset=2, length=3)"
+   ],
+   "unparse": "**a __b** c__"
+  },
+  {
+   "name": "unclosed_bold",
+   "input": "**unclosed",
+   "text": "**unclosed",
+   "text_utf16_len": 10,
+   "entities": [],
+   "entities_str": [],
+   "unparse": "**unclosed"
+  },
+  {
+   "name": "unclosed_then_closed",
+   "input": "**a** **b",
+   "text": "a **b",
+   "text_utf16_len": 5,
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "entities_str": [
+    "MessageEntityBold(offset=0, length=1)"
+   ],
+   "unparse": "**a** **b"
+  },
+  {
+   "name": "four_stars",
+   "input": "****",
+   "text": "****",
+   "text_utf16_len": 4,
+   "entities": [],
+   "entities_str": [],
+   "unparse": "****"
+  },
+  {
+   "name": "six_stars",
+   "input": "******",
+   "text": "**",
+   "text_utf16_len": 2,
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "entities_str": [
+    "MessageEntityBold(offset=0, length=1)"
+   ],
+   "unparse": "******"
+  },
+  {
+   "name": "single_star_ignored",
+   "input": "*not italic*",
+   "text": "*not italic*",
+   "text_utf16_len": 12,
+   "entities": [],
+   "entities_str": [],
+   "unparse": "*not italic*"
+  },
+  {
+   "name": "single_underscore_ignored",
+   "input": "_not italic_",
+   "text": "_not italic_",
+   "text_utf16_len": 12,
+   "entities": [],
+   "entities_str": [],
+   "unparse": "_not italic_"
+  },
+  {
+   "name": "link",
+   "input": "[the client](https://docs.tl.dev)",
+   "text": "the client",
+   "text_utf16_len": 8,
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 8,
+     "url": "https://docs.tl.dev"
+    }
+   ],
+   "entities_str": [
+    "MessageEntityTextUrl(offset=0, length=8, url='https://docs.tl.dev')"
+   ],
+   "unparse": "[the client](https://docs.tl.dev)"
+  },
+  {
+   "name": "link_with_bold_text",
+   "input": "[**bold link**](https://example.com)",
+   "text": "**bold link**",
+   "text_utf16_len": 13,
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 13,
+     "url": "https://example.com"
+    }
+   ],
+   "entities_str": [
+    "MessageEntityTextUrl(offset=0, length=13, url='https://example.com')"
+   ],
+   "unparse": "[**bold link**](https://example.com)"
+  },
+  {
+   "name": "bold_around_link",
+   "input": "**see [here](https://x.y/z?a=1&b=2)**",
+   "text": "see here",
+   "text_utf16_len": 8,
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 8
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 4,
+     "length": 4,
+     "url": "https://x.y/z?a=1&b=2"
+    }
+   ],
+   "entities_str": [
+    "MessageEntityBold(offset=0, length=8)",
+    "MessageEntityTextUrl(offset=4, length=4, url='https://x.y/z?a=1&b=2')"
+   ],
+   "unparse": "**see [here](https://x.y/z?a=1&b=2)**"
+  },
+  {
+   "name": "link_empty_text",
+   "input": "[](https://empty.example)",
+   "text": "",
+   "text_utf16_len": 0,
+   "entities": [],
+   "entities_str": [],
+   "unparse": ""
+  },
+  {
+   "name": "link_parens_in_url",
+   "input": "[wiki](https://en.wikipedia.org/wiki/Foo_(bar))",
+   "text": "wiki)",
+   "text_utf16_len": 5,
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 4,
+     "url": "https://en.wikipedia.org/wiki/Foo_(bar"
+    }
+   ],
+   "entities_str": [
+    "MessageEntityTextUrl(offset=0, length=4, url='https://en.wikipedia.org/wiki/Foo_(bar')"
+   ],
+   "unparse": "[wiki](https://en.wikipedia.org/wiki/Foo_(bar))"
+  },
+  {
+   "name": "link_multiline_url",
+   "input": "[t](https://a.b/\nc)",
+   "text": "t",
+   "text_utf16_len": 1,
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "https://a.b/\nc"
+    }
+   ],
+   "entities_str": [
+    "MessageEntityTextUrl(offset=0, length=1, url='https://a.b/\\nc')"
+   ],
+   "unparse": "[t](https://a.b/\nc)"
+  },
+  {
+   "name": "mention_link",
+   "input": "[Ali](tg://user?id=123456789)",
+   "text": "Ali",
+   "text_utf16_len": 3,
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 3,
+     "url": "tg://user?id=123456789"
+    }
+   ],
+   "entities_str": [
+    "MessageEntityTextUrl(offset=0, length=3, url='tg://user?id=123456789')"
+   ],
+   "unparse": "[Ali](tg://user?id=123456789)"
+  },
+  {
+   "name": "mention_link_big_id",
+   "input": "[Jane](tg://user?id=7012345678)",
+   "text": "Jane",
+   "text_utf16_len": 4,
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 4,
+     "url": "tg://user?id=7012345678"
+    }
+   ],
+   "entities_str": [
+    "MessageEntityTextUrl(offset=0, length=4, url='tg://user?id=7012345678')"
+   ],
+   "unparse": "[Jane](tg://user?id=7012345678)"
+  },
+  {
+   "name": "emoji_before_bold",
+   "input": "\ud83d\ude00 **bold**",
+   "text": "\ud83d\ude00 bold",
+   "text_utf16_len": 7,
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 3,
+     "length": 4
+    }
+   ],
+   "entities_str": [
+    "MessageEntityBold(offset=3, length=4)"
+   ],
+   "unparse": "\ud83d\ude00 **bold**"
+  },
+  {
+   "name": "emoji_inside_bold",
+   "input": "**\ud83d\ude00\ud83d\ude00**",
+   "text": "\ud83d\ude00\ud83d\ude00",
+   "text_utf16_len": 4,
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 4
+    }
+   ],
+   "entities_str": [
+    "MessageEntityBold(offset=0, length=4)"
+   ],
+   "unparse": "**\ud83d\ude00\ud83d\ude00**"
+  },
+  {
+   "name": "flag_and_family",
+   "input": "\ud83c\uddfa\ud83c\uddff __\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67__ end",
+   "text": "\ud83c\uddfa\ud83c\uddff \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 end",
+   "text_utf16_len": 17,
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 5,
+     "length": 8
+    }
+   ],
+   "entities_str": [
+    "MessageEntityItalic(offset=5, length=8)"
+   ],
+   "unparse": "\ud83c\uddfa\ud83c\uddff __\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67__ end"
+  },
+  {
+   "name": "emoji_in_link_text",
+   "input": "[\ud83d\ude00 smile](https://e.x)",
+   "text": "\ud83d\ude00 smile",
+   "text_utf16_len": 8,
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 8,
+     "url": "https://e.x"
+    }
+   ],
+   "entities_str": [
+    "MessageEntityTextUrl(offset=0, length=8, url='https://e.x')"
+   ],
+   "unparse": "[\ud83d\ude00 smile](https://e.x)"
+  },
+  {
+   "name": "emoji_in_url",
+   "input": "[u](https://e.x/\ud83d\ude00)",
+   "text": "u",
+   "text_utf16_len": 1,
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "https://e.x/\ud83d\ude00"
+    }
+   ],
+   "entities_str": [
+    "MessageEntityTextUrl(offset=0, length=1, url='https://e.x/\ud83d\ude00')"
+   ],
+   "unparse": "[u](https://e.x/\ud83d\ude00)"
+  },
+  {
+   "name": "cyrillic",
+   "input": "**\u041f\u0440\u0438\u0432\u0435\u0442** \u043c\u0438\u0440",
+   "text": "\u041f\u0440\u0438\u0432\u0435\u0442 \u043c\u0438\u0440",
+   "text_utf16_len": 10,
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 6
+    }
+   ],
+   "entities_str": [
+    "MessageEntityBold(offset=0, length=6)"
+   ],
+   "unparse": "**\u041f\u0440\u0438\u0432\u0435\u0442** \u043c\u0438\u0440"
+  },
+  {
+   "name": "leading_trailing_ws",
+   "input": "   **bold**  \n ",
+   "text": "bold",
+   "text_utf16_len": 4,
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 4
+    }
+   ],
+   "entities_str": [
+    "MessageEntityBold(offset=0, length=4)"
+   ],
+   "unparse": "**bold**"
+  },
+  {
+   "name": "ws_inside_entity_edges",
+   "input": "** bold **",
+   "text": "bold",
+   "text_utf16_len": 4,
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 4
+    }
+   ],
+   "entities_str": [
+    "MessageEntityBold(offset=0, length=4)"
+   ],
+   "unparse": "**bold**"
+  },
+  {
+   "name": "only_ws_entity",
+   "input": "a ** ** b",
+   "text": "a   b",
+   "text_utf16_len": 5,
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 2,
+     "length": 1
+    }
+   ],
+   "entities_str": [
+    "MessageEntityBold(offset=2, length=1)"
+   ],
+   "unparse": "a ** ** b"
+  },
+  {
+   "name": "escape_backslash_not_supported",
+   "input": "\\*\\*not\\*\\* **yes**",
+   "text": "\\*\\*not\\*\\* yes",
+   "text_utf16_len": 15,
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 12,
+     "length": 3
+    }
+   ],
+   "entities_str": [
+    "MessageEntityBold(offset=12, length=3)"
+   ],
+   "unparse": "\\*\\*not\\*\\* **yes**"
+  },
+  {
+   "name": "spoiler_not_supported",
+   "input": "||spoiler||",
+   "text": "||spoiler||",
+   "text_utf16_len": 11,
+   "entities": [],
+   "entities_str": [],
+   "unparse": "||spoiler||"
+  },
+  {
+   "name": "underline_not_supported",
+   "input": "--under--",
+   "text": "--under--",
+   "text_utf16_len": 9,
+   "entities": [],
+   "entities_str": [],
+   "unparse": "--under--"
+  },
+  {
+   "name": "custom_emoji_link",
+   "input": "[\ud83d\ude00](emoji/5368324170671202286)",
+   "text": "\ud83d\ude00",
+   "text_utf16_len": 2,
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 2,
+     "url": "emoji/5368324170671202286"
+    }
+   ],
+   "entities_str": [
+    "MessageEntityTextUrl(offset=0, length=2, url='emoji/5368324170671202286')"
+   ],
+   "unparse": "[\ud83d\ude00](emoji/5368324170671202286)"
+  },
+  {
+   "name": "newlines",
+   "input": "line1\n**line2**\nline3",
+   "text": "line1\nline2\nline3",
+   "text_utf16_len": 17,
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 6,
+     "length": 5
+    }
+   ],
+   "entities_str": [
+    "MessageEntityBold(offset=6, length=5)"
+   ],
+   "unparse": "line1\n**line2**\nline3"
+  },
+  {
+   "name": "multiple_links",
+   "input": "[a](http://a) [b](http://b) [c](http://c)",
+   "text": "a b c",
+   "text_utf16_len": 5,
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "http://a"
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 2,
+     "length": 1,
+     "url": "http://b"
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 4,
+     "length": 1,
+     "url": "http://c"
+    }
+   ],
+   "entities_str": [
+    "MessageEntityTextUrl(offset=0, length=1, url='http://a')",
+    "MessageEntityTextUrl(offset=2, length=1, url='http://b')",
+    "MessageEntityTextUrl(offset=4, length=1, url='http://c')"
+   ],
+   "unparse": "[a](http://a) [b](http://b) [c](http://c)"
+  },
+  {
+   "name": "triple_backtick_inline",
+   "input": "x ```y``` z",
+   "text": "x y z",
+   "text_utf16_len": 5,
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 2,
+     "length": 1,
+     "language": ""
+    }
+   ],
+   "entities_str": [
+    "MessageEntityPre(offset=2, length=1, language='')"
+   ],
+   "unparse": "x ```y``` z"
+  }
+ ],
+ "unparse_only": [
+  {
+   "name": "mention_name",
+   "text": "Hi Ali!",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 3,
+     "length": 3,
+     "user_id": 123456789
+    }
+   ],
+   "unparse": "Hi [Ali](tg://user?id=123456789)!",
+   "reparse": {
+    "text": "Hi Ali!",
+    "entities": [
+     {
+      "_": "MessageEntityTextUrl",
+      "offset": 3,
+      "length": 3,
+      "url": "tg://user?id=123456789"
+     }
+    ]
+   }
+  },
+  {
+   "name": "custom_emoji",
+   "text": "\ud83d\ude00 ok",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 2,
+     "document_id": 5368324170671202286
+    }
+   ],
+   "unparse": "\ud83d\ude00 ok",
+   "reparse": {
+    "text": "\ud83d\ude00 ok",
+    "entities": []
+   }
+  },
+  {
+   "name": "pre_with_language",
+   "text": "fn main() {}",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 12,
+     "language": "rust"
+    }
+   ],
+   "unparse": "```fn main() {}```",
+   "reparse": {
+    "text": "fn main() {}",
+    "entities": [
+     {
+      "_": "MessageEntityPre",
+      "offset": 0,
+      "length": 12,
+      "language": ""
+     }
+    ]
+   }
+  },
+  {
+   "name": "pre_empty_language",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 1,
+     "language": ""
+    }
+   ],
+   "unparse": "```x```",
+   "reparse": {
+    "text": "x",
+    "entities": [
+     {
+      "_": "MessageEntityPre",
+      "offset": 0,
+      "length": 1,
+      "language": ""
+     }
+    ]
+   }
+  },
+  {
+   "name": "spoiler_entity",
+   "text": "secret",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 0,
+     "length": 6
+    }
+   ],
+   "unparse": "secret",
+   "reparse": {
+    "text": "secret",
+    "entities": []
+   }
+  },
+  {
+   "name": "underline_entity",
+   "text": "under",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 0,
+     "length": 5
+    }
+   ],
+   "unparse": "under",
+   "reparse": {
+    "text": "under",
+    "entities": []
+   }
+  },
+  {
+   "name": "blockquote_collapsed",
+   "text": "q",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 1,
+     "collapsed": true
+    }
+   ],
+   "unparse": "q",
+   "reparse": {
+    "text": "q",
+    "entities": []
+   }
+  },
+  {
+   "name": "url_entity",
+   "text": "see https://a.b",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 4,
+     "length": 11
+    }
+   ],
+   "unparse": "see https://a.b",
+   "reparse": {
+    "text": "see https://a.b",
+    "entities": []
+   }
+  },
+  {
+   "name": "email_entity",
+   "text": "mail me@x.y",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 5,
+     "length": 6
+    }
+   ],
+   "unparse": "mail me@x.y",
+   "reparse": {
+    "text": "mail me@x.y",
+    "entities": []
+   }
+  },
+  {
+   "name": "text_url_needs_escape",
+   "text": "q",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "https://e.x/?a=1&b=\"2\""
+    }
+   ],
+   "unparse": "[q](https://e.x/?a=1&b=\"2\")",
+   "reparse": {
+    "text": "q",
+    "entities": [
+     {
+      "_": "MessageEntityTextUrl",
+      "offset": 0,
+      "length": 1,
+      "url": "https://e.x/?a=1&b=\"2\""
+     }
+    ]
+   }
+  },
+  {
+   "name": "overlapping",
+   "text": "abcdef",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 2,
+     "length": 4
+    }
+   ],
+   "unparse": "**ab__cd**ef__",
+   "reparse": {
+    "text": "abcdef",
+    "entities": [
+     {
+      "_": "MessageEntityBold",
+      "offset": 0,
+      "length": 4
+     },
+     {
+      "_": "MessageEntityItalic",
+      "offset": 2,
+      "length": 4
+     }
+    ]
+   }
+  },
+  {
+   "name": "same_range",
+   "text": "abc",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 0,
+     "length": 3
+    }
+   ],
+   "unparse": "**__~~abc~~__**",
+   "reparse": {
+    "text": "abc",
+    "entities": [
+     {
+      "_": "MessageEntityBold",
+      "offset": 0,
+      "length": 3
+     },
+     {
+      "_": "MessageEntityItalic",
+      "offset": 0,
+      "length": 3
+     },
+     {
+      "_": "MessageEntityStrike",
+      "offset": 0,
+      "length": 3
+     }
+    ]
+   }
+  },
+  {
+   "name": "offset_inside_surrogate",
+   "text": "a\ud83d\ude00b",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 2,
+     "length": 2
+    }
+   ],
+   "unparse": "a\ud83d\ude00**b**",
+   "reparse": {
+    "text": "a\ud83d\ude00b",
+    "entities": [
+     {
+      "_": "MessageEntityBold",
+      "offset": 3,
+      "length": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "entity_at_end",
+   "text": "abc",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 3,
+     "length": 0
+    }
+   ],
+   "unparse": "abc``",
+   "reparse": {
+    "text": "abc``",
+    "entities": []
+   }
+  },
+  {
+   "name": "html_special_chars",
+   "text": "<&>\"'",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 1,
+     "length": 2
+    }
+   ],
+   "unparse": "<**&>**\"'",
+   "reparse": {
+    "text": "<&>\"'",
+    "entities": [
+     {
+      "_": "MessageEntityBold",
+      "offset": 1,
+      "length": 2
+     }
+    ]
+   }
+  },
+  {
+   "name": "no_entities_special_chars",
+   "text": "<b>&amp;",
+   "entities": [],
+   "unparse": "<b>&amp;",
+   "reparse": {
+    "text": "<b>&amp;",
+    "entities": []
+   }
+  },
+  {
+   "name": "hashtag_mention_ignored",
+   "text": "#tag @user",
+   "entities": [
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 0,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityMention",
+     "offset": 5,
+     "length": 5
+    }
+   ],
+   "unparse": "#tag @user",
+   "reparse": {
+    "text": "#tag @user",
+    "entities": []
+   }
+  },
+  {
+   "name": "family_emoji_bold",
+   "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67!",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 8
+    }
+   ],
+   "unparse": "**\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67**!",
+   "reparse": {
+    "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67!",
+    "entities": [
+     {
+      "_": "MessageEntityBold",
+      "offset": 0,
+      "length": 8
+     }
+    ]
+   }
+  }
+ ]
+}

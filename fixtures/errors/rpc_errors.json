@@ -1,0 +1,1281 @@
+{
+ "meta": {
+  "generator": "fixture generator",
+  "lib_version": "1.46.0",
+  "tl_layer": 237,
+  "runtime_version": "3.12"
+ },
+ "count": 52,
+ "base_errors": {
+  "303": "InvalidDCError",
+  "400": "BadRequestError",
+  "401": "UnauthorizedError",
+  "403": "ForbiddenError",
+  "404": "NotFoundError",
+  "406": "AuthKeyError",
+  "420": "FloodError",
+  "500": "ServerError",
+  "503": "TimedOutError"
+ },
+ "regex_errors": [
+  [
+   "2FA_CONFIRM_WAIT_(\\d+)",
+   "TwoFaConfirmWaitError"
+  ],
+  [
+   "EMAIL_UNCONFIRMED_(\\d+)",
+   "EmailUnconfirmedError"
+  ],
+  [
+   "FILE_MIGRATE_(\\d+)",
+   "FileMigrateError"
+  ],
+  [
+   "FILE_PART_(\\d+)_MISSING",
+   "FilePartMissingError"
+  ],
+  [
+   "FLOOD_TEST_PHONE_WAIT_(\\d+)",
+   "FloodTestPhoneWaitError"
+  ],
+  [
+   "FLOOD_WAIT_(\\d+)",
+   "FloodWaitError"
+  ],
+  [
+   "FLOOD_PREMIUM_WAIT_(\\d+)",
+   "FloodPremiumWaitError"
+  ],
+  [
+   "INTERDC_(\\d+)_CALL_ERROR",
+   "InterdcCallErrorError"
+  ],
+  [
+   "INTERDC_(\\d+)_CALL_RICH_ERROR",
+   "InterdcCallRichErrorError"
+  ],
+  [
+   "NETWORK_MIGRATE_(\\d+)",
+   "NetworkMigrateError"
+  ],
+  [
+   "PASSWORD_TOO_FRESH_(\\d+)",
+   "PasswordTooFreshError"
+  ],
+  [
+   "PHONE_MIGRATE_(\\d+)",
+   "PhoneMigrateError"
+  ],
+  [
+   "PREVIOUS_CHAT_IMPORT_ACTIVE_WAIT_(\\d+)MIN",
+   "PreviousChatImportActiveWaitMinError"
+  ],
+  [
+   "SESSION_TOO_FRESH_(\\d+)",
+   "SessionTooFreshError"
+  ],
+  [
+   "SLOWMODE_WAIT_(\\d+)",
+   "SlowModeWaitError"
+  ],
+  [
+   "STATS_MIGRATE_(\\d+)",
+   "StatsMigrateError"
+  ],
+  [
+   "TAKEOUT_INIT_DELAY_(\\d+)",
+   "TakeoutInitDelayError"
+  ],
+  [
+   "USER_MIGRATE_(\\d+)",
+   "UserMigrateError"
+  ]
+ ],
+ "exact_error_count": 515,
+ "cases": [
+  {
+   "error_code": 420,
+   "error_message": "FLOOD_WAIT_17",
+   "request": "GetConfigRequest",
+   "class": "FloodWaitError",
+   "mro": [
+    "FloodWaitError",
+    "FloodError",
+    "RPCError"
+   ],
+   "str": "A wait of 17 seconds is required (caused by GetConfigRequest)",
+   "args": [
+    "A wait of 17 seconds is required (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "seconds": 17
+   },
+   "attrs": {
+    "seconds": 17,
+    "code": 420,
+    "message": "FLOOD"
+   }
+  },
+  {
+   "error_code": 420,
+   "error_message": "FLOOD_WAIT_0",
+   "request": "GetConfigRequest",
+   "class": "FloodWaitError",
+   "mro": [
+    "FloodWaitError",
+    "FloodError",
+    "RPCError"
+   ],
+   "str": "A wait of 0 seconds is required (caused by GetConfigRequest)",
+   "args": [
+    "A wait of 0 seconds is required (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "seconds": 0
+   },
+   "attrs": {
+    "seconds": 0,
+    "code": 420,
+    "message": "FLOOD"
+   }
+  },
+  {
+   "error_code": 420,
+   "error_message": "FLOOD_WAIT_86400",
+   "request": "SendMessageRequest",
+   "class": "FloodWaitError",
+   "mro": [
+    "FloodWaitError",
+    "FloodError",
+    "RPCError"
+   ],
+   "str": "A wait of 86400 seconds is required (caused by SendMessageRequest)",
+   "args": [
+    "A wait of 86400 seconds is required (caused by SendMessageRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "seconds": 86400
+   },
+   "attrs": {
+    "seconds": 86400,
+    "code": 420,
+    "message": "FLOOD"
+   }
+  },
+  {
+   "error_code": 420,
+   "error_message": "FLOOD_PREMIUM_WAIT_5",
+   "request": "GetConfigRequest",
+   "class": "FloodPremiumWaitError",
+   "mro": [
+    "FloodPremiumWaitError",
+    "FloodError",
+    "RPCError"
+   ],
+   "str": "A wait of 5 seconds is required in non-premium accounts (caused by GetConfigRequest)",
+   "args": [
+    "A wait of 5 seconds is required in non-premium accounts (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "seconds": 5
+   },
+   "attrs": {
+    "seconds": 5,
+    "code": 420,
+    "message": "FLOOD"
+   }
+  },
+  {
+   "error_code": 420,
+   "error_message": "FLOOD_TEST_PHONE_WAIT_30",
+   "request": "GetConfigRequest",
+   "class": "FloodTestPhoneWaitError",
+   "mro": [
+    "FloodTestPhoneWaitError",
+    "FloodError",
+    "RPCError"
+   ],
+   "str": "A wait of 30 seconds is required in the test servers (caused by GetConfigRequest)",
+   "args": [
+    "A wait of 30 seconds is required in the test servers (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "seconds": 30
+   },
+   "attrs": {
+    "seconds": 30,
+    "code": 420,
+    "message": "FLOOD"
+   }
+  },
+  {
+   "error_code": 420,
+   "error_message": "SLOWMODE_WAIT_5",
+   "request": "SendMessageRequest",
+   "class": "SlowModeWaitError",
+   "mro": [
+    "SlowModeWaitError",
+    "FloodError",
+    "RPCError"
+   ],
+   "str": "A wait of 5 seconds is required before sending another message in this chat (caused by SendMessageRequest)",
+   "args": [
+    "A wait of 5 seconds is required before sending another message in this chat (caused by SendMessageRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "seconds": 5
+   },
+   "attrs": {
+    "seconds": 5,
+    "code": 420,
+    "message": "FLOOD"
+   }
+  },
+  {
+   "error_code": 420,
+   "error_message": "2FA_CONFIRM_WAIT_60",
+   "request": "GetConfigRequest",
+   "class": "TwoFaConfirmWaitError",
+   "mro": [
+    "TwoFaConfirmWaitError",
+    "FloodError",
+    "RPCError"
+   ],
+   "str": "The account is 2FA protected so it will be deleted in a week. Otherwise it can be reset in 60 (caused by GetConfigRequest)",
+   "args": [
+    "The account is 2FA protected so it will be deleted in a week. Otherwise it can be reset in 60 (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "seconds": 60
+   },
+   "attrs": {
+    "seconds": 60,
+    "code": 420,
+    "message": "FLOOD"
+   }
+  },
+  {
+   "error_code": 420,
+   "error_message": "TAKEOUT_INIT_DELAY_3600",
+   "request": "GetConfigRequest",
+   "class": "TakeoutInitDelayError",
+   "mro": [
+    "TakeoutInitDelayError",
+    "FloodError",
+    "RPCError"
+   ],
+   "str": "A wait of 3600 seconds is required before being able to initiate the takeout (caused by GetConfigRequest)",
+   "args": [
+    "A wait of 3600 seconds is required before being able to initiate the takeout (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "seconds": 3600
+   },
+   "attrs": {
+    "seconds": 3600,
+    "code": 420,
+    "message": "FLOOD"
+   }
+  },
+  {
+   "error_code": 420,
+   "error_message": "FLOOD_WAIT_",
+   "request": "GetConfigRequest",
+   "class": "FloodError",
+   "mro": [
+    "FloodError",
+    "RPCError"
+   ],
+   "str": "RPCError 420: FLOOD_WAIT_ (caused by GetConfigRequest)",
+   "args": [
+    "RPCError 420: FLOOD_WAIT_ (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "code": 420,
+    "message": "FLOOD_WAIT_"
+   },
+   "attrs": {
+    "code": 420,
+    "message": "FLOOD_WAIT_"
+   }
+  },
+  {
+   "error_code": 420,
+   "error_message": "FLOOD_WAIT_17_EXTRA",
+   "request": "GetConfigRequest",
+   "class": "FloodWaitError",
+   "mro": [
+    "FloodWaitError",
+    "FloodError",
+    "RPCError"
+   ],
+   "str": "A wait of 17 seconds is required (caused by GetConfigRequest)",
+   "args": [
+    "A wait of 17 seconds is required (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "seconds": 17
+   },
+   "attrs": {
+    "seconds": 17,
+    "code": 420,
+    "message": "FLOOD"
+   }
+  },
+  {
+   "error_code": 420,
+   "error_message": "flood_wait_17",
+   "request": "GetConfigRequest",
+   "class": "FloodError",
+   "mro": [
+    "FloodError",
+    "RPCError"
+   ],
+   "str": "RPCError 420: flood_wait_17 (caused by GetConfigRequest)",
+   "args": [
+    "RPCError 420: flood_wait_17 (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "code": 420,
+    "message": "flood_wait_17"
+   },
+   "attrs": {
+    "code": 420,
+    "message": "flood_wait_17"
+   }
+  },
+  {
+   "error_code": 420,
+   "error_message": "SOME_NEW_FLOOD",
+   "request": "GetConfigRequest",
+   "class": "FloodError",
+   "mro": [
+    "FloodError",
+    "RPCError"
+   ],
+   "str": "RPCError 420: SOME_NEW_FLOOD (caused by GetConfigRequest)",
+   "args": [
+    "RPCError 420: SOME_NEW_FLOOD (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "code": 420,
+    "message": "SOME_NEW_FLOOD"
+   },
+   "attrs": {
+    "code": 420,
+    "message": "SOME_NEW_FLOOD"
+   }
+  },
+  {
+   "error_code": 303,
+   "error_message": "PHONE_MIGRATE_4",
+   "request": "GetConfigRequest",
+   "class": "PhoneMigrateError",
+   "mro": [
+    "PhoneMigrateError",
+    "InvalidDCError",
+    "RPCError"
+   ],
+   "str": "The phone number a user is trying to use for authorization is associated with DC 4 (caused by GetConfigRequest)",
+   "args": [
+    "The phone number a user is trying to use for authorization is associated with DC 4 (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "new_dc": 4
+   },
+   "attrs": {
+    "new_dc": 4,
+    "code": 303,
+    "message": "ERROR_SEE_OTHER"
+   }
+  },
+  {
+   "error_code": 303,
+   "error_message": "USER_MIGRATE_2",
+   "request": "GetConfigRequest",
+   "class": "UserMigrateError",
+   "mro": [
+    "UserMigrateError",
+    "InvalidDCError",
+    "RPCError"
+   ],
+   "str": "The user whose identity is being used to execute queries is associated with DC 2 (caused by GetConfigRequest)",
+   "args": [
+    "The user whose identity is being used to execute queries is associated with DC 2 (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "new_dc": 2
+   },
+   "attrs": {
+    "new_dc": 2,
+    "code": 303,
+    "message": "ERROR_SEE_OTHER"
+   }
+  },
+  {
+   "error_code": 303,
+   "error_message": "FILE_MIGRATE_5",
+   "request": "GetConfigRequest",
+   "class": "FileMigrateError",
+   "mro": [
+    "FileMigrateError",
+    "InvalidDCError",
+    "RPCError"
+   ],
+   "str": "The file to be accessed is currently stored in DC 5 (caused by GetConfigRequest)",
+   "args": [
+    "The file to be accessed is currently stored in DC 5 (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "new_dc": 5
+   },
+   "attrs": {
+    "new_dc": 5,
+    "code": 303,
+    "message": "ERROR_SEE_OTHER"
+   }
+  },
+  {
+   "error_code": 303,
+   "error_message": "NETWORK_MIGRATE_1",
+   "request": "InvokeWithLayerRequest",
+   "class": "NetworkMigrateError",
+   "mro": [
+    "NetworkMigrateError",
+    "InvalidDCError",
+    "RPCError"
+   ],
+   "str": "The source IP address is associated with DC 1 (caused by InvokeWithLayerRequest(InitConnectionRequest(GetHistoryRequest)))",
+   "args": [
+    "The source IP address is associated with DC 1 (caused by InvokeWithLayerRequest(InitConnectionRequest(GetHistoryRequest)))"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "new_dc": 1
+   },
+   "attrs": {
+    "new_dc": 1,
+    "code": 303,
+    "message": "ERROR_SEE_OTHER"
+   }
+  },
+  {
+   "error_code": 303,
+   "error_message": "STATS_MIGRATE_3",
+   "request": "GetConfigRequest",
+   "class": "StatsMigrateError",
+   "mro": [
+    "StatsMigrateError",
+    "InvalidDCError",
+    "RPCError"
+   ],
+   "str": "The channel statistics must be fetched from DC 3 (caused by GetConfigRequest)",
+   "args": [
+    "The channel statistics must be fetched from DC 3 (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "dc": 3
+   },
+   "attrs": {
+    "dc": 3,
+    "code": 303,
+    "message": "ERROR_SEE_OTHER"
+   }
+  },
+  {
+   "error_code": 303,
+   "error_message": "UNKNOWN_SEE_OTHER",
+   "request": "GetConfigRequest",
+   "class": "InvalidDCError",
+   "mro": [
+    "InvalidDCError",
+    "RPCError"
+   ],
+   "str": "RPCError 303: UNKNOWN_SEE_OTHER (caused by GetConfigRequest)",
+   "args": [
+    "RPCError 303: UNKNOWN_SEE_OTHER (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "code": 303,
+    "message": "UNKNOWN_SEE_OTHER"
+   },
+   "attrs": {
+    "code": 303,
+    "message": "UNKNOWN_SEE_OTHER"
+   }
+  },
+  {
+   "error_code": 400,
+   "error_message": "FILE_PART_3_MISSING",
+   "request": "GetConfigRequest",
+   "class": "FilePartMissingError",
+   "mro": [
+    "FilePartMissingError",
+    "BadRequestError",
+    "RPCError"
+   ],
+   "str": "Part 3 of the file is missing from storage (caused by GetConfigRequest)",
+   "args": [
+    "Part 3 of the file is missing from storage (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "which": 3
+   },
+   "attrs": {
+    "which": 3,
+    "code": 400,
+    "message": "BAD_REQUEST"
+   }
+  },
+  {
+   "error_code": 400,
+   "error_message": "FILE_PART_0_MISSING",
+   "request": "GetConfigRequest",
+   "class": "FilePart0MissingError",
+   "mro": [
+    "FilePart0MissingError",
+    "BadRequestError",
+    "RPCError"
+   ],
+   "str": "File part 0 missing (caused by GetConfigRequest)",
+   "args": [
+    "File part 0 missing (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {},
+   "attrs": {
+    "code": 400,
+    "message": "BAD_REQUEST"
+   }
+  },
+  {
+   "error_code": 400,
+   "error_message": "EMAIL_UNCONFIRMED_6",
+   "request": "GetConfigRequest",
+   "class": "EmailUnconfirmedError",
+   "mro": [
+    "EmailUnconfirmedError",
+    "BadRequestError",
+    "RPCError"
+   ],
+   "str": "Email unconfirmed, the length of the code must be 6 (caused by GetConfigRequest)",
+   "args": [
+    "Email unconfirmed, the length of the code must be 6 (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "code_length": 6
+   },
+   "attrs": {
+    "code": 400,
+    "message": "BAD_REQUEST"
+   }
+  },
+  {
+   "error_code": 400,
+   "error_message": "PASSWORD_TOO_FRESH_3600",
+   "request": "GetConfigRequest",
+   "class": "PasswordTooFreshError",
+   "mro": [
+    "PasswordTooFreshError",
+    "BadRequestError",
+    "RPCError"
+   ],
+   "str": "The password was added too recently and 3600 seconds must pass before using the method (caused by GetConfigRequest)",
+   "args": [
+    "The password was added too recently and 3600 seconds must pass before using the method (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "seconds": 3600
+   },
+   "attrs": {
+    "seconds": 3600,
+    "code": 400,
+    "message": "BAD_REQUEST"
+   }
+  },
+  {
+   "error_code": 400,
+   "error_message": "SESSION_TOO_FRESH_86400",
+   "request": "GetConfigRequest",
+   "class": "SessionTooFreshError",
+   "mro": [
+    "SessionTooFreshError",
+    "BadRequestError",
+    "RPCError"
+   ],
+   "str": "The session logged in too recently and 86400 seconds must pass before calling the method (caused by GetConfigRequest)",
+   "args": [
+    "The session logged in too recently and 86400 seconds must pass before calling the method (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "seconds": 86400
+   },
+   "attrs": {
+    "seconds": 86400,
+    "code": 400,
+    "message": "BAD_REQUEST"
+   }
+  },
+  {
+   "error_code": 400,
+   "error_message": "PREVIOUS_CHAT_IMPORT_ACTIVE_WAIT_5MIN",
+   "request": "GetConfigRequest",
+   "class": "PreviousChatImportActiveWaitMinError",
+   "mro": [
+    "PreviousChatImportActiveWaitMinError",
+    "AuthKeyError",
+    "RPCError"
+   ],
+   "str": "Similar to a flood wait, must wait 5 minutes (caused by GetConfigRequest)",
+   "args": [
+    "Similar to a flood wait, must wait 5 minutes (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "minutes": 5
+   },
+   "attrs": {
+    "minutes": 5,
+    "code": 406,
+    "message": "AUTH_KEY"
+   }
+  },
+  {
+   "error_code": 400,
+   "error_message": "INTERDC_2_CALL_ERROR",
+   "request": "GetConfigRequest",
+   "class": "InterdcCallErrorError",
+   "mro": [
+    "InterdcCallErrorError",
+    "ServerError",
+    "RPCError"
+   ],
+   "str": "An error occurred while communicating with DC 2 (caused by GetConfigRequest)",
+   "args": [
+    "An error occurred while communicating with DC 2 (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "dc": 2
+   },
+   "attrs": {
+    "dc": 2,
+    "code": 500,
+    "message": "INTERNAL"
+   }
+  },
+  {
+   "error_code": 400,
+   "error_message": "INTERDC_4_CALL_RICH_ERROR",
+   "request": "GetConfigRequest",
+   "class": "InterdcCallRichErrorError",
+   "mro": [
+    "InterdcCallRichErrorError",
+    "ServerError",
+    "RPCError"
+   ],
+   "str": "A rich error occurred while communicating with DC 4 (caused by GetConfigRequest)",
+   "args": [
+    "A rich error occurred while communicating with DC 4 (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "dc": 4
+   },
+   "attrs": {
+    "dc": 4,
+    "code": 500,
+    "message": "INTERNAL"
+   }
+  },
+  {
+   "error_code": 400,
+   "error_message": "PEER_ID_INVALID",
+   "request": "SendMessageRequest",
+   "class": "PeerIdInvalidError",
+   "mro": [
+    "PeerIdInvalidError",
+    "BadRequestError",
+    "RPCError"
+   ],
+   "str": "An invalid Peer was used. Make sure to pass the right peer type and that the value is valid (for instance, bots cannot start conversations) (caused by SendMessageRequest)",
+   "args": [
+    "An invalid Peer was used. Make sure to pass the right peer type and that the value is valid (for instance, bots cannot start conversations) (caused by SendMessageRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {},
+   "attrs": {
+    "code": 400,
+    "message": "BAD_REQUEST"
+   }
+  },
+  {
+   "error_code": 400,
+   "error_message": "peer_id_invalid",
+   "request": "SendMessageRequest",
+   "class": "PeerIdInvalidError",
+   "mro": [
+    "PeerIdInvalidError",
+    "BadRequestError",
+    "RPCError"
+   ],
+   "str": "An invalid Peer was used. Make sure to pass the right peer type and that the value is valid (for instance, bots cannot start conversations) (caused by SendMessageRequest)",
+   "args": [
+    "An invalid Peer was used. Make sure to pass the right peer type and that the value is valid (for instance, bots cannot start conversations) (caused by SendMessageRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {},
+   "attrs": {
+    "code": 400,
+    "message": "BAD_REQUEST"
+   }
+  },
+  {
+   "error_code": 400,
+   "error_message": "USERNAME_NOT_OCCUPIED",
+   "request": "GetConfigRequest",
+   "class": "UsernameNotOccupiedError",
+   "mro": [
+    "UsernameNotOccupiedError",
+    "BadRequestError",
+    "RPCError"
+   ],
+   "str": "The username is not in use by anyone else yet (caused by GetConfigRequest)",
+   "args": [
+    "The username is not in use by anyone else yet (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {},
+   "attrs": {
+    "code": 400,
+    "message": "BAD_REQUEST"
+   }
+  },
+  {
+   "error_code": 400,
+   "error_message": "MESSAGE_TOO_LONG",
+   "request": "SendMessageRequest",
+   "class": "MessageTooLongError",
+   "mro": [
+    "MessageTooLongError",
+    "BadRequestError",
+    "RPCError"
+   ],
+   "str": "Message was too long (caused by SendMessageRequest)",
+   "args": [
+    "Message was too long (caused by SendMessageRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {},
+   "attrs": {
+    "code": 400,
+    "message": "BAD_REQUEST"
+   }
+  },
+  {
+   "error_code": 400,
+   "error_message": "CHANNEL_PRIVATE",
+   "request": "InvokeWithLayerRequest",
+   "class": "ChannelPrivateError",
+   "mro": [
+    "ChannelPrivateError",
+    "BadRequestError",
+    "RPCError"
+   ],
+   "str": "The channel specified is private and you lack permission to access it. Another reason may be that you were banned from it (caused by InvokeWithLayerRequest(InitConnectionRequest(GetHistoryRequest)))",
+   "args": [
+    "The channel specified is private and you lack permission to access it. Another reason may be that you were banned from it (caused by InvokeWithLayerRequest(InitConnectionRequest(GetHistoryRequest)))"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {},
+   "attrs": {
+    "code": 400,
+    "message": "BAD_REQUEST"
+   }
+  },
+  {
+   "error_code": 400,
+   "error_message": "TOTALLY_UNKNOWN_ERROR",
+   "request": "GetConfigRequest",
+   "class": "BadRequestError",
+   "mro": [
+    "BadRequestError",
+    "RPCError"
+   ],
+   "str": "RPCError 400: TOTALLY_UNKNOWN_ERROR (caused by GetConfigRequest)",
+   "args": [
+    "RPCError 400: TOTALLY_UNKNOWN_ERROR (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "code": 400,
+    "message": "TOTALLY_UNKNOWN_ERROR"
+   },
+   "attrs": {
+    "code": 400,
+    "message": "TOTALLY_UNKNOWN_ERROR"
+   }
+  },
+  {
+   "error_code": 400,
+   "error_message": "",
+   "request": "GetConfigRequest",
+   "class": "BadRequestError",
+   "mro": [
+    "BadRequestError",
+    "RPCError"
+   ],
+   "str": "RPCError 400:  (caused by GetConfigRequest)",
+   "args": [
+    "RPCError 400:  (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "code": 400,
+    "message": ""
+   },
+   "attrs": {
+    "code": 400,
+    "message": ""
+   }
+  },
+  {
+   "error_code": 401,
+   "error_message": "AUTH_KEY_UNREGISTERED",
+   "request": "GetConfigRequest",
+   "class": "AuthKeyUnregisteredError",
+   "mro": [
+    "AuthKeyUnregisteredError",
+    "UnauthorizedError",
+    "RPCError"
+   ],
+   "str": "The key is not registered in the system (caused by GetConfigRequest)",
+   "args": [
+    "The key is not registered in the system (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {},
+   "attrs": {
+    "code": 401,
+    "message": "UNAUTHORIZED"
+   }
+  },
+  {
+   "error_code": 401,
+   "error_message": "SESSION_PASSWORD_NEEDED",
+   "request": "GetConfigRequest",
+   "class": "SessionPasswordNeededError",
+   "mro": [
+    "SessionPasswordNeededError",
+    "UnauthorizedError",
+    "RPCError"
+   ],
+   "str": "Two-steps verification is enabled and a password is required (caused by GetConfigRequest)",
+   "args": [
+    "Two-steps verification is enabled and a password is required (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {},
+   "attrs": {
+    "code": 401,
+    "message": "UNAUTHORIZED"
+   }
+  },
+  {
+   "error_code": 401,
+   "error_message": "SESSION_REVOKED",
+   "request": "GetConfigRequest",
+   "class": "SessionRevokedError",
+   "mro": [
+    "SessionRevokedError",
+    "UnauthorizedError",
+    "RPCError"
+   ],
+   "str": "The authorization has been invalidated, because of the user terminating all sessions (caused by GetConfigRequest)",
+   "args": [
+    "The authorization has been invalidated, because of the user terminating all sessions (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {},
+   "attrs": {
+    "code": 401,
+    "message": "UNAUTHORIZED"
+   }
+  },
+  {
+   "error_code": 401,
+   "error_message": "SOMETHING_UNAUTHORIZED",
+   "request": "GetConfigRequest",
+   "class": "UnauthorizedError",
+   "mro": [
+    "UnauthorizedError",
+    "RPCError"
+   ],
+   "str": "RPCError 401: SOMETHING_UNAUTHORIZED (caused by GetConfigRequest)",
+   "args": [
+    "RPCError 401: SOMETHING_UNAUTHORIZED (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "code": 401,
+    "message": "SOMETHING_UNAUTHORIZED"
+   },
+   "attrs": {
+    "code": 401,
+    "message": "SOMETHING_UNAUTHORIZED"
+   }
+  },
+  {
+   "error_code": 403,
+   "error_message": "CHAT_WRITE_FORBIDDEN",
+   "request": "SendMessageRequest",
+   "class": "ChatWriteForbiddenError",
+   "mro": [
+    "ChatWriteForbiddenError",
+    "ForbiddenError",
+    "RPCError"
+   ],
+   "str": "You can't write in this chat (caused by SendMessageRequest)",
+   "args": [
+    "You can't write in this chat (caused by SendMessageRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {},
+   "attrs": {
+    "code": 403,
+    "message": "FORBIDDEN"
+   }
+  },
+  {
+   "error_code": 403,
+   "error_message": "USER_PRIVACY_RESTRICTED",
+   "request": "GetConfigRequest",
+   "class": "UserPrivacyRestrictedError",
+   "mro": [
+    "UserPrivacyRestrictedError",
+    "ForbiddenError",
+    "RPCError"
+   ],
+   "str": "The user's privacy settings do not allow you to do this (caused by GetConfigRequest)",
+   "args": [
+    "The user's privacy settings do not allow you to do this (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {},
+   "attrs": {
+    "code": 403,
+    "message": "FORBIDDEN"
+   }
+  },
+  {
+   "error_code": 403,
+   "error_message": "NEW_FORBIDDEN_THING",
+   "request": "GetConfigRequest",
+   "class": "ForbiddenError",
+   "mro": [
+    "ForbiddenError",
+    "RPCError"
+   ],
+   "str": "RPCError 403: NEW_FORBIDDEN_THING (caused by GetConfigRequest)",
+   "args": [
+    "RPCError 403: NEW_FORBIDDEN_THING (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "code": 403,
+    "message": "NEW_FORBIDDEN_THING"
+   },
+   "attrs": {
+    "code": 403,
+    "message": "NEW_FORBIDDEN_THING"
+   }
+  },
+  {
+   "error_code": 404,
+   "error_message": "NOT_FOUND_THING",
+   "request": "GetConfigRequest",
+   "class": "NotFoundError",
+   "mro": [
+    "NotFoundError",
+    "RPCError"
+   ],
+   "str": "RPCError 404: NOT_FOUND_THING (caused by GetConfigRequest)",
+   "args": [
+    "RPCError 404: NOT_FOUND_THING (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "code": 404,
+    "message": "NOT_FOUND_THING"
+   },
+   "attrs": {
+    "code": 404,
+    "message": "NOT_FOUND_THING"
+   }
+  },
+  {
+   "error_code": 406,
+   "error_message": "AUTH_KEY_DUPLICATED",
+   "request": "GetConfigRequest",
+   "class": "AuthKeyDuplicatedError",
+   "mro": [
+    "AuthKeyDuplicatedError",
+    "AuthKeyError",
+    "RPCError"
+   ],
+   "str": "The authorization key (session file) was used under two different IP addresses simultaneously, and can no longer be used. Use the same session exclusively, or use different sessions (caused by GetConfigRequest)",
+   "args": [
+    "The authorization key (session file) was used under two different IP addresses simultaneously, and can no longer be used. Use the same session exclusively, or use different sessions (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {},
+   "attrs": {
+    "code": 406,
+    "message": "AUTH_KEY"
+   }
+  },
+  {
+   "error_code": 406,
+   "error_message": "UNKNOWN_406",
+   "request": "GetConfigRequest",
+   "class": "AuthKeyError",
+   "mro": [
+    "AuthKeyError",
+    "RPCError"
+   ],
+   "str": "RPCError 406: UNKNOWN_406 (caused by GetConfigRequest)",
+   "args": [
+    "RPCError 406: UNKNOWN_406 (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "code": 406,
+    "message": "UNKNOWN_406"
+   },
+   "attrs": {
+    "code": 406,
+    "message": "UNKNOWN_406"
+   }
+  },
+  {
+   "error_code": 500,
+   "error_message": "INTERNAL_SERVER_ERROR",
+   "request": "GetConfigRequest",
+   "class": "ServerError",
+   "mro": [
+    "ServerError",
+    "RPCError"
+   ],
+   "str": "RPCError 500: INTERNAL_SERVER_ERROR (caused by GetConfigRequest)",
+   "args": [
+    "RPCError 500: INTERNAL_SERVER_ERROR (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "code": 500,
+    "message": "INTERNAL_SERVER_ERROR"
+   },
+   "attrs": {
+    "code": 500,
+    "message": "INTERNAL_SERVER_ERROR"
+   }
+  },
+  {
+   "error_code": 500,
+   "error_message": "RPC_CALL_FAIL",
+   "request": "GetConfigRequest",
+   "class": "RpcCallFailError",
+   "mro": [
+    "RpcCallFailError",
+    "ServerError",
+    "RPCError"
+   ],
+   "str": "Telegram is having internal issues, please try again later. (caused by GetConfigRequest)",
+   "args": [
+    "Telegram is having internal issues, please try again later. (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {},
+   "attrs": {
+    "code": 500,
+    "message": "INTERNAL"
+   }
+  },
+  {
+   "error_code": 500,
+   "error_message": "UNKNOWN_500",
+   "request": "GetConfigRequest",
+   "class": "ServerError",
+   "mro": [
+    "ServerError",
+    "RPCError"
+   ],
+   "str": "RPCError 500: UNKNOWN_500 (caused by GetConfigRequest)",
+   "args": [
+    "RPCError 500: UNKNOWN_500 (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "code": 500,
+    "message": "UNKNOWN_500"
+   },
+   "attrs": {
+    "code": 500,
+    "message": "UNKNOWN_500"
+   }
+  },
+  {
+   "error_code": -500,
+   "error_message": "No workers running",
+   "request": "GetConfigRequest",
+   "class": "ServerError",
+   "mro": [
+    "ServerError",
+    "RPCError"
+   ],
+   "str": "RPCError -500: No workers running (caused by GetConfigRequest)",
+   "args": [
+    "RPCError -500: No workers running (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "code": -500,
+    "message": "No workers running"
+   },
+   "attrs": {
+    "code": -500,
+    "message": "No workers running"
+   }
+  },
+  {
+   "error_code": -503,
+   "error_message": "Timeout",
+   "request": "GetConfigRequest",
+   "class": "TimeoutError",
+   "mro": [
+    "TimeoutError",
+    "TimedOutError",
+    "RPCError"
+   ],
+   "str": "Timeout while fetching data (caused by GetConfigRequest)",
+   "args": [
+    "Timeout while fetching data (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {},
+   "attrs": {
+    "code": 503,
+    "message": "Timeout"
+   }
+  },
+  {
+   "error_code": 503,
+   "error_message": "Timeout",
+   "request": "GetConfigRequest",
+   "class": "TimeoutError",
+   "mro": [
+    "TimeoutError",
+    "TimedOutError",
+    "RPCError"
+   ],
+   "str": "Timeout while fetching data (caused by GetConfigRequest)",
+   "args": [
+    "Timeout while fetching data (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {},
+   "attrs": {
+    "code": 503,
+    "message": "Timeout"
+   }
+  },
+  {
+   "error_code": -503,
+   "error_message": "TIMEOUT",
+   "request": "GetConfigRequest",
+   "class": "TimeoutError",
+   "mro": [
+    "TimeoutError",
+    "TimedOutError",
+    "RPCError"
+   ],
+   "str": "Timeout while fetching data (caused by GetConfigRequest)",
+   "args": [
+    "Timeout while fetching data (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {},
+   "attrs": {
+    "code": 503,
+    "message": "Timeout"
+   }
+  },
+  {
+   "error_code": 502,
+   "error_message": "BAD_GATEWAY_UNKNOWN_CODE",
+   "request": "GetConfigRequest",
+   "class": "RPCError",
+   "mro": [
+    "RPCError"
+   ],
+   "str": "RPCError 502: BAD_GATEWAY_UNKNOWN_CODE (caused by GetConfigRequest)",
+   "args": [
+    "RPCError 502: BAD_GATEWAY_UNKNOWN_CODE (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "code": 502,
+    "message": "BAD_GATEWAY_UNKNOWN_CODE"
+   },
+   "attrs": {
+    "code": 502,
+    "message": "BAD_GATEWAY_UNKNOWN_CODE"
+   }
+  },
+  {
+   "error_code": 400,
+   "error_message": "FLOOD_WAIT_17",
+   "request": "GetConfigRequest",
+   "class": "FloodWaitError",
+   "mro": [
+    "FloodWaitError",
+    "FloodError",
+    "RPCError"
+   ],
+   "str": "A wait of 17 seconds is required (caused by GetConfigRequest)",
+   "args": [
+    "A wait of 17 seconds is required (caused by GetConfigRequest)"
+   ],
+   "is_rpc_error": true,
+   "instance_attrs": {
+    "seconds": 17
+   },
+   "attrs": {
+    "seconds": 17,
+    "code": 420,
+    "message": "FLOOD"
+   }
+  }
+ ]
+}

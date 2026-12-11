@@ -1,0 +1,1044 @@
+{
+ "meta": {
+  "generator": "fixture generator",
+  "lib_version": "1.46.0",
+  "tl_layer": 237,
+  "runtime_version": "3.12",
+  "sqlite_version": "3.53.1",
+  "frozen_time_start": 1704164645,
+  "clock": "time.time() returns frozen_time_start + 60*n on the n-th call"
+ },
+ "schema_version": 8,
+ "count": 2,
+ "sessions": [
+  {
+   "name": "user_dc2",
+   "file": "sessions/user_dc2.session",
+   "note": "IPv4 DC2, entities incl. skipped min/no-hash users, duplicate username, sent_files, 2 update_state rows",
+   "file_size": 28672,
+   "sqlite_header_version_number": 3053001,
+   "tables": {
+    "schema": [
+     "CREATE TABLE entities (\n                    id integer primary key,\n                    hash integer not null,\n                    username text,\n                    phone integer,\n                    name text,\n                    date integer\n                )",
+     "CREATE TABLE sent_files (\n                    md5_digest blob,\n                    file_size integer,\n                    type integer,\n                    id integer,\n                    hash integer,\n                    primary key(md5_digest, file_size, type)\n                )",
+     "CREATE TABLE sessions (\n                    dc_id integer primary key,\n                    server_address text,\n                    port integer,\n                    auth_key blob,\n                    takeout_id integer,\n                    tmp_auth_key blob\n                )",
+     "CREATE TABLE update_state (\n                    id integer primary key,\n                    pts integer,\n                    qts integer,\n                    date integer,\n                    seq integer\n                )",
+     "CREATE TABLE version (version integer primary key)"
+    ],
+    "entities": {
+     "columns": [
+      "id",
+      "hash",
+      "username",
+      "phone",
+      "name",
+      "date"
+     ],
+     "rows": [
+      [
+       -1001987654321,
+       -1,
+       "sample_channel",
+       null,
+       "Sample \ud83d\udd2e Channel",
+       1704164705
+      ],
+      [
+       -1001111111111,
+       99,
+       null,
+       null,
+       "Forbidden",
+       1704164705
+      ],
+      [
+       -4567890,
+       0,
+       null,
+       null,
+       "Small group",
+       1704164705
+      ],
+      [
+       777000,
+       1,
+       null,
+       42777,
+       "Telegram Notifications",
+       1704164765
+      ],
+      [
+       93372553,
+       -2,
+       "botfather",
+       null,
+       "BotFather",
+       1704164705
+      ],
+      [
+       5000000001,
+       3,
+       null,
+       null,
+       "OnlyLast \ud83d\ude00",
+       1704164705
+      ],
+      [
+       7012345678,
+       -5871239420349862397,
+       "sample_user",
+       999661234567,
+       "Jane Doe",
+       1704164705
+      ],
+      [
+       7099999999,
+       8,
+       "sample_channel",
+       null,
+       "New owner",
+       1704164765
+      ]
+     ],
+     "sqlite_types": [
+      [
+       "integer",
+       "integer",
+       "text",
+       "null",
+       "text",
+       "integer"
+      ],
+      [
+       "integer",
+       "integer",
+       "null",
+       "null",
+       "text",
+       "integer"
+      ],
+      [
+       "integer",
+       "integer",
+       "null",
+       "null",
+       "text",
+       "integer"
+      ],
+      [
+       "integer",
+       "integer",
+       "null",
+       "integer",
+       "text",
+       "integer"
+      ],
+      [
+       "integer",
+       "integer",
+       "text",
+       "null",
+       "text",
+       "integer"
+      ],
+      [
+       "integer",
+       "integer",
+       "null",
+       "null",
+       "text",
+       "integer"
+      ],
+      [
+       "integer",
+       "integer",
+       "text",
+       "integer",
+       "text",
+       "integer"
+      ],
+      [
+       "integer",
+       "integer",
+       "text",
+       "null",
+       "text",
+       "integer"
+      ]
+     ]
+    },
+    "sent_files": {
+     "columns": [
+      "md5_digest",
+      "file_size",
+      "type",
+      "id",
+      "hash"
+     ],
+     "rows": [
+      [
+       {
+        "$bytes": "d41d8cd98f00b204e9800998ecf8427e"
+       },
+       0,
+       1,
+       5440000000000000001,
+       -8000000000000000002
+      ],
+      [
+       {
+        "$bytes": "9e107d9d372bb6826bd81d3542a419d6"
+       },
+       1048576,
+       0,
+       5440000000000000003,
+       4
+      ]
+     ],
+     "sqlite_types": [
+      [
+       "blob",
+       "integer",
+       "integer",
+       "integer",
+       "integer"
+      ],
+      [
+       "blob",
+       "integer",
+       "integer",
+       "integer",
+       "integer"
+      ]
+     ]
+    },
+    "sessions": {
+     "columns": [
+      "dc_id",
+      "server_address",
+      "port",
+      "auth_key",
+      "takeout_id",
+      "tmp_auth_key"
+     ],
+     "rows": [
+      [
+       2,
+       "149.154.167.51",
+       443,
+       {
+        "$bytes": "5d75e00fd9aa575661eefdd96650e4187935f3bf0d5549441d62a60088773afeb3a2e852da43c545f5099ae35deed60ceb9705a13ea699ef185e4ee9c9237134e912e9317d15a58b71a5a218720641b6c8c8bd4cff18ef11d8800a736852dde3c091207944591503009b0fd858c1f409a2590cbfac5e435aade1c50e9430a478856b60e8bed1d84ee1f8d38d302dde9af4f2a610c5a37a74eeef93707227577f39b67d45e095854843240eb14dc7e8873b060a20cc673543d581f5800dabde12d5da0ce40cb435c4baee3d5e902f55e790b28ae06b6b1835693a3579408b8da9026efa3bff244c492deb43ad55df31319eb20eed1d1f5a8af12fb33ef4effa83"
+       },
+       null,
+       {
+        "$bytes": ""
+       }
+      ]
+     ],
+     "sqlite_types": [
+      [
+       "integer",
+       "text",
+       "integer",
+       "blob",
+       "null",
+       "blob"
+      ]
+     ]
+    },
+    "update_state": {
+     "columns": [
+      "id",
+      "pts",
+      "qts",
+      "date",
+      "seq"
+     ],
+     "rows": [
+      [
+       0,
+       12345,
+       0,
+       1714979289,
+       77
+      ],
+      [
+       1987654321,
+       999,
+       0,
+       1714953600,
+       0
+      ]
+     ],
+     "sqlite_types": [
+      [
+       "integer",
+       "integer",
+       "integer",
+       "integer",
+       "integer"
+      ],
+      [
+       "integer",
+       "integer",
+       "integer",
+       "integer",
+       "integer"
+      ]
+     ]
+    },
+    "version": {
+     "columns": [
+      "version"
+     ],
+     "rows": [
+      [
+       8
+      ]
+     ],
+     "sqlite_types": [
+      [
+       "integer"
+      ]
+     ]
+    }
+   },
+   "session_view": {
+    "dc_id": 2,
+    "server_address": "149.154.167.51",
+    "port": 443,
+    "takeout_id": null,
+    "auth_key_hex": "5d75e00fd9aa575661eefdd96650e4187935f3bf0d5549441d62a60088773afeb3a2e852da43c545f5099ae35deed60ceb9705a13ea699ef185e4ee9c9237134e912e9317d15a58b71a5a218720641b6c8c8bd4cff18ef11d8800a736852dde3c091207944591503009b0fd858c1f409a2590cbfac5e435aade1c50e9430a478856b60e8bed1d84ee1f8d38d302dde9af4f2a610c5a37a74eeef93707227577f39b67d45e095854843240eb14dc7e8873b060a20cc673543d581f5800dabde12d5da0ce40cb435c4baee3d5e902f55e790b28ae06b6b1835693a3579408b8da9026efa3bff244c492deb43ad55df31319eb20eed1d1f5a8af12fb33ef4effa83",
+    "auth_key_id": {
+     "$int": "18110515393806557466"
+    },
+    "tmp_auth_key_hex": "5d75e00fd9aa575661eefdd96650e4187935f3bf0d5549441d62a60088773afeb3a2e852da43c545f5099ae35deed60ceb9705a13ea699ef185e4ee9c9237134e912e9317d15a58b71a5a218720641b6c8c8bd4cff18ef11d8800a736852dde3c091207944591503009b0fd858c1f409a2590cbfac5e435aade1c50e9430a478856b60e8bed1d84ee1f8d38d302dde9af4f2a610c5a37a74eeef93707227577f39b67d45e095854843240eb14dc7e8873b060a20cc673543d581f5800dabde12d5da0ce40cb435c4baee3d5e902f55e790b28ae06b6b1835693a3579408b8da9026efa3bff244c492deb43ad55df31319eb20eed1d1f5a8af12fb33ef4effa83",
+    "update_states": [
+     [
+      0,
+      {
+       "_": "State",
+       "pts": 12345,
+       "qts": 0,
+       "date": {
+        "$datetime": "2024-05-06T07:08:09+00:00",
+        "$ts": 1714979289
+       },
+       "seq": 77,
+       "unread_count": 0
+      }
+     ],
+     [
+      1987654321,
+      {
+       "_": "State",
+       "pts": 999,
+       "qts": 0,
+       "date": {
+        "$datetime": "2024-05-06T00:00:00+00:00",
+        "$ts": 1714953600
+       },
+       "seq": 0,
+       "unread_count": 0
+      }
+     ]
+    ],
+    "get_input_entity": [
+     {
+      "key": "sample_user",
+      "result": {
+       "_": "InputPeerUser",
+       "user_id": 7012345678,
+       "access_hash": -5871239420349862397
+      }
+     },
+     {
+      "key": "@Sample_User",
+      "result": {
+       "_": "InputPeerUser",
+       "user_id": 7012345678,
+       "access_hash": -5871239420349862397
+      }
+     },
+     {
+      "key": "https://t.me/sample_user",
+      "result": {
+       "_": "InputPeerUser",
+       "user_id": 7012345678,
+       "access_hash": -5871239420349862397
+      }
+     },
+     {
+      "key": "+999 66 123-45-67",
+      "result": {
+       "_": "InputPeerUser",
+       "user_id": 7012345678,
+       "access_hash": -5871239420349862397
+      }
+     },
+     {
+      "key": "999661234567",
+      "result": {
+       "_": "InputPeerUser",
+       "user_id": 7012345678,
+       "access_hash": -5871239420349862397
+      }
+     },
+     {
+      "key": "42777",
+      "result": {
+       "_": "InputPeerUser",
+       "user_id": 777000,
+       "access_hash": 1
+      }
+     },
+     {
+      "key": "botfather",
+      "result": {
+       "_": "InputPeerUser",
+       "user_id": 93372553,
+       "access_hash": -2
+      }
+     },
+     {
+      "key": "sample_channel",
+      "result": {
+       "_": "InputPeerUser",
+       "user_id": 7099999999,
+       "access_hash": 8
+      }
+     },
+     {
+      "key": "ali_uz",
+      "error_class": "ValueError",
+      "error": "('Could not find input entity with key ', 'ali_uz')"
+     },
+     {
+      "key": "Small group",
+      "result": {
+       "_": "InputPeerChat",
+       "chat_id": 4567890
+      }
+     },
+     {
+      "key": "OnlyLast \ud83d\ude00",
+      "result": {
+       "_": "InputPeerUser",
+       "user_id": 5000000001,
+       "access_hash": 3
+      }
+     },
+     {
+      "key": "Telegram Notifications",
+      "result": {
+       "_": "InputPeerUser",
+       "user_id": 777000,
+       "access_hash": 1
+      }
+     },
+     {
+      "key": 7012345678,
+      "result": {
+       "_": "InputPeerUser",
+       "user_id": 7012345678,
+       "access_hash": -5871239420349862397
+      }
+     },
+     {
+      "key": -4567890,
+      "result": {
+       "_": "InputPeerChat",
+       "chat_id": 4567890
+      }
+     },
+     {
+      "key": -1001987654321,
+      "result": {
+       "_": "InputPeerChannel",
+       "channel_id": 1987654321,
+       "access_hash": -1
+      }
+     },
+     {
+      "key": 1987654321,
+      "result": {
+       "_": "InputPeerChannel",
+       "channel_id": 1987654321,
+       "access_hash": -1
+      }
+     },
+     {
+      "key": 4567890,
+      "result": {
+       "_": "InputPeerChat",
+       "chat_id": 4567890
+      }
+     },
+     {
+      "key": -1001111111111,
+      "result": {
+       "_": "InputPeerChannel",
+       "channel_id": 1111111111,
+       "access_hash": 99
+      }
+     },
+     {
+      "key": 42,
+      "error_class": "ValueError",
+      "error": "('Could not find input entity with key ', 42)"
+     },
+     {
+      "key": 43,
+      "error_class": "ValueError",
+      "error": "('Could not find input entity with key ', 43)"
+     },
+     {
+      "key": "missing_user",
+      "error_class": "ValueError",
+      "error": "('Could not find input entity with key ', 'missing_user')"
+     },
+     {
+      "key": 1234567,
+      "error_class": "ValueError",
+      "error": "('Could not find input entity with key ', 1234567)"
+     },
+     {
+      "key": -1001500000000,
+      "error_class": "ValueError",
+      "error": "('Could not find input entity with key ', -1001500000000)"
+     }
+    ],
+    "get_file": [
+     {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "size": 0,
+      "cls": "InputPhoto",
+      "error_class": "TypeError",
+      "error": "InputPhoto.__init__() missing 1 required positional argument: 'file_reference'"
+     },
+     {
+      "md5": "9e107d9d372bb6826bd81d3542a419d6",
+      "size": 1048576,
+      "cls": "InputDocument",
+      "error_class": "TypeError",
+      "error": "InputDocument.__init__() missing 1 required positional argument: 'file_reference'"
+     },
+     {
+      "md5": "9e107d9d372bb6826bd81d3542a419d6",
+      "size": 1048576,
+      "cls": "InputPhoto",
+      "result": null
+     }
+    ],
+    "entities_after_lookups": {
+     "columns": [
+      "id",
+      "hash",
+      "username",
+      "phone",
+      "name",
+      "date"
+     ],
+     "rows": [
+      [
+       -1001987654321,
+       -1,
+       null,
+       null,
+       "Sample \ud83d\udd2e Channel",
+       1704164705
+      ],
+      [
+       -1001111111111,
+       99,
+       null,
+       null,
+       "Forbidden",
+       1704164705
+      ],
+      [
+       -4567890,
+       0,
+       null,
+       null,
+       "Small group",
+       1704164705
+      ],
+      [
+       777000,
+       1,
+       null,
+       42777,
+       "Telegram Notifications",
+       1704164765
+      ],
+      [
+       93372553,
+       -2,
+       "botfather",
+       null,
+       "BotFather",
+       1704164705
+      ],
+      [
+       5000000001,
+       3,
+       null,
+       null,
+       "OnlyLast \ud83d\ude00",
+       1704164705
+      ],
+      [
+       7012345678,
+       -5871239420349862397,
+       "sample_user",
+       999661234567,
+       "Jane Doe",
+       1704164705
+      ],
+      [
+       7099999999,
+       8,
+       "sample_channel",
+       null,
+       "New owner",
+       1704164765
+      ]
+     ],
+     "sqlite_types": [
+      [
+       "integer",
+       "integer",
+       "null",
+       "null",
+       "text",
+       "integer"
+      ],
+      [
+       "integer",
+       "integer",
+       "null",
+       "null",
+       "text",
+       "integer"
+      ],
+      [
+       "integer",
+       "integer",
+       "null",
+       "null",
+       "text",
+       "integer"
+      ],
+      [
+       "integer",
+       "integer",
+       "null",
+       "integer",
+       "text",
+       "integer"
+      ],
+      [
+       "integer",
+       "integer",
+       "text",
+       "null",
+       "text",
+       "integer"
+      ],
+      [
+       "integer",
+       "integer",
+       "null",
+       "null",
+       "text",
+       "integer"
+      ],
+      [
+       "integer",
+       "integer",
+       "text",
+       "integer",
+       "text",
+       "integer"
+      ],
+      [
+       "integer",
+       "integer",
+       "text",
+       "null",
+       "text",
+       "integer"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "name": "takeout_ipv6_dc4",
+   "file": "sessions/takeout_ipv6_dc4.session",
+   "note": "IPv6 DC4, takeout_id, tmp_auth_key stored on disk",
+   "file_size": 28672,
+   "sqlite_header_version_number": 3053001,
+   "tables": {
+    "schema": [
+     "CREATE TABLE entities (\n                    id integer primary key,\n                    hash integer not null,\n                    username text,\n                    phone integer,\n                    name text,\n                    date integer\n                )",
+     "CREATE TABLE sent_files (\n                    md5_digest blob,\n                    file_size integer,\n                    type integer,\n                    id integer,\n                    hash integer,\n                    primary key(md5_digest, file_size, type)\n                )",
+     "CREATE TABLE sessions (\n                    dc_id integer primary key,\n                    server_address text,\n                    port integer,\n                    auth_key blob,\n                    takeout_id integer,\n                    tmp_auth_key blob\n                )",
+     "CREATE TABLE update_state (\n                    id integer primary key,\n                    pts integer,\n                    qts integer,\n                    date integer,\n                    seq integer\n                )",
+     "CREATE TABLE version (version integer primary key)"
+    ],
+    "entities": {
+     "columns": [
+      "id",
+      "hash",
+      "username",
+      "phone",
+      "name",
+      "date"
+     ],
+     "rows": [
+      [
+       -1001500000000,
+       12,
+       null,
+       null,
+       "Megagroup",
+       1704164705
+      ],
+      [
+       1234567,
+       11,
+       "ali_uz",
+       999662223344,
+       "Ali",
+       1704164705
+      ]
+     ],
+     "sqlite_types": [
+      [
+       "integer",
+       "integer",
+       "null",
+       "null",
+       "text",
+       "integer"
+      ],
+      [
+       "integer",
+       "integer",
+       "text",
+       "integer",
+       "text",
+       "integer"
+      ]
+     ]
+    },
+    "sent_files": {
+     "columns": [
+      "md5_digest",
+      "file_size",
+      "type",
+      "id",
+      "hash"
+     ],
+     "rows": [],
+     "sqlite_types": []
+    },
+    "sessions": {
+     "columns": [
+      "dc_id",
+      "server_address",
+      "port",
+      "auth_key",
+      "takeout_id",
+      "tmp_auth_key"
+     ],
+     "rows": [
+      [
+       4,
+       "2001:67c:4e8:f004::a",
+       443,
+       {
+        "$bytes": "90519f719809f72914401b392dcce95dd33e21439fa4f4158b71dfea15adef37c11728fcd320d5c786e5c81319bb92b723f0ecc7501b7fad93d823f3a95a3074c4da31761821b1b6a63d2ba3395d92949cff4a0c6080c25500ece2fb499873a64e7a9196ee85b6ab5244387142104aed0ed2eeab2540944cf06c8d26c77d18cf01f25e82096fdd896bdbbd12da44ad7451ba9365def874fdae5422d3d3d37d48ac3a425bdfe978e9f61bf47713abdad76f288f9e0c936d87a7389bc72ff1779572157ed8c1976d7a1ad1e9678ec9a018c7ae55d65229f5321f9bfef4e1873d3ee4854d62ba08568f44d13c775f4369e4cde61777bb8129c925245590208edf16"
+       },
+       6543210987654321,
+       {
+        "$bytes": "01aa7114e31348ec69ce9150a96b363a96f004ba9af2793f254b3e5c50e84e71394399e3cde49ad84546011af58d0330f790c1ea4f381d0fc96eee9b67efb5e20ac3f4e08826e3b2fbde520eead45a416f3dd66b4c0a585c60ee0747e7a4d23e0ef8707e7be9e44bbf49f4edcf9e32f922cd3eefbc46d36fec036d21d394075faceaed35ee5e24a083fb7d6eaae54fcb9859b1bf6bfed64e98900f243497dd76fe3424aa179381aefaf4b4f990f78ad5048548f96d84f7d480e1c12a2b2570a6631bc7fa81a86a3b04c0f542ccd60f4c9049907377050a3b3fe0da5a52df6e895fc50f02a2386ab488e2afc178b6718216686988602a7bbc7a3cb8a0eda35f2a"
+       }
+      ]
+     ],
+     "sqlite_types": [
+      [
+       "integer",
+       "text",
+       "integer",
+       "blob",
+       "integer",
+       "blob"
+      ]
+     ]
+    },
+    "update_state": {
+     "columns": [
+      "id",
+      "pts",
+      "qts",
+      "date",
+      "seq"
+     ],
+     "rows": [
+      [
+       0,
+       1,
+       2,
+       0,
+       3
+      ]
+     ],
+     "sqlite_types": [
+      [
+       "integer",
+       "integer",
+       "integer",
+       "integer",
+       "integer"
+      ]
+     ]
+    },
+    "version": {
+     "columns": [
+      "version"
+     ],
+     "rows": [
+      [
+       8
+      ]
+     ],
+     "sqlite_types": [
+      [
+       "integer"
+      ]
+     ]
+    }
+   },
+   "session_view": {
+    "dc_id": 4,
+    "server_address": "2001:67c:4e8:f004::a",
+    "port": 443,
+    "takeout_id": 6543210987654321,
+    "auth_key_hex": "90519f719809f72914401b392dcce95dd33e21439fa4f4158b71dfea15adef37c11728fcd320d5c786e5c81319bb92b723f0ecc7501b7fad93d823f3a95a3074c4da31761821b1b6a63d2ba3395d92949cff4a0c6080c25500ece2fb499873a64e7a9196ee85b6ab5244387142104aed0ed2eeab2540944cf06c8d26c77d18cf01f25e82096fdd896bdbbd12da44ad7451ba9365def874fdae5422d3d3d37d48ac3a425bdfe978e9f61bf47713abdad76f288f9e0c936d87a7389bc72ff1779572157ed8c1976d7a1ad1e9678ec9a018c7ae55d65229f5321f9bfef4e1873d3ee4854d62ba08568f44d13c775f4369e4cde61777bb8129c925245590208edf16",
+    "auth_key_id": 7434898599522759645,
+    "tmp_auth_key_hex": "90519f719809f72914401b392dcce95dd33e21439fa4f4158b71dfea15adef37c11728fcd320d5c786e5c81319bb92b723f0ecc7501b7fad93d823f3a95a3074c4da31761821b1b6a63d2ba3395d92949cff4a0c6080c25500ece2fb499873a64e7a9196ee85b6ab5244387142104aed0ed2eeab2540944cf06c8d26c77d18cf01f25e82096fdd896bdbbd12da44ad7451ba9365def874fdae5422d3d3d37d48ac3a425bdfe978e9f61bf47713abdad76f288f9e0c936d87a7389bc72ff1779572157ed8c1976d7a1ad1e9678ec9a018c7ae55d65229f5321f9bfef4e1873d3ee4854d62ba08568f44d13c775f4369e4cde61777bb8129c925245590208edf16",
+    "update_states": [
+     [
+      0,
+      {
+       "_": "State",
+       "pts": 1,
+       "qts": 2,
+       "date": {
+        "$datetime": "1970-01-01T00:00:00+00:00",
+        "$ts": 0
+       },
+       "seq": 3,
+       "unread_count": 0
+      }
+     ]
+    ],
+    "get_input_entity": [
+     {
+      "key": "sample_user",
+      "error_class": "ValueError",
+      "error": "('Could not find input entity with key ', 'sample_user')"
+     },
+     {
+      "key": "@Sample_User",
+      "error_class": "ValueError",
+      "error": "('Could not find input entity with key ', '@Sample_User')"
+     },
+     {
+      "key": "https://t.me/sample_user",
+      "error_class": "ValueError",
+      "error": "('Could not find input entity with key ', 'https://t.me/sample_user')"
+     },
+     {
+      "key": "+999 66 123-45-67",
+      "error_class": "ValueError",
+      "error": "('Could not find input entity with key ', '+999 66 123-45-67')"
+     },
+     {
+      "key": "999661234567",
+      "error_class": "ValueError",
+      "error": "('Could not find input entity with key ', '999661234567')"
+     },
+     {
+      "key": "42777",
+      "error_class": "ValueError",
+      "error": "('Could not find input entity with key ', '42777')"
+     },
+     {
+      "key": "botfather",
+      "error_class": "ValueError",
+      "error": "('Could not find input entity with key ', 'botfather')"
+     },
+     {
+      "key": "sample_channel",
+      "error_class": "ValueError",
+      "error": "('Could not find input entity with key ', 'sample_channel')"
+     },
+     {
+      "key": "ali_uz",
+      "result": {
+       "_": "InputPeerUser",
+       "user_id": 1234567,
+       "access_hash": 11
+      }
+     },
+     {
+      "key": "Small group",
+      "error_class": "ValueError",
+      "error": "('Could not find input entity with key ', 'Small group')"
+     },
+     {
+      "key": "OnlyLast \ud83d\ude00",
+      "error_class": "ValueError",
+      "error": "('Could not find input entity with key ', 'OnlyLast \ud83d\ude00')"
+     },
+     {
+      "key": "Telegram Notifications",
+      "error_class": "ValueError",
+      "error": "('Could not find input entity with key ', 'Telegram Notifications')"
+     },
+     {
+      "key": 7012345678,
+      "error_class": "ValueError",
+      "error": "('Could not find input entity with key ', 7012345678)"
+     },
+     {
+      "key": -4567890,
+      "error_class": "ValueError",
+      "error": "('Could not find input entity with key ', -4567890)"
+     },
+     {
+      "key": -1001987654321,
+      "error_class": "ValueError",
+      "error": "('Could not find input entity with key ', -1001987654321)"
+     },
+     {
+      "key": 1987654321,
+      "error_class": "ValueError",
+      "error": "('Could not find input entity with key ', 1987654321)"
+     },
+     {
+      "key": 4567890,
+      "error_class": "ValueError",
+      "error": "('Could not find input entity with key ', 4567890)"
+     },
+     {
+      "key": -1001111111111,
+      "error_class": "ValueError",
+      "error": "('Could not find input entity with key ', -1001111111111)"
+     },
+     {
+      "key": 42,
+      "error_class": "ValueError",
+      "error": "('Could not find input entity with key ', 42)"
+     },
+     {
+      "key": 43,
+      "error_class": "ValueError",
+      "error": "('Could not find input entity with key ', 43)"
+     },
+     {
+      "key": "missing_user",
+      "error_class": "ValueError",
+      "error": "('Could not find input entity with key ', 'missing_user')"
+     },
+     {
+      "key": 1234567,
+      "result": {
+       "_": "InputPeerUser",
+       "user_id": 1234567,
+       "access_hash": 11
+      }
+     },
+     {
+      "key": -1001500000000,
+      "result": {
+       "_": "InputPeerChannel",
+       "channel_id": 1500000000,
+       "access_hash": 12
+      }
+     }
+    ],
+    "get_file": [
+     {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "size": 0,
+      "cls": "InputPhoto",
+      "result": null
+     },
+     {
+      "md5": "9e107d9d372bb6826bd81d3542a419d6",
+      "size": 1048576,
+      "cls": "InputDocument",
+      "result": null
+     },
+     {
+      "md5": "9e107d9d372bb6826bd81d3542a419d6",
+      "size": 1048576,
+      "cls": "InputPhoto",
+      "result": null
+     }
+    ],
+    "entities_after_lookups": {
+     "columns": [
+      "id",
+      "hash",
+      "username",
+      "phone",
+      "name",
+      "date"
+     ],
+     "rows": [
+      [
+       -1001500000000,
+       12,
+       null,
+       null,
+       "Megagroup",
+       1704164705
+      ],
+      [
+       1234567,
+       11,
+       "ali_uz",
+       999662223344,
+       "Ali",
+       1704164705
+      ]
+     ],
+     "sqlite_types": [
+      [
+       "integer",
+       "integer",
+       "null",
+       "null",
+       "text",
+       "integer"
+      ],
+      [
+       "integer",
+       "integer",
+       "text",
+       "integer",
+       "text",
+       "integer"
+      ]
+     ]
+    }
+   }
+  }
+ ]
+}

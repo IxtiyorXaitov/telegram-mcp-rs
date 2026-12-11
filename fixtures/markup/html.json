@@ -1,0 +1,1043 @@
+{
+ "meta": {
+  "generator": "fixture generator",
+  "lib_version": "1.46.0",
+  "tl_layer": 237,
+  "runtime_version": "3.12"
+ },
+ "module": "tl.extensions.html",
+ "offsets": "UTF-16 code units",
+ "parse_count": 40,
+ "unparse_only_count": 18,
+ "parse": [
+  {
+   "name": "empty",
+   "input": "",
+   "text": "",
+   "text_utf16_len": 0,
+   "entities": [],
+   "entities_str": [],
+   "unparse": ""
+  },
+  {
+   "name": "plain",
+   "input": "just text",
+   "text": "just text",
+   "text_utf16_len": 9,
+   "entities": [],
+   "entities_str": [],
+   "unparse": "just text"
+  },
+  {
+   "name": "escapes",
+   "input": "&lt;b&gt; &amp; &quot;q&quot; &#39;s&#39; &#x1F600;",
+   "text": "<b> & \"q\" 's' \ud83d\ude00",
+   "text_utf16_len": 16,
+   "entities": [],
+   "entities_str": [],
+   "unparse": "&lt;b&gt; &amp; &quot;q&quot; &#x27;s&#x27; \ud83d\ude00"
+  },
+  {
+   "name": "b_strong",
+   "input": "<b>b</b> <strong>strong</strong>",
+   "text": "b strong",
+   "text_utf16_len": 8,
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 2,
+     "length": 6
+    }
+   ],
+   "entities_str": [
+    "MessageEntityBold(offset=0, length=1)",
+    "MessageEntityBold(offset=2, length=6)"
+   ],
+   "unparse": "<strong>b</strong> <strong>strong</strong>"
+  },
+  {
+   "name": "i_em",
+   "input": "<i>i</i> <em>em</em>",
+   "text": "i em",
+   "text_utf16_len": 4,
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 2,
+     "length": 2
+    }
+   ],
+   "entities_str": [
+    "MessageEntityItalic(offset=0, length=1)",
+    "MessageEntityItalic(offset=2, length=2)"
+   ],
+   "unparse": "<em>i</em> <em>em</em>"
+  },
+  {
+   "name": "u",
+   "input": "<u>under</u>",
+   "text": "under",
+   "text_utf16_len": 5,
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 0,
+     "length": 5
+    }
+   ],
+   "entities_str": [
+    "MessageEntityUnderline(offset=0, length=5)"
+   ],
+   "unparse": "<u>under</u>"
+  },
+  {
+   "name": "s_del",
+   "input": "<s>s</s> <del>del</del>",
+   "text": "s del",
+   "text_utf16_len": 5,
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 2,
+     "length": 3
+    }
+   ],
+   "entities_str": [
+    "MessageEntityStrike(offset=0, length=1)",
+    "MessageEntityStrike(offset=2, length=3)"
+   ],
+   "unparse": "<del>s</del> <del>del</del>"
+  },
+  {
+   "name": "strike_tag_unsupported",
+   "input": "<strike>x</strike>",
+   "text": "x",
+   "text_utf16_len": 1,
+   "entities": [],
+   "entities_str": [],
+   "unparse": "x"
+  },
+  {
+   "name": "ins_unsupported",
+   "input": "<ins>x</ins>",
+   "text": "x",
+   "text_utf16_len": 1,
+   "entities": [],
+   "entities_str": [],
+   "unparse": "x"
+  },
+  {
+   "name": "code",
+   "input": "<code>let x = 1;</code>",
+   "text": "let x = 1;",
+   "text_utf16_len": 10,
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 10
+    }
+   ],
+   "entities_str": [
+    "MessageEntityCode(offset=0, length=10)"
+   ],
+   "unparse": "<code>let x = 1;</code>"
+  },
+  {
+   "name": "pre",
+   "input": "<pre>block</pre>",
+   "text": "block",
+   "text_utf16_len": 5,
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 5,
+     "language": ""
+    }
+   ],
+   "entities_str": [
+    "MessageEntityPre(offset=0, length=5, language='')"
+   ],
+   "unparse": "<pre>\n    <code class='language-'>\n        block{}\n    </code>\n</pre>"
+  },
+  {
+   "name": "pre_code_language",
+   "input": "<pre><code class=\"language-rust\">fn main() {}</code></pre>",
+   "text": "fn main() {}",
+   "text_utf16_len": 12,
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 12,
+     "language": "rust"
+    }
+   ],
+   "entities_str": [
+    "MessageEntityPre(offset=0, length=12, language='rust')"
+   ],
+   "unparse": "<pre>\n    <code class='language-rust'>\n        fn main() {}{}\n    </code>\n</pre>"
+  },
+  {
+   "name": "pre_code_no_class",
+   "input": "<pre><code>plain</code></pre>",
+   "text": "plain",
+   "text_utf16_len": 5,
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 5,
+     "language": ""
+    }
+   ],
+   "entities_str": [
+    "MessageEntityPre(offset=0, length=5, language='')"
+   ],
+   "unparse": "<pre>\n    <code class='language-'>\n        plain{}\n    </code>\n</pre>"
+  },
+  {
+   "name": "nested",
+   "input": "<b>bold <i>both <u>all</u></i></b>",
+   "text": "bold both all",
+   "text_utf16_len": 13,
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 13
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 5,
+     "length": 8
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 10,
+     "length": 3
+    }
+   ],
+   "entities_str": [
+    "MessageEntityBold(offset=0, length=13)",
+    "MessageEntityItalic(offset=5, length=8)",
+    "MessageEntityUnderline(offset=10, length=3)"
+   ],
+   "unparse": "<strong>bold <em>both <u>all</u></em></strong>"
+  },
+  {
+   "name": "same_tag_nested",
+   "input": "<b>a <b>b</b> c</b>",
+   "text": "a b c",
+   "text_utf16_len": 5,
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 3
+    }
+   ],
+   "entities_str": [
+    "MessageEntityBold(offset=0, length=3)"
+   ],
+   "unparse": "<strong>a b</strong> c"
+  },
+  {
+   "name": "a_href",
+   "input": "<a href=\"https://example.com\">link</a>",
+   "text": "link",
+   "text_utf16_len": 4,
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 4,
+     "url": "https://example.com"
+    }
+   ],
+   "entities_str": [
+    "MessageEntityTextUrl(offset=0, length=4, url='https://example.com')"
+   ],
+   "unparse": "<a href=\"https://example.com\">link</a>"
+  },
+  {
+   "name": "a_href_amp",
+   "input": "<a href=\"https://e.x/?a=1&amp;b=2\">q</a>",
+   "text": "q",
+   "text_utf16_len": 1,
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "https://e.x/?a=1&b=2"
+    }
+   ],
+   "entities_str": [
+    "MessageEntityTextUrl(offset=0, length=1, url='https://e.x/?a=1&b=2')"
+   ],
+   "unparse": "<a href=\"https://e.x/?a=1&amp;b=2\">q</a>"
+  },
+  {
+   "name": "a_text_equals_url",
+   "input": "<a href=\"https://example.com\">https://example.com</a>",
+   "text": "https://example.com",
+   "text_utf16_len": 19,
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 19,
+     "url": "https://example.com"
+    }
+   ],
+   "entities_str": [
+    "MessageEntityTextUrl(offset=0, length=19, url='https://example.com')"
+   ],
+   "unparse": "<a href=\"https://example.com\">https://example.com</a>"
+  },
+  {
+   "name": "a_mailto",
+   "input": "<a href=\"mailto:me@example.com\">me@example.com</a>",
+   "text": "me@example.com",
+   "text_utf16_len": 14,
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 14
+    }
+   ],
+   "entities_str": [
+    "MessageEntityEmail(offset=0, length=14)"
+   ],
+   "unparse": "<a href=\"mailto:me@example.com\">me@example.com</a>"
+  },
+  {
+   "name": "a_no_href",
+   "input": "<a>no href</a>",
+   "text": "no href",
+   "text_utf16_len": 7,
+   "entities": [],
+   "entities_str": [],
+   "unparse": "no href"
+  },
+  {
+   "name": "a_tg_user",
+   "input": "<a href=\"tg://user?id=123456789\">Ali</a>",
+   "text": "Ali",
+   "text_utf16_len": 3,
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 3,
+     "url": "tg://user?id=123456789"
+    }
+   ],
+   "entities_str": [
+    "MessageEntityTextUrl(offset=0, length=3, url='tg://user?id=123456789')"
+   ],
+   "unparse": "<a href=\"tg://user?id=123456789\">Ali</a>"
+  },
+  {
+   "name": "blockquote",
+   "input": "<blockquote>quote</blockquote>",
+   "text": "quote",
+   "text_utf16_len": 5,
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 5,
+     "collapsed": null
+    }
+   ],
+   "entities_str": [
+    "MessageEntityBlockquote(offset=0, length=5, collapsed=None)"
+   ],
+   "unparse": "<blockquote>quote</blockquote>"
+  },
+  {
+   "name": "blockquote_expandable",
+   "input": "<blockquote expandable>long quote</blockquote>",
+   "text": "long quote",
+   "text_utf16_len": 10,
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 10,
+     "collapsed": true
+    }
+   ],
+   "entities_str": [
+    "MessageEntityBlockquote(offset=0, length=10, collapsed=True)"
+   ],
+   "unparse": "<blockquote expandable>long quote</blockquote>"
+  },
+  {
+   "name": "tg_emoji",
+   "input": "<tg-emoji emoji-id=\"5368324170671202286\">\ud83d\ude00</tg-emoji>",
+   "text": "\ud83d\ude00",
+   "text_utf16_len": 2,
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 2,
+     "document_id": 5368324170671202286
+    }
+   ],
+   "entities_str": [
+    "MessageEntityCustomEmoji(offset=0, length=2, document_id=5368324170671202286)"
+   ],
+   "unparse": "<tg-emoji emoji-id=\"5368324170671202286\">\ud83d\ude00</tg-emoji>"
+  },
+  {
+   "name": "tg_emoji_bad_id",
+   "input": "<tg-emoji emoji-id=\"abc\">x</tg-emoji>",
+   "text": "x",
+   "text_utf16_len": 1,
+   "entities": [],
+   "entities_str": [],
+   "unparse": "x"
+  },
+  {
+   "name": "tg_spoiler_unsupported",
+   "input": "<tg-spoiler>secret</tg-spoiler>",
+   "text": "secret",
+   "text_utf16_len": 6,
+   "entities": [],
+   "entities_str": [],
+   "unparse": "secret"
+  },
+  {
+   "name": "span_spoiler_unsupported",
+   "input": "<span class=\"tg-spoiler\">secret</span>",
+   "text": "secret",
+   "text_utf16_len": 6,
+   "entities": [],
+   "entities_str": [],
+   "unparse": "secret"
+  },
+  {
+   "name": "br_unsupported",
+   "input": "a<br>b<br/>c",
+   "text": "abc",
+   "text_utf16_len": 3,
+   "entities": [],
+   "entities_str": [],
+   "unparse": "abc"
+  },
+  {
+   "name": "emoji_offsets",
+   "input": "\ud83d\ude00 <b>\ud83c\uddfa\ud83c\uddff</b> \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 <i>x</i>",
+   "text": "\ud83d\ude00 \ud83c\uddfa\ud83c\uddff \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 x",
+   "text_utf16_len": 18,
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 3,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 17,
+     "length": 1
+    }
+   ],
+   "entities_str": [
+    "MessageEntityBold(offset=3, length=4)",
+    "MessageEntityItalic(offset=17, length=1)"
+   ],
+   "unparse": "\ud83d\ude00 <strong>\ud83c\uddfa\ud83c\uddff</strong> \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 <em>x</em>"
+  },
+  {
+   "name": "unclosed_tag",
+   "input": "<b>unclosed",
+   "text": "unclosed",
+   "text_utf16_len": 8,
+   "entities": [],
+   "entities_str": [],
+   "unparse": "unclosed"
+  },
+  {
+   "name": "stray_close",
+   "input": "text</b> more",
+   "text": "text more",
+   "text_utf16_len": 9,
+   "entities": [],
+   "entities_str": [],
+   "unparse": "text more"
+  },
+  {
+   "name": "misnested",
+   "input": "<b>a<i>b</b>c</i>",
+   "text": "abc",
+   "text_utf16_len": 3,
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 1,
+     "length": 2
+    }
+   ],
+   "entities_str": [
+    "MessageEntityBold(offset=0, length=2)",
+    "MessageEntityItalic(offset=1, length=2)"
+   ],
+   "unparse": "<strong>a<em>b</strong>c</em>"
+  },
+  {
+   "name": "leading_trailing_ws",
+   "input": "  <b> bold </b>  ",
+   "text": "bold",
+   "text_utf16_len": 4,
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 4
+    }
+   ],
+   "entities_str": [
+    "MessageEntityBold(offset=0, length=4)"
+   ],
+   "unparse": "<strong>bold</strong>"
+  },
+  {
+   "name": "newlines",
+   "input": "<b>l1\nl2</b>\nl3",
+   "text": "l1\nl2\nl3",
+   "text_utf16_len": 8,
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 5
+    }
+   ],
+   "entities_str": [
+    "MessageEntityBold(offset=0, length=5)"
+   ],
+   "unparse": "<strong>l1\nl2</strong>\nl3"
+  },
+  {
+   "name": "attributes_quotes",
+   "input": "<a href='https://single.quote'>s</a>",
+   "text": "s",
+   "text_utf16_len": 1,
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "https://single.quote"
+    }
+   ],
+   "entities_str": [
+    "MessageEntityTextUrl(offset=0, length=1, url='https://single.quote')"
+   ],
+   "unparse": "<a href=\"https://single.quote\">s</a>"
+  },
+  {
+   "name": "uppercase_tags",
+   "input": "<B>upper</B>",
+   "text": "upper",
+   "text_utf16_len": 5,
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 5
+    }
+   ],
+   "entities_str": [
+    "MessageEntityBold(offset=0, length=5)"
+   ],
+   "unparse": "<strong>upper</strong>"
+  },
+  {
+   "name": "comment",
+   "input": "a<!-- c -->b",
+   "text": "ab",
+   "text_utf16_len": 2,
+   "entities": [],
+   "entities_str": [],
+   "unparse": "ab"
+  },
+  {
+   "name": "cyrillic",
+   "input": "<b>\u041f\u0440\u0438\u0432\u0435\u0442</b>",
+   "text": "\u041f\u0440\u0438\u0432\u0435\u0442",
+   "text_utf16_len": 6,
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 6
+    }
+   ],
+   "entities_str": [
+    "MessageEntityBold(offset=0, length=6)"
+   ],
+   "unparse": "<strong>\u041f\u0440\u0438\u0432\u0435\u0442</strong>"
+  },
+  {
+   "name": "raw_lt_gt",
+   "input": "a < b > c & d",
+   "text": "a < b > c & d",
+   "text_utf16_len": 13,
+   "entities": [],
+   "entities_str": [],
+   "unparse": "a &lt; b &gt; c &amp; d"
+  },
+  {
+   "name": "empty_tag",
+   "input": "<b></b>x",
+   "text": "x",
+   "text_utf16_len": 1,
+   "entities": [],
+   "entities_str": [],
+   "unparse": "x"
+  }
+ ],
+ "unparse_only": [
+  {
+   "name": "mention_name",
+   "text": "Hi Ali!",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 3,
+     "length": 3,
+     "user_id": 123456789
+    }
+   ],
+   "unparse": "Hi <a href=\"tg://user?id=123456789\">Ali</a>!",
+   "reparse": {
+    "text": "Hi Ali!",
+    "entities": [
+     {
+      "_": "MessageEntityTextUrl",
+      "offset": 3,
+      "length": 3,
+      "url": "tg://user?id=123456789"
+     }
+    ]
+   }
+  },
+  {
+   "name": "custom_emoji",
+   "text": "\ud83d\ude00 ok",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 2,
+     "document_id": 5368324170671202286
+    }
+   ],
+   "unparse": "<tg-emoji emoji-id=\"5368324170671202286\">\ud83d\ude00</tg-emoji> ok",
+   "reparse": {
+    "text": "\ud83d\ude00 ok",
+    "entities": [
+     {
+      "_": "MessageEntityCustomEmoji",
+      "offset": 0,
+      "length": 2,
+      "document_id": 5368324170671202286
+     }
+    ]
+   }
+  },
+  {
+   "name": "pre_with_language",
+   "text": "fn main() {}",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 12,
+     "language": "rust"
+    }
+   ],
+   "unparse": "<pre>\n    <code class='language-rust'>\n        fn main() {}{}\n    </code>\n</pre>",
+   "reparse": {
+    "text": "fn main() {}{}",
+    "entities": [
+     {
+      "_": "MessageEntityPre",
+      "offset": 0,
+      "length": 14,
+      "language": "rust"
+     }
+    ]
+   }
+  },
+  {
+   "name": "pre_empty_language",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 1,
+     "language": ""
+    }
+   ],
+   "unparse": "<pre>\n    <code class='language-'>\n        x{}\n    </code>\n</pre>",
+   "reparse": {
+    "text": "x{}",
+    "entities": [
+     {
+      "_": "MessageEntityPre",
+      "offset": 0,
+      "length": 3,
+      "language": ""
+     }
+    ]
+   }
+  },
+  {
+   "name": "spoiler_entity",
+   "text": "secret",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 0,
+     "length": 6
+    }
+   ],
+   "unparse": "secret",
+   "reparse": {
+    "text": "secret",
+    "entities": []
+   }
+  },
+  {
+   "name": "underline_entity",
+   "text": "under",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 0,
+     "length": 5
+    }
+   ],
+   "unparse": "<u>under</u>",
+   "reparse": {
+    "text": "under",
+    "entities": [
+     {
+      "_": "MessageEntityUnderline",
+      "offset": 0,
+      "length": 5
+     }
+    ]
+   }
+  },
+  {
+   "name": "blockquote_collapsed",
+   "text": "q",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 1,
+     "collapsed": true
+    }
+   ],
+   "unparse": "<blockquote expandable>q</blockquote>",
+   "reparse": {
+    "text": "q",
+    "entities": [
+     {
+      "_": "MessageEntityBlockquote",
+      "offset": 0,
+      "length": 1,
+      "collapsed": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "url_entity",
+   "text": "see https://a.b",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 4,
+     "length": 11
+    }
+   ],
+   "unparse": "see <a href=\"https://a.b\">https://a.b</a>",
+   "reparse": {
+    "text": "see https://a.b",
+    "entities": [
+     {
+      "_": "MessageEntityTextUrl",
+      "offset": 4,
+      "length": 11,
+      "url": "https://a.b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "email_entity",
+   "text": "mail me@x.y",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 5,
+     "length": 6
+    }
+   ],
+   "unparse": "mail <a href=\"mailto:me@x.y\">me@x.y</a>",
+   "reparse": {
+    "text": "mail me@x.y",
+    "entities": [
+     {
+      "_": "MessageEntityEmail",
+      "offset": 5,
+      "length": 6
+     }
+    ]
+   }
+  },
+  {
+   "name": "text_url_needs_escape",
+   "text": "q",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "https://e.x/?a=1&b=\"2\""
+    }
+   ],
+   "unparse": "<a href=\"https://e.x/?a=1&amp;b=&quot;2&quot;\">q</a>",
+   "reparse": {
+    "text": "q",
+    "entities": [
+     {
+      "_": "MessageEntityTextUrl",
+      "offset": 0,
+      "length": 1,
+      "url": "https://e.x/?a=1&b=\"2\""
+     }
+    ]
+   }
+  },
+  {
+   "name": "overlapping",
+   "text": "abcdef",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 2,
+     "length": 4
+    }
+   ],
+   "unparse": "<strong>ab<em>cd</strong>ef</em>",
+   "reparse": {
+    "text": "abcdef",
+    "entities": [
+     {
+      "_": "MessageEntityBold",
+      "offset": 0,
+      "length": 4
+     },
+     {
+      "_": "MessageEntityItalic",
+      "offset": 2,
+      "length": 4
+     }
+    ]
+   }
+  },
+  {
+   "name": "same_range",
+   "text": "abc",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 0,
+     "length": 3
+    }
+   ],
+   "unparse": "<strong><em><del>abc</del></em></strong>",
+   "reparse": {
+    "text": "abc",
+    "entities": [
+     {
+      "_": "MessageEntityBold",
+      "offset": 0,
+      "length": 3
+     },
+     {
+      "_": "MessageEntityItalic",
+      "offset": 0,
+      "length": 3
+     },
+     {
+      "_": "MessageEntityStrike",
+      "offset": 0,
+      "length": 3
+     }
+    ]
+   }
+  },
+  {
+   "name": "offset_inside_surrogate",
+   "text": "a\ud83d\ude00b",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 2,
+     "length": 2
+    }
+   ],
+   "unparse": "a\ud83d\ude00<strong>b</strong>",
+   "reparse": {
+    "text": "a\ud83d\ude00b",
+    "entities": [
+     {
+      "_": "MessageEntityBold",
+      "offset": 3,
+      "length": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "entity_at_end",
+   "text": "abc",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 3,
+     "length": 0
+    }
+   ],
+   "unparse": "abc<code></code>",
+   "reparse": {
+    "text": "abc",
+    "entities": []
+   }
+  },
+  {
+   "name": "html_special_chars",
+   "text": "<&>\"'",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 1,
+     "length": 2
+    }
+   ],
+   "unparse": "&lt;<strong>&amp;&gt;</strong>&quot;&#x27;",
+   "reparse": {
+    "text": "<&>\"'",
+    "entities": [
+     {
+      "_": "MessageEntityBold",
+      "offset": 1,
+      "length": 2
+     }
+    ]
+   }
+  },
+  {
+   "name": "no_entities_special_chars",
+   "text": "<b>&amp;",
+   "entities": [],
+   "unparse": "&lt;b&gt;&amp;amp;",
+   "reparse": {
+    "text": "<b>&amp;",
+    "entities": []
+   }
+  },
+  {
+   "name": "hashtag_mention_ignored",
+   "text": "#tag @user",
+   "entities": [
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 0,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityMention",
+     "offset": 5,
+     "length": 5
+    }
+   ],
+   "unparse": "#tag @user",
+   "reparse": {
+    "text": "#tag @user",
+    "entities": []
+   }
+  },
+  {
+   "name": "family_emoji_bold",
+   "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67!",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 8
+    }
+   ],
+   "unparse": "<strong>\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67</strong>!",
+   "reparse": {
+    "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67!",
+    "entities": [
+     {
+      "_": "MessageEntityBold",
+      "offset": 0,
+      "length": 8
+     }
+    ]
+   }
+  }
+ ]
+}
