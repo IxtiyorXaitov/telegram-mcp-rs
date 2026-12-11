@@ -137,7 +137,14 @@ async fn run(settings: Settings) -> ExitCode {
 
     let shutdown = CancellationToken::new();
     tokio::spawn(watch_signals(shutdown.clone()));
-    match tg_mcp::transport::serve(server, &settings, shutdown).await {
+    match tg_mcp::transport::serve_with_routes(
+        server,
+        &settings,
+        tg_tools::media_links::router(),
+        shutdown,
+    )
+    .await
+    {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             tracing::error!(error = %e, "server stopped with an error");

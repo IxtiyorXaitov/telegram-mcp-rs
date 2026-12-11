@@ -136,7 +136,24 @@ pub async fn serve_http<S: Send + Sync + 'static>(
     options: &HttpOptions,
     shutdown: CancellationToken,
 ) -> Result<(), TransportError> {
-    let router = http_router(server, options, &shutdown);
+    serve_http_with_routes(server, host, port, options, axum::Router::new(), shutdown).await
+}
+
+/// [`serve_http`] with extra routes (for example the signed media download and upload
+/// routes) served next to `/mcp`.
+///
+/// # Errors
+///
+/// As [`serve_http`].
+pub async fn serve_http_with_routes<S: Send + Sync + 'static>(
+    server: TelegramMcpServer<S>,
+    host: &str,
+    port: u16,
+    options: &HttpOptions,
+    extra_routes: axum::Router,
+    shutdown: CancellationToken,
+) -> Result<(), TransportError> {
+    let router = http_router(server, options, &shutdown).merge(extra_routes);
     let listener = tokio::net::TcpListener::bind((host, port)).await?;
     tracing::info!(address = %listener.local_addr()?, "serving Streamable HTTP on /mcp");
     axum::serve(listener, router)
@@ -156,6 +173,21 @@ pub async fn serve<S: Send + Sync + 'static>(
     settings: &Settings,
     shutdown: CancellationToken,
 ) -> Result<(), TransportError> {
+    serve_with_routes(server, settings, axum::Router::new(), shutdown).await
+}
+
+/// [`serve`] with extra routes for the HTTP transport, merged next to `/mcp`; ignored for
+/// stdio.
+///
+/// # Errors
+///
+/// As [`serve`].
+pub async fn serve_with_routes<S: Send + Sync + 'static>(
+    server: TelegramMcpServer<S>,
+    settings: &Settings,
+    extra_routes: axum::Router,
+    shutdown: CancellationToken,
+) -> Result<(), TransportError> {
     match settings.transport {
         Transport::Stdio => {
             tracing::info!("Running MCP server (stdio)...");
@@ -168,7 +200,15 @@ pub async fn serve<S: Send + Sync + 'static>(
                 settings.port
             );
             let options = HttpOptions::from_settings(settings);
-            serve_http(server, &settings.host, settings.port, &options, shutdown).await
+            serve_http_with_routes(
+                server,
+                &settings.host,
+                settings.port,
+                &options,
+                extra_routes,
+                shutdown,
+            )
+            .await
         }
         Transport::Sse => Err(TransportError::Unsupported(
             "MCP_TRANSPORT 'sse' (legacy HTTP+SSE) is not supported by this build yet; \

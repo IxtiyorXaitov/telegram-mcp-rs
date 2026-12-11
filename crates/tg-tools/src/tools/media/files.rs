@@ -23,7 +23,7 @@ fn env(name: &str) -> Option<String> {
 }
 
 /// Server roots: command-line roots, then `TELEGRAM_ALLOWED_ROOTS`, created and resolved.
-fn server_roots() -> &'static Vec<PathBuf> {
+pub(crate) fn server_roots() -> &'static Vec<PathBuf> {
     static ROOTS: OnceLock<Vec<PathBuf>> = OnceLock::new();
     ROOTS.get_or_init(|| {
         let raw = tg_mcp::Settings::from_process().map_or_else(

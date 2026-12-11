@@ -1,11 +1,16 @@
 
 mod caption;
 pub(crate) mod content;
+mod document;
 pub(crate) mod files;
 mod mp4;
 mod photos;
+mod sheet;
+// `view_video` waits for the transcription engines; see `video::speech_without_engine`.
 pub(crate) mod transfer;
 pub(crate) mod util;
+#[allow(dead_code)]
+mod video;
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -50,6 +55,9 @@ pub fn register(reg: &mut ToolRegistry<App>) -> Result<(), RegistryError> {
     reg.register("send_gif", send_gif)?;
     reg.register("list_photos", photos::list_photos)?;
     reg.register("open_photo", photos::open_photo)?;
+    reg.register("inspect_document", document::inspect_document)?;
+    reg.register("prepare_upload", document::prepare_upload)?;
+    reg.register("get_photo_sheet", sheet::get_photo_sheet)?;
     Ok(())
 }
 
