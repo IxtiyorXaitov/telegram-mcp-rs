@@ -8,6 +8,18 @@ license.workspace = true
 publish = false
 
 [dependencies]
+tl-api.workspace = true
+tg-client.workspace = true
+tg-crypto.workspace = true
+thiserror.workspace = true
+zeroize.workspace = true
+getrandom.workspace = true
+base64.workspace = true
+tokio = { workspace = true, features = ["rt"] }
+
+[dev-dependencies]
+tg-net.workspace = true
+tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros"] }
 
 [lints]
 workspace = true

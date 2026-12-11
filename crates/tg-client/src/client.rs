@@ -273,6 +273,18 @@ impl<N: Network, S: Store> Client<N, S> {
             .clone()
     }
 
+    /// Application id used by this client.
+    #[must_use]
+    pub fn api_id(&self) -> i32 {
+        self.inner.cfg.init.api_id
+    }
+
+    /// Whether [`Self::set_authorized`] marked an account as logged in.
+    #[must_use]
+    pub fn is_authorized(&self) -> bool {
+        self.inner.authorized.load(Ordering::Relaxed)
+    }
+
     /// Marks whether an account is logged in. Affects how `PHONE_MIGRATE` and `NETWORK_MIGRATE`
     /// are handled (a logged-in client must not move).
     pub fn set_authorized(&self, yes: bool) {
@@ -391,6 +403,14 @@ impl<N: Network, S: Store> Client<N, S> {
             .await
             .clone()
             .ok_or(Error::Closed(tg_mtsender::Closed::Disconnected))
+    }
+
+    /// Makes `dc` the home DC (used by QR login when the token lives elsewhere).
+    ///
+    /// # Errors
+    /// Connection failures.
+    pub async fn switch_home_dc(&self, dc: i32) -> Result<(), Error> {
+        self.switch_home(dc).await
     }
 
     async fn switch_home(&self, dc: i32) -> Result<(), Error> {
