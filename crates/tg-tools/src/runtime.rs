@@ -313,6 +313,9 @@ pub enum ConnectOutcome {
     Skipped(String),
 }
 
+/// Connection attempts while Telegram answers `AUTH_KEY_DUPLICATED`.
+const AUTH_KEY_DUPLICATED_ATTEMPTS: u32 = 4;
+
 /// `_connect_authorized_client` for one account.
 ///
 /// # Errors
@@ -320,6 +323,7 @@ pub async fn connect_account(
     spec: &AccountSpec,
     creds: &Credentials,
     get: impl Fn(&str) -> Option<String>,
+    report: &(dyn Fn(&str) + Send + Sync),
 ) -> Result<ConnectOutcome, RuntimeError> {
     let label = &spec.label;
     // Taken before the session store is opened: a redb file still open in an exiting process
@@ -328,14 +332,44 @@ pub async fn connect_account(
     let store = SessionStore::new(open_store(spec).await?, DcEnvironment::Production);
     let proxy = tg_net::proxy_from_env(label)
         .map_err(|e| RuntimeError::Start(format!("Error starting client: {e}")))?;
-    let net = TcpNetwork::new(Connector::new(proxy), DcEnvironment::Production, false);
-    let mut cfg = ClientConfig::new(creds.api_id);
-    cfg.init = init_params(creds.api_id, &get);
-    let (client, incoming) = Client::connect(cfg, net, store.clone())
-        .await
-        .map_err(|e| RuntimeError::Start(format!("Error starting client: {e}")))?;
-
-    let authorized = client.invoke(&functions::updates::GetState).await.is_ok();
+    // A session briefly seen from two addresses (a VPN reconnect, say) gets
+    // AUTH_KEY_DUPLICATED from Telegram; that is retried a few times before giving up.
+    let mut attempt = 1u32;
+    let (client, incoming, authorized) = loop {
+        let net = TcpNetwork::new(
+            Connector::new(proxy.clone()),
+            DcEnvironment::Production,
+            false,
+        );
+        let mut cfg = ClientConfig::new(creds.api_id);
+        cfg.init = init_params(creds.api_id, &get);
+        let duplicated = |e: &tg_client::Error| matches!(e, tg_client::Error::Rpc(r) if r.message == "AUTH_KEY_DUPLICATED");
+        let outcome = match Client::connect(cfg, net, store.clone()).await {
+            Ok((client, incoming)) => {
+                match client.invoke(&functions::updates::GetState).await {
+                    Ok(_) => Ok((client, incoming, true)),
+                    Err(e) if duplicated(&e) => {
+                        client.disconnect().await;
+                        Err(e)
+                    }
+                    Err(_) => Ok((client, incoming, false)),
+                }
+            }
+            Err(e) => Err(e),
+        };
+        match outcome {
+            Ok(done) => break done,
+            Err(e) if duplicated(&e) && attempt < AUTH_KEY_DUPLICATED_ATTEMPTS => {
+                let delay = 2u64.pow(attempt).min(15);
+                report(&format!(
+                    "AuthKeyDuplicatedError connecting '{label}' (attempt {attempt}/{AUTH_KEY_DUPLICATED_ATTEMPTS}): session in use from another IP. Retrying in {delay}s. If this persists, give each concurrent client its own session via TELEGRAM_SESSION_STRINGS or TELEGRAM_SESSION_STRING_<LABEL>."
+                ));
+                tokio::time::sleep(std::time::Duration::from_secs(delay)).await;
+                attempt += 1;
+            }
+            Err(e) => return Err(RuntimeError::Start(format!("Error starting client: {e}"))),
+        }
+    };
     if !authorized {
         client.disconnect().await;
         if spec.optional {
@@ -464,7 +498,7 @@ pub async fn start(
     let outcomes = futures::future::try_join_all(
         specs
             .iter()
-            .map(|spec| connect_account(spec, creds, get.clone())),
+            .map(|spec| connect_account(spec, creds, get.clone(), report.as_ref())),
     )
     .await?;
     let mut list = Vec::new();
