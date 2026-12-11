@@ -48,3 +48,10 @@ Every entry here is an explicit exception in the parity test suite.
   `Error: invalid title entity fields.` instead of failing later while building the request.
 - `invite_to_group` never reports a negative "already a participant" count.
   for the whole client while the lookup ran.
+- `inspect_document` keeps going when one PDF page cannot be read (that page gives no text)
+  instead of answering `Error reading PDF.` for the whole document.
+- A malformed `TELEGRAM_MCP_HTTP_TOKEN` stops the server before it connects to Telegram, with
+  the same message, instead of failing later with a traceback while the HTTP app is built.
+- Start-up stops at the first account that fails, and on shutdown each client gets at most ten
+  seconds to disconnect before its session lock is released.
+- In-memory sessions (`:memory:` and string sessions without an auth key) take no session lock;
