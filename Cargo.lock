@@ -1452,6 +1452,8 @@ name = "tg-tools"
 version = "0.1.0"
 dependencies = [
  "futures",
+ "getrandom",
+ "indexmap",
  "serde_json",
  "tg-client",
  "tg-core",
