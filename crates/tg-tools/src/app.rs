@@ -8,7 +8,9 @@ use tg_client::{Entity, PeerRef, ResolveError};
 use tg_core::aliases::{AliasStore, Aliases, fuzzy_aliases_enabled};
 use tg_core::errors::{CodePrefix, Failure, format_error};
 use tg_core::ids::{Entity as CoreEntity, EntityKind};
-use tg_core::policy::{ChatIdent, ChatPolicy, PolicyAction, is_chat_param};
+use tg_core::policy::{
+    ChatIdent, ChatPolicy, PolicyAction, is_chat_param, topic_limited_tool_message,
+};
 use tg_core::validate::{IdCheck, IdValue, after_title_lookup, check_id, dialog_title_key};
 use tg_mcp::ToolError;
 use tl_api::enums;
@@ -348,7 +350,58 @@ pub async fn validate_target(
             return Err(privacy_reply(tool, &err));
         }
     }
+    if is_chat_param(param)
+        && !TOPIC_AWARE_TOOLS.contains(&tool)
+        && let Some(topics) = topic_limit(app, account, &target).await
+    {
+        let err = topic_limited_tool_message(&target, &topics, tool);
+        return Err(privacy_reply(tool, &err));
+    }
     Ok(target)
+}
+
+/// Tools that keep to a chat's allowed forum topics themselves
+/// (`validate_id(topic_aware=True)`); every other tool is refused a chat limited to topics.
+const TOPIC_AWARE_TOOLS: [&str; 14] = [
+    "get_chat",
+    "list_topics",
+    "get_messages",
+    "list_messages",
+    "get_message_context",
+    "search_messages",
+    "get_history",
+    "transcribe_voice",
+    "get_media_info",
+    "open_photo",
+    "view_video",
+    "inspect_document",
+    "wait_for_events",
+    "get_messages_after",
+];
+
+/// first, since the limit may be listed under the chat's id; a chat that does not resolve is
+/// matched as written.
+async fn topic_limit(
+    app: &App,
+    account: Option<&Account>,
+    target: &Target,
+) -> Option<std::collections::BTreeSet<tg_core::strconv::WideInt>> {
+    let topics = app.policy.topics();
+    if !topics.enabled() {
+        return None;
+    }
+    if !matches!(target, Target::Handle(_)) && !topics.need_entity() {
+        return app.policy.allowed_topics(Some(target.ident()), None);
+    }
+    let entity = match account {
+        Some(acc) => resolve_entity(acc, target)
+            .await
+            .ok()
+            .map(|e| core_entity(&e)),
+        None => None,
+    };
+    app.policy
+        .allowed_topics(Some(target.ident()), entity.as_ref())
 }
 
 const fn unreachable_title() -> Target {

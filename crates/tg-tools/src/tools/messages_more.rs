@@ -341,28 +341,7 @@ async fn validate_chat(
     chat: &Value,
     action: PolicyAction,
 ) -> Result<Target, String> {
-    let target = validate_target(app, Some(acc), tool, "chat_id", chat, action).await?;
-    let limits = app.policy.topics();
-    if !limits.enabled() {
-        return Ok(target);
-    }
-    let topics = if matches!(target, Target::Handle(_)) || limits.need_entity() {
-        let entity = resolve_entity(acc, &target)
-            .await
-            .ok()
-            .map(|e| core_entity(&e));
-        app.policy
-            .allowed_topics(Some(target.ident()), entity.as_ref())
-    } else {
-        app.policy.allowed_topics(Some(target.ident()), None)
-    };
-    match topics {
-        Some(topics) => Err(tg_core::errors::privacy_refusal(
-            tool,
-            Some(&topic_limited_tool_message(&target, &topics, tool)),
-        )),
-        None => Ok(target),
-    }
+    validate_target(app, Some(acc), tool, "chat_id", chat, action).await
 }
 
 /// The General topic of a forum.

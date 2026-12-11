@@ -856,7 +856,6 @@ async fn send_message_on(app: &App, acc: Arc<Account>, args: &Args) -> Result<St
         "chat_id",
         &raw_arg(args, "chat_id"),
         PolicyAction::Write,
-        false,
     )
     .await
     {
@@ -1020,7 +1019,6 @@ async fn send_scheduled_on(app: &App, acc: Arc<Account>, args: &Args) -> Result<
         "chat_id",
         &raw_arg(args, "chat_id"),
         PolicyAction::Write,
-        false,
     )
     .await
     {
@@ -1119,7 +1117,6 @@ async fn edit_message_on(app: &App, acc: Arc<Account>, args: &Args) -> Result<St
         "chat_id",
         &raw_arg(args, "chat_id"),
         PolicyAction::Write,
-        false,
     )
     .await
     {
@@ -1219,7 +1216,6 @@ async fn get_send_as_on(app: &App, acc: Arc<Account>, args: &Args) -> Result<Str
         "chat_id",
         &raw_arg(args, "chat_id"),
         PolicyAction::Read,
-        false,
     )
     .await
     {
@@ -1292,7 +1288,6 @@ async fn set_default_send_as_on(
         "chat_id",
         &raw_arg(args, "chat_id"),
         PolicyAction::Write,
-        false,
     )
     .await
     {

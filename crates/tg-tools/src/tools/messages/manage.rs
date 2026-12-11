@@ -262,7 +262,6 @@ async fn write_chat(app: &App, acc: &Account, tool: &str, args: &Args) -> Result
         "chat_id",
         &raw_arg(args, "chat_id"),
         PolicyAction::Write,
-        false,
     )
     .await
 }
@@ -330,7 +329,6 @@ async fn forward_chats(
         "from_chat_id",
         &raw_arg(args, "from_chat_id"),
         PolicyAction::Write,
-        false,
     )
     .await?;
     let to = chat_arg(
@@ -340,7 +338,6 @@ async fn forward_chats(
         "to_chat_id",
         &raw_arg(args, "to_chat_id"),
         PolicyAction::Write,
-        false,
     )
     .await?;
     Ok((from, to))

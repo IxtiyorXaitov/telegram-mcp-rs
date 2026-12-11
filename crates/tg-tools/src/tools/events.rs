@@ -977,7 +977,6 @@ async fn get_messages_after(ctx: ToolContext<App>, args: Args) -> Result<String,
                 "chat_id",
                 &raw_chat,
                 PolicyAction::Read,
-                true,
             )
             .await
             {
