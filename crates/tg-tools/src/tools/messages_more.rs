@@ -1276,7 +1276,7 @@ async fn get_drafts(ctx: ToolContext<App>, args: Args) -> Result<String, ToolErr
                 if policy_enabled && let Some(peer_id) = peer_id {
                     let mut chat = by_id.get(&peer_id).map(core_entity);
                     if chat.is_none()
-                        && policy.blocklist_enabled()
+                        && policy.blocklist_has_names()
                         && let Ok(e) = resolve_entity(&acc, &Target::Id(peer_id)).await
                     {
                         chat = Some(core_entity(&e));
@@ -2589,7 +2589,7 @@ async fn search_global_body(
         let chat_id = msg.chat_id().unwrap_or(0);
         let mut chat = msg.chat.clone();
         if chat.is_none()
-            && policy.blocklist_enabled()
+            && policy.blocklist_has_names()
             && let Ok(e) = resolve_entity(acc, &Target::Id(chat_id)).await
         {
             chat = Some(e);
