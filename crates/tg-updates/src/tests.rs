@@ -302,3 +302,20 @@ fn idle_entries_are_checked() {
     mb.check_deadlines(now + NO_UPDATES_TIMEOUT + Duration::from_secs(1));
     assert!(mb.get_difference().is_some());
 }
+
+#[test]
+fn own_answers_release_server_updates() {
+    let now = Instant::now();
+    let mut mb = boxed(UpdateState {
+        pts: 10,
+        qts: 0,
+        date: 1,
+        seq: 0,
+    });
+    // The server's update overtakes the answer to our own request.
+    let held = mb.process_updates(combined(vec![del(12, 1)]), now).unwrap();
+    assert_eq!(held.updates.len(), 0);
+    let b = mb.process_updates(affected(11, 1), now).unwrap();
+    assert_eq!(pts_of(&b), [12]);
+    assert_eq!(mb.session_state().0.pts, 12);
+}

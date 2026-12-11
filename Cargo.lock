@@ -587,6 +587,7 @@ dependencies = [
  "tg-mtproto",
  "tg-mtsender",
  "tg-net",
+ "tg-updates",
  "thiserror",
  "tl-api",
  "tokio",

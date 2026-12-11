@@ -312,6 +312,12 @@ impl MessageBox {
             self.reset_deadline(e, deadline);
         }
 
+        // Answers to our own requests are tracked but not handed out. Updates they release from
+        // a possible gap came from the server, so those are.
+        let applied_any = !result.is_empty();
+        if self_outgoing {
+            result.clear();
+        }
         if !self.possible_gaps.is_empty() {
             let entries: Vec<Entry> = self.possible_gaps.keys().copied().collect();
             for entry in entries {
@@ -330,7 +336,7 @@ impl MessageBox {
             self.possible_gaps.retain(|_, g| !g.updates.is_empty());
         }
 
-        if !result.is_empty() && self.possible_gaps.is_empty() {
+        if (applied_any || !result.is_empty()) && self.possible_gaps.is_empty() {
             if date != 0 {
                 self.date = date;
             }
@@ -338,9 +344,8 @@ impl MessageBox {
                 self.seq = seq;
             }
         }
-        let updates = if self_outgoing { Vec::new() } else { result };
         Ok(Batch {
-            updates,
+            updates: result,
             users,
             chats,
         })
@@ -616,6 +621,9 @@ impl MessageBox {
                     .timeout
                     .and_then(|t| u64::try_from(t).ok())
                     .map(Duration::from_secs);
+                // The server sends only the latest messages here; handing out a partial history
+                // would be misleading, so nothing is returned and the difference ends.
+                self.getting_diff_for.remove(&entry);
                 self.reset_deadline(entry, later(now, timeout.unwrap_or(NO_UPDATES_TIMEOUT)));
                 Batch {
                     updates: Vec::new(),
