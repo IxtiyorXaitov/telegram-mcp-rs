@@ -9,6 +9,8 @@
 //! the main loop's `select!` cancel-safe regardless of the transport, and a slow write never
 //! stops incoming packets from being processed.
 
+pub mod auth;
+
 use std::collections::HashMap;
 use std::io;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
