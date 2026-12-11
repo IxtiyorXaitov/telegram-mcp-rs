@@ -113,7 +113,12 @@ async fn run(settings: Settings) -> ExitCode {
         tool_timeout: settings.tool_timeout,
         ..ServerOptions::default()
     };
-    let server = match TelegramMcpServer::new(catalog, registry, Arc::new(app), options) {
+    let server = match TelegramMcpServer::new(
+        catalog,
+        tg_tools::app::with_call_scope(&registry),
+        Arc::new(app),
+        options,
+    ) {
         Ok(server) => server,
         Err(e) => {
             report(&format!("Error: {e}"));
