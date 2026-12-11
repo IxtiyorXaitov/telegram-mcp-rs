@@ -4,7 +4,6 @@
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
-use std::hash::{BuildHasher as _, Hasher as _};
 use std::sync::Mutex;
 use std::time::Duration;
 
@@ -219,13 +218,7 @@ fn record_audit(
 
 /// A random 64-bit request id (`random_id`).
 fn random_id() -> i64 {
-    let mut h = std::collections::hash_map::RandomState::new().build_hasher();
-    let nanos = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_nanos();
-    h.write_u128(nanos);
-    i64::from_ne_bytes(h.finish().to_ne_bytes())
+    tg_client::random_id()
 }
 
 /// The update the runner should see for a `messages.affected*` answer.

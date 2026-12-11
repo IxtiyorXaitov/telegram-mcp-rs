@@ -21,5 +21,5 @@ pub use entity::{Entity, PeerRef, ResolveError};
 pub use error::{Error, RpcError};
 pub use messages::{IterParams, Message, MessagesIter};
 pub use net::TcpNetwork;
-pub use ops::SendOptions;
+pub use ops::{SendOptions, random_id};
 pub use store::SessionStore;
