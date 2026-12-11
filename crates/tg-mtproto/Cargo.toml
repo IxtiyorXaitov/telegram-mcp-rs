@@ -8,6 +8,15 @@ license.workspace = true
 publish = false
 
 [dependencies]
+tg-crypto.workspace = true
+tl-mtproto.workspace = true
+thiserror.workspace = true
+flate2.workspace = true
+tracing.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+hex.workspace = true
 
 [lints]
 workspace = true
