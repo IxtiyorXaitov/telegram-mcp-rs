@@ -1,0 +1,52 @@
+# Publishes site/ to GitHub Pages when it changes on main (main only moves on a release, so the
+# page always describes what can be downloaded). Run it by hand from the Actions tab to republish.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'crates/tg-mcp/data/tools.json'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: tool table matches the catalog
+        run: node site/gen-tools.mjs --check
+      - name: Collect the files
+        run: |
+          mkdir -p _site
+          cp site/index.html site/site.css site/site.js site/tokens.css site/base.css site/favicon.svg _site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
