@@ -13,7 +13,11 @@ tg-net.workspace = true
 tg-session.workspace = true
 tg-updates.workspace = true
 tg-client.workspace = true
-tokio = { workspace = true, features = ["sync"] }
+tg-core.workspace = true
+tg-mcp.workspace = true
+serde_json.workspace = true
+futures.workspace = true
+tokio = { workspace = true, features = ["sync", "rt"] }
 thiserror.workspace = true
 tracing.workspace = true
 

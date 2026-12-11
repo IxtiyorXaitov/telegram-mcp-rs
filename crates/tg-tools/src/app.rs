@@ -1,0 +1,471 @@
+//! `with_account`, `validate_id`, `resolve_entity` and `log_and_format_error`.
+
+use std::future::Future;
+use std::sync::Arc;
+
+use serde_json::Value;
+use tg_client::{Entity, PeerRef, ResolveError};
+use tg_core::aliases::{AliasStore, Aliases, fuzzy_aliases_enabled};
+use tg_core::errors::{CodePrefix, Failure, format_error};
+use tg_core::ids::{Entity as CoreEntity, EntityKind};
+use tg_core::policy::{ChatIdent, ChatPolicy, PolicyAction, is_chat_param};
+use tg_core::validate::{IdCheck, IdValue, after_title_lookup, check_id, dialog_title_key};
+use tg_mcp::ToolError;
+use tl_api::enums;
+
+use crate::runtime::{Account, Accounts};
+
+/// What every tool handler can reach.
+pub struct App {
+    /// Connected accounts.
+    pub accounts: Accounts,
+    /// Chat allowlist, blocklist and read-status list.
+    pub policy: ChatPolicy,
+    /// Where saved aliases live.
+    pub aliases: AliasStore,
+    /// `TELEGRAM_CONTACT_FUZZY`.
+    pub fuzzy: bool,
+}
+
+impl std::fmt::Debug for App {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("App")
+            .field("accounts", &self.accounts)
+            .finish_non_exhaustive()
+    }
+}
+
+impl App {
+    #[must_use]
+    pub fn from_env(accounts: Accounts, get: impl Fn(&str) -> Option<String>) -> Self {
+        let policy = ChatPolicy::new(
+            get("TELEGRAM_ALLOWED_CHAT_IDS").as_deref(),
+            get("TELEGRAM_BLOCKED_CHAT_IDS").as_deref(),
+            get("TELEGRAM_READ_STATUS_CHAT_IDS").as_deref(),
+        );
+        let home = std::path::PathBuf::from(get("HOME").unwrap_or_default());
+        let aliases = AliasStore::from_env(
+            get("TELEGRAM_ALIASES_FILE").as_deref(),
+            get("XDG_STATE_HOME").as_deref(),
+            &home,
+            None,
+        );
+        let fuzzy = fuzzy_aliases_enabled(get("TELEGRAM_CONTACT_FUZZY").as_deref());
+        Self {
+            accounts,
+            policy,
+            aliases,
+            fuzzy,
+        }
+    }
+
+    #[must_use]
+    pub fn load_aliases(&self) -> Aliases {
+        self.aliases.load_lenient()
+    }
+
+    /// `get_client(account)`.
+    ///
+    /// # Errors
+    pub fn account(&self, account: Option<&str>) -> Result<Arc<Account>, String> {
+        self.accounts.get(account).cloned()
+    }
+}
+
+/// A chat or user argument after `validate_id`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Target {
+    /// Integer id.
+    Id(i64),
+    /// An id that came from an alias or a dialog title; `wording` is what the user wrote.
+    Alias {
+        /// Resolved id.
+        id: i64,
+        /// The user's wording.
+        wording: String,
+    },
+    /// Username, phone, link.
+    Handle(String),
+}
+
+impl Target {
+    #[must_use]
+    pub fn ident(&self) -> ChatIdent<'_> {
+        match self {
+            Self::Id(id) | Self::Alias { id, .. } => ChatIdent::Int(*id),
+            Self::Handle(h) => ChatIdent::Str(h),
+        }
+    }
+
+    /// The reference handed to the client.
+    #[must_use]
+    pub fn peer_ref(&self) -> PeerRef<'_> {
+        match self {
+            Self::Id(id) | Self::Alias { id, .. } => PeerRef::Id(*id),
+            Self::Handle(h) => PeerRef::Text(h),
+        }
+    }
+}
+
+impl std::fmt::Display for Target {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Id(id) | Self::Alias { id, .. } => write!(f, "{id}"),
+            Self::Handle(h) => f.write_str(h),
+        }
+    }
+}
+
+/// What `validate_id` saw for one value.
+fn id_value(v: &Value) -> (IdValue<'_>, Option<String>) {
+    match v {
+        Value::Number(n) => {
+            if let Some(i) = n.as_i64() {
+                (IdValue::Int(tg_core::strconv::WideInt::from(i)), None)
+            } else {
+                let shown = n.to_string();
+                match tg_core::strconv::parse_int(&shown) {
+                    Some(int) => (IdValue::Int(int), None),
+                    None => (IdValue::Other(""), Some(shown)),
+                }
+            }
+        }
+        Value::String(s) => (IdValue::Str(s), None),
+        Value::Bool(b) => (
+            IdValue::Other(""),
+            Some(if *b { "True" } else { "False" }.into()),
+        ),
+        other => (IdValue::Other(""), Some(other.to_string())),
+    }
+}
+
+fn validation_reply(tool: &str, message: &str) -> String {
+    format_error(
+        tool,
+        &Failure::Validation,
+        CodePrefix::Validation,
+        Some(message),
+        |_, _| String::new(),
+    )
+    .text
+}
+
+fn privacy_reply(tool: &str, message: &str) -> String {
+    format_error(
+        tool,
+        &Failure::AccessDenied {
+            public_message: Some(message.to_owned()),
+        },
+        CodePrefix::Category(tg_core::errors::ErrorCategory::Privacy),
+        Some(message),
+        |_, _| String::new(),
+    )
+    .text
+}
+
+/// The exact-title dialog lookup of `match_dialog_title`.
+async fn match_dialog_title(account: &Account, reference: &str) -> Option<i64> {
+    let key = dialog_title_key(reference);
+    let Ok(mut it) = account
+        .client
+        .iter_dialogs(tg_client::DialogParams::default())
+        .await
+    else {
+        return None;
+    };
+    let mut found = None;
+    while let Ok(Some(d)) = it.next().await {
+        if dialog_title_key(&d.name()) == key {
+            if found.is_some() {
+                return None;
+            }
+            found = Some(d.id());
+        }
+    }
+    found
+}
+
+/// `validate_id` for one argument. `Err` is the reply the tool returns instead of running.
+///
+/// # Errors
+/// The validation or privacy message, already formatted.
+pub async fn validate_target(
+    app: &App,
+    account: Option<&Account>,
+    tool: &str,
+    param: &str,
+    value: &Value,
+    action: PolicyAction,
+) -> Result<Target, String> {
+    let aliases = app.load_aliases();
+    let (iv, shown) = id_value(value);
+    let check = if let Some(shown) = shown {
+        IdCheck::Invalid(format!(
+            "Invalid {param}: {shown}. Type must be an integer or a string."
+        ))
+    } else {
+        check_id(&iv, param, &aliases, app.fuzzy)
+    };
+    let check = match check {
+        IdCheck::NeedsTitleLookup(text) => {
+            let found = match account {
+                Some(a) => match_dialog_title(a, &text).await,
+                None => None,
+            };
+            after_title_lookup(&text, found, &aliases, app.fuzzy)
+        }
+        other => other,
+    };
+    let target = match check {
+        IdCheck::Id(id) => Target::Id(id),
+        IdCheck::Alias(a) => Target::Alias {
+            id: a.id,
+            wording: a.wording,
+        },
+        IdCheck::Handle(h) => Target::Handle(h),
+        IdCheck::NeedsTitleLookup(_) => unreachable_title(),
+        IdCheck::Invalid(msg) => return Err(validation_reply(tool, &msg)),
+    };
+    if is_chat_param(param) && app.policy.has_chat_policy() {
+        let mut err = None;
+        if action == PolicyAction::Read && app.policy.is_blocked(Some(target.ident()), None) {
+            err = app.policy.check_access(Some(target.ident()), None, action);
+        } else if app.policy.allowlist_enabled()
+            && !app.policy.is_allowed(Some(target.ident()), None, action)
+        {
+            let mut entity = None;
+            if let (Target::Handle(h), Some(a)) = (&target, account)
+                && let Ok(e) = a.client.get_entity(PeerRef::Text(h)).await
+            {
+                entity = Some(core_entity(&e));
+            }
+            err = app
+                .policy
+                .check_access(Some(target.ident()), entity.as_ref(), action);
+        }
+        if let Some(err) = err {
+            return Err(privacy_reply(tool, &err));
+        }
+    }
+    Ok(target)
+}
+
+const fn unreachable_title() -> Target {
+    Target::Id(0)
+}
+
+/// Converts a client entity to what formatting and policy code reads.
+#[must_use]
+pub fn core_entity(e: &Entity) -> CoreEntity {
+    match e {
+        Entity::User(u) => CoreEntity {
+            kind: EntityKind::User,
+            id: u.id,
+            first_name: u.first_name.clone(),
+            last_name: u.last_name.clone(),
+            username: u.username.clone(),
+            phone: u.phone.clone(),
+            deleted: u.deleted,
+            ..CoreEntity::default()
+        },
+        Entity::Chat(c) => match c {
+            enums::Chat::Chat(c) => CoreEntity::chat(c.id, &c.title),
+            enums::Chat::Forbidden(c) => CoreEntity {
+                kind: EntityKind::ChatForbidden,
+                id: c.id,
+                title: Some(c.title.clone()),
+                ..CoreEntity::default()
+            },
+            enums::Chat::Empty(c) => CoreEntity {
+                kind: EntityKind::ChatEmpty,
+                id: c.id,
+                ..CoreEntity::default()
+            },
+            enums::Chat::Channel(c) => CoreEntity {
+                kind: EntityKind::Channel {
+                    megagroup: c.megagroup,
+                    broadcast: c.broadcast,
+                },
+                id: c.id,
+                title: Some(c.title.clone()),
+                username: c.username.clone(),
+                ..CoreEntity::default()
+            },
+            enums::Chat::ChannelForbidden(c) => CoreEntity {
+                kind: EntityKind::ChannelForbidden,
+                id: c.id,
+                title: Some(c.title.clone()),
+                ..CoreEntity::default()
+            },
+            _ => CoreEntity::default(),
+        },
+    }
+}
+
+/// `get_entity_type`.
+#[must_use]
+pub fn entity_type(e: &Entity) -> &'static str {
+    match e {
+        Entity::User(_) => "User",
+        Entity::Chat(enums::Chat::Chat(_)) => "Group (Basic)",
+        Entity::Chat(enums::Chat::Channel(c)) => {
+            if c.megagroup {
+                "Supergroup"
+            } else if c.broadcast {
+                "Channel"
+            } else {
+                "Group"
+            }
+        }
+        Entity::Chat(enums::Chat::Forbidden(_)) => "ChatForbidden",
+        Entity::Chat(enums::Chat::Empty(_)) => "ChatEmpty",
+        Entity::Chat(enums::Chat::ChannelForbidden(_)) => "ChannelForbidden",
+        Entity::Chat(_) => "Chat",
+    }
+}
+
+/// `_marked_id_candidates`.
+fn marked_candidates(id: i64) -> Vec<i64> {
+    if id <= 0 {
+        return Vec::new();
+    }
+    vec![-1_000_000_000_000 - id, -id]
+}
+
+/// `resolve_entity`: the client lookup, a dialog warm-up on a cold cache, and the marked-id
+/// fallback for a bare positive id (not for an id from an alias).
+///
+/// # Errors
+/// The last resolution error.
+pub async fn resolve_entity(account: &Account, target: &Target) -> Result<Entity, ResolveError> {
+    let c = &account.client;
+    let first = match c.get_entity(target.peer_ref()).await {
+        Err(ResolveError::NotFound(_)) => {
+            if let Ok(mut it) = c.iter_dialogs(tg_client::DialogParams::default()).await {
+                while let Ok(Some(_)) = it.next().await {}
+            }
+            c.get_entity(target.peer_ref()).await
+        }
+        other => other,
+    };
+    let err = match first {
+        Ok(e) => return Ok(e),
+        Err(e @ ResolveError::Rpc(_)) => return Err(e),
+        Err(e) => e,
+    };
+    if let Target::Id(id) = target {
+        let candidates = marked_candidates(*id);
+        for m in &candidates {
+            if let Ok(e) = c.get_entity(PeerRef::Id(*m)).await {
+                return Ok(e);
+            }
+        }
+        if !candidates.is_empty() {
+            return Err(ResolveError::NotFound(format!(
+                "Could not resolve entity for {id}, including marked variants [{}, {}]",
+                candidates[0], candidates[1]
+            )));
+        }
+    }
+    Err(err)
+}
+
+/// The `Failure` a client error stands for.
+#[must_use]
+pub fn failure_of(e: &ResolveError) -> Failure {
+    match e {
+        ResolveError::Rpc(tg_client::Error::Rpc(rpc)) => {
+            if rpc.message.starts_with("FLOOD_WAIT_")
+                || rpc.message.starts_with("FLOOD_PREMIUM_WAIT_")
+            {
+                Failure::FloodWait {
+                    seconds: rpc.value.map(u64::from),
+                }
+            } else {
+                Failure::Rpc {
+                    code: rpc.code,
+                    message: rpc.message.clone(),
+                }
+            }
+        }
+        ResolveError::Rpc(tg_client::Error::Decode(_)) => Failure::SchemaDrift,
+        _ => Failure::Other,
+    }
+}
+
+/// `log_and_format_error(tool, error)` with the prefix derived from the tool name.
+#[must_use]
+pub fn error_reply(tool: &str, e: &ResolveError) -> String {
+    format_error(tool, &failure_of(e), CodePrefix::Auto, None, |_, _| {
+        String::new()
+    })
+    .text
+}
+
+/// `log_and_format_error(tool, error, user_message=...)`.
+#[must_use]
+pub fn error_reply_with(tool: &str, e: &ResolveError, message: &str) -> String {
+    format_error(
+        tool,
+        &failure_of(e),
+        CodePrefix::Auto,
+        Some(message),
+        |_, _| String::new(),
+    )
+    .text
+}
+
+/// The account argument of a tool.
+#[must_use]
+pub fn account_arg(args: &tg_mcp::Args) -> Option<String> {
+    args.raw("account")
+        .and_then(Value::as_str)
+        .map(str::to_owned)
+}
+
+/// several accounts and no `account`, a read-only tool runs on each and the results are
+/// labelled, a writing tool refuses.
+///
+/// # Errors
+/// `ToolError` when every account of a fan-out failed with one.
+pub async fn with_account<F, Fut>(
+    app: &App,
+    account: Option<String>,
+    readonly: bool,
+    f: F,
+) -> Result<String, ToolError>
+where
+    F: Fn(Arc<Account>) -> Fut,
+    Fut: Future<Output = Result<String, ToolError>>,
+{
+    if account.is_some() || !app.accounts.is_multi() {
+        let acc = app.account(account.as_deref()).map_err(ToolError::Failed)?;
+        return f(acc).await;
+    }
+    if !readonly {
+        return Ok(format!(
+            "Error: 'account' is required. Available accounts: {}",
+            app.accounts.labels().join(", ")
+        ));
+    }
+    let runs = app.accounts.all().iter().map(|a| {
+        let fut = f(Arc::clone(a));
+        let label = a.label.clone();
+        async move {
+            match fut.await {
+                Ok(text) => (label, text, false),
+                Err(e) => (label, e.to_string(), true),
+            }
+        }
+    });
+    let results = futures::future::join_all(runs).await;
+    let joined = results
+        .iter()
+        .map(|(label, text, _)| format!("[{label}]\n{text}"))
+        .collect::<Vec<_>>()
+        .join("\n\n");
+    if results.iter().all(|(_, _, failed)| *failed) {
+        return Err(ToolError::Failed(joined));
+    }
+    Ok(joined)
+}
