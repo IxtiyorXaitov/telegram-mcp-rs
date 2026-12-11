@@ -35,6 +35,7 @@ pub fn register(reg: &mut ToolRegistry<App>) -> Result<(), RegistryError> {
     reg.register("edit_chat_title", edit_chat_title)?;
     reg.register("edit_chat_about", edit_chat_about)?;
     reg.register("delete_chat_photo", delete_chat_photo)?;
+    reg.register("edit_chat_photo", edit_chat_photo)?;
     reg.register("promote_admin", promote_admin)?;
     reg.register("demote_admin", demote_admin)?;
     reg.register("ban_user", ban_user)?;
@@ -1129,6 +1130,58 @@ async fn delete_chat_photo_on(app: &App, acc: &Account, args: &Args) -> Result<S
         Err(Fail::Ask(text)) => text,
         Err(f) => reply(T, &f),
     })
+}
+
+async fn edit_chat_photo(ctx: ToolContext<App>, args: Args) -> Result<String, ToolError> {
+    const T: &str = "edit_chat_photo";
+    let app = ctx.state();
+    let args = &args;
+    let ctx = &ctx;
+    with_account(app, account_arg(args), false, |acc| async move {
+        let chat = arg!(app, &acc, T, args, "chat_id", false);
+        let file_path: String = args.get("file_path")?;
+        let path = match super::media::files::readable(ctx, &file_path, T).await {
+            Ok(p) => p,
+            Err(reply) => return Ok(reply),
+        };
+        let res: Result<(), Fail> = async {
+            let entity = resolve(app, &acc, &chat).await?;
+            let up = super::media::transfer::upload_file(&acc.client, &path, None).await?;
+            let photo = enums::InputChatPhoto::InputChatUploadedPhoto(Box::new(
+                types::InputChatUploadedPhoto {
+                    file: Some(up.file),
+                    video: None,
+                    video_start_ts: None,
+                    video_emoji_markup: None,
+                },
+            ));
+            if as_channel(&entity).is_some() {
+                acc.client
+                    .invoke(&functions::channels::EditPhoto {
+                        channel: input_channel(&entity)?,
+                        photo,
+                    })
+                    .await?;
+            } else if let Some(chat_id) = basic_chat_id(&entity) {
+                acc.client
+                    .invoke(&functions::messages::EditChatPhoto { chat_id, photo })
+                    .await?;
+            } else {
+                return Err(Fail::Ask(format!(
+                    "Cannot edit photo for this entity type ({}).",
+                    type_repr(&entity)
+                )));
+            }
+            Ok(())
+        }
+        .await;
+        Ok(match res {
+            Ok(()) => format!("Chat {chat} photo updated from {}.", path.display()),
+            Err(Fail::Ask(text)) => text,
+            Err(f) => reply(T, &f),
+        })
+    })
+    .await
 }
 
 // ---------------------------------------------------------------------------------------------
