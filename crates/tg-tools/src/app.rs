@@ -553,7 +553,7 @@ where
             return Ok(reply);
         }
         let acc = app.account(account.as_deref()).map_err(ToolError::Failed)?;
-        let (out, flooded, redact) = charged(label.clone(), f(acc)).await;
+        let (out, flooded, redact) = charged(label.clone(), Box::pin(f(acc))).await;
         // validate_target may also have run before with_account, in the outer scope.
         let redact = redact || CALL.try_with(|c| c.redact.get()).unwrap_or(false);
         lock(gate).settle(&tool, label.as_deref(), flooded);
@@ -571,7 +571,7 @@ where
     let runs = app.accounts.all().iter().map(|a| {
         let label = a.label.clone();
         let admitted = lock(gate).admit(&tool, &label);
-        let fut = admitted.is_none().then(|| f(Arc::clone(a)));
+        let fut = admitted.is_none().then(|| Box::pin(f(Arc::clone(a))));
         let tool = tool.clone();
         async move {
             let Some(fut) = fut else {
