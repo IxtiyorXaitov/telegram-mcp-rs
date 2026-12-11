@@ -209,6 +209,10 @@ impl Store for SessionStore {
         }
     }
 
+    fn absorb(&self, users: &[enums::User], chats: &[enums::Chat]) {
+        self.absorb_peers(users, chats);
+    }
+
     async fn drop_auth(&self, dc_id: i32) {
         let res = self.inner.update_dc(dc_id, |dc| dc.auth_key = None).await;
         if let Err(e) = res {
@@ -338,6 +342,24 @@ mod tests {
             )
             .await;
         assert_eq!(store.load_state().unwrap().1, [(11, 1)]);
+    }
+
+    #[test]
+    fn answers_feed_the_peer_cache() {
+        use tl_api::Entities as _;
+        let store = SessionStore::new(Arc::new(tg_session::Store::memory()), DcEnvironment::Test);
+        let answer = enums::messages::Chats::Chats(Box::new(tl_api::types::messages::Chats {
+            chats: vec![enums::Chat::Forbidden(Box::new(
+                tl_api::types::ChatForbidden {
+                    id: 42,
+                    title: "Old group".into(),
+                },
+            ))],
+        }));
+        assert_eq!(answer.chats().len(), 1);
+        Store::absorb(&store, answer.users(), answer.chats());
+        let peer = store.session().peer(PeerKind::Chat, 42).unwrap();
+        assert_eq!(peer.name.as_deref(), Some("Old group"));
     }
 
     #[test]
