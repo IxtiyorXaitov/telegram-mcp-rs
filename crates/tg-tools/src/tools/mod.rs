@@ -13,6 +13,7 @@ pub mod folders;
 pub mod groups;
 pub mod media;
 pub mod messages;
+pub mod messages_more;
 pub mod profile;
 pub mod stats;
 
@@ -31,6 +32,7 @@ pub fn register(reg: &mut ToolRegistry<App>) -> Result<(), RegistryError> {
     groups::register(reg)?;
     media::register(reg)?;
     messages::register(reg)?;
+    messages_more::register(reg)?;
     profile::register(reg)?;
     stats::register(reg)?;
     Ok(())
