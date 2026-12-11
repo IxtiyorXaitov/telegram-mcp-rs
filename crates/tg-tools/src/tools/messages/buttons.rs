@@ -534,7 +534,6 @@ async fn list_inline_buttons_on(
         "chat_id",
         &raw_arg(args, "chat_id"),
         PolicyAction::Read,
-        false,
     )
     .await
     {
@@ -601,7 +600,6 @@ async fn press_inline_button_on(
         "chat_id",
         &raw_arg(args, "chat_id"),
         PolicyAction::Write,
-        false,
     )
     .await
     {

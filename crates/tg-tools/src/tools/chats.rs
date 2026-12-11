@@ -16,7 +16,6 @@ use tg_core::ids::{CHANNEL_MARK, Entity as CoreEntity, EntityKind};
 use tg_core::json as jsonfmt;
 use tg_core::policy::{
     BLOCKLIST_REDACTED_RESPONSE, ChatIdent, PolicyAction, is_chat_param, topic_allowed,
-    topic_limited_tool_message,
 };
 use tg_core::strconv::{self, WideInt};
 use tg_core::sanitize::{
@@ -339,12 +338,7 @@ pub(crate) struct Call<'a> {
 }
 
 impl Call<'_> {
-    async fn validate(
-        &self,
-        param: &str,
-        value: &Value,
-        topic_aware: bool,
-    ) -> Result<Target, String> {
+    async fn validate(&self, param: &str, value: &Value) -> Result<Target, String> {
         let target = validate_target(
             self.app,
             Some(&self.acc),
@@ -357,10 +351,6 @@ impl Call<'_> {
         if !is_chat_param(param) {
             return Ok(target);
         }
-        if !topic_aware && let Some(topics) = self.topic_limit(&target).await {
-            let err = topic_limited_tool_message(&target, &topics, self.tool);
-            return Err(privacy_refusal(self.tool, Some(&err)));
-        }
         if self.action == PolicyAction::Write
             && self.app.policy.has_chat_policy()
             && self.app.policy.is_blocked(Some(target.ident()), None)
@@ -368,19 +358,6 @@ impl Call<'_> {
             self.redact.store(true, Ordering::Relaxed);
         }
         Ok(target)
-    }
-
-    async fn topic_limit(&self, target: &Target) -> Option<BTreeSet<WideInt>> {
-        let topics = self.app.policy.topics();
-        if !topics.enabled() {
-            return None;
-        }
-        if !matches!(target, Target::Handle(_)) && !topics.need_entity() {
-            return topics.allowed_topics(Some(target.ident()), None);
-        }
-        let entity = resolve_entity(&self.acc, target).await.ok();
-        let pe = entity.as_ref().map(policy_entity);
-        topics.allowed_topics(Some(target.ident()), pe.as_ref())
     }
 
     /// the argument went through the chat checks of `validate_id`.
@@ -1119,7 +1096,7 @@ async fn get_chat(ctx: ToolContext<App>, args: Args) -> Result<String, ToolError
     let chat_id = raw_arg(&args, "chat_id");
     let chat_id = &chat_id;
     run(ctx.state(), &args, "get_chat", true, |c| async move {
-        let target = match c.validate("chat_id", chat_id, true).await {
+        let target = match c.validate("chat_id", chat_id).await {
             Ok(t) => t,
             Err(reply) => return reply,
         };
@@ -1381,7 +1358,7 @@ async fn get_full_chat(ctx: ToolContext<App>, args: Args) -> Result<String, Tool
     let chat_id = raw_arg(&args, "chat_id");
     let chat_id = &chat_id;
     run(ctx.state(), &args, "get_full_chat", true, |c| async move {
-        let target = match c.validate("chat_id", chat_id, false).await {
+        let target = match c.validate("chat_id", chat_id).await {
             Ok(t) => t,
             Err(reply) => return reply,
         };
@@ -1793,7 +1770,7 @@ async fn subscribe_public_channel(ctx: ToolContext<App>, args: Args) -> Result<S
         "subscribe_public_channel",
         false,
         |c| async move {
-            let target = match c.validate("channel", channel, false).await {
+            let target = match c.validate("channel", channel).await {
                 Ok(t) => t,
                 Err(reply) => return reply,
             };
@@ -1856,7 +1833,7 @@ async fn set_chat_muted(
     let chat_id = raw_arg(&args, "chat_id");
     let chat_id = &chat_id;
     run(ctx.state(), &args, tool, false, |c| async move {
-        let target = match c.validate("chat_id", chat_id, false).await {
+        let target = match c.validate("chat_id", chat_id).await {
             Ok(t) => t,
             Err(reply) => return reply,
         };
@@ -1915,7 +1892,7 @@ async fn move_to_folder(
     let chat_id = raw_arg(&args, "chat_id");
     let chat_id = &chat_id;
     run(ctx.state(), &args, tool, false, |c| async move {
-        let target = match c.validate("chat_id", chat_id, false).await {
+        let target = match c.validate("chat_id", chat_id).await {
             Ok(t) => t,
             Err(reply) => return reply,
         };
@@ -1968,12 +1945,8 @@ fn forum_supergroup_error(e: &Entity) -> Option<&'static str> {
 }
 
 /// Validates `chat_id` and resolves it; `Err` is the reply.
-async fn chat_entity(
-    c: &Call<'_>,
-    chat_id: &Value,
-    topic_aware: bool,
-) -> Result<(Target, Entity), String> {
-    let target = c.validate("chat_id", chat_id, topic_aware).await?;
+async fn chat_entity(c: &Call<'_>, chat_id: &Value) -> Result<(Target, Entity), String> {
+    let target = c.validate("chat_id", chat_id).await?;
     match c.resolve(&target, true).await {
         Ok(e) => Ok((target, e)),
         Err(e) => Err(fail_reply(c.tool, &e)),
@@ -1987,7 +1960,7 @@ async fn list_topics(ctx: ToolContext<App>, args: Args) -> Result<String, ToolEr
     let search: Option<String> = args.get("search_query")?;
     let (chat_id, search) = (&chat_id, search.as_deref());
     run(ctx.state(), &args, "list_topics", true, |c| async move {
-        let (target, entity) = match chat_entity(&c, chat_id, true).await {
+        let (target, entity) = match chat_entity(&c, chat_id).await {
             Ok(x) => x,
             Err(reply) => return reply,
         };
@@ -2121,7 +2094,7 @@ async fn mark_topic_as_read(ctx: ToolContext<App>, args: Args) -> Result<String,
         "mark_topic_as_read",
         false,
         |c| async move {
-            let (target, entity) = match chat_entity(&c, chat_id, false).await {
+            let (target, entity) = match chat_entity(&c, chat_id).await {
                 Ok(x) => x,
                 Err(reply) => return reply,
             };
@@ -2254,7 +2227,7 @@ async fn enable_forum_topics(ctx: ToolContext<App>, args: Args) -> Result<String
         "enable_forum_topics",
         false,
         |c| async move {
-            let (_, entity) = match chat_entity(&c, chat_id, false).await {
+            let (_, entity) = match chat_entity(&c, chat_id).await {
                 Ok(x) => x,
                 Err(reply) => return reply,
             };
@@ -2319,7 +2292,7 @@ async fn create_forum_topic(ctx: ToolContext<App>, args: Args) -> Result<String,
         "create_forum_topic",
         false,
         |c| async move {
-            let (_, entity) = match chat_entity(&c, chat_id, false).await {
+            let (_, entity) = match chat_entity(&c, chat_id).await {
                 Ok(x) => x,
                 Err(reply) => return reply,
             };
@@ -2391,7 +2364,7 @@ async fn edit_forum_topic(ctx: ToolContext<App>, args: Args) -> Result<String, T
         "edit_forum_topic",
         false,
         |c| async move {
-            let target = match c.validate("chat_id", chat_id, false).await {
+            let target = match c.validate("chat_id", chat_id).await {
                 Ok(t) => t,
                 Err(reply) => return reply,
             };
@@ -2463,7 +2436,7 @@ async fn delete_forum_topic(ctx: ToolContext<App>, args: Args) -> Result<String,
         "delete_forum_topic",
         false,
         |c| async move {
-            let (_, entity) = match chat_entity(&c, chat_id, false).await {
+            let (_, entity) = match chat_entity(&c, chat_id).await {
                 Ok(x) => x,
                 Err(reply) => return reply,
             };
@@ -2531,7 +2504,7 @@ async fn get_common_chats(ctx: ToolContext<App>, args: Args) -> Result<String, T
         "get_common_chats",
         true,
         |c| async move {
-            let target = match c.validate("user_id", user_id, false).await {
+            let target = match c.validate("user_id", user_id).await {
                 Ok(t) => t,
                 Err(reply) => return reply,
             };
@@ -2604,7 +2577,7 @@ async fn get_message_read_by(ctx: ToolContext<App>, args: Args) -> Result<String
         "get_message_read_by",
         true,
         |c| async move {
-            let (target, entity) = match chat_entity(&c, chat_id, false).await {
+            let (target, entity) = match chat_entity(&c, chat_id).await {
                 Ok(x) => x,
                 Err(reply) => return reply,
             };
@@ -2680,7 +2653,7 @@ async fn get_message_link(ctx: ToolContext<App>, args: Args) -> Result<String, T
         "get_message_link",
         true,
         |c| async move {
-            let (target, entity) = match chat_entity(&c, chat_id, false).await {
+            let (target, entity) = match chat_entity(&c, chat_id).await {
                 Ok(x) => x,
                 Err(reply) => return reply,
             };
