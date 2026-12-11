@@ -413,6 +413,12 @@ impl ChatPolicy {
         !self.blocked.is_empty()
     }
 
+    /// `any(isinstance(rule, str) for rule in get_blocked_chat_ids())`).
+    #[must_use]
+    pub fn blocklist_has_names(&self) -> bool {
+        self.blocked.iter().any(|k| matches!(k, ChatKey::Name(_)))
+    }
+
     /// Whether any chat policy is active (`validate_id` only binds targets then).
     #[must_use]
     pub fn has_chat_policy(&self) -> bool {
@@ -783,5 +789,12 @@ mod tests {
         assert_eq!(blocked_only.read_status_error(5), None);
         assert!(is_chat_param("group_id"));
         assert!(!is_chat_param("user_id"));
+    }
+
+    #[test]
+    fn blocklist_names_are_detected() {
+        assert!(!ChatPolicy::new(None, Some("-100123, 42"), None).blocklist_has_names());
+        assert!(ChatPolicy::new(None, Some("42, @spam_channel"), None).blocklist_has_names());
+        assert!(!ChatPolicy::new(Some("@friends"), None, None).blocklist_has_names());
     }
 }

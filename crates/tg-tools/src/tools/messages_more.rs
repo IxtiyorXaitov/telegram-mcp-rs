@@ -2076,6 +2076,10 @@ fn history_message_source(app: &App, msg: &tg_client::Message, requested: &Entit
         .as_ref()
         .filter(|c| c.marked_id() == Some(source_id))
         .map(core_entity);
+    // Without the chat object a username rule cannot be checked: hide the row.
+    if source_chat.is_none() && policy.blocklist_has_names() {
+        return None;
+    }
     let ident = Some(ChatIdent::Int(source_id));
     if !policy.is_allowed(ident, source_chat.as_ref(), PolicyAction::Read) {
         return None;
