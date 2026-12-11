@@ -36,3 +36,15 @@ Every entry here is an explicit exception in the parity test suite.
   obfuscation header avoids every reserved prefix, not only some of them.
 - Updates of the chat whose difference is being applied (edits, deletes, reads) are delivered
   instead of being dropped.
+  client method that does not exist and so never listed any.
+- `get_full_user` reports a user's personal channel as `https://t.me/<username>` when it has
+- `export_chat_history` no longer writes `None` into `chat_title` for a user without a first
+  or last name.
+- A channel block inside a rich message no longer reports the channel's avatar as a `photo`.
+- `import_chat_invite` and `join_chat_by_link` read the joined chat from the layer 237 answer
+  `Joined chat via invite hash.`.
+  missing method, the other reads a missing field); the reply is unchanged, one request less.
+- `update_folder` refuses a title entity whose fields have the wrong type with
+  `Error: invalid title entity fields.` instead of failing later while building the request.
+- `invite_to_group` never reports a negative "already a participant" count.
+  for the whole client while the lookup ran.
