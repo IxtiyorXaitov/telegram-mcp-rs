@@ -104,7 +104,7 @@ pub fn lock_grace(get: impl Fn(&str) -> Option<String>) -> Option<Duration> {
     Duration::try_from_secs_f64(seconds).ok()
 }
 
-fn parse_float_text(raw: &str) -> Option<f64> {
+pub(crate) fn parse_float_text(raw: &str) -> Option<f64> {
     let s = raw.trim();
     if s.contains('_') {
         let chars: Vec<char> = s.chars().collect();
