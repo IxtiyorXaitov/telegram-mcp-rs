@@ -325,11 +325,11 @@ pub async fn connect_account(
         client.disconnect().await;
         if spec.optional {
             return Ok(ConnectOutcome::Skipped(format!(
-                "Skipping account '{label}': TELEGRAM_SESSION_NAME names a session that is not logged in, and labelled accounts are configured."
+                "Skipping account '{label}': TELEGRAM_SESSION_NAME names a session that is not logged in, and labelled accounts are configured. Unset TELEGRAM_SESSION_NAME or log that session in to use it as the default account."
             )));
         }
         return Err(RuntimeError::Start(format!(
-            "Error starting client: Telegram client '{label}' is not authorized. Interactive phone login is disabled for the MCP server because it runs over stdio. Generate a session string with session_string_generator.py and set it in your environment."
+            "Error starting client: Telegram client '{label}' is not authorized. Interactive phone login is disabled for the MCP server because it runs over stdio. Generate a session string with `uv run session_string_generator.py`, then set TELEGRAM_SESSION_STRING or TELEGRAM_SESSION_STRING_<LABEL> in .env. For existing file sessions, run the login outside the MCP server first."
         )));
     }
     client.set_authorized(true);
@@ -379,6 +379,68 @@ pub async fn connect_account(
         updates: Mutex::new(batches),
         own,
     })))
+}
+
+/// the dialog caches in the background.
+///
+/// # Errors
+/// The first start-up failure.
+pub async fn start(
+    specs: Vec<AccountSpec>,
+    creds: &Credentials,
+    get: impl Fn(&str) -> Option<String> + Clone,
+    report: Arc<dyn Fn(&str) + Send + Sync>,
+) -> Result<Accounts, RuntimeError> {
+    let labels = specs
+        .iter()
+        .map(|s| s.label.as_str())
+        .collect::<Vec<_>>()
+        .join(", ");
+    report(&format!(
+        "Starting {} Telegram client(s) ({labels})...",
+        specs.len()
+    ));
+    let outcomes = futures::future::join_all(
+        specs
+            .iter()
+            .map(|spec| connect_account(spec, creds, get.clone())),
+    )
+    .await;
+    let mut list = Vec::new();
+    for outcome in outcomes {
+        match outcome? {
+            ConnectOutcome::Connected(a) => list.push(a),
+            ConnectOutcome::Skipped(msg) => report(&msg),
+        }
+    }
+    report("Warming entity caches (background)...");
+    let warm: Vec<Arc<Account>> = list.clone();
+    tokio::spawn(async move {
+        let report = &report;
+        let runs = warm.iter().map(|a| async move {
+            match a.client.iter_dialogs(tg_client::DialogParams::default()).await {
+                Ok(mut it) => loop {
+                    match it.next().await {
+                        Ok(Some(_)) => {}
+                        Ok(None) => break,
+                        Err(e) => {
+                            if e.to_string().contains("BOT_METHOD_INVALID") {
+                                report(&format!("Skipping entity cache pre-warm for bot client '{}' (dialogs restricted for bots).",
+                                    a.label));
+                            } else {
+                                report(&format!("Entity cache warm failed for '{}': {e}", a.label));
+                            }
+                            break;
+                        }
+                    }
+                },
+                Err(e) => report(&format!("Entity cache warm failed for '{}': {e}", a.label)),
+            }
+        });
+        futures::future::join_all(runs).await;
+        report("Entity caches warmed.");
+    });
+    Ok(Accounts::new(list))
 }
 
 /// Every connected account, in configuration order.

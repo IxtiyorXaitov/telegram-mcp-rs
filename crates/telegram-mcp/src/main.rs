@@ -12,6 +12,7 @@ use std::time::Duration;
 use tg_mcp::{
     Catalog, LogFormat, ServerOptions, Settings, SettingsError, TelegramMcpServer, ToolRegistry,
 };
+use tg_tools::{App, runtime};
 use tokio_util::sync::CancellationToken;
 use tracing_subscriber::EnvFilter;
 
@@ -20,10 +21,27 @@ static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 const USAGE: &str = "usage: telegram-mcp [--transport {stdio,http,sse}] [--host HOST] [--port PORT] [allowed_roots ...]";
 
-/// Shared state handed to tool handlers. The Telegram client runtime will
-/// live here; until it is wired in, no tool has a handler and every call
-/// answers "not implemented".
-struct AppState;
+fn env(name: &str) -> Option<String> {
+    std::env::var(name).ok()
+}
+
+async fn start_accounts() -> Result<App, String> {
+    let creds = runtime::credentials(env).map_err(|e| e.to_string())?;
+    let vars: Vec<(String, String)> = std::env::vars().collect();
+    let cwd = std::env::current_dir().unwrap_or_default();
+    let project_root = std::env::current_exe()
+        .ok()
+        .and_then(|p| p.parent().map(std::path::Path::to_path_buf))
+        .unwrap_or_else(|| cwd.clone());
+    let specs = runtime::discover_accounts(&vars, |name| {
+        runtime::resolve_session_path(name, &project_root, &cwd)
+    })
+    .map_err(|e| e.to_string())?;
+    let accounts = runtime::start(specs, &creds, env, Arc::new(report))
+        .await
+        .map_err(|e| e.to_string())?;
+    Ok(App::from_env(accounts, env))
+}
 
 /// Writes a line to stderr. stdout belongs to the MCP protocol on stdio.
 fn report(message: &str) {
@@ -79,12 +97,23 @@ async fn run(settings: Settings) -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    let registry = ToolRegistry::<AppState>::new();
+    let app = match start_accounts().await {
+        Ok(app) => app,
+        Err(e) => {
+            report(&e);
+            return ExitCode::FAILURE;
+        }
+    };
+    let mut registry = ToolRegistry::<App>::new();
+    if let Err(e) = tg_tools::tools::register(&mut registry) {
+        report(&format!("Error: {e}"));
+        return ExitCode::FAILURE;
+    }
     let options = ServerOptions {
         tool_timeout: settings.tool_timeout,
         ..ServerOptions::default()
     };
-    let server = match TelegramMcpServer::new(catalog, registry, Arc::new(AppState), options) {
+    let server = match TelegramMcpServer::new(catalog, registry, Arc::new(app), options) {
         Ok(server) => server,
         Err(e) => {
             report(&format!("Error: {e}"));

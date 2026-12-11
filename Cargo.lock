@@ -1273,6 +1273,7 @@ version = "0.1.0"
 dependencies = [
  "mimalloc",
  "tg-mcp",
+ "tg-tools",
  "tokio",
  "tokio-util",
  "tracing",
@@ -1450,7 +1451,11 @@ dependencies = [
 name = "tg-tools"
 version = "0.1.0"
 dependencies = [
+ "futures",
+ "serde_json",
  "tg-client",
+ "tg-core",
+ "tg-mcp",
  "tg-net",
  "tg-session",
  "tg-updates",
