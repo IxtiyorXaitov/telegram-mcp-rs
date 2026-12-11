@@ -62,6 +62,7 @@ All settings come from environment variables:
 | `TELEGRAM_SESSION_LOCK`, `TELEGRAM_LOCK_GRACE_SECONDS` | One server per session: `exclusive` (default) or `shared`, and how long to wait for an exiting process |
 | `TELEGRAM_ALLOWED_ROOTS` | Directories the file tools may read and write |
 | `TELEGRAM_MEDIA_BASE_URL` | Public base URL for signed media download and upload links (HTTP transport) |
+| `TELEGRAM_TEST_DC` | `1` connects to Telegram's test servers, for both the server and `telegram-mcp-login`. Test sessions only work with it set. |
 | `TELEGRAM_TRANSCRIBE`, `TELEGRAM_TRANSCRIBE_ENGINE` | Voice transcription mode (`off`, `on-demand`, `auto`) and engine |
 
 The table lists the common ones.

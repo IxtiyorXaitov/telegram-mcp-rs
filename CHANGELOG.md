@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- `TELEGRAM_TEST_DC=1` points the server and `telegram-mcp-login` at Telegram's test servers.
+
 ### Fixed
 
 - Message ids stay monotonic when the clock offset is corrected backwards; a new session is
