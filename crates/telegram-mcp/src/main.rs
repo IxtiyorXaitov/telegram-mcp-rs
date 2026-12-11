@@ -104,6 +104,8 @@ async fn run(settings: Settings) -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
+    let app = Arc::new(app);
+    tg_tools::tools::events::install(&app);
     let mut registry = ToolRegistry::<App>::new();
     if let Err(e) = tg_tools::tools::register(&mut registry) {
         report(&format!("Error: {e}"));
@@ -116,7 +118,7 @@ async fn run(settings: Settings) -> ExitCode {
     let server = match TelegramMcpServer::new(
         catalog,
         tg_tools::app::with_call_scope(&registry),
-        Arc::new(app),
+        app,
         options,
     ) {
         Ok(server) => server,
