@@ -25,6 +25,8 @@ struct CallScope {
     gate: Option<Arc<std::sync::Mutex<Floodgate>>>,
     label: Option<String>,
     flooded: std::cell::Cell<bool>,
+    /// A write tool touched a blocklisted chat: its reply is withheld.
+    redact: std::cell::Cell<bool>,
 }
 
 fn lock(gate: &std::sync::Mutex<Floodgate>) -> std::sync::MutexGuard<'_, Floodgate> {
@@ -43,20 +45,24 @@ fn current_call() -> (String, Option<Arc<std::sync::Mutex<Floodgate>>>) {
 
 /// Runs `fut` with `label` as the account the flood gate charges; returns whether a flood
 /// wait was reported meanwhile.
-async fn charged<T>(label: Option<String>, fut: impl Future<Output = T>) -> (T, bool) {
+async fn charged<T>(label: Option<String>, fut: impl Future<Output = T>) -> (T, bool, bool) {
     let (tool, gate) = current_call();
     let scope = CallScope {
         tool,
         gate,
         label,
-        flooded: std::cell::Cell::new(false),
+        ..CallScope::default()
     };
     CALL.scope(scope, async move {
         let out = fut.await;
-        (out, CALL.with(|c| c.flooded.get()))
+        let (flooded, redact) = CALL.with(|c| (c.flooded.get(), c.redact.get()));
+        (out, flooded, redact)
     })
     .await
 }
+
+/// What a write tool answers after acting on a blocklisted chat.
+pub const REDACTED: &str = "Action response omitted because the chat is blocklisted.";
 
 /// Wraps every handler so it runs with the per-call state that `with_account` and
 /// `error_reply` use for the flood gate.
@@ -303,6 +309,9 @@ pub async fn validate_target(
         IdCheck::Invalid(msg) => return Err(validation_reply(tool, &msg)),
     };
     if is_chat_param(param) && app.policy.has_chat_policy() {
+        if action == PolicyAction::Write && app.policy.is_blocked(Some(target.ident()), None) {
+            let _ = CALL.try_with(|c| c.redact.set(true));
+        }
         let mut err = None;
         if action == PolicyAction::Read && app.policy.is_blocked(Some(target.ident()), None) {
             err = app.policy.check_access(Some(target.ident()), None, action);
@@ -544,9 +553,14 @@ where
             return Ok(reply);
         }
         let acc = app.account(account.as_deref()).map_err(ToolError::Failed)?;
-        let (out, flooded) = charged(label.clone(), f(acc)).await;
+        let (out, flooded, redact) = charged(label.clone(), f(acc)).await;
+        // validate_target may also have run before with_account, in the outer scope.
+        let redact = redact || CALL.try_with(|c| c.redact.get()).unwrap_or(false);
         lock(gate).settle(&tool, label.as_deref(), flooded);
-        return out;
+        return match out {
+            Ok(_) if redact && !readonly => Ok(REDACTED.to_owned()),
+            other => other,
+        };
     }
     if !readonly {
         return Ok(format!(
@@ -563,7 +577,7 @@ where
             let Some(fut) = fut else {
                 return (label, admitted.unwrap_or_default(), false);
             };
-            let (out, flooded) = charged(Some(label.clone()), fut).await;
+            let (out, flooded, _) = charged(Some(label.clone()), fut).await;
             lock(gate).settle(&tool, Some(&label), flooded);
             match out {
                 Ok(text) => (label, text, false),
