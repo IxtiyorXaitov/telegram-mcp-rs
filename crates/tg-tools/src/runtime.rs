@@ -510,8 +510,9 @@ pub async fn start(
     }
     report("Warming entity caches (background)...");
     let warm: Vec<Arc<Account>> = list.clone();
+    let warm_report = Arc::clone(&report);
     tokio::spawn(async move {
-        let report = &report;
+        let report = &warm_report;
         let runs = warm.iter().map(|a| async move {
             match a.client.iter_dialogs(tg_client::DialogParams::default()).await {
                 Ok(mut it) => loop {
@@ -535,7 +536,92 @@ pub async fn start(
         futures::future::join_all(runs).await;
         report("Entity caches warmed.");
     });
+    // The update runner fetches the difference itself after every reconnect and gap, which is
+    if get("TELEGRAM_CATCH_UP_INTERVAL")
+        .and_then(|v| crate::singleton::parse_float_text(&v))
+        .is_some_and(|v| v > 0.0)
+    {
+        tracing::info!(
+            "TELEGRAM_CATCH_UP_INTERVAL is not needed: missed updates are fetched after every reconnect and gap"
+        );
+    }
+    if let Some(interval) = connection_check_interval(get("TELEGRAM_CONNECTION_CHECK_INTERVAL")) {
+        for account in &list {
+            let account = Arc::clone(account);
+            let report = Arc::clone(&report);
+            tokio::spawn(async move {
+                periodic_connection_check(&account, interval, report.as_ref()).await;
+            });
+        }
+    }
     Ok(Accounts::new(list))
+}
+
+/// Shortest `TELEGRAM_CONNECTION_CHECK_INTERVAL`.
+const MIN_CONNECTION_CHECK_INTERVAL: f64 = 30.0;
+/// Time one connection check may take.
+const CONNECTION_CHECK_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(60);
+/// Longest wait between failing checks (unless the interval is longer).
+const MAX_CONNECTION_RETRY_INTERVAL: f64 = 300.0;
+
+/// number, not finite or not positive); at least 30 s.
+fn connection_check_interval(raw: Option<String>) -> Option<f64> {
+    let value = crate::singleton::parse_float_text(&raw?)?;
+    (value.is_finite() && value > 0.0).then(|| value.max(MIN_CONNECTION_CHECK_INTERVAL))
+}
+
+fn check_failure_name(e: &tg_client::Error) -> &'static str {
+    match e {
+        tg_client::Error::Rpc(r) => r.class_name,
+        tg_client::Error::Connect(_) | tg_client::Error::Closed(_) => "ConnectionError",
+        _ => "RuntimeError",
+    }
+}
+
+/// first failure and the recovery reported once and the delay doubling while it fails.
+async fn periodic_connection_check(
+    account: &Account,
+    interval: f64,
+    report: &(dyn Fn(&str) + Send + Sync),
+) {
+    let label = &account.label;
+    let maximum = interval.max(MAX_CONNECTION_RETRY_INTERVAL);
+    let mut delay = interval;
+    let mut failed = false;
+    loop {
+        tokio::time::sleep(std::time::Duration::from_secs_f64(delay)).await;
+        let probe = tokio::time::timeout(
+            CONNECTION_CHECK_TIMEOUT,
+            account.client.invoke(&functions::help::GetNearestDc),
+        )
+        .await;
+        let failure = match probe {
+            Ok(Ok(_)) => None,
+            Ok(Err(tg_client::Error::Rpc(r))) if r.message == "AUTH_KEY_DUPLICATED" => {
+                report(&format!(
+                    "Telegram session for '{label}' requires manual re-authorization. Proactive connection checks stopped for this account."
+                ));
+                return;
+            }
+            Ok(Err(e)) => Some(check_failure_name(&e)),
+            Err(_) => Some("TimeoutError"),
+        };
+        if let Some(name) = failure {
+            if !failed {
+                report(&format!(
+                    "Telegram connection check failed for '{label}': {name}"
+                ));
+            }
+            failed = true;
+            delay = (delay * 2.0).min(maximum);
+        } else {
+            if failed {
+                report(&format!("Telegram connection recovered for '{label}'"));
+            }
+            failed = false;
+            delay = interval;
+        }
+    }
 }
 
 /// Upper bound for disconnecting one client on shutdown.
@@ -752,5 +838,20 @@ mod tests {
             resolve_session_path("s", root, Path::new("/elsewhere")),
             PathBuf::from("s")
         );
+    }
+
+    #[test]
+    fn connection_check_interval_follows_reference() {
+        let f = |v: &str| connection_check_interval(Some(v.to_owned()));
+        assert_eq!(connection_check_interval(None), None);
+        assert_eq!(f(""), None);
+        assert_eq!(f("abc"), None);
+        assert_eq!(f("0"), None);
+        assert_eq!(f("-5"), None);
+        assert_eq!(f("inf"), None);
+        assert_eq!(f("nan"), None);
+        assert_eq!(f("10"), Some(30.0));
+        assert_eq!(f(" 90.5 "), Some(90.5));
+        assert_eq!(f("1e3"), Some(1000.0));
     }
 }
