@@ -18,6 +18,7 @@ tg-client.workspace = true
 tg-net.workspace = true
 tg-mtsender.workspace = true
 tg-session.workspace = true
+qrcode.workspace = true
 zeroize.workspace = true
 tokio = { workspace = true, features = ["rt-multi-thread", "time", "sync", "signal"] }
 
