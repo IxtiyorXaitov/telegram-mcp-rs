@@ -1,11 +1,12 @@
+//! Custom emoji tools: list the installed packs, show one pack, and preview an emoji.
 
 use std::collections::HashMap;
 
 use serde_json::{Map, Value, json};
 use tg_client::ResolveError;
 use tg_core::json::dumps_indent2;
-use tg_core::strconv;
 use tg_core::sanitize::{sanitize, sanitize_name};
+use tg_core::strconv;
 use tg_core::time::isoformat_utc;
 use tg_mcp::{Args, RegistryError, ToolContext, ToolError, ToolOutput, ToolRegistry};
 use tl_api::{enums, functions, types};
@@ -35,7 +36,7 @@ fn word_prefix(s: &str) -> &str {
     s.get(..end).unwrap_or("")
 }
 
-/// `re.search(prefix + r"([a-zA-Z0-9_]+)", s).group(1)` for each prefix, leftmost match first.
+/// The `[a-zA-Z0-9_]+` run right after the leftmost occurrence of any prefix.
 fn search_after<'a>(s: &'a str, prefixes: &[&str]) -> Option<&'a str> {
     for (i, _) in s.char_indices() {
         let rest = s.get(i..).unwrap_or("");
@@ -51,6 +52,8 @@ fn search_after<'a>(s: &'a str, prefixes: &[&str]) -> Option<&'a str> {
     None
 }
 
+/// The short name of an emoji pack from an `addemoji/` or `addstickers/` link, a `set=`
+/// parameter, a bare short name, or the last path segment (non-word characters dropped).
 #[must_use]
 pub fn extract_pack_short_name(pack: &str) -> String {
     if pack.is_empty() {
@@ -325,6 +328,7 @@ fn sniff(data: &[u8]) -> (&'static str, Option<&'static str>) {
     }
 }
 
+/// A positive document id from a string or number argument; anything else is `None`.
 fn positive_id(value: Option<&Value>) -> Option<i64> {
     let text = match value? {
         Value::String(s) => s.clone(),

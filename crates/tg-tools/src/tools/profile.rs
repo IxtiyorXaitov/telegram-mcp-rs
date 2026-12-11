@@ -1,3 +1,5 @@
+//! Profile and user tools: the own profile and photo, privacy settings, full user info, bot
+//! info and commands, user photos and status.
 
 use serde_json::{Map, Value, json};
 use tg_client::{Entity, ResolveError};
@@ -39,13 +41,13 @@ pub fn register(reg: &mut ToolRegistry<App>) -> Result<(), RegistryError> {
 // ---------------------------------------------------------------------------------------------
 // Shared helpers
 
-/// `log_and_format_error(tool, error)` for a client request failure.
+/// The error reply for a failed client request.
 fn rpc_reply(tool: &str, e: tg_client::Error) -> String {
     error_reply(tool, &ResolveError::Rpc(e))
 }
 
-/// `log_and_format_error(tool, error)` for an exception that is not a Telegram error
-/// (`TypeError`, `AttributeError`, `KeyError`).
+/// The generic error reply for a failure that is not a Telegram error (an unexpected answer
+/// or an argument that cannot be sent).
 fn other_reply(tool: &str) -> String {
     format_error(tool, &Failure::Other, CodePrefix::Auto, None, |_, _| {
         String::new()
@@ -61,13 +63,14 @@ fn user_of(u: &enums::User) -> Option<&types::User> {
     }
 }
 
+/// The input user of an entity; `None` when it is not a user.
 fn input_user(e: &Entity) -> Option<enums::InputUser> {
     e.input_peer()
         .as_ref()
         .and_then(tg_client::entity::input_user_of)
 }
 
-/// `utils.get_input_user(user)` for a full user object.
+/// The input user of a user object (`inputUserSelf` for the own account).
 fn input_user_of_user(u: &types::User) -> enums::InputUser {
     if u.is_self {
         enums::InputUser::InputUserSelf
@@ -79,7 +82,8 @@ fn input_user_of_user(u: &types::User) -> enums::InputUser {
     }
 }
 
-/// to a string and passes anything else on as it is.
+/// The target of a tool whose chat argument is not validated: a string goes through the saved
+/// aliases, a number is used as it is.
 fn raw_target(app: &App, value: &Value) -> Option<Target> {
     match value {
         Value::Number(n) => n.as_i64().map(Target::Id),
@@ -94,7 +98,7 @@ fn raw_target(app: &App, value: &Value) -> Option<Target> {
     }
 }
 
-/// `sanitize_name(value)` (`None` reads as `"[empty]"`).
+/// The sanitized name (`None` reads as `"[empty]"`).
 fn name_of(value: Option<&str>) -> String {
     sanitize_name_with(value, NAME_MAX_LENGTH)
 }
@@ -139,7 +143,7 @@ async fn update_profile(ctx: ToolContext<App>, args: Args) -> Result<String, Too
 /// Avatar history is read this many photos at a time when looking for one id.
 const PHOTO_PAGE_SIZE: i32 = 100;
 
-/// `fetch_user_photo_page(client, user, limit, offset)`: the photos of one page.
+/// One page of a user's profile photos.
 async fn photo_page(
     acc: &Account,
     user: enums::InputUser,
@@ -167,7 +171,8 @@ fn photo_id(p: &enums::Photo) -> Option<i64> {
     }
 }
 
-/// `_find_own_profile_photo(cl, photo_id)`.
+/// The own profile photo with the given id, or the current one when no id is given; pages
+/// through the avatar history.
 async fn find_own_profile_photo(
     acc: &Account,
     wanted: Option<i64>,
@@ -189,7 +194,7 @@ async fn find_own_profile_photo(
     }
 }
 
-/// `utils.get_input_photo(photo)`.
+/// The input photo of a photo (`inputPhotoEmpty` for an empty one).
 fn input_photo(p: &enums::Photo) -> enums::InputPhoto {
     match p {
         enums::Photo::Photo(p) => enums::InputPhoto::InputPhoto(Box::new(types::InputPhoto {
@@ -201,6 +206,7 @@ fn input_photo(p: &enums::Photo) -> enums::InputPhoto {
     }
 }
 
+/// The `photo_id` argument as text (`True`, `False`, `None` for booleans and null).
 fn plain_str(v: &Value) -> String {
     match v {
         Value::String(s) => s.clone(),
@@ -211,7 +217,7 @@ fn plain_str(v: &Value) -> String {
     }
 }
 
-/// `int(str(photo_id).strip().strip("\"'"))`.
+/// Parses `photo_id` as an integer after trimming whitespace and surrounding quotes.
 fn parse_photo_id(v: &Value) -> Option<strconv::WideInt> {
     let text = plain_str(v);
     let text = strconv::strip(&text).trim_matches(|c| c == '"' || c == '\'');
@@ -287,7 +293,7 @@ async fn get_privacy_settings(ctx: ToolContext<App>, args: Args) -> Result<Strin
 // ---------------------------------------------------------------------------------------------
 // set_privacy_settings
 
-/// `_PRIVACY_KEY_TYPES`.
+/// The privacy key of a setting name (`status`, `phone`, `profile_photo`).
 fn privacy_key(key: &str) -> Option<enums::InputPrivacyKey> {
     match key {
         "status" => Some(enums::InputPrivacyKey::StatusTimestamp),
@@ -297,7 +303,7 @@ fn privacy_key(key: &str) -> Option<enums::InputPrivacyKey> {
     }
 }
 
-/// `_PrivacyRefusal`: a refusal whose text is safe to show.
+/// A refusal whose text is safe to show.
 struct PrivacyRefusal(&'static str);
 
 /// Why the requested users could not be used.
@@ -308,7 +314,8 @@ enum PrivacyUsersError {
     Refusal(PrivacyRefusal),
 }
 
-/// `_resolve_privacy_users(identifiers, cl)`.
+/// Resolves the users named for a privacy exception; refuses chats, unresolved entries and
+/// the own account.
 async fn resolve_privacy_users(
     acc: &Account,
     targets: &[Target],
@@ -332,7 +339,7 @@ async fn resolve_privacy_users(
     Ok(users)
 }
 
-/// `_input_privacy_rule(rule)`: the `Input*` twin of a rule that names no users.
+/// The `Input*` twin of a rule that names no users.
 fn input_privacy_rule(
     rule: &enums::PrivacyRule,
 ) -> Result<enums::InputPrivacyRule, PrivacyRefusal> {
@@ -364,6 +371,8 @@ fn input_privacy_rule(
     })
 }
 
+/// An insertion-ordered map from user id to input user; setting an existing id keeps its
+/// position.
 #[derive(Default)]
 struct UserBucket(Vec<(i64, enums::InputUser)>);
 
@@ -385,7 +394,8 @@ impl UserBucket {
     }
 }
 
-/// `_merged_privacy_rules(current, allow, disallow)`.
+/// The current rules with the `allow` and `disallow` users merged into the user lists (a
+/// user moves out of the opposite list); other rules are kept.
 fn merged_privacy_rules(
     current: &types::account::PrivacyRules,
     allow: Vec<(i64, enums::InputUser)>,
@@ -458,7 +468,7 @@ fn merged_privacy_rules(
     Ok(rules)
 }
 
-/// Validates a list argument item by item, as `validate_id` does for lists.
+/// Validates a list argument item by item.
 async fn validate_list(
     app: &App,
     acc: &Account,
@@ -568,7 +578,7 @@ async fn set_privacy_settings(ctx: ToolContext<App>, args: Args) -> Result<Strin
 // ---------------------------------------------------------------------------------------------
 // get_full_user
 
-/// `_additional_usernames(user)`.
+/// The user's extra usernames, without the primary one.
 fn additional_usernames(user: Option<&types::User>) -> Vec<String> {
     let Some(user) = user else {
         return Vec::new();
@@ -586,7 +596,7 @@ fn additional_usernames(user: Option<&types::User>) -> Vec<String> {
         .collect()
 }
 
-/// `_trust_flags(user)`.
+/// The set `scam`/`fake`/`restricted`/`deleted`/`support` flags and restriction reasons.
 fn trust_flags(user: Option<&types::User>) -> Map<String, Value> {
     let mut flags = Map::new();
     let Some(u) = user else {
@@ -620,7 +630,7 @@ fn trust_flags(user: Option<&types::User>) -> Map<String, Value> {
     flags
 }
 
-/// `_relationship_flags(user)`.
+/// The set contact, mutual contact, close friend and self flags.
 fn relationship_flags(user: Option<&types::User>) -> Map<String, Value> {
     let mut flags = Map::new();
     let Some(u) = user else {
@@ -639,7 +649,7 @@ fn relationship_flags(user: Option<&types::User>) -> Map<String, Value> {
     flags
 }
 
-/// `_birthday_string(full_user)`.
+/// The birthday as `YYYY-MM-DD`, or `--MM-DD` without a year.
 fn birthday_string(full: &types::UserFull) -> Option<String> {
     let enums::Birthday::Birthday(b) = full.birthday.as_ref()? else {
         return None;
@@ -653,7 +663,7 @@ fn birthday_string(full: &types::UserFull) -> Option<String> {
     })
 }
 
-/// `_business_profile(full_user)`.
+/// The business location, timezone and intro, when set.
 fn business_profile(full: &types::UserFull) -> Map<String, Value> {
     let mut profile = Map::new();
     if let Some(location) = &full.business_location {
@@ -690,7 +700,7 @@ fn business_profile(full: &types::UserFull) -> Map<String, Value> {
     profile
 }
 
-/// `_resolve_personal_channel(cl, full_user)`: the public link of the personal channel, else
+/// The public link of the personal channel, else
 /// its id. The channel comes with the `users.getFullUser` answer.
 fn personal_channel(full: &types::UserFull, chats: &[enums::Chat]) -> Option<String> {
     let channel_id = full.personal_channel_id.filter(|&id| id != 0)?;
@@ -704,7 +714,7 @@ fn personal_channel(full: &types::UserFull, chats: &[enums::Chat]) -> Option<Str
     })
 }
 
-/// `current_avatar_id(user)`.
+/// The id of the user's current profile photo, or `null`.
 fn current_avatar_id(user: Option<&types::User>) -> Value {
     match user.and_then(|u| u.photo.as_ref()) {
         Some(enums::UserProfilePhoto::UserProfilePhoto(p)) => json!(p.photo_id),
@@ -943,6 +953,7 @@ async fn get_user_photos(ctx: ToolContext<App>, args: Args) -> Result<String, To
             Ok(e) => e,
             Err(e) => return Ok(error_reply(TOOL, &e)),
         };
+        // A limit outside int32 or a target that is not a user cannot be sent.
         let (Some(input), Ok(limit)) = (input_user(&entity), i32::try_from(limit)) else {
             return Ok(other_reply(TOOL));
         };

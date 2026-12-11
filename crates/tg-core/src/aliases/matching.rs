@@ -1,14 +1,14 @@
 //! Matching free-text references against saved aliases.
 
-use super::difflib;
 use super::key::{alias_key, is_handle_like};
 use super::record::{AliasRecord, Aliases};
+use super::similarity;
 use crate::strconv;
 
-/// Minimum `SequenceMatcher` ratio for two words to count as one inflected word.
+/// Minimum similarity ratio for two words to count as one inflected word.
 const SAME_WORD_MIN_RATIO: f64 = 0.65;
 
-/// ending.
+/// True when two tokens are the same word, tolerating an inflected ending.
 ///
 /// Russian inflects at the end ("андрею"/"андрей", "главному"/"главный"), so a real
 /// inflection keeps a long shared stem and swaps a few trailing characters. The rule: equal
@@ -29,9 +29,10 @@ pub fn same_word(a: &str, b: &str) -> bool {
     if !(shared >= 4 || (len_a == len_b && shared + 1 == len_a)) {
         return false;
     }
-    difflib::ratio(a, b) >= SAME_WORD_MIN_RATIO
+    similarity::ratio(a, b) >= SAME_WORD_MIN_RATIO
 }
 
+/// True when every query token claims a distinct alias token.
 ///
 /// Without the distinctness two query words could land on one alias word, so "андрей
 /// андреев" would match a stored "андрей" and the added surname would be ignored. Kuhn's
@@ -80,6 +81,7 @@ fn assign(
     false
 }
 
+/// The saved aliases a free-text reference could mean.
 ///
 /// An exact key wins outright. Otherwise, unless the reference is empty, looks like a real
 /// identifier, or fuzzy matching is off, every alias whose words cover every query word (in
@@ -108,7 +110,8 @@ pub fn match_aliases<'a>(
         .collect()
 }
 
-/// `None` when the identifier stays as it is.
+/// For a string identifier: the saved chat ID for an exact alias, or `None` when the
+/// identifier stays as it is.
 ///
 /// Only exact keys resolve. A fuzzy hit is a suggestion, never a recipient: "лена"/"леня"
 /// have exactly the shape of an inflection pair. Values that look like a real username,

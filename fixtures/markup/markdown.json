@@ -1,11 +1,7 @@
 {
  "meta": {
-  "generator": "fixture generator",
-  "lib_version": "1.46.0",
-  "tl_layer": 237,
-  "runtime_version": "3.12"
+  "tl_layer": 237
  },
- "module": "tl.extensions.markdown",
  "offsets": "UTF-16 code units",
  "parse_count": 43,
  "unparse_only_count": 18,
@@ -116,8 +112,8 @@
   },
   {
    "name": "pre_with_lang_line",
-   "input": "```text\nprint(1)\n```",
-   "text": "text\nprint(1)",
+   "input": "```kotlin\nprint(1)\n```",
+   "text": "kotlin\nprint(1)",
    "text_utf16_len": 15,
    "entities": [
     {
@@ -130,7 +126,7 @@
    "entities_str": [
     "MessageEntityPre(offset=0, length=15, language='')"
    ],
-   "unparse": "```text\nprint(1)```"
+   "unparse": "```kotlin\nprint(1)```"
   },
   {
    "name": "pre_keeps_inner_markup",
@@ -320,21 +316,21 @@
   },
   {
    "name": "link",
-   "input": "[the client](https://docs.tl.dev)",
-   "text": "the client",
+   "input": "[Examples](https://docs.example.dev)",
+   "text": "Examples",
    "text_utf16_len": 8,
    "entities": [
     {
      "_": "MessageEntityTextUrl",
      "offset": 0,
      "length": 8,
-     "url": "https://docs.tl.dev"
+     "url": "https://docs.example.dev"
     }
    ],
    "entities_str": [
-    "MessageEntityTextUrl(offset=0, length=8, url='https://docs.tl.dev')"
+    "MessageEntityTextUrl(offset=0, length=8, url='https://docs.example.dev')"
    ],
-   "unparse": "[the client](https://docs.tl.dev)"
+   "unparse": "[Examples](https://docs.example.dev)"
   },
   {
    "name": "link_with_bold_text",

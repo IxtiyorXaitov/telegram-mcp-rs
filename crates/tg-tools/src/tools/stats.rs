@@ -1,3 +1,4 @@
+//! Channel, supergroup and post statistics: `get_channel_stats` and `get_message_stats`.
 
 use serde_json::{Map, Number, Value, json};
 use tg_client::{Entity, ResolveError};
@@ -71,7 +72,7 @@ const MS_TIMESTAMP_FLOOR: f64 = 1e11;
 /// Telegram's limit for message ids.
 const MAX_MESSAGE_ID: i64 = i32::MAX as i64;
 
-/// `log_and_format_error(tool, error, prefix=ErrorCategory.CHAT)`.
+/// The error reply for a failure, coded in the chat category.
 fn chat_error(tool: &str, failure: &Failure) -> String {
     format_error(
         tool,
@@ -87,7 +88,7 @@ fn rpc_failure(e: tg_client::Error) -> Failure {
     failure_of(&ResolveError::Rpc(e))
 }
 
-/// Sends statistics requests to the chat's statistics DC (`_StatsConnection`): a DC other than
+/// Sends statistics requests to the chat's statistics DC: a DC other than
 /// the account's own is used for the whole call, and `STATS_MIGRATE_X` from the own DC moves
 /// the call there.
 struct StatsConnection<'a> {
@@ -123,7 +124,7 @@ impl<'a> StatsConnection<'a> {
     }
 }
 
-/// `_number(value)` for a double: whole numbers become ints, NaN/inf become null.
+/// A double as JSON: whole numbers become ints, NaN/inf become null.
 fn number_f64(value: f64) -> Value {
     if !value.is_finite() {
         return Value::Null;
@@ -135,7 +136,7 @@ fn number_f64(value: f64) -> Value {
     Number::from_f64(value).map_or(Value::Null, Value::Number)
 }
 
-/// `_number(value)` for a decoded JSON value: only floats change.
+/// [`number_f64`] applied to a decoded JSON value: only floats change.
 fn number_value(value: &Value) -> Value {
     match value {
         Value::Number(n) if n.is_f64() => n.as_f64().map_or(Value::Null, number_f64),
@@ -143,7 +144,7 @@ fn number_value(value: &Value) -> Value {
     }
 }
 
-/// `_abs_value(value)`.
+/// `{current, previous}` of an absolute value.
 fn abs_value(value: &enums::StatsAbsValueAndPrev) -> Value {
     match value {
         enums::StatsAbsValueAndPrev::StatsAbsValueAndPrev(v) => json!({
@@ -154,7 +155,8 @@ fn abs_value(value: &enums::StatsAbsValueAndPrev) -> Value {
     }
 }
 
-/// `_percent_value(value)`.
+/// `{part, total, percent}` of a ratio, the percentage rounded to two decimals (`null` when
+/// the total is 0).
 fn percent_value(value: &enums::StatsPercentValue) -> Value {
     let enums::StatsPercentValue::StatsPercentValue(v) = value else {
         return Value::Null;
@@ -174,7 +176,7 @@ fn percent_value(value: &enums::StatsPercentValue) -> Value {
     json!({"part": part, "total": total, "percent": percent})
 }
 
-/// `datetime.fromtimestamp(v / 1000, tz=timezone.utc).isoformat()`.
+/// A millisecond timestamp as ISO 8601 UTC, with microseconds when they are not zero.
 fn ms_isoformat(v: &Number) -> String {
     if let Some(ms) = v.as_i64() {
         let unix = ms.div_euclid(1000);
@@ -195,7 +197,8 @@ fn ms_isoformat(v: &Number) -> String {
     DateTime::utc(unix, micros).isoformat()
 }
 
-/// `_format_x(values)`.
+/// The x axis of a graph: ISO dates when every value is a millisecond timestamp, else the
+/// numbers as they are.
 fn format_x(values: &[Value]) -> Vec<Value> {
     let timestamps = values.iter().all(|v| match v {
         Value::Number(n) => n.as_f64().is_some_and(|f| f >= MS_TIMESTAMP_FLOOR),
@@ -213,6 +216,7 @@ fn format_x(values: &[Value]) -> Vec<Value> {
         .collect()
 }
 
+/// A decoded JSON value as display text (`None`, `True`, `False` for null and booleans).
 fn plain_str(v: &Value) -> String {
     match v {
         Value::String(s) => s.clone(),
@@ -226,6 +230,7 @@ fn plain_str(v: &Value) -> String {
     }
 }
 
+/// Whether a decoded JSON value is non-empty: null, `false`, 0, `""`, `[]` and `{}` are not.
 fn truthy(v: &Value) -> bool {
     match v {
         Value::Null => false,
@@ -237,8 +242,8 @@ fn truthy(v: &Value) -> bool {
     }
 }
 
-/// `data.get(name) or {}`: `Err` stands for a truthy value that is not a dict (whose `.get`
-/// raises once it is used).
+/// The object under `name`, `None` when missing or empty; `Err` for a non-empty value that
+/// is not an object.
 fn dict_or_empty<'v>(
     data: &'v Map<String, Value>,
     name: &str,
@@ -250,8 +255,8 @@ fn dict_or_empty<'v>(
     }
 }
 
-/// `dict.get(key)` with a column key: only strings can match the string keys of decoded JSON;
-/// lists and dicts are unhashable (`TypeError`).
+/// Looks up a column key in a decoded object: only strings can match; an array or object key
+/// is malformed (`Err`).
 fn dict_get<'v>(
     dict: Option<&'v Map<String, Value>>,
     key: &Value,
@@ -263,6 +268,7 @@ fn dict_get<'v>(
     }
 }
 
+/// Decodes the JSON of a graph into `{type, x, series, ...}`; `Err` for malformed data.
 fn decode_graph(raw: &str) -> Result<Map<String, Value>, ()> {
     let data: Value = serde_json::from_str(raw).map_err(|_| ())?;
     let Value::Object(data) = data else {
@@ -275,8 +281,7 @@ fn decode_graph(raw: &str) -> Result<Map<String, Value>, ()> {
     let mut series = Vec::new();
     let columns: &[Value] = match data.get("columns") {
         Some(Value::Array(c)) => c,
-        // Iterating a dict or a string yields keys or characters, none of them lists; other
-        // values cannot be iterated.
+        // Any other non-empty value has no column lists in it: malformed.
         Some(v) if truthy(v) => return Err(()),
         _ => &[],
     };
@@ -318,7 +323,7 @@ fn decode_graph(raw: &str) -> Result<Map<String, Value>, ()> {
     Ok(result)
 }
 
-/// `_graph(conn, graph, function_name)`: the decoded graph or `{"error": ...}`; `Err` is a
+/// Loads a graph (fetching an async one first): the decoded graph or `{"error": ...}`; `Err` is a
 /// flood wait, which fails the whole call.
 async fn graph(
     conn: &mut StatsConnection<'_>,
@@ -363,7 +368,7 @@ async fn graph(
     })
 }
 
-/// `_load_graphs(conn, stats, names, function_name)`.
+/// Loads the named graphs that the statistics contain, in the order of `names`.
 async fn load_graphs(
     conn: &mut StatsConnection<'_>,
     graphs: &[(&str, &enums::StatsGraph)],
@@ -380,7 +385,7 @@ async fn load_graphs(
     Ok(out)
 }
 
-/// `_stats_access_error(chat_id)`.
+/// The reply when the account may not view the chat's statistics.
 fn stats_access_error(target: &Target) -> String {
     format!(
         "Error: this account cannot view statistics for {target}. Statistics need an admin \
@@ -389,14 +394,14 @@ fn stats_access_error(target: &Target) -> String {
     )
 }
 
-/// The parsed request `_prepare_stats_request` builds.
+/// The statistics request for the chat.
 enum StatsRequest {
     Broadcast(functions::stats::GetBroadcastStats),
     Megagroup(functions::stats::GetMegagroupStats),
     Message(functions::stats::GetMessageStats),
 }
 
-/// What `_prepare_stats_request` gives back.
+/// What [`prepare`] gives back.
 enum Prepared {
     /// The reply to return instead.
     Reply(String),
@@ -404,7 +409,8 @@ enum Prepared {
     Ready(i64, StatsRequest, Option<i32>),
 }
 
-/// `_prepare_stats_request(cl, chat_id, message_id=..., graphs=...)`.
+/// Resolves the chat, checks policy, chat kind, graph names and `can_view_stats`, and builds
+/// the statistics request.
 async fn prepare(
     app: &App,
     acc: &Account,
@@ -512,7 +518,7 @@ async fn prepare(
     Ok(Prepared::Ready(core.marked_id(), request, stats_dc))
 }
 
-/// `_load_primary_stats`: `CHAT_ADMIN_REQUIRED` becomes the access error.
+/// A failed statistics request: `CHAT_ADMIN_REQUIRED` becomes the access error.
 fn primary_error(e: tg_client::Error, target: &Target) -> Result<String, Failure> {
     match e {
         tg_client::Error::Rpc(r) if r.message == "CHAT_ADMIN_REQUIRED" => {
@@ -538,7 +544,7 @@ fn period(p: &enums::StatsDateRangeDays) -> Value {
     }
 }
 
-/// `_interaction_counters(counter, id_field, identifier)`.
+/// `{<id_field>: id, views, forwards, reactions}` of a recent post or story.
 fn counters(id_field: &str, id: i32, views: i32, forwards: i32, reactions: i32) -> Value {
     let mut m = Map::new();
     m.insert(id_field.into(), json!(id));
@@ -548,7 +554,7 @@ fn counters(id_field: &str, id: i32, views: i32, forwards: i32, reactions: i32) 
     Value::Object(m)
 }
 
-/// `_channel_details(stats)`.
+/// Adds the recent posts and stories of channel statistics to `out`.
 fn channel_details(s: &types::stats::BroadcastStats, out: &mut Map<String, Value>) {
     let mut posts = Vec::new();
     let mut stories = Vec::new();
@@ -575,7 +581,7 @@ fn channel_details(s: &types::stats::BroadcastStats, out: &mut Map<String, Value
     out.insert("recent_stories".into(), Value::Array(stories));
 }
 
-/// `_display_name(user)`.
+/// A user's sanitized full name, else the username, else `null`.
 fn display_name(user: &enums::User) -> Value {
     let enums::User::User(u) = user else {
         return Value::Null;
@@ -593,7 +599,7 @@ fn display_name(user: &enums::User) -> Value {
     }
 }
 
-/// `_supergroup_details(stats)`.
+/// Adds the top posters, admins and inviters of supergroup statistics to `out`.
 fn supergroup_details(s: &types::stats::MegagroupStats, out: &mut Map<String, Value>) {
     let user_id = |u: &enums::User| match u {
         enums::User::User(u) => Some(u.id),
@@ -686,7 +692,8 @@ fn megagroup_graphs(s: &types::stats::MegagroupStats) -> [(&'static str, &enums:
     ]
 }
 
-/// `_wanted_graphs(available, graphs)`.
+/// The graphs to load: the default set among `available` when none were asked for, else the
+/// requested names without duplicates.
 fn wanted_graphs(available: &[&str], graphs: Option<&[String]>) -> Vec<String> {
     match graphs {
         None => available

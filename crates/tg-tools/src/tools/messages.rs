@@ -1,7 +1,8 @@
-//! `messages_more`).
+//! Message tools up to `send_typing`; the rest is in `messages_more`.
 //!
-//! - [`common`]: the parts of `validate_id` / `with_account` the shared layer leaves out
-//!   (the forum-topic gate and the blocklist redaction of write replies).
+//! - [`common`]: checks the shared layer leaves to these tools (the forum-topic gate and the
+//!   blocklist redaction of write replies).
+
 //! - [`render`]: `message_to_dict`, `format_message_line` and the forum-topic helpers.
 //! - [`rich`]: reading rich (block-format) messages.
 //! - [`read`]: `get_messages`, `list_messages`, `get_message_context`, `get_scheduled_messages`.

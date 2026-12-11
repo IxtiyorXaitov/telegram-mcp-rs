@@ -1,8 +1,8 @@
 //! Async connections: a byte stream with optional fake-TLS and obfuscation layers and a codec on
 //! top, exposed as whole MTProto payloads.
 //!
-//! Read path: socket → [TLS record unwrap] → [AES-CTR decrypt] → codec. Write path is the mirror
-//! image. Each direction keeps its own buffers, so a [`Connection`] can be split into a
+//! Read path: socket → [TLS record unwrap] → [AES-CTR decrypt] → codec. Write path is the
+//! reverse. Each direction keeps its own buffers, so a [`Connection`] can be split into a
 //! [`ConnectionReader`] and a [`ConnectionWriter`] for separate reader and writer tasks.
 
 use std::io;
@@ -55,6 +55,7 @@ pub struct StreamSetup {
 }
 
 impl StreamSetup {
+    /// Framing only, no obfuscation (the usual setup for [`TransportKind::Full`]).
     #[must_use]
     pub fn plain(kind: TransportKind) -> Self {
         Self {

@@ -1,6 +1,10 @@
+//! String and number rules the tool outputs depend on.
 //!
-//! format specs differ from their Rust counterparts in small ways that show up in messages and
-//! in policy decisions (for example, `int("+7999")` is an ID, and `int("١٢")` is 12). These
+//! Whitespace trimming and splitting, integer and float parsing, and float formatting here
+//! differ from the Rust standard library in small ways that show up in messages and in policy
+//! decisions: whitespace is the full Unicode set, integers accept a sign, `_` separators and
+//! digits of any script (so `"+7999"` is an ID and `"١٢"` is 12), and floats print in the
+//! shortest round-trip form with a `.0` or exponent as described on each function.
 
 use std::cmp::Ordering;
 use std::fmt;
@@ -8,6 +12,8 @@ use std::fmt::Write as _;
 
 use crate::unicode;
 
+/// Whitespace: ASCII ` \t\n\v\f\r`, U+001C..U+001F, and every non-ASCII character of general
+/// category `Zs` or bidi class `WS`, `B` or `S`.
 #[must_use]
 pub fn is_space(c: char) -> bool {
     if c.is_ascii() {
@@ -17,26 +23,30 @@ pub fn is_space(c: char) -> bool {
     }
 }
 
+/// Trims [`is_space`] characters from both ends.
 #[must_use]
 pub fn strip(s: &str) -> &str {
     s.trim_matches(is_space)
 }
 
+/// Trims [`is_space`] characters from the start.
 #[must_use]
 pub fn lstrip(s: &str) -> &str {
     s.trim_start_matches(is_space)
 }
 
+/// Trims [`is_space`] characters from the end.
 #[must_use]
 pub fn rstrip(s: &str) -> &str {
     s.trim_end_matches(is_space)
 }
 
+/// Splits on runs of [`is_space`] characters; empty parts are dropped.
 pub fn split_whitespace(s: &str) -> impl Iterator<Item = &str> {
     s.split(is_space).filter(|part| !part.is_empty())
 }
 
-/// `" ".join(s.split())`: collapses every whitespace run to one space and trims the ends.
+/// Collapses every [`is_space`] run to one space and trims the ends.
 #[must_use]
 pub fn collapse_whitespace(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
@@ -49,40 +59,47 @@ pub fn collapse_whitespace(s: &str) -> String {
     out
 }
 
+/// Full Unicode lowercase mapping; see [`unicode::lower`].
 #[must_use]
 pub fn lower(s: &str) -> String {
     unicode::lower(s)
 }
 
+/// Full Unicode uppercase mapping; see [`unicode::upper`].
 #[must_use]
 pub fn upper(s: &str) -> String {
     unicode::upper(s)
 }
 
+/// Full Unicode case folding; see [`unicode::casefold`].
 #[must_use]
 pub fn casefold(s: &str) -> String {
     unicode::casefold(s)
 }
 
+/// Non-empty and every character a digit (`Numeric_Type` `Digit` or `Decimal`, so `²` counts).
 #[must_use]
 pub fn is_digit_str(s: &str) -> bool {
     !s.is_empty() && s.chars().all(unicode::is_digit)
 }
 
+/// A decimal digit of any script (general category `Nd`).
 #[must_use]
 pub fn is_re_digit(c: char) -> bool {
     c.is_ascii_digit() || (!c.is_ascii() && unicode::decimal_value(c).is_some())
 }
 
-/// `re.fullmatch(r"-?\d+", s)` (Unicode `\d`).
+/// An optional `-` followed by one or more [`is_re_digit`] characters, nothing else.
 #[must_use]
 pub fn is_signed_re_digits(s: &str) -> bool {
     let digits = s.strip_prefix('-').unwrap_or(s);
     !digits.is_empty() && digits.chars().all(is_re_digit)
 }
 
+/// Integer strings with more digits than this are rejected by [`parse_int`].
 pub const INT_MAX_STR_DIGITS: usize = 4300;
 
+/// An integer of arbitrary size, compared by value.
 ///
 /// Values that fit in `i64` (every real Telegram ID) are kept as such; anything larger keeps
 /// its normalised decimal digits, so it can be printed and compared but never matches an ID.
@@ -179,8 +196,8 @@ impl PartialOrd for WideInt {
     }
 }
 
-/// The whitespace `int()` and `float()` skip: ASCII ` \t\n\v\f\r`, plus every non-ASCII
-/// U+001C..U+001F alone, and its ASCII parser does not treat those as space.
+/// The whitespace [`parse_int`] and [`parse_float`] skip: ASCII ` \t\n\v\f\r`, plus every
+/// non-ASCII whitespace character. Unlike [`is_space`], U+001C..U+001F are not skipped.
 fn is_number_space(c: char) -> bool {
     if c.is_ascii() {
         matches!(c, ' ' | '\t'..='\r')
@@ -199,8 +216,10 @@ fn ascii_digit(c: char) -> Option<char> {
     unicode::decimal_value(c).and_then(|v| char::from_digit(v, 10))
 }
 
+/// Parses a base-10 integer. `None` when the text is not one.
 ///
 /// Accepts surrounding whitespace, a `+`/`-` sign, single underscores between digits and
+/// decimal digits of any script; more than [`INT_MAX_STR_DIGITS`] digits is rejected.
 #[must_use]
 pub fn parse_int(s: &str) -> Option<WideInt> {
     let body = s.trim_matches(is_number_space);
@@ -228,6 +247,9 @@ pub fn parse_int(s: &str) -> Option<WideInt> {
     Some(WideInt::from_digits(negative, &digits))
 }
 
+/// Parses a float: surrounding whitespace, a sign, decimal or exponent notation, `inf`,
+/// `infinity` and `nan` in any case, `_` between two digits, and decimal digits of any
+/// script. `None` when the text is not one.
 #[must_use]
 pub fn parse_float(s: &str) -> Option<f64> {
     let body = s.trim_matches(is_number_space);
@@ -288,6 +310,9 @@ fn shortest_digits(x: f64) -> (String, i32) {
     (digits, point - 1)
 }
 
+/// Shortest round-trip text of a float: fixed notation with at least one fractional digit
+/// (`1.0`) for exponents -4..16, otherwise scientific with a signed two-digit exponent
+/// (`1e+16`, `1e-05`); `inf`, `-inf`, `nan`.
 #[must_use]
 pub fn float_repr(x: f64) -> String {
     if x.is_nan() {
@@ -348,11 +373,14 @@ fn scientific_from_digits(digits: &str, exp: i32) -> String {
     out
 }
 
+/// [`format_general`] with 6 significant digits.
 #[must_use]
 pub fn format_g(x: f64) -> String {
     format_general(x, 6)
 }
 
+/// `precision` significant digits (at least 1), trailing zeros dropped; fixed notation for
+/// exponents -4..precision, otherwise scientific with a signed two-digit exponent.
 #[must_use]
 pub fn format_general(x: f64, precision: usize) -> String {
     if x.is_nan() {
@@ -382,6 +410,8 @@ pub fn format_general(x: f64, precision: usize) -> String {
     format!("{sign}{body}")
 }
 
+/// Fixed notation with `precision` fractional digits, rounding half to even on the exact
+/// binary value; `inf`, `-inf`, `nan`.
 #[must_use]
 pub fn format_fixed(x: f64, precision: usize) -> String {
     if x.is_nan() {

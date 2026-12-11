@@ -182,6 +182,7 @@ pub enum Event {
     AuthKeyDestroyed,
 }
 
+/// Tunables. The defaults follow the protocol documentation.
 #[derive(Debug, Clone)]
 pub struct Config {
     /// Interval between keepalive pings.

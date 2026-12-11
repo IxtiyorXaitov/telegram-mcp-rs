@@ -39,6 +39,7 @@ pub struct InitParams {
 }
 
 impl InitParams {
+    /// Defaults: `PC 64bit` (or `32bit`), the OS name, this crate's version and `en`.
     #[must_use]
     pub fn new(api_id: i32) -> Self {
         let bits = if cfg!(target_pointer_width = "64") {

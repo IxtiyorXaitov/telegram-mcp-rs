@@ -1,3 +1,4 @@
+//! `tools/list` serves the embedded tool catalog unchanged.
 
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
@@ -68,6 +69,8 @@ fn catalog_metadata_is_derived_from_the_document() {
     .collect();
     assert_eq!(without_output, expected);
 
+    // These write files or create invite links, so they must not claim to be
+    // read-only.
     for name in [
         "export_unread_messages",
         "export_chat_invite",

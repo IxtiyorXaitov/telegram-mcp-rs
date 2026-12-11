@@ -1,3 +1,4 @@
+//! `errors.csv` -> static error table used by `tl_api::errors::classify`.
 
 use std::fmt::Write as _;
 
@@ -5,6 +6,7 @@ use anyhow::{Result, bail};
 use tl_parser::ErrorRow;
 
 fn snake_to_camel(name: &str, suffix: &str) -> String {
+    // `_x` -> `X` for lowercase x, first char upper, drop remaining '_'
     let mut s = String::new();
     let mut chars = name.chars().peekable();
     while let Some(c) = chars.next() {
@@ -28,6 +30,8 @@ fn snake_to_camel(name: &str, suffix: &str) -> String {
     out
 }
 
+/// Error class name for a string code: `FLOOD_WAIT_X` -> `FloodWaitError`, a leading `2`
+/// becomes `TWO_`.
 fn class_name(code: &str) -> Result<String> {
     let code = match code.strip_prefix('2') {
         Some(rest) => format!("TWO_{rest}"),

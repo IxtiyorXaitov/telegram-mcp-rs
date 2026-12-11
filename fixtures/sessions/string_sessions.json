@@ -1,9 +1,6 @@
 {
  "meta": {
-  "generator": "fixture generator",
-  "lib_version": "1.46.0",
-  "tl_layer": 237,
-  "runtime_version": "3.12"
+  "tl_layer": 237
  },
  "count": 9,
  "sessions": [

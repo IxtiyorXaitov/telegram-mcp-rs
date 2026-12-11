@@ -1,11 +1,12 @@
+//! Community tools: list the joined communities and the chats inside one.
 
 use serde_json::{Map, Value, json};
 use tg_client::Entity;
 use tg_core::errors::privacy_refusal;
 use tg_core::json as jsonfmt;
 use tg_core::policy::{ChatIdent, PolicyAction};
-use tg_core::strconv;
 use tg_core::sanitize::sanitize_name;
+use tg_core::strconv;
 use tg_core::time::isoformat_utc;
 use tg_mcp::{Args, RegistryError, ToolContext, ToolError, ToolRegistry};
 use tl_api::{enums, functions, types};
@@ -25,6 +26,7 @@ pub fn register(reg: &mut ToolRegistry<App>) -> Result<(), RegistryError> {
     Ok(())
 }
 
+/// Offset between a bare community id and its marked form.
 const COMMUNITY_BARE_ID_OFFSET: i128 = 1_000_000_000_000;
 
 /// `chat.id` of any chat object.
@@ -41,7 +43,7 @@ fn bare_id(c: &enums::Chat) -> i64 {
     }
 }
 
-/// `getattr(chat, "creator", False)`.
+/// Whether the account created the chat; `false` for chat kinds without the flag.
 fn is_creator(c: &enums::Chat) -> bool {
     match c {
         enums::Chat::Chat(x) => x.creator,
@@ -51,7 +53,7 @@ fn is_creator(c: &enums::Chat) -> bool {
     }
 }
 
-/// `photo is not None and not isinstance(photo, ChatPhotoEmpty)`.
+/// Whether the chat has a photo set.
 fn has_photo(c: &enums::Chat) -> bool {
     let photo = match c {
         enums::Chat::Chat(x) => &x.photo,
@@ -62,6 +64,7 @@ fn has_photo(c: &enums::Chat) -> bool {
     matches!(photo, enums::ChatPhoto::ChatPhoto(_))
 }
 
+/// Creation date as ISO 8601 UTC, `null` when missing or 0.
 fn created(c: &enums::Chat) -> Value {
     let date = match c {
         enums::Chat::Chat(x) => x.date,
@@ -76,7 +79,7 @@ fn created(c: &enums::Chat) -> Value {
     }
 }
 
-/// `_community_record`.
+/// The `list_communities` record of one community.
 fn community_record(c: &enums::Chat) -> Map<String, Value> {
     let mut out = Map::new();
     out.insert("id".into(), json!(chat_marked_id(c)));
@@ -92,7 +95,7 @@ fn community_record(c: &enums::Chat) -> Map<String, Value> {
     out
 }
 
-/// `_community_chat_record`.
+/// The `get_community_chats` record of one chat in a community, with its role.
 fn community_chat_record(c: &enums::Chat, bare: i64, role: &str) -> Map<String, Value> {
     let (broadcast, megagroup, username, usernames, linked) = match c {
         enums::Chat::Channel(x) => (
@@ -147,7 +150,7 @@ fn visible(c: &Call<'_>, chat: &enums::Chat) -> bool {
     )
 }
 
-/// `_load_joined_communities`.
+/// The communities the account has joined.
 async fn load_joined(c: &Call<'_>) -> Result<Vec<enums::Chat>, Fail> {
     let r = c
         .acc
@@ -192,7 +195,8 @@ async fn list_communities(ctx: ToolContext<App>, args: Args) -> Result<String, T
     .await
 }
 
-/// raises.
+/// The ids a numeric identifier may stand for (as given, bare, marked and `-100` forms).
+/// `None` for a non-numeric identifier, `Err` when the digits do not parse as an integer.
 fn community_id_probes(ident: &str) -> Result<Option<Vec<i128>>, ()> {
     let unsigned = ident.trim_start_matches('-');
     if !strconv::is_digit_str(unsigned) {
@@ -220,7 +224,8 @@ fn community_id_probes(ident: &str) -> Result<Option<Vec<i128>>, ()> {
     Ok(Some(probes))
 }
 
-/// `_find_community`: the community and whether it matched by id.
+/// Finds a community by id, or by a case-insensitive title substring for a non-numeric
+/// identifier; also says whether it matched by id.
 fn find_community<'c>(
     communities: &'c [enums::Chat],
     ident: &str,
@@ -246,7 +251,7 @@ fn find_community<'c>(
     Ok(None)
 }
 
-/// `str(identifier).strip()`.
+/// The identifier argument as trimmed text (`True`/`False`/`None` for those JSON values).
 fn identifier_text(v: &Value) -> String {
     match v {
         Value::String(s) => strconv::strip(s).to_owned(),

@@ -1,3 +1,4 @@
+//! The first step of ID validation: reading one chat or user ID argument.
 //!
 //! An argument is an integer, a numeric string, a saved alias, a username/phone-like handle,
 //! or free text. Free text in a chat parameter may still name a dialog by its exact title; that
@@ -16,6 +17,7 @@ pub enum IdValue<'a> {
     Int(WideInt),
     /// A JSON string.
     Str(&'a str),
+    /// Anything else, already rendered as text (`1.5`, `True`, `[1]`).
     Other(&'a str),
 }
 
@@ -42,7 +44,7 @@ fn out_of_range(param: &str, shown: &str) -> IdCheck {
     ))
 }
 
-/// `validate_single_id(value, p_name)` up to the dialog-title lookup.
+/// Reads one ID argument named `param`, up to the dialog-title lookup.
 #[must_use]
 pub fn check_id(value: &IdValue<'_>, param: &str, aliases: &Aliases, fuzzy: bool) -> IdCheck {
     match value {
@@ -51,6 +53,7 @@ pub fn check_id(value: &IdValue<'_>, param: &str, aliases: &Aliases, fuzzy: bool
             None => out_of_range(param, &int.to_string()),
         },
         IdValue::Str(text) => {
+            // Integer parsing also fails on more than 4300 digits; such text is then read as a
             // name, like any other non-numeric string.
             if let Some(int) = strconv::parse_int(text) {
                 return match int.as_i64() {
@@ -115,6 +118,8 @@ pub fn dialog_title_key(title: &str) -> String {
     strconv::casefold(&strconv::collapse_whitespace(title))
 }
 
+/// A boolean env value: `1`, `true`, `yes`, `on` (any case, trimmed) are true, anything else
+/// is false; `default` when unset.
 #[must_use]
 pub fn parse_bool_env(value: Option<&str>, default: bool) -> bool {
     value.map_or(default, |v| {

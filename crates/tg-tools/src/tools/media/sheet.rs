@@ -1,7 +1,5 @@
-//!
-//! Pillow labels each cell with its default font (Aileron at 15 px); here the labels are drawn
-//! with a small embedded bitmap font, and the JPEG is written without Pillow's `optimize`
-//! pass, so the picture differs from Pillow's pixel for pixel while the layout is the same.
+//! `get_photo_sheet`: several photos laid out as one labelled image grid. Labels are drawn with
+//! a small embedded bitmap font.
 
 use image::codecs::jpeg::JpegEncoder;
 use image::imageops::{self, FilterType};
@@ -55,7 +53,8 @@ fn glyph(c: char) -> Option<[u8; 7]> {
     })
 }
 
-/// `_columns_for(tile_count, requested_columns)`.
+/// The number of grid columns: the requested count (at most one per tile), else the ceiling of
+/// the square root of the tile count, capped at `MAXIMUM_COLUMNS`.
 fn columns_for(tile_count: usize, requested: Option<i64>) -> usize {
     if let Some(r) = requested.filter(|r| *r > 0) {
         return usize::try_from(r).unwrap_or(usize::MAX).min(tile_count);
@@ -67,6 +66,7 @@ fn columns_for(tile_count: usize, requested: Option<i64>) -> usize {
     MAXIMUM_COLUMNS.min(root.max(1))
 }
 
+/// Rounds a non-negative size to an integer, half to even.
 fn round_half_even(x: f64) -> u32 {
     let r = x.round_ties_even();
     if r <= 0.0 {
@@ -81,7 +81,7 @@ fn round_half_even(x: f64) -> u32 {
     }
 }
 
-/// `_fit_within_cell`: scaled (up or down) to fit a cell, Lanczos.
+/// The image scaled (up or down) to fit a cell, Lanczos.
 fn fit_within_cell(image: &RgbImage) -> RgbImage {
     let (w, h) = (f64::from(image.width()), f64::from(image.height()));
     let edge = f64::from(CELL_EDGE_PIXELS);
@@ -91,7 +91,7 @@ fn fit_within_cell(image: &RgbImage) -> RgbImage {
     imageops::resize(image, width, height, FilterType::Lanczos3)
 }
 
-/// `draw.rectangle([x0, y0, x1, y1])`: both corners inclusive, clipped to the image.
+/// Fills a rectangle, both corners inclusive, clipped to the image.
 fn fill_rect(sheet: &mut RgbImage, x0: u32, y0: u32, x1: u32, y1: u32, colour: Rgb<u8>) {
     let x_end = x1.saturating_add(1).min(sheet.width());
     let y_end = y1.saturating_add(1).min(sheet.height());
@@ -162,7 +162,7 @@ fn draw_cell(sheet: &mut RgbImage, image_bytes: &[u8], label: &str, left: u32, t
     );
 }
 
-/// `build_contact_sheet(tiles, columns)`: `(image bytes, label)` pairs laid out row-major into
+/// `(image bytes, label)` pairs laid out row-major into
 /// one labelled JPEG. `None` for no tiles.
 pub(crate) fn build_contact_sheet(
     tiles: &[(Vec<u8>, String)],
@@ -190,7 +190,7 @@ pub(crate) fn build_contact_sheet(
     Some(encoded.map(|()| rendered))
 }
 
-/// `_thumbnail_size_index(photo)`: the last size, in the photo's own order, at most 320 wide.
+/// The thumbnail to show: the last size, in the photo's own order, at most 320 wide.
 fn thumbnail_size_index(photo: &types::Photo) -> Option<isize> {
     let mut selected = None;
     for (index, size) in photo.sizes.iter().enumerate() {
@@ -207,7 +207,8 @@ fn thumbnail_size_index(photo: &types::Photo) -> Option<isize> {
     selected
 }
 
-/// own size-sorted list, which `pick_thumb` reproduces.
+/// Downloads one thumbnail of a photo into memory. The index is applied to the size-sorted list
+/// of `pick_thumb`.
 async fn download_thumb(
     client: &TgClient,
     photo: &types::Photo,
@@ -249,7 +250,7 @@ async fn download_thumb(
     }
 }
 
-/// `download_photo_bytes(client, reference, thumbnail=True)`: the small size when there is
+/// A photo's small size when there is
 /// one, else the whole photo. Empty when there is nothing to download.
 async fn thumbnail_bytes(client: &TgClient, reference: &PhotoRef) -> Result<Vec<u8>, ResolveError> {
     let enums::Photo::Photo(photo) = &reference.photo else {

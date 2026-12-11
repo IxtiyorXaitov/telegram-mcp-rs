@@ -1,11 +1,14 @@
-//! Voice and video-note transcription: the `transcribe_voice` tool of
-//! per-recording lock, and the timed transcription of a video's sound track).
+//! Voice and video-note transcription: the `transcribe_voice` tool and what it and `view_video`
+//! need (configuration, the engines, the SQLite transcript cache, the per-recording lock, and the
+//! timed transcription of a video's sound track).
 //!
 //! Engines:
 //! - `telegram`: `messages.transcribeAudio`, Premium only, re-asked every 2 s (up to 10 times)
 //!   while the result is pending.
 //! - `groq` / `openai`: one multipart POST to an OpenAI-style `/audio/transcriptions`
 //!   endpoint.
+//! - `whisper`: a local faster-whisper model. It is not available in this server, so it always
+//!   reports that faster-whisper is not installed.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -75,6 +78,7 @@ pub(crate) enum Engine {
     Whisper,
 }
 
+/// The accepted engine names, sorted alphabetically.
 const ENGINE_NAMES: [&str; 4] = ["groq", "openai", "telegram", "whisper"];
 
 impl Engine {
@@ -99,15 +103,17 @@ impl Engine {
     }
 }
 
+/// The environment variable, with an empty value treated as unset.
 fn env_nonempty(name: &str) -> Option<String> {
     std::env::var(name).ok().filter(|v| !v.is_empty())
 }
 
-/// `os.getenv(name, "").strip()`.
+/// The environment variable with surrounding whitespace removed; `""` when unset.
 fn env_stripped(name: &str) -> String {
     std::env::var(name).map_or_else(|_| String::new(), |v| strconv::strip(&v).to_owned())
 }
 
+/// The `TELEGRAM_TRANSCRIBE` mode (default `on-demand`). `Err` is the startup error text.
 ///
 /// # Errors
 /// An invalid `TELEGRAM_TRANSCRIBE`.
@@ -124,6 +130,7 @@ pub(crate) fn transcribe_mode() -> Result<Mode, String> {
     }
 }
 
+/// The `TELEGRAM_TRANSCRIBE_ENGINE` engine (default `groq`). `Err` is the startup error text.
 ///
 /// # Errors
 /// An invalid `TELEGRAM_TRANSCRIBE_ENGINE`.
@@ -138,7 +145,7 @@ pub(crate) fn default_engine() -> Result<Engine, String> {
     })
 }
 
-/// text.
+/// Checks the transcription settings at startup; an `Err` ends the server with its text.
 ///
 /// # Errors
 /// An invalid `TELEGRAM_TRANSCRIBE` or `TELEGRAM_TRANSCRIBE_ENGINE`.
@@ -154,6 +161,7 @@ fn transcribe_language() -> Option<String> {
     (!raw.is_empty()).then_some(raw)
 }
 
+/// A positive float from the environment, else the default.
 fn env_float(name: &str, default: f64) -> f64 {
     let raw = env_stripped(name);
     let value = if raw.is_empty() {
@@ -164,6 +172,7 @@ fn env_float(name: &str, default: f64) -> f64 {
     if value > 0.0 { value } else { default }
 }
 
+/// The transcriptions URL from a base URL or from the full transcriptions URL.
 fn endpoint(base: &str) -> String {
     let url = strconv::strip(base).trim_end_matches('/');
     if url.ends_with("/audio/transcriptions") {
@@ -173,6 +182,7 @@ fn endpoint(base: &str) -> String {
     }
 }
 
+/// Megabytes to bytes, truncated.
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
 fn mb_to_bytes(megabytes: f64) -> u64 {
     (megabytes * MIB) as u64
@@ -192,6 +202,7 @@ struct HttpEngineConfig {
     timeout: f64,
 }
 
+/// The HTTP settings of an engine: `None` for telegram and whisper.
 fn http_engine_config(engine: Engine) -> Option<HttpEngineConfig> {
     let timeout = env_float("TELEGRAM_TRANSCRIBE_TIMEOUT", HTTP_DEFAULT_TIMEOUT_SECONDS);
     match engine {
@@ -240,6 +251,7 @@ pub(crate) fn upload_limit(engine: Engine) -> Option<u64> {
         .filter(|b| *b > 0)
 }
 
+/// Why the engine cannot run, checked before any
 /// download. The local whisper engine never can (there is no faster-whisper here).
 fn engine_config_error(engine: Engine) -> Option<&'static str> {
     match engine {
@@ -251,8 +263,8 @@ fn engine_config_error(engine: Engine) -> Option<&'static str> {
              URL of an OpenAI-compatible API (e.g. https://api.openai.com/v1).",
         ),
         Engine::Whisper => Some(
-            "faster-whisper is not installed on this server. Install it with pip install \
-             'telegram-mcp[whisper]' (or pip install faster-whisper).",
+            "Local transcription is not available in this build. Set TELEGRAM_TRANSCRIBE_ENGINE \
+             to groq, openai or telegram.",
         ),
         _ => None,
     }
@@ -296,6 +308,7 @@ const MIGRATE_SOURCE_INTO_KEY: &str = "
         DROP TABLE transcripts_legacy;
         ";
 
+/// A cache failure (file system or SQLite).
 #[derive(Debug, thiserror::Error)]
 pub(crate) enum CacheError {
     #[error("{0}")]
@@ -315,6 +328,7 @@ fn chmod(path: &Path, mode: u32) {
 #[cfg(not(unix))]
 fn chmod(_path: &Path, _mode: u32) {}
 
+/// The cache directory: `TELEGRAM_TRANSCRIPT_CACHE_DIR`, else `./data/transcripts`, else
 /// `~/.cache/telegram-mcp/transcripts` when the working directory is not writable. Mode 0700.
 fn cache_dir() -> Result<PathBuf, CacheError> {
     let dir = if let Some(raw) = env_nonempty("TELEGRAM_TRANSCRIPT_CACHE_DIR") {
@@ -336,6 +350,7 @@ fn cache_dir() -> Result<PathBuf, CacheError> {
     Ok(dir)
 }
 
+/// Opens the cache, creating or migrating the table. Mode 0600.
 fn connect() -> Result<rusqlite::Connection, CacheError> {
     let path = cache_dir()?.join("transcripts.db");
     let conn = rusqlite::Connection::open(&path)?;
@@ -345,6 +360,7 @@ fn connect() -> Result<rusqlite::Connection, CacheError> {
     Ok(conn)
 }
 
+/// Moves the engine into the primary key: rebuilds a table keyed on `(chat_id, message_id)` alone.
 fn migrate_source_into_key(conn: &rusqlite::Connection) -> Result<(), CacheError> {
     let sql: Option<Option<String>> = conn
         .query_row(
@@ -418,6 +434,7 @@ pub(crate) fn cached_transcript_blocking(
     }
 }
 
+/// The cached transcript of a message. With a source the row of that
 /// engine only; without one the default engine's row when there is one, else the newest.
 ///
 /// # Errors
@@ -441,6 +458,7 @@ pub(crate) async fn get_cached_transcript(
     .map_err(|_| CacheError::Join)?
 }
 
+/// The current UTC time in ISO 8601 with microseconds and `+00:00`.
 fn now_isoformat() -> String {
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -449,6 +467,7 @@ fn now_isoformat() -> String {
     tg_core::time::DateTime::utc(unix, now.subsec_micros()).isoformat()
 }
 
+/// Stores a transcript, replacing the row of the same message and engine.
 async fn save_transcript(
     chat_id: i64,
     message_id: i64,
@@ -495,6 +514,7 @@ pub(crate) struct Segment {
     pub(crate) text: String,
 }
 
+/// The result of a transcription attempt.
 #[derive(Debug)]
 pub(crate) enum Outcome {
     /// `{"status": "ok", ...}`.
@@ -515,6 +535,7 @@ pub(crate) enum Outcome {
     /// `{"status": "error", "error": ..., "exception"?: ...}`; `reason: "too_large"` when the
     /// recording is above the upload limit.
     Error {
+        /// The error text. Both tools reply with a generic error that does not show it.
         error: String,
         too_large: bool,
         exception: Option<ResolveError>,
@@ -542,6 +563,7 @@ impl Outcome {
     }
 }
 
+/// A failure that escapes an engine and reaches the tool's error handler.
 #[derive(Debug)]
 pub(crate) enum Escaped {
     /// A Telegram request failed.
@@ -568,6 +590,7 @@ impl From<CacheError> for Escaped {
     }
 }
 
+/// Transcribes with Telegram: Premium check, then `messages.transcribeAudio`, asked
 /// again every 2 s while the result is pending.
 async fn via_telegram(acc: &Account, entity: &Entity, msg: &Message) -> Result<Outcome, Escaped> {
     if !acc.client.get_me().await?.is_some_and(|me| me.premium) {
@@ -622,6 +645,7 @@ fn unpack(r: enums::messages::TranscribedAudio) -> types::messages::TranscribedA
     }
 }
 
+/// The `too_large` error for a recording above the engine's upload limit.
 #[allow(clippy::cast_precision_loss)]
 fn too_large(size: u64, limit: u64, cfg: &HttpEngineConfig) -> Outcome {
     let label = cfg.label;
@@ -639,6 +663,7 @@ fn too_large(size: u64, limit: u64, cfg: &HttpEngineConfig) -> Outcome {
     }
 }
 
+/// Downloads the recording's bytes in memory, refused
 /// before the download when the declared size is above the limit and after it when the bytes
 /// are.
 async fn download_audio(
@@ -669,6 +694,7 @@ async fn download_audio(
     Ok(data)
 }
 
+/// The upload file name `voice.<ext>` (`oga` sent as `ogg`) and the MIME type.
 fn upload_name(msg: &Message) -> (String, String) {
     let (mime, file_name) = document(msg).map_or((None, None), |d| {
         let name = d.attributes.iter().find_map(|a| match a {
@@ -677,6 +703,7 @@ fn upload_name(msg: &Message) -> (String, String) {
         });
         (Some(d.mime_type.as_str()), name)
     });
+    // The MIME type's extension, else the file name's.
     let ext = mime
         .and_then(media::util::guess_extension)
         .map(str::to_owned)
@@ -690,7 +717,7 @@ fn upload_name(msg: &Message) -> (String, String) {
     (format!("voice.{ext}"), mime.to_owned())
 }
 
-/// `os.path.splitext(name)[1]`.
+/// The extension of a file name, with its dot; leading dots do not count.
 fn splitext_ext(name: &str) -> String {
     let base = name.rsplit('/').next().unwrap_or(name);
     let stem = base.trim_start_matches('.');
@@ -700,7 +727,7 @@ fn splitext_ext(name: &str) -> String {
     }
 }
 
-/// status, the status (`httpx.HTTPStatusError`).
+/// A failed `post_audio` call: the error text and, for an HTTP error status, the status.
 #[derive(Debug)]
 struct PostError {
     status: Option<u16>,
@@ -734,6 +761,7 @@ struct Upload<'a> {
     extra: &'a [(&'a str, &'a str)],
 }
 
+/// Sends the audio in one multipart POST and returns the JSON reply.
 async fn post_audio(
     cfg: &HttpEngineConfig,
     url: &str,
@@ -785,6 +813,7 @@ async fn post_audio(
     resp.json::<Value>().await.map_err(PostError::other)
 }
 
+/// Transcribes with an OpenAI-compatible endpoint (groq and openai).
 async fn via_openai_compatible(acc: &Account, msg: &Message, cfg: &HttpEngineConfig) -> Outcome {
     let Some(url) = cfg.url.as_deref() else {
         return Outcome::error(engine_config_error(cfg.engine).unwrap_or_default());
@@ -837,6 +866,7 @@ async fn via_openai_compatible(acc: &Account, msg: &Message, cfg: &HttpEngineCon
     Outcome::ok(text, lang)
 }
 
+/// Transcribes a message with the given engine, without the cache.
 async fn transcribe(
     acc: &Account,
     entity: &Entity,
@@ -861,6 +891,7 @@ async fn transcribe(
     }
 }
 
+/// A JSON number, bool or numeric string as a float; `None` for anything else.
 fn parse_float_str(value: &Value) -> Option<f64> {
     match value {
         Value::Number(n) => n.as_f64(),
@@ -870,6 +901,7 @@ fn parse_float_str(value: &Value) -> Option<f64> {
     }
 }
 
+/// Whether a JSON value is non-empty and non-zero.
 fn truthy(value: &Value) -> bool {
     match value {
         Value::Null => false,
@@ -881,6 +913,8 @@ fn truthy(value: &Value) -> bool {
     }
 }
 
+/// `[{start, end, text}]` from an engine's segment list, pieces without text or times dropped.
+/// `None` for malformed input (a text that is not a string, a time that is
 /// not a number, a list that is not iterable).
 fn segments(raw: Option<&Value>) -> Option<Vec<Segment>> {
     let items = match raw {
@@ -920,6 +954,7 @@ fn segments(raw: Option<&Value>) -> Option<Vec<Segment>> {
     Some(out)
 }
 
+/// Transcribes audio that is not a Telegram message (a
 /// video's sound track, uploaded as FLAC), with per-segment timestamps when the engine gives
 /// them. Nothing is cached. The telegram engine only transcribes messages, so it is refused.
 pub(crate) async fn transcribe_audio(data: Vec<u8>, engine: Engine) -> Outcome {
@@ -1011,6 +1046,7 @@ pub(crate) async fn transcribe_audio(data: Vec<u8>, engine: Engine) -> Outcome {
 type LockKey = (i64, i64, Engine);
 type LockEntry = (Arc<tokio::sync::Mutex<()>>, usize);
 
+/// In-flight transcriptions: one lock per (chat, message, engine) while someone holds or waits
 /// for it.
 static INFLIGHT: Mutex<Option<HashMap<LockKey, LockEntry>>> = Mutex::new(None);
 
@@ -1056,6 +1092,7 @@ fn cached_result(row: CachedTranscript) -> Outcome {
     }
 }
 
+/// Transcribes a message using the cache first, then at most one engine call per
 /// (chat, message, engine) at a time; an `ok` result is saved.
 ///
 /// # Errors
@@ -1111,7 +1148,7 @@ pub(crate) async fn transcribe_cached(
 // transcribe_voice
 // ---------------------------------------------------------------------------------------------
 
-/// `log_and_format_error(tool, error)` for an exception that is not a Telegram error.
+/// The generic error reply for a failure that is not a Telegram error.
 fn other_error() -> String {
     format_error(TOOL, &Failure::Other, CodePrefix::Auto, None, |_, _| {
         String::new()
@@ -1148,6 +1185,7 @@ async fn transcribe_voice(ctx: ToolContext<App>, args: Args) -> Result<String, T
     .await
 }
 
+/// The `engine` argument: `None` when missing, null or empty (the default engine is used).
 fn engine_arg(args: &Args) -> Option<String> {
     match args.raw("engine") {
         Some(Value::String(s)) if !s.is_empty() => Some(s.clone()),
@@ -1279,7 +1317,8 @@ async fn body(app: &App, acc: &Account, args: &Args, target: &Target) -> Result<
     })
 }
 
-/// `client.get_messages(entity, ids=message_id)`. An id outside int32 cannot be serialized,
+/// Fetches one message by id. An id outside int32 cannot be serialized,
+/// so it fails before anything is sent: a generic error.
 async fn fetch_message(
     acc: &Account,
     entity: &Entity,

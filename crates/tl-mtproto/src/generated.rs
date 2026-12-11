@@ -631,7 +631,10 @@ pub mod types {
                         "temp_session_id",
                         crate::runtime::TlReflect::reflect(&self.temp_session_id),
                     ),
-                    ("expires_at", crate::pretty::PrettyValue::Date(self.expires_at)),
+                    (
+                        "expires_at",
+                        crate::pretty::PrettyValue::Date(self.expires_at),
+                    ),
                 ],
             }
         }
@@ -1735,7 +1738,9 @@ pub mod types {
                     ),
                     (
                         "info",
-                        crate::pretty::PrettyValue::Str(String::from_utf8_lossy(&self.info).into_owned()),
+                        crate::pretty::PrettyValue::Str(
+                            String::from_utf8_lossy(&self.info).into_owned(),
+                        ),
                     ),
                 ],
             }
@@ -1806,7 +1811,9 @@ pub mod types {
                     ("msg_ids", crate::runtime::TlReflect::reflect(&self.msg_ids)),
                     (
                         "info",
-                        crate::pretty::PrettyValue::Str(String::from_utf8_lossy(&self.info).into_owned()),
+                        crate::pretty::PrettyValue::Str(
+                            String::from_utf8_lossy(&self.info).into_owned(),
+                        ),
                     ),
                 ],
             }
@@ -2353,8 +2360,14 @@ pub mod types {
             crate::pretty::PrettyValue::Object {
                 name: "FutureSalt",
                 fields: vec![
-                    ("valid_since", crate::pretty::PrettyValue::Date(self.valid_since)),
-                    ("valid_until", crate::pretty::PrettyValue::Date(self.valid_until)),
+                    (
+                        "valid_since",
+                        crate::pretty::PrettyValue::Date(self.valid_since),
+                    ),
+                    (
+                        "valid_until",
+                        crate::pretty::PrettyValue::Date(self.valid_until),
+                    ),
                     ("salt", crate::runtime::TlReflect::reflect(&self.salt)),
                 ],
             }

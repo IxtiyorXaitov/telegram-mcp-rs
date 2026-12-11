@@ -10,7 +10,10 @@
 //!
 //! [`Floodgate`] wires both together the way the tool wrapper uses them.
 //!
-//! vendored copy.
+//! Each bucket keeps the timestamps of recent calls; a call is admitted when the window holds
+//! fewer than its limit, otherwise the caller gets the time until enough old entries expire,
+//! plus a little jitter. The breaker is a three-state machine: closed, open for a cooldown after
+//! repeated flood waits, then half-open with a single trial call.
 
 mod breaker;
 mod clock;
@@ -51,6 +54,7 @@ pub const RESOLVE_GUARD_SPEC: RateLimitSpec =
 /// Prefix of the reply to a real Telegram flood wait.
 pub const FLOOD_WAIT_REPLY_PREFIX: &str = "Rate limit exceeded (FloodWait)";
 
+/// Tool name to gate category.
 /// Sorted by tool name. Tools not listed use `default`.
 const TOOL_CATEGORIES: &[(&str, &str)] = &[
     ("ban_user", "admin_action"),
@@ -186,6 +190,8 @@ pub struct Deferral {
     pub suspended: bool,
 }
 
+/// The gate and the breaker as one per-server object. Share it behind a mutex; no method
+/// awaits.
 #[derive(Debug)]
 pub struct Floodgate {
     enabled: bool,
@@ -213,6 +219,7 @@ impl Floodgate {
             ..GateConfig::default()
         };
         // The built-in specs are valid, so this cannot fail; if it ever did, the floodgate
+        // fails open and lets every call through.
         let gate = RateLimitGate::with_sources(config, Box::new(clock.clone()), jitter).ok();
         Self {
             enabled,
@@ -241,6 +248,7 @@ impl Floodgate {
         &mut self.breaker
     }
 
+    /// Whether to hold back `tool` for `label`.
     ///
     /// The breaker is asked first, so no gate slot is burned while the pair is suspended;
     /// then one slot of the tool's category is reserved. Any internal failure lets the call
@@ -272,7 +280,8 @@ impl Floodgate {
         }
     }
 
-    /// Admission for one tool call: `Some(reply)` when the call must not run, after settling a
+    /// Admission for one tool call: `Some(reply)` when the call must not run. A gate deferral
+    /// is settled as not flooded before returning.
     pub fn admit(&mut self, tool: &str, label: &str) -> Option<String> {
         let deferral = self.defer(tool, label)?;
         tracing::warn!("Floodgate defers the tool call; returning a rate-limit reply.");
@@ -282,8 +291,9 @@ impl Floodgate {
         Some(rate_limited_message(tool, deferral.seconds))
     }
 
-    /// wait releases the breaker trial and clears the flood count. Success is decided by the
-    /// `flooded` flag of this call, never by the result text.
+    /// After a call, a completion that did not hit a real flood wait releases the breaker
+    /// trial and clears the flood count. Success is decided by the `flooded` flag of this
+    /// call, never by the result text.
     pub fn settle(&mut self, tool: &str, label: Option<&str>, flooded: bool) {
         let Some(label) = label.filter(|l| !l.is_empty()) else {
             return;
@@ -294,6 +304,7 @@ impl Floodgate {
         self.breaker.record_success(tool, Some(label));
     }
 
+    /// Feeds a real flood wait into the gate backoff and
     /// the tool's breaker. When the request that flooded was `contacts.resolveUsername` and
     /// the tool is not `resolve_username` itself, the `resolve_username` breaker is charged
     /// too. The caller marks the call as flooded for [`settle`](Self::settle) regardless.
@@ -320,6 +331,7 @@ impl Floodgate {
         }
     }
 
+    /// Guard for username resolution, charged only for uncached lookups.
     ///
     /// # Errors
     /// [`RateLimited`] when the `resolve_username` breaker is open or the `resolve_guard`
@@ -342,6 +354,7 @@ impl Floodgate {
         }
     }
 
+    /// Reserves one slot of `category` for a single RPC of a
     /// multi-RPC tool, without the breaker. `None` when the floodgate is off or there is no
     /// account; otherwise the wait (`0.0` means admitted).
     pub fn budget_admission(&mut self, account: Option<&str>, category: &str) -> Option<f64> {
@@ -409,6 +422,7 @@ fn joined_text<T>(outcomes: &[AccountOutcome<T>]) -> Option<String> {
     Some(parts.join("\n\n"))
 }
 
+/// Combines the outcomes of a call run on several accounts (in account order).
 #[must_use]
 pub fn combine_fan_out<T>(outcomes: Vec<AccountOutcome<T>>) -> FanOut<T> {
     if outcomes.iter().all(|o| o.failed) {

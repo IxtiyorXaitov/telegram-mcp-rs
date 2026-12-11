@@ -2,11 +2,11 @@
 
 ## Unreleased
 
-
-Every entry here is an explicit exception in the parity test suite.
+### Fixed
 
 - Message ids stay monotonic when the clock offset is corrected backwards; a new session is
   started instead of reusing lower ids.
+- Containers hold at most 100 messages, never 101.
 - When the server reports an answer we never received (`msg_detailed_info`), it is requested
   again with `msg_resend_req` instead of being acknowledged and lost.
 - `bad_msg_notification` 32/33 start a new session and resend everything in flight.
@@ -26,6 +26,7 @@ Every entry here is an explicit exception in the parity test suite.
 - A custom emoji id or `tg://user?id=` id that does not fit in 64 bits is rejected or dropped
   while parsing instead of failing later when the message is sent.
 - An allowlist or blocklist entry of more than 4,300 digits is treated as a chat name instead of
+  making the server fail on an integer string length limit.
 - Reading a file whose path cannot be resolved for a reason other than "not found" (a component
   that is a file, a symlink loop, missing permission) returns `File not found: <path>` instead of an
   unhandled exception; a failing `mkdir -p` when writing returns `Directory not writable: <dir>`.
@@ -36,18 +37,23 @@ Every entry here is an explicit exception in the parity test suite.
   obfuscation header avoids every reserved prefix, not only some of them.
 - Updates of the chat whose difference is being applied (edits, deletes, reads) are delivered
   instead of being dropped.
-  client method that does not exist and so never listed any.
+- `get_contact_chats` lists the groups shared with the contact; before, it called a client
+  method that does not exist and so never listed any.
 - `get_full_user` reports a user's personal channel as `https://t.me/<username>` when it has
+  one, instead of looking the channel id up as a user and always falling back to the bare id.
 - `export_chat_history` no longer writes `None` into `chat_title` for a user without a first
   or last name.
 - A channel block inside a rich message no longer reports the channel's avatar as a `photo`.
 - `import_chat_invite` and `join_chat_by_link` read the joined chat from the layer 237 answer
+  and reply `Successfully joined chat: <title>` instead of always falling back to
   `Joined chat via invite hash.`.
-  missing method, the other reads a missing field); the reply is unchanged, one request less.
+- `get_invite_link` skips two fallbacks that could never succeed (one called a
+  missing method, the other read a missing field); the reply is unchanged, one request less.
 - `update_folder` refuses a title entity whose fields have the wrong type with
   `Error: invalid title entity fields.` instead of failing later while building the request.
 - `invite_to_group` never reports a negative "already a participant" count.
-  for the whole client while the lookup ran.
+- `resolve_phone` turns off flood sleeping for its own request only instead of lowering the
+  limit for the whole client while the lookup runs.
 - `inspect_document` keeps going when one PDF page cannot be read (that page gives no text)
   instead of answering `Error reading PDF.` for the whole document.
 - A malformed `TELEGRAM_MCP_HTTP_TOKEN` stops the server before it connects to Telegram, with
@@ -55,3 +61,4 @@ Every entry here is an explicit exception in the parity test suite.
 - Start-up stops at the first account that fails, and on shutdown each client gets at most ten
   seconds to disconnect before its session lock is released.
 - In-memory sessions (`:memory:` and string sessions without an auth key) take no session lock;
+  before, a lock file was created for them that nothing else could ever contend for.

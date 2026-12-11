@@ -88,7 +88,7 @@ mod tests {
     }
 
     #[test]
-    fn reference_v2_ige_encrypt_vector() {
+    fn ige_encrypt_vector() {
         let mut buf = seq32();
         ige_encrypt(&mut buf, &seq32(), &seq32()).unwrap();
         assert_eq!(
@@ -98,7 +98,7 @@ mod tests {
     }
 
     #[test]
-    fn reference_v2_ige_decrypt_vector() {
+    fn ige_decrypt_vector() {
         let mut buf = seq32();
         ige_decrypt(&mut buf, &seq32(), &seq32()).unwrap();
         assert_eq!(

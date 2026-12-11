@@ -1,5 +1,8 @@
+//! Message renderers shared by the read tools: the JSON record and the one-line text form of a
+//! message, media labels and the forum-topic helpers.
 //!
-//! reproduced here over the raw TL message.
+//! Convenience accessors (`photo`, `voice`, `file`, `buttons`, `forward`, ...) are computed here
+//! from the raw TL message.
 
 use std::collections::{BTreeSet, HashMap};
 use std::sync::{Mutex, PoisonError};
@@ -9,8 +12,8 @@ use serde_json::{Map, Value, json};
 use tg_client::{Entity, Message, PeerRef};
 use tg_core::format::{Engagement, LinkEntity, LinkKind, engagement_dict, engagement_info};
 use tg_core::policy::topic_outside_message;
-use tg_core::strconv::WideInt;
 use tg_core::sanitize::{MESSAGE_BODY_MAX_LENGTH, sanitize_name, sanitize_user_content};
+use tg_core::strconv::WideInt;
 use tg_core::time::isoformat_utc;
 use tl_api::{enums, functions, types};
 
@@ -26,10 +29,12 @@ const TOPIC_MISS: Duration = Duration::from_secs(600);
 /// A title is a name: the lookup never waits out a flood wait.
 const TOPIC_LOOKUP_TIMEOUT: Duration = Duration::from_secs(5);
 
+/// Compact JSON text of a value with non-ASCII characters kept as they are.
 pub(crate) fn dumps(value: &Value) -> String {
     tg_core::json::dumps_value(value)
 }
 
+/// A Telegram date as `2026-01-02 03:04:05+00:00`.
 pub(crate) fn date_str(unix: i32) -> String {
     isoformat_utc(i64::from(unix)).replacen('T', " ", 1)
 }
@@ -40,6 +45,7 @@ pub(crate) fn link_domain() -> String {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Message accessors
 // ---------------------------------------------------------------------------------------------
 
 fn media(msg: &Message) -> Option<&enums::MessageMedia> {
@@ -50,6 +56,7 @@ fn action(msg: &Message) -> Option<&enums::MessageAction> {
     msg.as_service().map(|s| &s.action)
 }
 
+/// The web page of a link preview, if the message has a loaded one.
 pub(crate) fn web_preview(msg: &Message) -> Option<&types::WebPage> {
     match media(msg) {
         Some(enums::MessageMedia::WebPage(w)) => match &w.webpage {
@@ -60,6 +67,7 @@ pub(crate) fn web_preview(msg: &Message) -> Option<&types::WebPage> {
     }
 }
 
+/// Whether the message carries a photo.
 fn has_photo(msg: &Message) -> bool {
     if let Some(enums::MessageMedia::Photo(p)) = media(msg) {
         return matches!(p.photo, Some(enums::Photo::Photo(_)));
@@ -70,6 +78,7 @@ fn has_photo(msg: &Message) -> bool {
     web_preview(msg).is_some_and(|w| matches!(w.photo, Some(enums::Photo::Photo(_))))
 }
 
+/// The document attached to the message, if any.
 pub(crate) fn document(msg: &Message) -> Option<&types::Document> {
     match media(msg) {
         Some(enums::MessageMedia::Document(d)) => match &d.document {
@@ -83,6 +92,7 @@ pub(crate) fn document(msg: &Message) -> Option<&types::Document> {
     }
 }
 
+/// The document when its first attribute of the given kind says yes.
 fn doc_by_attr(
     msg: &Message,
     kind: impl Fn(&enums::DocumentAttribute) -> Option<bool>,
@@ -102,6 +112,7 @@ fn sticker(msg: &Message) -> Option<&types::Document> {
     })
 }
 
+/// Whether the message is a voice message.
 pub(crate) fn is_voice(msg: &Message) -> bool {
     doc_by_attr(msg, |a| match a {
         enums::DocumentAttribute::Audio(a) => Some(a.voice),
@@ -125,6 +136,7 @@ fn is_video(msg: &Message) -> bool {
     .is_some()
 }
 
+/// Whether the message is a round video note.
 pub(crate) fn is_video_note(msg: &Message) -> bool {
     doc_by_attr(msg, |a| match a {
         enums::DocumentAttribute::Video(v) => Some(v.round_message),
@@ -140,6 +152,7 @@ fn is_gif(msg: &Message) -> bool {
     .is_some()
 }
 
+/// The file name of the attached document (documents only).
 fn file_name(msg: &Message) -> Option<&str> {
     if has_photo(msg) && !matches!(media(msg), Some(enums::MessageMedia::Document(_))) {
         // `msg.file` wraps the photo first; a photo has no file name.
@@ -151,6 +164,7 @@ fn file_name(msg: &Message) -> Option<&str> {
     })
 }
 
+/// Duration in whole seconds of the attached audio or video.
 pub(crate) fn voice_duration(msg: &Message) -> Option<i64> {
     if has_photo(msg) && !matches!(media(msg), Some(enums::MessageMedia::Document(_))) {
         return None;
@@ -163,10 +177,12 @@ pub(crate) fn voice_duration(msg: &Message) -> Option<i64> {
     })
 }
 
+/// Whether the message is a voice or video note.
 pub(crate) fn is_transcribable(msg: &Message) -> bool {
     is_voice(msg) || is_video_note(msg)
 }
 
+/// Formats seconds as `m:ss` or `h:mm:ss`; `?:??` when unknown.
 pub(crate) fn format_duration(seconds: Option<i64>) -> String {
     let Some(s) = seconds else {
         return "?:??".to_owned();
@@ -180,6 +196,7 @@ pub(crate) fn format_duration(seconds: Option<i64>) -> String {
     }
 }
 
+/// Duration and transcript state of a voice or video note.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct VoiceInfo {
     /// Duration in seconds.
@@ -188,6 +205,7 @@ pub(crate) struct VoiceInfo {
     pub status: TranscriptStatus,
 }
 
+/// Transcript state, with the cached transcript when it is ready.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum TranscriptStatus {
     /// Transcription is off or there is no chat id.
@@ -198,6 +216,7 @@ pub(crate) enum TranscriptStatus {
     Ready { text: String, source: String },
 }
 
+/// Logs one error line, the first time the transcript cache cannot be read.
 pub(crate) fn log_cache_unavailable() {
     static WARNED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
     if !WARNED.swap(true, std::sync::atomic::Ordering::Relaxed) {
@@ -208,6 +227,7 @@ pub(crate) fn log_cache_unavailable() {
     }
 }
 
+/// Duration and cached transcript state of a voice or video note; `None` for other messages.
 pub(crate) fn voice_attachment_info(msg: &Message, chat_id: Option<i64>) -> Option<VoiceInfo> {
     use crate::tools::transcription::{
         Engine, Mode, cached_transcript_blocking, default_engine, transcribe_mode,
@@ -245,6 +265,7 @@ pub(crate) fn voice_attachment_info(msg: &Message, chat_id: Option<i64>) -> Opti
     Some(VoiceInfo { duration, status })
 }
 
+/// `voice m:ss`, followed by the transcript or `transcript pending` when known.
 pub(crate) fn render_voice_text(info: &VoiceInfo) -> String {
     let label = format!("voice {}", format_duration(info.duration));
     match &info.status {
@@ -256,6 +277,7 @@ pub(crate) fn render_voice_text(info: &VoiceInfo) -> String {
     }
 }
 
+/// Short label of the attached media, `""` if none.
 pub(crate) fn media_label(msg: &Message) -> String {
     if web_preview(msg).is_some() {
         return String::new();
@@ -321,7 +343,8 @@ pub(crate) fn media_label(msg: &Message) -> String {
     }
 }
 
-/// bot of a switch-inline button).
+/// Whether the buttons of the message can be listed (it needs the input chat, and the bot of a
+/// switch-inline button).
 fn buttons_available(msg: &Message) -> bool {
     if msg.input_chat.is_none() {
         return false;
@@ -351,7 +374,7 @@ fn buttons_available(msg: &Message) -> bool {
     !needs_sender || msg.sender.is_some()
 }
 
-/// (inline and reply keyboards).
+/// The non-empty button texts of the message, row by row (inline and reply keyboards).
 pub(crate) fn inline_button_texts(msg: &Message) -> Vec<String> {
     let Some(m) = msg.as_message() else {
         return Vec::new();
@@ -407,6 +430,7 @@ fn message_text(msg: &Message) -> Option<&str> {
     Some(msg.text()).filter(|t| !t.is_empty())
 }
 
+/// Entity URLs plus rich-block targets, sanitized.
 pub(crate) fn link_urls(msg: &Message) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for e in entities(msg) {
@@ -427,6 +451,7 @@ pub(crate) fn link_urls(msg: &Message) -> Vec<String> {
     out
 }
 
+/// The links in the message text with their offsets; `[]` when there are none.
 pub(crate) fn link_metadata(msg: &Message) -> Vec<Value> {
     let mut list = Vec::new();
     for e in entities(msg) {
@@ -455,6 +480,7 @@ pub(crate) fn link_metadata(msg: &Message) -> Vec<Value> {
     tg_core::format::link_metadata(message_text(msg), &list)
 }
 
+/// `links: [...]` for the one-line form, or `""`.
 pub(crate) fn links_line_part(msg: &Message) -> String {
     let links = link_metadata(msg);
     if links.is_empty() {
@@ -463,6 +489,7 @@ pub(crate) fn links_line_part(msg: &Message) -> String {
     format!("links: {}", dumps(&Value::Array(links)))
 }
 
+/// The TL class name of a message entity (`MessageEntityBold`, ...).
 fn entity_class(e: &enums::MessageEntity) -> &'static str {
     use enums::MessageEntity as E;
     match e {
@@ -507,6 +534,7 @@ fn snake(name: &str) -> String {
     tg_core::strconv::lower(&out)
 }
 
+/// Sorted entity kinds of the message (`bold`, `text_url`, ...).
 pub(crate) fn message_formatting(msg: &Message) -> Vec<String> {
     let kinds: BTreeSet<String> = entities(msg)
         .iter()
@@ -519,17 +547,14 @@ pub(crate) fn message_formatting(msg: &Message) -> Vec<String> {
     kinds.into_iter().collect()
 }
 
-/// string ids, `[]` when none.
+/// Unique `{emoji, id}` pairs of the custom emoji in the text, with string ids, `[]` when none.
 pub(crate) fn custom_emoji_metadata(msg: &Message) -> Vec<Value> {
     let mut pairs: Vec<(i64, String)> = Vec::new();
     if let Some(text) = message_text(msg) {
         for e in entities(msg) {
             if let enums::MessageEntity::CustomEmoji(c) = e {
-                let inner = tg_core::peer_text::inner_text(
-                    text,
-                    i64::from(c.offset),
-                    i64::from(c.length),
-                );
+                let inner =
+                    tg_core::peer_text::inner_text(text, i64::from(c.offset), i64::from(c.length));
                 pairs.push((c.document_id, inner));
             }
         }
@@ -565,6 +590,7 @@ fn reply_header(msg: &Message) -> Option<&types::MessageReplyHeader> {
     }
 }
 
+/// `{text, offset?}` for a reply to part of a message.
 pub(crate) fn reply_quote(msg: &Message) -> Option<Map<String, Value>> {
     let h = reply_header(msg)?;
     let text = h.quote_text.as_deref().filter(|t| !t.is_empty())?;
@@ -583,6 +609,7 @@ pub(crate) fn reply_quote(msg: &Message) -> Option<Map<String, Value>> {
     Some(q)
 }
 
+/// The replied-to message, not a forum topic root.
 pub(crate) fn message_reply_id(msg: &Message) -> Option<i32> {
     let h = reply_header(msg)?;
     let reply_id = h.reply_to_msg_id.filter(|&id| id != 0)?;
@@ -595,6 +622,7 @@ pub(crate) fn message_reply_id(msg: &Message) -> Option<i32> {
     Some(reply_id)
 }
 
+/// The forum topic a message sits in.
 pub(crate) fn message_topic_id(msg: &Message, forum: bool) -> Option<i64> {
     if !forum {
         return None;
@@ -617,6 +645,7 @@ pub(crate) fn message_topic_id(msg: &Message, forum: bool) -> Option<i64> {
 /// Forum topics a read is limited to (`None`: no limit).
 pub(crate) type Topics = Option<BTreeSet<WideInt>>;
 
+/// Whether the message sits in one of the allowed topics (always true without a topic list).
 pub(crate) fn in_allowed_topics(msg: &Message, topics: &Topics) -> bool {
     let Some(topics) = topics else {
         return true;
@@ -624,6 +653,7 @@ pub(crate) fn in_allowed_topics(msg: &Message, topics: &Topics) -> bool {
     message_topic_id(msg, true).is_some_and(|t| tg_core::policy::topic_allowed(topics, t))
 }
 
+/// Drops the messages outside the allowed topics.
 pub(crate) fn keep_allowed_topics(messages: Vec<Message>, topics: &Topics) -> Vec<Message> {
     if topics.is_none() {
         return messages;
@@ -634,12 +664,13 @@ pub(crate) fn keep_allowed_topics(messages: Vec<Message>, topics: &Topics) -> Ve
         .collect()
 }
 
-/// Whether the entity is a forum (`getattr(entity, "forum", False)`).
+/// Whether the entity is a forum channel.
 pub(crate) fn is_forum(entity: &Entity) -> bool {
     matches!(entity, Entity::Chat(enums::Chat::Channel(c)) if c.forum)
 }
 
-/// (`reply_to`), when the only allowed topic of a forum is not General.
+/// The topic to read server-side (`reply_to`), when the only allowed topic of a forum is not
+/// General.
 pub(crate) fn topic_thread(entity: &Entity, topics: &Topics) -> Option<i32> {
     let topics = topics.as_ref()?;
     if !is_forum(entity) || topics.len() != 1 {
@@ -652,7 +683,7 @@ pub(crate) fn topic_thread(entity: &Entity, topics: &Topics) -> Option<i32> {
     i32::try_from(topic).ok()
 }
 
-/// the iterator that are in the allowed topics.
+/// The first `limit` messages of the iterator that are in the allowed topics.
 ///
 /// # Errors
 /// Request failures of the iterator.
@@ -673,6 +704,7 @@ pub(crate) async fn collect_allowed_topics(
     Ok(found)
 }
 
+/// The privacy refusal for a topic outside the allowed ones.
 pub(crate) fn topic_refusal(
     tool: &str,
     chat: &dyn std::fmt::Display,
@@ -683,7 +715,8 @@ pub(crate) fn topic_refusal(
     tg_core::errors::privacy_refusal(tool, Some(&err))
 }
 
-/// wins, else the allowlist. `Err` is the reply.
+/// The topics a read may return: an explicit `topic_id` wins, else the allowlist. `Err` is the
+/// reply.
 ///
 /// # Errors
 /// The validation or topic refusal text.
@@ -732,6 +765,7 @@ struct TopicCache {
     actions_seen: HashMap<i64, i32>,
 }
 
+/// Process-wide, keyed by chat id only.
 static TOPICS: Mutex<Option<TopicCache>> = Mutex::new(None);
 
 fn with_cache<R>(f: impl FnOnce(&mut TopicCache) -> R) -> R {
@@ -739,6 +773,7 @@ fn with_cache<R>(f: impl FnOnce(&mut TopicCache) -> R) -> R {
     f(guard.get_or_insert_with(TopicCache::default))
 }
 
+/// Drops the cached titles of a chat when a newer topic create/edit service message shows up.
 fn forget_topic_titles(chat_id: i64, messages: &[Message]) {
     with_cache(|c| {
         let mut newest = c.actions_seen.get(&chat_id).copied().unwrap_or(0);
@@ -758,7 +793,8 @@ fn forget_topic_titles(chat_id: i64, messages: &[Message]) {
     });
 }
 
-/// title is known or could be fetched (one `GetForumTopicsByID` call, 5 s at most).
+/// `{"<id>": "<title>"}` for the topics whose title is known or could be fetched (one
+/// `GetForumTopicsByID` call, 5 s at most).
 pub(crate) async fn topic_titles(
     client: &TgClient,
     entity: &Entity,
@@ -825,7 +861,7 @@ pub(crate) async fn topic_titles(
     })
 }
 
-/// sit in; empty outside forums.
+/// The titles of the topics the messages sit in; empty outside forums.
 pub(crate) async fn topics_for_messages(
     client: &TgClient,
     entity: &Entity,
@@ -846,7 +882,8 @@ pub(crate) async fn topics_for_messages(
 // Forward attribution
 // ---------------------------------------------------------------------------------------------
 
-/// answer that carried the messages).
+/// The users and chats forwards came from, by marked id (taken from the answer that carried
+/// the messages).
 pub(crate) type FwdEntities = HashMap<i64, Entity>;
 
 fn fwd_header(msg: &Message) -> Option<&types::MessageFwdHeader> {
@@ -887,6 +924,7 @@ pub(crate) async fn forward_entities(client: &TgClient, messages: &[Message]) ->
     out
 }
 
+/// First and last name of a user; `""` for chats.
 fn peer_person_name(e: &Entity) -> String {
     match e {
         Entity::User(u) => [u.first_name.as_deref(), u.last_name.as_deref()]
@@ -952,6 +990,7 @@ fn forwarded(msg: &Message, fwd: &FwdEntities) -> Option<Value> {
             }
         }
     }
+    // `from_user` goes after the chat fields; rebuild in that order.
     if let Some(user) = f.remove("from_user") {
         f.insert("from_user".into(), user);
     }
@@ -1008,6 +1047,7 @@ fn reaction_counts(reactions: Option<&enums::MessageReactions>) -> Option<Vec<Op
     })
 }
 
+/// Views, forwards and reaction counts of the message.
 pub(crate) fn engagement(msg: &Message) -> Option<Map<String, Value>> {
     let (views, forwards, reactions) = match &msg.raw {
         enums::Message::Message(m) => (m.views, m.forwards, m.reactions.as_ref()),
@@ -1036,6 +1076,7 @@ fn engagement_line(msg: &Message) -> String {
     })
 }
 
+/// The TL class name of a service action (`MessageActionPinMessage`).
 pub(crate) fn action_class(a: &enums::MessageAction) -> String {
     let dbg = format!("{a:?}");
     let end = dbg
@@ -1098,7 +1139,8 @@ fn poll(msg: &Message) -> Option<Value> {
     }))
 }
 
-#[allow(dead_code)] // for the other read tools of messages.py
+/// The JSON record of a message, without forward origins.
+#[allow(dead_code)] // for the other read tools
 pub(crate) fn message_to_dict(
     msg: &Message,
     chat_id: Option<i64>,
@@ -1107,6 +1149,7 @@ pub(crate) fn message_to_dict(
     message_to_dict_with(msg, chat_id, forum, &FwdEntities::new())
 }
 
+/// The compact JSON record of a message.
 #[allow(clippy::too_many_lines)]
 pub(crate) fn message_to_dict_with(
     msg: &Message,
@@ -1268,6 +1311,7 @@ pub(crate) fn message_to_dict_with(
     d
 }
 
+/// The one-line text form of a message, without forward origins (the line only
 /// says `forwarded`, so origins do not matter here).
 pub(crate) fn format_message_line(msg: &Message, chat_id: Option<i64>, forum: bool) -> String {
     let sender = sender_core(msg);

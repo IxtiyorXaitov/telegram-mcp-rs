@@ -1,7 +1,7 @@
-//! Allowed roots and file-path checks for the file tools (`_resolve_readable_file_path` and
+//! Allowed roots and file-path checks for the file tools.
 //!
-//! The server roots and the extension allowlists are read here once from the process arguments
-//! through these helpers.
+//! The server roots and the extension allowlists are read once from the process arguments and
+//! environment; every file tool goes through these helpers.
 
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
@@ -58,8 +58,10 @@ fn roots_config() -> RootsConfig {
     }
 }
 
+/// The roots file tools may use: the server roots, narrowed by the client's MCP roots when they
+/// are requested and answered.
 ///
-/// them and clients still answer.
+/// MCP Roots are deprecated in newer protocol revisions, but clients still answer them.
 #[allow(deprecated)]
 pub(crate) async fn effective_roots(ctx: &ToolContext<App>) -> EffectiveRoots {
     let config = roots_config();
@@ -107,6 +109,7 @@ pub(crate) async fn effective_roots(ctx: &ToolContext<App>) -> EffectiveRoots {
     decide_effective_roots(&config, outcome)
 }
 
+/// Checks a path a tool reads from against the allowed roots and extensions.
 pub(crate) async fn readable(
     ctx: &ToolContext<App>,
     raw_path: &str,
@@ -116,6 +119,8 @@ pub(crate) async fn readable(
     resolve_readable_file_path(raw_path, &roots, tool, allowlists())
 }
 
+/// The path a tool writes to: the given path or the default file name under the download
+/// directory, checked against the allowed roots.
 pub(crate) async fn writable(
     ctx: &ToolContext<App>,
     raw_path: Option<&str>,

@@ -264,7 +264,8 @@ impl PeerTable {
         self.entries.get(id)
     }
 
-    /// Exact display-name match among addressable entries; the lowest marked id wins, which is
+    /// Exact display-name match among addressable entries; the lowest marked id wins (the first
+    /// row in rowid order of a `.session` file).
     pub(crate) fn by_name(&self, name: &str) -> Option<&PeerEntry> {
         let (id, _) = self
             .entries

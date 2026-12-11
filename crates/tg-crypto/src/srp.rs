@@ -5,6 +5,7 @@
 //! PH1 = SH(SH(password, salt1), salt2)          SH(d, s) = SHA256(s ‖ d ‖ s)
 //! x   = SH(PBKDF2-HMAC-SHA512(PH1, salt1, 100000, 64), salt2)
 //! k   = H(p ‖ g);  v = g^x;  A = g^a;  u = H(A ‖ B)
+//! t   = (B - k*v) mod p   (spec formula; |B - k*v| would be wrong when B < k*v)
 //! S   = t^(a + u*x) mod p, exponent reduced mod (p - 1) (Fermat: 0 < t < p, p prime)
 //! M1  = H(H(p) ^ H(g) ‖ H(salt1) ‖ H(salt2) ‖ A ‖ B ‖ H(S))
 //! ```
@@ -202,7 +203,7 @@ mod tests {
     use crate::test_util::unhex;
 
     #[test]
-    fn reference_v2_calculations_1() {
+    fn srp_vector_1() {
         let mut p = [0u8; 256];
         p[255] = 47;
         let input = SrpInput {
@@ -235,7 +236,7 @@ mod tests {
     const EXPECTED_M1: &str = "4d7af412c5a2e7b15467376bd118b853604e687b31f51c4980c4d7c1876613e3";
 
     #[test]
-    fn reference_v2_calculations_2_checked_and_unchecked() {
+    fn srp_vector_2_checked_and_unchecked() {
         let (salt1, salt2, srp_b, random_a) =
             (unhex(SALT1), unhex(SALT2), unhex(SRP_B), unhex(RANDOM_A));
         let p = known_dh_prime();

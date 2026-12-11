@@ -149,10 +149,12 @@ fn split_value(mode: &str) -> SplitValue {
     )
 }
 
+/// Parses `TELEGRAM_EXPOSED_TOOLS`. `raw` is the variable's value; pass `None` when it is
 /// unset (the default is `all`). Tool names are checked against the registry later, in
 /// [`apply_exposed_tools_mode`].
 ///
 /// # Errors
+/// [`ConfigError::ExposedTools`] with the start-up message.
 pub fn parse_exposed_tools_mode(raw: Option<&str>) -> Result<ExposedToolsMode, ConfigError> {
     let raw = raw.unwrap_or("all");
     let (base, allowlist, exclusions) = split_value(&strconv::lower(strconv::strip(raw)));
@@ -261,7 +263,8 @@ fn reject_unknown(
     )))
 }
 
-/// the full registry in registration order; the caller removes the returned names.
+/// Decides which registered tools to remove. `tools` is the full registry in registration
+/// order; the caller removes the returned names.
 ///
 /// # Errors
 /// [`ConfigError::ExposedTools`] for unknown names, or for excluding a tool the base already
@@ -365,7 +368,8 @@ pub fn exposed_tools_excluded_notice(excluded: &[String]) -> Option<String> {
 /// event-wait tools and below common one-minute client timeouts.
 pub const TOOL_TIMEOUT_SECONDS_DEFAULT: f64 = 55.0;
 
-/// unparsable gives 55; zero, negative or NaN disables the timeout (`None`).
+/// `TELEGRAM_TOOL_TIMEOUT_SECONDS` in seconds. Unset, empty or unparsable gives 55; zero,
+/// negative or NaN disables the timeout (`None`).
 #[must_use]
 pub fn tool_timeout_seconds(raw: Option<&str>) -> Option<f64> {
     let Some(raw) = raw.filter(|r| !r.is_empty()) else {

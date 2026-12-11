@@ -1,9 +1,6 @@
 {
  "meta": {
-  "generator": "fixture generator",
-  "lib_version": "1.46.0",
-  "tl_layer": 237,
-  "runtime_version": "3.12"
+  "tl_layer": 237
  },
  "get_peer_id": [
   {
@@ -4211,52 +4208,52 @@
  ],
  "parse_username": [
   {
-   "input": "tl",
+   "input": "example",
    "result": {
     "ok": [
-     "tl",
+     "example",
      false
     ]
    }
   },
   {
-   "input": "@the client",
+   "input": "@Example",
    "result": {
     "ok": [
-     "tl",
+     "example",
      false
     ]
    }
   },
   {
-   "input": "https://t.me/the client",
+   "input": "https://t.me/Example",
    "result": {
     "ok": [
-     "tl",
+     "example",
      false
     ]
    }
   },
   {
-   "input": "t.me/tl/",
+   "input": "t.me/example/",
    "result": {
     "ok": [
-     "tl",
+     "example",
      false
     ]
    }
   },
   {
-   "input": "http://telegram.me/tl",
+   "input": "http://telegram.me/example",
    "result": {
     "ok": [
-     "tl",
+     "example",
      false
     ]
    }
   },
   {
-   "input": "tg://resolve?domain=tl",
+   "input": "tg://resolve?domain=example",
    "result": {
     "ok": [
      null,
@@ -4396,7 +4393,7 @@
    }
   },
   {
-   "input": "https://t.me/tl",
+   "input": "https://t.me/example",
    "result": {
     "ok": [
      null,

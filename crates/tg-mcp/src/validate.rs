@@ -1,15 +1,22 @@
+//! Tool argument validation.
 //!
+//! Arguments are checked in two steps:
 //!
-//! 1. `pre_parse_json`: for every known field whose annotation is not plain
-//!    `str`, a string value is run through `json.loads`; the parsed value
-//!    replaces the string only when it is a list, a dict or `None`.
-//!    model. Unknown keys are ignored, missing optional fields take their
-//!    wins, ties go to the first member).
+//! 1. JSON pre-parsing: for every known field whose type is not plain `str`,
+//!    a string value is parsed as JSON; the parsed value replaces the string
+//!    only when it is a list, an object or `null`.
+//! 2. Lax validation against the tool's argument schema. Unknown keys are
+//!    ignored, missing optional fields take their defaults, numeric and
+//!    boolean strings are coerced, and unions pick the most exact match
+//!    (ties go to the first member).
 //!
-//! reproduced here byte for byte; `tests/fixtures/validation_golden.json` was
+//! On failure the call returns `Error executing tool <name>: <errors>`, where
+//! the error text lists every failing location with its error code, input
+//! value and input type. `tests/fixtures/validation_golden.json` pins that
+//! text.
 //!
-//! - integers outside the `i64` range are rejected (`int_parsing_size`)
-//!   `finite_number` error instead of being accepted.
+//! Integers outside the `i64` range are rejected (`int_parsing_size`), and
+//! non-finite floats (`"inf"`, `"nan"`) are rejected with `finite_number`.
 
 use std::fmt::Write as _;
 
@@ -17,8 +24,6 @@ use serde_json::{Map, Number, Value};
 
 use crate::reprfmt;
 use crate::schema::{ObjectSchema, ParamType};
-
-const VALIDATION_DOCS_VERSION: &str = "2.13";
 
 /// One step of an error location.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -29,6 +34,7 @@ pub enum LocItem {
     Index(usize),
 }
 
+/// Kind of validation failure, named after its error code.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ErrorKind {
     /// `missing`
@@ -62,6 +68,7 @@ pub enum ErrorKind {
 }
 
 impl ErrorKind {
+    /// Error code shown as `type=` in the error text.
     #[must_use]
     pub fn code(&self) -> &'static str {
         match self {
@@ -82,6 +89,7 @@ impl ErrorKind {
         }
     }
 
+    /// Human-readable message.
     #[must_use]
     pub fn message(&self) -> String {
         match self {
@@ -139,11 +147,13 @@ impl LineError {
     }
 }
 
-/// `ValidationError` via `Display`.
+/// All failures for one validation call; `Display` renders the error text
+/// returned to clients.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ValidationError {
     /// Model title, e.g. `send_messageArguments`.
     pub title: String,
+    /// Individual failures, in the order they were found.
     pub errors: Vec<LineError>,
 }
 
@@ -168,8 +178,7 @@ impl std::fmt::Display for ValidationError {
             let code = error.kind.code();
             write!(
                 f,
-                "\n{loc}\n  {} [type={code}, input_value={}, input_type={}]\n    \
-                 For further information visit https://errors.validation.dev/{VALIDATION_DOCS_VERSION}/v/{code}",
+                "\n{loc}\n  {} [type={code}, input_value={}, input_type={}]",
                 error.kind.message(),
                 reprfmt::truncate_repr(&reprfmt::repr(&error.input)),
                 reprfmt::type_name(&error.input),
@@ -210,6 +219,7 @@ pub fn validate_arguments(
     })
 }
 
+/// Decodes JSON passed inside string values for non-`str` fields.
 fn pre_parse_json(schema: &ObjectSchema, arguments: &Map<String, Value>) -> Map<String, Value> {
     let mut out = arguments.clone();
     for (key, value) in &mut out {
@@ -331,6 +341,7 @@ fn validate_value(
     }
 }
 
+/// Union validation: one lax pass over the members; an exact
 /// match returns at once, otherwise the most exact success wins and ties go
 /// to the earliest member. Errors are only reported when nothing matched.
 fn validate_union(
@@ -427,6 +438,7 @@ fn validate_int(input: &Value, exactness: &mut Exactness) -> Result<Value, Error
     }
 }
 
+/// String-to-int rule: surrounding whitespace is ignored, an
 /// optional sign, ASCII digits with single underscores between them, and an
 /// optional fractional part made only of zeros (`"1.00"`).
 fn parse_int_str(raw: &str) -> Result<i64, ErrorKind> {
@@ -542,7 +554,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn int_strings_follow_reference() {
+    fn int_strings_parse_leniently() {
         assert_eq!(parse_int_str(" 12 "), Ok(12));
         assert_eq!(parse_int_str("1_000"), Ok(1000));
         assert_eq!(parse_int_str("-1_000"), Ok(-1000));

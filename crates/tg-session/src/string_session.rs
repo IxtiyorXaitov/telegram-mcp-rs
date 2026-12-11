@@ -1,13 +1,16 @@
+//! Session string codec.
 //!
+//! Format:
 //!
 //! ```text
 //! string  = '1' || urlsafe_base64(payload)            (padded with '=')
 //! payload = u8 dc_id || ip (4 or 16 bytes) || u16 BE port || 256-byte auth key
 //! ```
 //!
-//! A 263-byte payload carries an IPv4 address, a 275-byte payload an IPv6 address. Encoding is
-//! surrounding whitespace, missing padding and the standard base64 alphabet are all tolerated,
-//! and the address family is chosen from the decoded length rather than the encoded length.
+//! A 263-byte payload carries an IPv4 address, a 275-byte payload an IPv6 address. Encoding
+//! always produces the canonical padded URL-safe form. Decoding is lenient: surrounding
+//! whitespace, missing padding and the standard base64 alphabet are all tolerated, and the
+//! address family is chosen from the decoded length rather than the encoded length.
 
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
@@ -26,6 +29,7 @@ const KEY_LEN: usize = 256;
 const IPV4_PAYLOAD: usize = 1 + 4 + 2 + KEY_LEN;
 const IPV6_PAYLOAD: usize = 1 + 16 + 2 + KEY_LEN;
 
+/// The contents of a session string: one DC address and its auth key.
 ///
 /// The takeout id, update state and entity cache are not part of the format.
 #[derive(Clone, Debug)]
@@ -90,7 +94,9 @@ impl StringSession {
         })
     }
 
+    /// Encodes the session as a version `1` string.
     ///
+    /// Returns an empty string when there is no auth key.
     #[must_use]
     pub fn encode(&self) -> Zeroizing<String> {
         let Some(key) = &self.auth_key else {

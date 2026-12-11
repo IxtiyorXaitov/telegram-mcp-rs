@@ -1,3 +1,4 @@
+//! Tool handlers, one module per tool group.
 
 use tg_mcp::{RegistryError, ToolRegistry};
 

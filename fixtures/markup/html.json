@@ -1,11 +1,7 @@
 {
  "meta": {
-  "generator": "fixture generator",
-  "lib_version": "1.46.0",
-  "tl_layer": 237,
-  "runtime_version": "3.12"
+  "tl_layer": 237
  },
- "module": "tl.extensions.html",
  "offsets": "UTF-16 code units",
  "parse_count": 40,
  "unparse_only_count": 18,

@@ -13,8 +13,7 @@
 //! but a shared and an exclusive holder never overlap. The exclusive holder leaves its PID in the
 //! lock file so a refused contender can name it.
 //!
-//! Lock files live in `~/.local/state/telegram-mcp/locks/session-<sha256(identity)[:16]>.lock`,
-//! other on Unix.
+//! Lock files live in `~/.local/state/telegram-mcp/locks/session-<sha256(identity)[:16]>.lock`.
 
 use std::fmt::Write as _;
 use std::fs::{File, OpenOptions};
@@ -87,6 +86,7 @@ pub fn lock_shared(get: impl Fn(&str) -> Option<String>) -> Result<bool, String>
 /// `TELEGRAM_LOCK_GRACE_SECONDS` as a float; unset or unparsable gives [`DEFAULT_GRACE`].
 ///
 /// `None` means no deadline: infinity, NaN and values too large for a [`Duration`] wait
+/// indefinitely. Zero and negative values allow one attempt.
 #[must_use]
 pub fn lock_grace(get: impl Fn(&str) -> Option<String>) -> Option<Duration> {
     let Some(raw) = get(GRACE_ENV).filter(|v| !v.is_empty()) else {
@@ -104,6 +104,7 @@ pub fn lock_grace(get: impl Fn(&str) -> Option<String>) -> Option<Duration> {
     Duration::try_from_secs_f64(seconds).ok()
 }
 
+/// Parses a float: surrounding whitespace is allowed, `_` only between digits.
 pub(crate) fn parse_float_text(raw: &str) -> Option<f64> {
     let s = raw.trim();
     if s.contains('_') {
@@ -140,6 +141,8 @@ pub fn default_lock_dir(get: impl Fn(&str) -> Option<String>) -> PathBuf {
 /// Identity of a file session: `file:<absolute path of the .session file>`.
 ///
 /// `session_path` is the configured session path; `.session` is appended unless it is already
+/// there. Relative paths are resolved against `cwd` and normalised lexically; symlinks are not
+/// resolved.
 #[must_use]
 pub fn file_identity(session_path: &Path, cwd: &Path) -> Vec<u8> {
     let mut name = session_path.as_os_str().as_encoded_bytes().to_vec();
@@ -151,7 +154,7 @@ pub fn file_identity(session_path: &Path, cwd: &Path) -> Vec<u8> {
     out
 }
 
-/// Identity of a string session: `string:<StringSession.save()>`.
+/// Identity of a string session: `string:<session string>`.
 #[must_use]
 pub fn string_identity(saved: &str) -> Vec<u8> {
     let mut out = b"string:".to_vec();
@@ -176,6 +179,7 @@ fn abspath(path: &[u8], cwd: &Path) -> Vec<u8> {
 
 #[cfg(windows)]
 fn abspath(path: &[u8], cwd: &Path) -> Vec<u8> {
+    // `std::path::absolute` uses GetFullPathNameW.
     let p = PathBuf::from(String::from_utf8_lossy(path).into_owned());
     let joined = if p.is_absolute() { p } else { cwd.join(p) };
     std::path::absolute(&joined)
@@ -328,6 +332,7 @@ impl Drop for SessionLock {
 }
 
 /// Opens (creating if needed) and locks `path` without blocking; `None` if another holder
+/// conflicts. Any locking failure counts as a conflict; only a failure
 /// to open the file is an error.
 fn try_lock_file(path: &Path, shared: bool) -> io::Result<Option<File>> {
     let file = OpenOptions::new()
@@ -363,6 +368,7 @@ fn clear_holder(file: &File) {
 fn read_holder_pid(path: &Path) -> Option<u64> {
     let mut buf = Vec::with_capacity(64);
     File::open(path).ok()?.take(64).read_to_end(&mut buf).ok()?;
+    // ASCII whitespace and the 0x1c..=0x1f separators.
     let first = buf
         .split(|b| matches!(b, b' ' | b'\t' | b'\n' | b'\r' | 0x0b | 0x0c | 0x1c..=0x1f))
         .find(|t| !t.is_empty())?;
@@ -393,10 +399,12 @@ fn create_private_dir(dir: &Path) -> io::Result<()> {
 /// Lock files of the held `TELEGRAM_SESSION_STRINGS` slots, kept open until the process exits.
 static POOL_SLOTS: std::sync::Mutex<Vec<File>> = std::sync::Mutex::new(Vec::new());
 
+/// Claims the first pool entry that no live process holds, through a
 /// lock file in `<lock root>/session-locks` named after the entry's SHA-1, and returns its
 /// 0-based index. The lock is kept until the process exits.
 ///
 /// # Errors
+/// Every entry is claimed by another process, or the lock directory cannot
 /// be created.
 pub fn claim_pool_slot(pool: &[String], lock_root: &Path) -> Result<usize, String> {
     let dir = lock_root.join("session-locks");
@@ -427,7 +435,7 @@ pub fn claim_pool_slot(pool: &[String], lock_root: &Path) -> Result<usize, Strin
     Err(format!(
         "All {} pooled Telegram session(s) are already claimed by other live clients, so this \
          one has no session to use. Add another session to TELEGRAM_SESSION_STRINGS (generate \
-         it with `uv run session_string_generator.py`) \u{2014} one slot per concurrent client \
+         it with `telegram-mcp-login`) \u{2014} one slot per concurrent client \
          \u{2014} or stop one of the other clients.",
         pool.len()
     ))

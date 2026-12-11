@@ -1,3 +1,4 @@
+//! Reader for `errors.csv` (`name,codes,description`).
 
 use crate::ParseError;
 

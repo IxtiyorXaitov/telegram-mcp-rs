@@ -1,12 +1,8 @@
 {
  "meta": {
-  "generator": "fixture generator",
-  "lib_version": "1.46.0",
   "tl_layer": 237,
-  "runtime_version": "3.12",
-  "sqlite_version": "3.53.1",
   "frozen_time_start": 1704164645,
-  "clock": "time.time() returns frozen_time_start + 60*n on the n-th call"
+  "clock": "timestamps start at frozen_time_start and advance by 60 s per reading"
  },
  "schema_version": 8,
  "count": 2,
@@ -16,7 +12,7 @@
    "file": "sessions/user_dc2.session",
    "note": "IPv4 DC2, entities incl. skipped min/no-hash users, duplicate username, sent_files, 2 update_state rows",
    "file_size": 28672,
-   "sqlite_header_version_number": 3053001,
+   "sqlite_header_version_number": 3054000,
    "tables": {
     "schema": [
      "CREATE TABLE entities (\n                    id integer primary key,\n                    hash integer not null,\n                    username text,\n                    phone integer,\n                    name text,\n                    date integer\n                )",

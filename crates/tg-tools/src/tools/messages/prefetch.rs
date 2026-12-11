@@ -1,4 +1,5 @@
-//! voice and video notes they are about to show, within a per-call budget.
+//! Transcript prefetch: with `TELEGRAM_TRANSCRIBE=auto`, the read tools transcribe the voice
+//! and video notes they are about to show, within a per-call budget.
 
 use tg_client::{Entity, Message};
 
@@ -8,6 +9,7 @@ use crate::tools::transcription::{
     Mode, default_engine, get_cached_transcript, transcribe_cached, transcribe_mode,
 };
 
+/// How many notes, and how many seconds of them, one call may pay for.
 struct Budget {
     max_voices: i64,
     max_seconds: i64,
@@ -43,7 +45,8 @@ impl Budget {
     }
 }
 
-/// without text or a cached transcript. Failures are skipped; an unreadable cache stops it.
+/// Fills the transcript cache for notes without text or a cached transcript. Failures are
+/// skipped; an unreadable cache stops it.
 pub(crate) async fn prefetch_transcripts(
     acc: &Account,
     entity: &Entity,

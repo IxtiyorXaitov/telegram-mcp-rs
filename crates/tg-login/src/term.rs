@@ -13,6 +13,7 @@ use zeroize::Zeroizing;
 /// Set while echo is turned off, so the Ctrl-C handler can turn it back on.
 static ECHO_OFF: AtomicBool = AtomicBool::new(false);
 
+/// Input ended.
 #[derive(Debug)]
 pub(crate) struct Eof;
 

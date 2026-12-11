@@ -6,6 +6,7 @@
 //! auth_key_id:long = 0 | msg_id:long | message_data_length:int | message_data
 //! ```
 //!
+//! Incoming checks: at least 20 bytes, `auth_key_id == 0`,
 //! `msg_id > 0` with `msg_id % 4 == 1`, a non-negative length that fits in the payload. The server
 //! `msg_id` is deliberately not compared with the local clock: before the handshake completes we
 //! do not know the time offset yet. Bytes after `message_data` are ignored (padded transports
@@ -70,6 +71,7 @@ pub struct PlainMessage<'a> {
 ///
 /// # Errors
 /// [`PlainError::BadOutgoingMsgId`] unless `msg_id` is a non-negative multiple of 4 (zero is
+/// accepted by the server), [`PlainError::BodyTooLarge`] if the body
 /// length does not fit in an `int`. Nothing is written on error.
 pub fn pack_into(buf: &mut Vec<u8>, msg_id: i64, body: &[u8]) -> Result<(), PlainError> {
     if msg_id < 0 || msg_id & 3 != 0 {
@@ -184,6 +186,7 @@ mod tests {
         assert_eq!(&out[8..16], &0x5e0b_8000_0000_0004_i64.to_le_bytes());
         assert_eq!(&out[16..20], &4_i32.to_le_bytes());
         assert_eq!(&out[20..], &[1, 2, 3, 4]);
+        // msg_id = 0 is allowed.
         assert_eq!(pack(0, &[]).unwrap(), vec![0; 20]);
     }
 

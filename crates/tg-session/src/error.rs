@@ -4,6 +4,7 @@ use std::path::PathBuf;
 
 use thiserror::Error;
 
+/// Errors from decoding a session string.
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 #[non_exhaustive]
 pub enum StringSessionError {
@@ -93,6 +94,7 @@ pub enum KeyError {
     Rng,
 }
 
+/// Errors from reading an SQLite `.session` file.
 #[derive(Debug, Error)]
 #[non_exhaustive]
 pub enum ImportError {
@@ -107,7 +109,8 @@ pub enum ImportError {
         /// Underlying error.
         source: rusqlite::Error,
     },
-    #[error("{0} is not a session file (no version table)")]
+    /// The file has no `version` table, so it is not a session file.
+    #[error("{0} is not a .session file (no version table)")]
     NotSessionFile(PathBuf),
     /// A column has a value of an unexpected type or range.
     #[error("session file {path}: bad value in {table}.{column}")]

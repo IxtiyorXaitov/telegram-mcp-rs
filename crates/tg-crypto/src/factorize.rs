@@ -176,7 +176,7 @@ mod tests {
     use proptest::prelude::*;
 
     #[test]
-    fn reference_v2_vectors() {
+    fn known_vectors() {
         assert_eq!(
             factorize(1_470_626_929_934_143_021).unwrap(),
             (1_206_429_347, 1_218_991_343)

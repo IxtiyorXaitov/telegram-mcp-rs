@@ -7,6 +7,7 @@ use tl_mtproto::runtime::DeserializeError;
 /// Why a handshake attempt was abandoned.
 ///
 /// Every variant aborts the current attempt; nothing derived from the offending server data is
+/// sent. The usual policy is to start again from
 /// [`step1`](super::step1) with fresh randomness a few times before giving up. Variants never
 /// carry secret material, so they can be logged.
 #[derive(Debug, Clone, PartialEq, Eq, Error)]

@@ -1,3 +1,4 @@
+//! Replays a recorded auth-key handshake (vectors in
 //! `crates/tg-crypto/tests/data/m2_test_vectors.txt`) through the state machine: every request
 //! must match the recorded bytes and the resulting key, salt and time offset must match too.
 

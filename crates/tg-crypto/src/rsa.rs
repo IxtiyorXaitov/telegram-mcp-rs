@@ -207,6 +207,7 @@ pub fn rsa_pad_attempt(
     }
 }
 
+/// `RSA_PAD` with caller-supplied randomness, laid out as follows:
 /// `random[0 .. 192-len(data)]` is the padding and attempt `k` uses
 /// `temp_key = random[192+32k .. 224+32k]`. Supply e.g. `192 + 32 * 16` bytes so that running
 /// out of attempts is practically impossible.
@@ -286,6 +287,7 @@ pub const TEST_KEY: RsaPublicKey = RsaPublicKey::from_be_hex(
     -5_595_554_452_916_591_101,
 );
 
+/// Android "new" key #1. Fingerprint `0bc35f3509f7b7a5`.
 pub const ANDROID_NEW_1_KEY: RsaPublicKey = RsaPublicKey::from_be_hex(
     concat!(
         "aeec36c8ffc109cb099624685b97815415657bd76d8c9c3e398103d7ad16c9bb",
@@ -301,6 +303,7 @@ pub const ANDROID_NEW_1_KEY: RsaPublicKey = RsaPublicKey::from_be_hex(
     847_625_836_280_919_973,
 );
 
+/// Android "new" key #2. Fingerprint `15ae5fa8b5529542`.
 pub const ANDROID_NEW_2_KEY: RsaPublicKey = RsaPublicKey::from_be_hex(
     concat!(
         "bdf2c77d81f6afd47bd30f29ac76e55adfe70e487e5e48297e5a9055c9c07d2b",
@@ -316,6 +319,7 @@ pub const ANDROID_NEW_2_KEY: RsaPublicKey = RsaPublicKey::from_be_hex(
     1_562_291_298_945_373_506,
 );
 
+/// Android "new" key #3. Fingerprint `aeae98e13cd7f94f`.
 pub const ANDROID_NEW_3_KEY: RsaPublicKey = RsaPublicKey::from_be_hex(
     concat!(
         "b3f762b739be98f343eb1921cf0148cfa27ff7af02b6471213fed9daa0098976",
@@ -331,6 +335,7 @@ pub const ANDROID_NEW_3_KEY: RsaPublicKey = RsaPublicKey::from_be_hex(
     -5_859_577_972_006_586_033,
 );
 
+/// Android "new" key #4. Fingerprint `5a181b2235057d98`.
 pub const ANDROID_NEW_4_KEY: RsaPublicKey = RsaPublicKey::from_be_hex(
     concat!(
         "be6a71558ee577ff03023cfa17aab4e6c86383cff8a7ad38edb9fafe6f323f2d",
@@ -346,6 +351,7 @@ pub const ANDROID_NEW_4_KEY: RsaPublicKey = RsaPublicKey::from_be_hex(
     6_491_968_696_586_960_280,
 );
 
+/// Android "old" key #1. Fingerprint `c3b42b026ce86b21`.
 pub const ANDROID_OLD_1_KEY: RsaPublicKey = RsaPublicKey::from_be_hex(
     concat!(
         "c150023e2f70db7985ded064759cfecf0af328e69a41daf4d6f01b538135a6f9",
@@ -361,6 +367,7 @@ pub const ANDROID_OLD_1_KEY: RsaPublicKey = RsaPublicKey::from_be_hex(
     -4_344_800_451_088_585_951,
 );
 
+/// Android "old" key #2. Fingerprint `9a996a1db11c729b`.
 pub const ANDROID_OLD_2_KEY: RsaPublicKey = RsaPublicKey::from_be_hex(
     concat!(
         "c6aeda78b02a251db4b6441031f467fa871faed32526c436524b1fb3b5dca28e",
@@ -376,6 +383,7 @@ pub const ANDROID_OLD_2_KEY: RsaPublicKey = RsaPublicKey::from_be_hex(
     -7_306_692_244_673_891_685,
 );
 
+/// Android "old" key #3. Fingerprint `b05b2a6f70cdea78`.
 pub const ANDROID_OLD_3_KEY: RsaPublicKey = RsaPublicKey::from_be_hex(
     concat!(
         "b1066749655935f0a5936f517034c943bea7f3365a8931ae52c8bcb14856f004",
@@ -391,6 +399,7 @@ pub const ANDROID_OLD_3_KEY: RsaPublicKey = RsaPublicKey::from_be_hex(
     -5_738_946_642_031_285_640,
 );
 
+/// Android "old" key #4. Fingerprint `71e025b6c76033e3`.
 pub const ANDROID_OLD_4_KEY: RsaPublicKey = RsaPublicKey::from_be_hex(
     concat!(
         "c2a8c55b4a62e2b78a19b91cf692bcdc4ba7c23fe4d06f194e2a0c30f6d9996f",
@@ -507,7 +516,7 @@ mod tests {
     }
 
     #[test]
-    fn reference_v2_rsa_pad_vector() {
+    fn rsa_pad_vector() {
         // n of the vector is the test-DC key.
         let data = unhex(
             "955ff5a9081a8e635f5743de9b00000004453dc27100000004622f1fcb000000f7a81627bbf511fa4afef71e94a0937474586c1add9198dda81a5df8393871c8293623c5fb968894af1be7dfe9c7be813f9307789242fd0cb0c16a5cb39a8d3e",

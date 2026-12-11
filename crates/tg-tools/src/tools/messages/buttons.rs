@@ -1,11 +1,12 @@
-//! `list_inline_buttons` and `press_inline_button`.
+//! Message keyboards (the `Keyboard` model) and the tools `list_inline_buttons` and
+//! `press_inline_button`.
 
 use serde_json::{Map, Value, json};
 use tg_client::{Entity, IterParams, Message, PeerRef, ResolveError};
 use tg_core::errors::{CodePrefix, Failure, format_error};
 use tg_core::policy::PolicyAction;
-use tg_core::strconv;
 use tg_core::sanitize::{format_tool_result, sanitize_user_content};
+use tg_core::strconv;
 use tg_core::time::isoformat_utc;
 use tg_mcp::{Args, RegistryError, ToolContext, ToolError, ToolRegistry};
 use tl_api::{enums, functions, types};
@@ -21,18 +22,17 @@ pub(super) fn register(reg: &mut ToolRegistry<App>) -> Result<(), RegistryError>
     Ok(())
 }
 
-/// `INLINE_KEYBOARD`.
+/// Keyboard kind of an inline keyboard (under the message).
 const INLINE_KEYBOARD: &str = "inline";
-/// `REPLY_KEYBOARD`.
+/// Keyboard kind of a reply keyboard (the user's keyboard).
 const REPLY_KEYBOARD: &str = "reply";
-/// Kinds whose press is a callback query to the bot (`CALLBACK_KINDS`).
+/// Kinds whose press is a callback query to the bot.
 const CALLBACK_KINDS: [&str; 2] = ["callback", "game"];
-/// Kinds that open a URL (`_URL_KINDS`).
+/// Kinds that open a URL.
 const URL_KINDS: [&str; 4] = ["url", "url_auth", "web_view", "web_app"];
-/// `_TEXT_LIMIT`.
+/// Longest user text (label, query, copy text) kept in a button record.
 const TEXT_LIMIT: usize = 256;
-/// `_KEYBOARD_HISTORY_LIMIT`: recent messages searched for a message whose fetch by id came
-/// without its keyboard.
+/// Recent messages searched for a message whose fetch by id came without its keyboard.
 const KEYBOARD_HISTORY_LIMIT: i64 = 30;
 
 /// The raw button of either keyboard.
@@ -44,8 +44,7 @@ pub(crate) enum RawButton<'a> {
     Reply(&'a types::KeyboardButton),
 }
 
-/// One button of a message keyboard (`keyboards.Button`): its place, what pressing it does
-/// and the raw button.
+/// One button of a message keyboard: its place, what pressing it does and the raw button.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Button<'a> {
     /// Position among all buttons.
@@ -60,6 +59,7 @@ pub(crate) struct Button<'a> {
     pub(crate) raw: RawButton<'a>,
 }
 
+/// The kind of an inline button type, with its TL class name for `unknown` ones.
 fn inline_kind(t: &enums::InlineButtonType) -> (&'static str, &'static str) {
     use enums::InlineButtonType as T;
     match t {
@@ -79,6 +79,7 @@ fn inline_kind(t: &enums::InlineButtonType) -> (&'static str, &'static str) {
     }
 }
 
+/// The kind of a reply-keyboard button type, with its TL class name.
 fn reply_kind(t: &enums::ButtonType) -> (&'static str, &'static str) {
     use enums::ButtonType as T;
     match t {
@@ -116,7 +117,7 @@ impl<'a> Button<'a> {
         }
     }
 
-    /// `getattr(button.type, "url", None)`.
+    /// The URL the button opens, if its type has one.
     fn url(&self) -> Option<&'a str> {
         use enums::InlineButtonType as T;
         match self.raw {
@@ -166,7 +167,7 @@ impl<'a> Button<'a> {
         }
     }
 
-    /// `Button.record()`: the JSON record of the button, user text sanitized.
+    /// The JSON record of the button, user text sanitized.
     pub(crate) fn record(&self) -> Map<String, Value> {
         let mut r = Map::new();
         r.insert("index".into(), json!(self.index));
@@ -221,13 +222,13 @@ impl<'a> Button<'a> {
     }
 }
 
-/// `sanitize_user_content(text or "<no text>", max_length)`.
+/// The sanitized button text, `<no text>` when empty.
 fn sanitize_or_no_text(text: &str, max: usize) -> String {
     let text = if text.is_empty() { "<no text>" } else { text };
     sanitize_user_content(Some(text), max, false)
 }
 
-/// `_style_fields(style)`.
+/// The `style` and `icon_emoji_id` fields of a button style, when set.
 fn style_fields(style: Option<&enums::KeyboardButtonStyle>) -> Map<String, Value> {
     let mut out = Map::new();
     let Some(enums::KeyboardButtonStyle::KeyboardButtonStyle(s)) = style else {
@@ -247,8 +248,7 @@ fn style_fields(style: Option<&enums::KeyboardButtonStyle>) -> Map<String, Value
     out
 }
 
-/// A message's keyboard (`keyboards.Keyboard`): inline (under the message) or reply (the
-/// user's keyboard).
+/// A message's keyboard: inline (under the message) or reply (the user's keyboard).
 #[derive(Debug, Clone)]
 pub(crate) struct Keyboard<'a> {
     /// `inline` or `reply`.
@@ -260,7 +260,7 @@ pub(crate) struct Keyboard<'a> {
 }
 
 impl Keyboard<'_> {
-    /// `Keyboard.metadata()`: keyboard-level fields of a tool result.
+    /// Keyboard-level fields of a tool result.
     pub(crate) fn metadata(&self) -> Map<String, Value> {
         let mut out = Map::new();
         out.insert("keyboard".into(), json!(self.kind));
@@ -277,9 +277,8 @@ impl Keyboard<'_> {
     }
 }
 
-/// `keyboard_of(message)`: the message's inline or reply keyboard, `None` when it has no
-/// buttons to show (no markup, a markup that only hides the keyboard or forces a reply, or
-/// empty rows).
+/// The message's inline or reply keyboard, `None` when it has no buttons to show (no markup,
+/// a markup that only hides the keyboard or forces a reply, or empty rows).
 pub(crate) fn keyboard_of(msg: &types::Message) -> Option<Keyboard<'_>> {
     let mut buttons = Vec::new();
     let (keyboard, reply_markup) = match msg.reply_markup.as_ref()? {
@@ -344,7 +343,7 @@ pub(crate) fn message_keyboard(msg: &Message) -> Option<Keyboard<'_>> {
     msg.as_message().and_then(keyboard_of)
 }
 
-/// `_choose_button(buttons, button_text, button_index)`.
+/// Picks a button by text (case-insensitive, trimmed) or else by index; `Err` is the reply.
 fn choose_button<'k, 'a>(
     buttons: &'k [Button<'a>],
     button_text: Option<&str>,
@@ -380,7 +379,7 @@ fn choose_button<'k, 'a>(
     Err(format!("Button not found. Available buttons: {available}"))
 }
 
-/// `_unpressable_reason(button)`: why the tool does not press it, `None` for a callback.
+/// Why the tool does not press the button, `None` for a callback.
 fn unpressable_reason(button: &Button<'_>) -> Option<String> {
     if URL_KINDS.contains(&button.kind) {
         return Some(format!(
@@ -417,16 +416,17 @@ fn unpressable_reason(button: &Button<'_>) -> Option<String> {
     None
 }
 
-/// A parsed integer argument (`_int_or_error`).
+/// A parsed integer argument.
 enum IntArg {
     /// Absent or null.
     None,
     /// A number.
     Int(i64),
+    /// A number or digit string that does not fit (fails later).
     Unusable,
 }
 
-/// `_int_or_error(value, name)`.
+/// Reads an integer argument given as a number or a digit string; `Err` is the reply.
 fn int_or_error(value: &Value, name: &str) -> Result<IntArg, String> {
     match value {
         Value::String(s) => {
@@ -443,7 +443,7 @@ fn int_or_error(value: &Value, name: &str) -> Result<IntArg, String> {
     }
 }
 
-/// `log_and_format_error(tool, e)` for an exception that is not a Telegram error.
+/// The generic error reply for a failure that is not a Telegram error.
 fn other_error(tool: &str) -> String {
     format_error(tool, &Failure::Other, CodePrefix::Auto, None, |_, _| {
         String::new()
@@ -451,7 +451,7 @@ fn other_error(tool: &str) -> String {
     .text
 }
 
-/// packing the request).
+/// The message id as Telegram takes it; `Err` when it does not fit in a TL `int`.
 fn message_id_arg(id: &IntArg) -> Result<Option<i32>, ()> {
     match id {
         IntArg::None => Ok(None),
@@ -468,9 +468,8 @@ fn peer_of(entity: &Entity) -> Result<PeerRef<'static>, ResolveError> {
         .ok_or_else(|| ResolveError::NotFound("Cannot get the input peer of the chat".into()))
 }
 
-/// `_keyboard_message`: the message `message_id` (or the latest of `limit` recent messages
-/// with buttons). The message comes back even without a keyboard; `None` when there is no
-/// such message.
+/// The message `message_id` (or the latest of `limit` recent messages with buttons). The
+/// message comes back even without a keyboard; `None` when there is no such message.
 async fn keyboard_message(
     acc: &Account,
     peer: PeerRef<'_>,
@@ -680,6 +679,7 @@ async fn press(acc: &Account, target: &Target, args: &Args) -> String {
     }
 }
 
+/// The replies for the press errors that get a specific message.
 fn pressed_error(e: &tg_client::Error, message_id: i32) -> Option<String> {
     let rpc = e.rpc()?;
     let class = tl_api::errors::classify(rpc.code, &rpc.message).class_name;

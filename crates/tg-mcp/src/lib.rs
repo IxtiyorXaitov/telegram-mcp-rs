@@ -4,10 +4,13 @@
 //! implementations:
 //!
 //! - [`catalog`]: the published tool list (`crates/tg-mcp/data/tools.json`),
-//! - [`validate`]: argument validation and coercion with the semantics and
+//!   embedded and served verbatim by `tools/list`;
+//! - [`validate`]: argument validation and coercion, with the error text
+//!   returned to clients;
 //! - [`tool`]: the [`ToolHandler`] trait, [`ToolContext`] and [`ToolRegistry`]
 //!   that tool implementations plug into;
 //! - [`server`]: the rmcp [`ServerHandler`](rmcp::ServerHandler) with the
+//!   server identity, capabilities and the `tools/call` pipeline;
 //! - [`transport`]: stdio and Streamable HTTP;
 //! - [`settings`]: CLI flags and environment variables of the server shell.
 //!

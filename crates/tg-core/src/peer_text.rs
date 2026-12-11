@@ -1,12 +1,16 @@
+//! Text helpers that decide how a chat reference is read: usernames, invite links, phone
+//! numbers and the text under a message entity.
 //!
-//! regex semantics: `\w`, `\d` and `\s` are Unicode-aware, `re.IGNORECASE` lets `[a-z]` match
-//! the Kelvin sign and the long s, and `$` also matches before a final newline.
+//! Character classes are Unicode-aware: word characters, digits and whitespace follow
+//! [`unicode`] and [`strconv`], a case-insensitive `[a-z]` also accepts the Kelvin sign and the
+//! long s, and a single trailing newline is allowed at the end of a username.
 
 use crate::{strconv, unicode};
 
 /// Result of [`parse_username`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ParsedUsername {
+    /// A valid username, lowercased with [`strconv::lower`].
     Username(String),
     /// The hash of an invite link (`t.me/+hash`, `t.me/joinchat/hash`, `tg://join?invite=`),
     /// case kept.
@@ -15,8 +19,8 @@ pub enum ParsedUsername {
     Invalid,
 }
 
-/// `USERNAME_RE.match(s) or TG_JOIN_RE.match(s)`: the rest after the prefix and whether the
-/// prefix makes it an invite link.
+/// Strips a leading `@`, a `t.me`-style link prefix or `tg://join?invite=`. Returns the rest
+/// and whether the prefix makes it an invite link.
 fn strip_link_prefix(s: &str) -> Option<(&str, bool)> {
     if let Some(rest) = s.strip_prefix('@') {
         return Some((rest, false));
@@ -34,7 +38,8 @@ fn strip_link_prefix(s: &str) -> Option<(&str, bool)> {
         .iter()
         .find_map(|host| rest.strip_prefix(host));
     if let Some(after_host) = after_host {
-        // treats `t.me/@name` as an invite hash; kept as is.
+        // Any of these markers after the host means "invite"; `t.me/@name` therefore reads as
+        // an invite hash too, which is intended.
         for prefix in ["@", "+", "joinchat/"] {
             if let Some(r) = after_host.strip_prefix(prefix) {
                 return Some((r, true));
@@ -45,8 +50,8 @@ fn strip_link_prefix(s: &str) -> Option<(&str, bool)> {
     s.strip_prefix("tg://join?invite=").map(|r| (r, true))
 }
 
-/// `VALID_USERNAME_RE = ^[a-z](?:(?!__)\w){1,30}[a-z\d]$` with `re.IGNORECASE`, used with
-/// `re.match` (so a single trailing newline is allowed by `$`).
+/// 3 to 32 characters: an ASCII letter (case-insensitive), word characters, then a letter or
+/// digit at the end, with no `__` anywhere. One trailing newline is ignored.
 fn is_valid_username(s: &str) -> bool {
     let body = s.strip_suffix('\n').unwrap_or(s);
     let chars: Vec<char> = body.chars().collect();
@@ -66,11 +71,15 @@ fn is_valid_username(s: &str) -> bool {
     if !middle.iter().all(|&c| unicode::is_word(c)) {
         return false;
     }
-    // `(?!__)` before each middle character. The first and last characters are never `_`,
-    // so this is the same as "no `__` anywhere".
+    // The first and last characters are never `_`, so checking the whole body for `__` is
+    // enough.
     !body.contains("__")
 }
 
+/// Reads a username or invite link after trimming whitespace: `@name`, `name`,
+/// `https://t.me/name` (also `telegram.me`, `telegram.dog`, optional `www.`, trailing `/`)
+/// give a lowercased [`ParsedUsername::Username`]; `t.me/+hash`, `t.me/joinchat/hash` and
+/// `tg://join?invite=hash` give an [`ParsedUsername::Invite`].
 #[must_use]
 pub fn parse_username(username: &str) -> ParsedUsername {
     let stripped = strconv::strip(username);
@@ -86,6 +95,8 @@ pub fn parse_username(username: &str) -> ParsedUsername {
     }
 }
 
+/// Drops `+`, `(`, `)`, `-` and whitespace and returns the rest when it is non-empty and all
+/// Unicode digits (superscripts such as `²` count).
 #[must_use]
 pub fn parse_phone(phone: &str) -> Option<String> {
     let cleaned: String = phone
@@ -95,6 +106,7 @@ pub fn parse_phone(phone: &str) -> Option<String> {
     strconv::is_digit_str(&cleaned).then_some(cleaned)
 }
 
+/// Whether `identifier` needs a username lookup: not `me`/`self`, not a phone,
 /// and parses as a (non-invite) username.
 #[must_use]
 pub fn is_username_lookup(identifier: &str) -> bool {
@@ -105,6 +117,8 @@ pub fn is_username_lookup(identifier: &str) -> bool {
     matches!(parse_username(identifier), ParsedUsername::Username(_))
 }
 
+/// Bounds of the slice `start..stop` over `len` items, where negative indices count from the
+/// end and out-of-range indices are clamped; an inverted range is empty.
 fn slice_bounds(len: usize, start: i64, stop: i64) -> (usize, usize) {
     let len_i = i64::try_from(len).unwrap_or(i64::MAX);
     let clamp = |i: i64| -> usize {
@@ -119,9 +133,9 @@ fn slice_bounds(len: usize, start: i64, stop: i64) -> (usize, usize) {
     (a, b.max(a))
 }
 
-/// `offset`/`length` pair.
+/// The text covered by an entity's UTF-16 `offset`/`length` pair.
 ///
-/// `UnicodeDecodeError` and failed the whole tool; here the broken half becomes U+FFFD.
+/// An entity that splits a surrogate pair does not fail: the broken half becomes U+FFFD.
 #[must_use]
 pub fn inner_text(text: &str, offset: i64, length: i64) -> String {
     let units: Vec<u16> = text.encode_utf16().collect();
@@ -139,10 +153,10 @@ mod tests {
 
     #[test]
     fn usernames() {
-        assert_eq!(parse_username("tl"), u("tl"));
-        assert_eq!(parse_username(" @"), u("tl"));
-        assert_eq!(parse_username("https://t.me/the client"), u("tl"));
-        assert_eq!(parse_username("t.me/tl/"), u("tl"));
+        assert_eq!(parse_username("username"), u("username"));
+        assert_eq!(parse_username(" @Username "), u("username"));
+        assert_eq!(parse_username("https://t.me/Username"), u("username"));
+        assert_eq!(parse_username("t.me/username/"), u("username"));
         assert_eq!(parse_username("http://www.telegram.dog/abc"), u("abc"));
         assert_eq!(
             parse_username("https://t.me/+AbC"),

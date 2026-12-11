@@ -1,39 +1,43 @@
+//! HTML message formatting.
 //!
 //! Supported tags when parsing: `<b>`/`<strong>`, `<i>`/`<em>`, `<u>`,
 //! `<s>`/`<del>`, `<code>`, `<pre>` (with `<code class="language-x">` inside for
 //! the language), `<blockquote [expandable]>`, `<a href>` (`mailto:` links
 //! become email entities) and `<tg-emoji emoji-id>`. Every other tag is dropped
 //! and only its text is kept, which includes `<tg-spoiler>`, `<ins>` and
+//! `<strike>`.
 
 use tl_api::enums::MessageEntity;
 
 use super::HtmlError;
 use super::helpers::{
-    Ent, Kind, WideInt, add_surrogate, del_surrogate, eq_ascii, push_chars, parse_int_text, char_slice,
-    strip_text, to_i64, within_surrogate,
+    Ent, Kind, WideInt, add_surrogate, char_slice, del_surrogate, eq_ascii, parse_int_text,
+    push_chars, strip_text, to_i64, within_surrogate,
 };
 use super::html_parser::{self, Attr, Handler};
 use super::unescape::{escape_into, escape_str};
 
+/// Tokenizer callbacks that build the text and its entities.
 #[derive(Default)]
 struct Builder {
     text: Vec<u32>,
     entities: Vec<Ent>,
-    /// `_building_entities`: open entities keyed by tag, in insertion order.
+    /// Open entities keyed by tag, in insertion order.
     building: Vec<(Vec<u32>, Ent)>,
-    /// `_open_tags` / `_open_tags_meta`; the top of the stack is the last item.
+    /// Open tags with their link text override; the top of the stack is the last item.
     open_tags: Vec<(Vec<u32>, Option<Vec<u32>>)>,
 }
 
-/// Result of `dict(attrs)[name]`.
+/// Value of a named attribute.
 enum AttrValue<'a> {
-    /// No such attribute (`KeyError`).
+    /// No such attribute.
     Missing,
+    /// Present without a value, like `<a href>`.
     NoValue,
     Value(&'a [u32]),
 }
 
-/// `dict(attrs)[name]`: the last attribute with that name wins.
+/// Looks up an attribute: the last attribute with that name wins.
 fn attr<'a>(attrs: &'a [Attr], name: &str) -> AttrValue<'a> {
     match attrs.iter().rev().find(|a| eq_ascii(&a.name, name)) {
         None => AttrValue::Missing,
@@ -151,7 +155,8 @@ fn strip_ascii_prefix<'a>(s: &'a [u32], prefix: &str) -> Option<&'a [u32]> {
     eq_ascii(head, prefix).then(|| s.get(prefix.len()..).unwrap_or_default())
 }
 
-/// Parses Telegram-flavoured HTML into plain text plus entities, exactly like
+/// Parses Telegram-flavoured HTML into plain text plus entities. Offsets and
+/// lengths are UTF-16 code units.
 ///
 /// Malformed markup never fails: unknown tags are dropped, unclosed tags
 /// produce no entity, and an unterminated construct ends the text there.
@@ -159,7 +164,8 @@ fn strip_ascii_prefix<'a>(s: &'a [u32], prefix: &str) -> Option<&'a [u32]> {
 ///
 /// # Errors
 ///
-/// with no value, `<code class>` inside `<pre>`, a decimal character reference
+/// `<a href>` or `<tg-emoji emoji-id>` with no value, `<code class>` with no
+/// value inside `<pre>`, a decimal character reference
 /// with more than 4300 digits) and a custom emoji id that does not fit in an
 /// `i64`. See [`HtmlError`].
 pub fn parse(html: &str) -> Result<(String, Vec<MessageEntity>), HtmlError> {
@@ -184,7 +190,7 @@ pub fn parse(html: &str) -> Result<(String, Vec<MessageEntity>), HtmlError> {
     Ok((del_surrogate(&text), entities))
 }
 
-/// Opening and closing markup for one entity (`ENTITY_TO_FORMATTER`).
+/// Opening and closing markup for one entity.
 fn formatter(entity: &MessageEntity, text: &[u32]) -> Option<(Vec<u32>, Vec<u32>)> {
     let simple = |open: &str, close: &str| {
         let mut o = Vec::new();
@@ -211,7 +217,8 @@ fn formatter(entity: &MessageEntity, text: &[u32]) -> Option<(Vec<u32>, Vec<u32>
             },
             "</blockquote>",
         ),
-        // formats the second string.
+        // The closing half really does contain a literal "{}"; the fixtures
+        // pin this output.
         MessageEntity::Pre(e) => simple(
             &format!(
                 "<pre>\n    <code class='language-{}'>\n        ",
@@ -270,12 +277,14 @@ fn bounds(entity: &MessageEntity) -> Option<(i32, i32)> {
     })
 }
 
-/// `html.unparse` (same tags, same escaping with `html.escape(quote=True)`,
-/// same order for nested and overlapping entities).
+/// Turns text plus entities back into HTML. Bold becomes `<strong>`, italic
+/// `<em>`, strike `<del>`; text is escaped (`&`, `<`, `>`, `"` and `'`).
+/// Entities are inserted from the end, so nested and overlapping entities
+/// keep the order they were given in.
 ///
 /// Entity types without an HTML form (spoilers, hashtags, mentions, ...) are
-/// `UnicodeDecodeError`; this returns the text with U+FFFD in place of the
-/// broken halves instead.
+/// ignored. When an entity boundary splits a surrogate pair, the text comes
+/// back with U+FFFD in place of the broken halves.
 #[must_use]
 pub fn unparse(text: &str, entities: &[MessageEntity]) -> String {
     if text.is_empty() {

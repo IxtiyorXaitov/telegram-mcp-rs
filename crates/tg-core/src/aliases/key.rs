@@ -2,6 +2,7 @@
 
 use crate::{strconv, unicode};
 
+/// The normal form saved aliases are stored and looked up under.
 ///
 /// NFC, stripped, leading `@` removed, lowercased, `ё` folded to `е` and whitespace runs
 /// collapsed, so visually identical spellings collide on purpose.
@@ -13,16 +14,16 @@ pub fn alias_key(text: &str) -> String {
     strconv::collapse_whitespace(&lowered)
 }
 
-/// `^@?[a-zA-Z0-9_]{5,}$` for an already stripped value.
-///
-/// so that case cannot occur here.
+/// `^@?[a-zA-Z0-9_]{5,}$` for an already stripped value (one trailing newline is also
+/// accepted, though stripping means it cannot occur).
 fn matches_handle_pattern(candidate: &str) -> bool {
     let body = candidate.strip_prefix('@').unwrap_or(candidate);
     let body = body.strip_suffix('\n').unwrap_or(body);
     body.len() >= 5 && body.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
 }
 
-/// reference. Such values are never fuzzy-matched or shadowed by an alias.
+/// Anything that could be a real username, phone, ID or self reference. Such values are never
+/// fuzzy-matched or shadowed by an alias.
 ///
 /// True when the stripped value starts with `+`, is digits after removing `@` and `-`, is
 /// `me`/`self`, or is a username of at least five `[A-Za-z0-9_]` characters. Four-character

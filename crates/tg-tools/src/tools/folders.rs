@@ -1,3 +1,4 @@
+//! Chat folder tools: list, create, edit, reorder and delete folders, and shared chatlists.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::fmt::Write as _;
@@ -37,7 +38,7 @@ pub fn register(reg: &mut ToolRegistry<App>) -> Result<(), RegistryError> {
 
 const FOLDER: CodePrefix = CodePrefix::Category(ErrorCategory::Folder);
 
-/// `log_and_format_error(tool, e, ErrorCategory.FOLDER)`.
+/// The logged error reply of a folder tool, with the folder code prefix.
 fn reply(tool: &str, f: &Fail) -> String {
     fail_reply(tool, f, FOLDER, None)
 }
@@ -55,6 +56,7 @@ macro_rules! tool {
     };
 }
 
+/// A folder tool failure: a validation message or any other failure.
 enum FolderErr {
     Validation(String),
     Fail(Fail),
@@ -92,6 +94,7 @@ const FOLDER_FLAGS: [&str; 9] = [
     "exclude_archived",
     "title_noanimate",
 ];
+/// The peer list fields, in the order they are applied and reported.
 const PEER_FIELDS: [&str; 3] = ["include_chat_ids", "pinned_chat_ids", "exclude_chat_ids"];
 const TITLE_LIMIT_UTF16: usize = 12;
 
@@ -99,6 +102,7 @@ const TITLE_LIMIT_UTF16: usize = 12;
 // Peers.
 // ---------------------------------------------------------------------------------------------
 
+/// The marked id of an input peer; `None` for `InputPeerSelf` and empty peers.
 fn input_peer_id(p: &enums::InputPeer) -> Option<i64> {
     match p {
         enums::InputPeer::User(u) => Some(u.user_id),
@@ -114,7 +118,7 @@ fn peer_id_or_fail(p: &enums::InputPeer) -> Result<i64, Fail> {
     input_peer_id(p).ok_or(Fail::Other)
 }
 
-/// `utils.get_peer_id(peer)`.
+/// The marked id of a peer (0 for an unknown kind).
 fn peer_id(p: &enums::Peer) -> i64 {
     match p {
         enums::Peer::User(u) => u.user_id,
@@ -124,7 +128,7 @@ fn peer_id(p: &enums::Peer) -> i64 {
     }
 }
 
-/// `_stable_peer_id`.
+/// The marked id of a folder peer; Saved Messages maps to the account's own id.
 fn stable_peer_id(p: &enums::InputPeer, self_id: Option<i64>) -> Result<i64, FolderErr> {
     if matches!(p, enums::InputPeer::InputPeerSelf) {
         return self_id.map_or_else(
@@ -135,8 +139,8 @@ fn stable_peer_id(p: &enums::InputPeer, self_id: Option<i64>) -> Result<i64, Fol
     Ok(peer_id_or_fail(p)?)
 }
 
-/// `resolve_input_entity`: the lookup, a dialog warm-up on a cold cache, and the marked-id
-/// fallback for a bare positive id.
+/// Resolves a target to an input peer: the lookup, a dialog warm-up on a cold cache, and the
+/// marked-id fallback for a bare positive id.
 async fn resolve_input(acc: &Account, target: &Target) -> Result<enums::InputPeer, Fail> {
     let c = &acc.client;
     let first = match c.get_input_entity(target.peer_ref()).await {
@@ -165,7 +169,7 @@ async fn resolve_input(acc: &Account, target: &Target) -> Result<enums::InputPee
     Err(err.into())
 }
 
-/// `resolve_entity(input_peer)`.
+/// The entity of an input peer, warming up the dialogs once on a cold cache.
 async fn resolve_peer(acc: &Account, peer: &enums::InputPeer) -> Result<Entity, Fail> {
     let c = &acc.client;
     match c.entity_of_input(peer).await {
@@ -183,7 +187,7 @@ async fn resolve_peer(acc: &Account, peer: &enums::InputPeer) -> Result<Entity, 
 // Limits.
 // ---------------------------------------------------------------------------------------------
 
-/// `_positive_config_number`.
+/// A positive whole number from the app config, else `null`.
 fn positive_number(v: &enums::JSONValue) -> Value {
     let enums::JSONValue::JsonNumber(n) = v else {
         return Value::Null;
@@ -197,7 +201,7 @@ fn positive_number(v: &enums::JSONValue) -> Value {
     Value::from(int)
 }
 
-/// `_read_folder_limits`.
+/// The folder limits from the app config, for the account's premium status.
 async fn read_folder_limits(acc: &Account) -> Map<String, Value> {
     let premium = match acc.client.get_me().await {
         Ok(Some(me)) => Some(me.premium),
@@ -270,6 +274,7 @@ async fn get_folder_limits_on(
 // Folder model and revisions.
 // ---------------------------------------------------------------------------------------------
 
+/// A custom folder, either a plain `DialogFilter` or a shared `DialogFilterChatlist`.
 #[derive(Debug, Clone)]
 struct Folder {
     shared: bool,
@@ -463,7 +468,7 @@ impl Folder {
             .any(|p| matches!(p, enums::InputPeer::InputPeerSelf))
     }
 
-    /// `_folder_state`.
+    /// The JSON snapshot of the folder: definition, flags and peers.
     fn state(&self, self_id: Option<i64>) -> Result<Map<String, Value>, FolderErr> {
         let flag_value = |v: Option<bool>| v.map_or(Value::Null, Value::from);
         let mut def = Map::new();
@@ -538,7 +543,7 @@ impl Folder {
     }
 }
 
-/// `to_dict()` output as JSON, unsanitized.
+/// A reflected TL value as JSON, unsanitized.
 fn raw_json_text(v: &tl_api::pretty::PrettyValue) -> Value {
     use tl_api::pretty::PrettyValue;
     match v {
@@ -548,7 +553,9 @@ fn raw_json_text(v: &tl_api::pretty::PrettyValue) -> Value {
         PrettyValue::BigInt(s) => s
             .parse::<i64>()
             .map_or_else(|_| Value::from(s.as_str()), Value::from),
-        PrettyValue::Float(f) => serde_json::Number::from_f64(*f).map_or(Value::Null, Value::Number),
+        PrettyValue::Float(f) => {
+            serde_json::Number::from_f64(*f).map_or(Value::Null, Value::Number)
+        }
         PrettyValue::Str(s) => Value::from(s.as_str()),
         PrettyValue::Bytes(b) => Value::from(String::from_utf8_lossy(b).into_owned()),
         PrettyValue::Date(ts) => Value::from(tl_api::pretty::date_isoformat(*ts)),
@@ -564,7 +571,7 @@ fn raw_json_text(v: &tl_api::pretty::PrettyValue) -> Value {
     }
 }
 
-/// `json.dumps(value, sort_keys=True, ensure_ascii=True)`.
+/// Compact JSON with sorted keys and non-ASCII escaped.
 fn canonical_json(v: &Value) -> String {
     let mut out = String::new();
     write_canonical(v, &mut out);
@@ -789,12 +796,12 @@ async fn dialog_filters(acc: &Account) -> Result<types::messages::DialogFilters,
     }
 }
 
-/// `_iter_custom_folders`.
+/// The custom folders among the dialog filters.
 fn custom_folders(filters: &[enums::DialogFilter]) -> Vec<Folder> {
     filters.iter().filter_map(Folder::from_tl).collect()
 }
 
-/// `_load_folder`.
+/// The custom folder with the given id, if any.
 async fn load_folder(acc: &Account, folder_id: i64) -> Result<Option<Folder>, Fail> {
     let filters = dialog_filters(acc).await?;
     Ok(custom_folders(&filters.filters)
@@ -802,7 +809,7 @@ async fn load_folder(acc: &Account, folder_id: i64) -> Result<Option<Folder>, Fa
         .find(|f| i64::from(f.id) == folder_id))
 }
 
-/// `_snapshot_self_id`.
+/// The account's own id when a folder contains Saved Messages, else `None`.
 async fn snapshot_self_id(acc: &Account, folders: &[&Folder]) -> Result<Option<i64>, FolderErr> {
     if !folders.iter().any(|f| f.has_self()) {
         return Ok(None);
@@ -880,7 +887,7 @@ fn is_int(v: &Value) -> bool {
     v.is_i64() || v.is_u64()
 }
 
-/// `_validate_folder_patch`.
+/// Checks the folder id and the keys and values of a patch.
 fn validate_folder_patch(folder_id: i64, patch: &Map<String, Value>) -> Result<(), FolderErr> {
     if !(2..2_147_483_648).contains(&folder_id) {
         return invalid("Error: folder_id must be an existing private folder ID (2..2147483647).");
@@ -950,7 +957,7 @@ fn int_field(values: &Map<String, Value>, name: &str) -> Option<i64> {
         .and_then(Value::as_i64)
 }
 
-/// Builds one `MessageEntity*` from its fields, as `cls(**values)` would.
+/// Builds one `MessageEntity*` from its fields; `None` for missing or unknown fields.
 fn build_entity(name: &str, values: &Map<String, Value>) -> Option<enums::MessageEntity> {
     let offset = i32::try_from(int_field(values, "offset")?).ok()?;
     let length = i32::try_from(int_field(values, "length")?).ok()?;
@@ -1089,7 +1096,7 @@ const KNOWN_ENTITIES: [&str; 25] = [
     "MessageEntityTonAddress",
 ];
 
-/// `_title_entities`.
+/// The title entities of a patch, checked against the title's UTF-16 length.
 fn title_entities(data: &[Value], text: &str) -> Result<Vec<enums::MessageEntity>, FolderErr> {
     let units = i64::try_from(text.encode_utf16().count()).unwrap_or(i64::MAX);
     let mut out = Vec::new();
@@ -1122,7 +1129,7 @@ fn title_entities(data: &[Value], text: &str) -> Result<Vec<enums::MessageEntity
     Ok(out)
 }
 
-/// `_apply_folder_patch`.
+/// Applies a patch to a copy of the folder, resolving any new peers.
 async fn apply_folder_patch(
     acc: &Account,
     target: &Folder,
@@ -1181,7 +1188,8 @@ async fn apply_folder_patch(
     Ok((updated, self_id))
 }
 
-/// `_folder_membership_error`.
+/// Why the folder's membership cannot be saved (no peers or rules, limits, a peer both
+/// included and excluded), or `None`.
 async fn folder_membership_error(
     acc: &Account,
     folder: &Folder,
@@ -1337,7 +1345,7 @@ async fn list_folders_on(_app: &App, acc: &Account, _args: &Args) -> Result<Stri
     Ok(tg_core::json::dumps_indent2(&Value::Object(out)).unwrap_or_default())
 }
 
-/// `_hidden_by_allowlist`.
+/// Whether the chat policy hides a folder chat.
 fn hidden_by_allowlist(app: &App, entity: &Entity) -> bool {
     if !(app.policy.allowlist_enabled() || app.policy.blocklist_enabled()) {
         return false;
@@ -1351,12 +1359,12 @@ fn hidden_by_allowlist(app: &App, entity: &Entity) -> bool {
     )
 }
 
-/// `_hidden_unknown_peer`.
+/// Whether a folder peer that did not resolve is hidden.
 fn hidden_unknown_peer(app: &App, peer_id: Option<i64>) -> bool {
     app.policy.is_blocked(peer_id.map(ChatIdent::Int), None) || app.policy.allowlist_enabled()
 }
 
-/// `_folder_chats`.
+/// The records of a folder's chats, without those the policy hides.
 async fn folder_chats(
     app: &App,
     acc: &Account,
@@ -1582,7 +1590,7 @@ async fn create_folder_on(app: &App, acc: &Account, args: &Args) -> Result<Strin
     Ok(res.unwrap_or_else(|f| reply(T, &f)))
 }
 
-/// `_copy_folder_with_peers`.
+/// A copy of the folder with new pinned and included peers and no invites.
 fn copy_with_peers(
     folder: &Folder,
     pinned: Vec<enums::InputPeer>,
@@ -1733,6 +1741,8 @@ async fn delete_folder_on(_app: &App, acc: &Account, args: &Args) -> Result<Stri
     Ok(res.unwrap_or_else(|f| reply(T, &f)))
 }
 
+/// An open-addressing hash set of small non-negative ints, kept only for its iteration order:
+/// the "Missing: {...}" reply lists folder ids in that order.
 struct IterSet {
     table: Vec<Option<i64>>,
     fill: usize,
@@ -1822,10 +1832,10 @@ impl IterSet {
         self.fill
     }
 
-    /// `self - other`.
+    /// The items of `self` not in `other`, in this set's iteration order.
     fn difference(&self, other: &Self) -> Vec<i64> {
         if (self.len() >> 2) > other.len() {
-            // set_copy_and_difference: copy the table, then discard.
+            // Copy the table, then drop the items of `other`.
             let mut copy = Self::new();
             if (copy.fill + self.len()) * 5 >= copy.mask() * 3 {
                 copy.resize(self.len() * 2);
@@ -1905,7 +1915,7 @@ fn is_slug(s: &str) -> bool {
     !s.is_empty() && s.chars().all(is_slug_char)
 }
 
-/// `urllib.parse.unquote_plus`.
+/// Percent-decodes a URL query part, with `+` as a space.
 fn unquote_plus(s: &str) -> String {
     let bytes = s.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
@@ -1942,7 +1952,7 @@ fn strip_prefix_ci<'a>(s: &'a str, prefix: &str) -> Option<&'a str> {
         .flatten()
 }
 
-/// `_parse_chatlist_slug`.
+/// The slug of a chatlist invite link (`t.me/addlist/<slug>` or `tg:` form).
 fn parse_chatlist_slug(link: &str) -> Option<String> {
     let text = tg_core::strconv::strip(link);
     if strip_prefix_ci(text, "tg:").is_some() {
@@ -1979,7 +1989,7 @@ fn parse_chatlist_slug(link: &str) -> Option<String> {
     None
 }
 
-/// `_chatlist_entity_kind`.
+/// The kind of a chatlist entity (`bot`, `user`, `group`, `supergroup`, ...).
 fn chatlist_kind(e: &Entity) -> &'static str {
     match e {
         Entity::User(u) if u.bot => "bot",
@@ -1993,7 +2003,7 @@ fn chatlist_kind(e: &Entity) -> &'static str {
     }
 }
 
-/// `_chatlist_entity_name`.
+/// The display name of a chatlist entity.
 fn chatlist_name(e: &Entity) -> String {
     let title = match e {
         Entity::User(u) => [u.first_name.as_deref(), u.last_name.as_deref()]
@@ -2242,6 +2252,7 @@ mod tests {
 
     #[test]
     fn set_order() {
+        // {2, 9} iterates as 9, 2; {2, 3, 4} comes out sorted.
         let s = IterSet::from_iter([2, 9]);
         assert_eq!(s.iter().collect::<Vec<_>>(), vec![9, 2]);
         let d = IterSet::from_iter([2, 3, 4, 10]).difference(&IterSet::from_iter([10]));

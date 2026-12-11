@@ -1,3 +1,4 @@
+//! Results that may carry images, and `with_account` for such tools.
 
 use std::future::Future;
 use std::sync::Arc;
@@ -9,7 +10,7 @@ use super::util;
 use crate::app::App;
 use crate::runtime::Account;
 
-/// An MCP image content block (`Image(data=..., format=...)`).
+/// An MCP image content block.
 pub(crate) fn image_block(data: &[u8], format: &str) -> Value {
     json!({"type": "image", "data": util::base64(data), "mimeType": format!("image/{format}")})
 }
@@ -42,7 +43,7 @@ fn to_output(blocks: Vec<Value>) -> Result<ToolOutput, ToolError> {
         .map_err(|e| ToolError::internal(e.to_string()))
 }
 
-/// `with_account(readonly=True)` for a tool whose result may hold images: a read-only fan-out
+/// Runs a read-only tool whose result may hold images on the chosen accounts: a fan-out
 /// over several accounts labels each result, as a list when any of them is not text.
 pub(crate) async fn with_account_content<F, Fut>(
     app: &App,

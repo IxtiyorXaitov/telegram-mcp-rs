@@ -22,6 +22,7 @@ impl<C: Clock + ?Sized> Clock for Arc<C> {
 
 /// Source of the random spread added to every deferral.
 pub trait Jitter: Send {
+    /// A uniformly distributed value in `[low, high]`.
     fn uniform(&mut self, low: f64, high: f64) -> f64;
 }
 

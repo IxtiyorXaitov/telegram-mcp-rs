@@ -1,3 +1,4 @@
+// Unicode character property tables (Unicode 15.1.0). Fixed data, do not edit.
 
 /// Unicode version the tables were built from.
 pub(crate) const UNICODE_VERSION: &str = "15.1.0";
@@ -366,7 +367,7 @@ pub(crate) static LM_ZWNJ: &[(u32, u32)] = &[
     (0xfe76, 0xfefc),
 ];
 
-/// `str.isspace()`.
+/// Whitespace: category `Zs` or bidi class `WS`, `B`, `S`.
 pub(crate) static SPACE: &[(u32, u32)] = &[
     (0x9, 0xd),
     (0x1c, 0x20),
@@ -380,7 +381,7 @@ pub(crate) static SPACE: &[(u32, u32)] = &[
     (0x3000, 0x3000),
 ];
 
-/// `str.isdigit()`.
+/// `Numeric_Type` `Digit` or `Decimal`.
 pub(crate) static DIGIT: &[(u32, u32)] = &[
     (0x30, 0x39),
     (0xb2, 0xb3),
@@ -467,7 +468,7 @@ pub(crate) static DIGIT: &[(u32, u32)] = &[
     (0x1fbf0, 0x1fbf9),
 ];
 
-/// Characters matched by the `re` pattern `\w` (Unicode mode).
+/// Word characters: letters, characters with a numeric value, and `_`.
 pub(crate) static WORD: &[(u32, u32)] = &[
     (0x30, 0x39),
     (0x41, 0x5a),
@@ -1220,7 +1221,7 @@ pub(crate) static WORD: &[(u32, u32)] = &[
     (0x31350, 0x323af),
 ];
 
-/// Characters `str.lower()` treats as cased (final sigma rule).
+/// Cased characters (final sigma rule).
 pub(crate) static CASED: &[(u32, u32)] = &[
     (0x41, 0x5a),
     (0x61, 0x7a),
@@ -1374,7 +1375,7 @@ pub(crate) static CASED: &[(u32, u32)] = &[
     (0x1f170, 0x1f189),
 ];
 
-/// Characters `str.lower()` skips as case-ignorable (final sigma rule).
+/// Case-ignorable characters (final sigma rule).
 pub(crate) static CASE_IGNORABLE: &[(u32, u32)] = &[
     (0x27, 0x27),
     (0x2e, 0x2e),
@@ -1815,7 +1816,7 @@ pub(crate) static CASE_IGNORABLE: &[(u32, u32)] = &[
     (0xe0100, 0xe01ef),
 ];
 
-/// Decimal digit runs `(first, last, value of first)` (`str.isdecimal()`).
+/// Decimal digit runs `(first, last, value of first)` (category `Nd`).
 pub(crate) static DECIMAL: &[(u32, u32, u32)] = &[
     (0x30, 0x39, 0),
     (0x660, 0x669, 0),
@@ -1887,7 +1888,7 @@ pub(crate) static DECIMAL: &[(u32, u32, u32)] = &[
     (0x1fbf0, 0x1fbf9, 0),
 ];
 
-/// Non-ASCII characters matched by `[a-z]` under `re.IGNORECASE`.
+/// Non-ASCII characters matched by `[a-z]` case-insensitively.
 pub(crate) static ICASE_AZ_EXTRA: &[u32] = &[
     0x130,
     0x131,
@@ -1895,7 +1896,7 @@ pub(crate) static ICASE_AZ_EXTRA: &[u32] = &[
     0x212a,
 ];
 
-/// `str.lower()` per character, except the context-dependent U+03A3.
+/// Full lowercase mapping per character, except the context-dependent U+03A3.
 pub(crate) static LOWER: &[(u32, &str)] = &[
     (0x41, "\u{61}"),
     (0x42, "\u{62}"),
@@ -3331,7 +3332,7 @@ pub(crate) static LOWER: &[(u32, &str)] = &[
     (0x1e921, "\u{1e943}"),
 ];
 
-/// `str.casefold()` per character.
+/// Full case folding per character.
 pub(crate) static CASEFOLD: &[(u32, &str)] = &[
     (0x41, "\u{61}"),
     (0x42, "\u{62}"),
@@ -4865,7 +4866,7 @@ pub(crate) static CASEFOLD: &[(u32, &str)] = &[
     (0x1e921, "\u{1e943}"),
 ];
 
-/// `str.upper()` per character.
+/// Full uppercase mapping per character.
 pub(crate) static UPPER: &[(u32, &str)] = &[
     (0x61, "\u{41}"),
     (0x62, "\u{42}"),

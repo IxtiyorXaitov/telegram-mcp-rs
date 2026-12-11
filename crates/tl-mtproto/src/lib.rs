@@ -1,3 +1,4 @@
+//! TL runtime (traits, cursor, primitives, reflection for `to_dict` / `str()`) and the generated
 //! MTProto service types from `schema/mtproto.tl`.
 #![deny(clippy::indexing_slicing, clippy::arithmetic_side_effects)]
 

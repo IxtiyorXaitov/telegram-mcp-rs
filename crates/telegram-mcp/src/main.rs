@@ -25,6 +25,7 @@ fn env(name: &str) -> Option<String> {
     std::env::var(name).ok()
 }
 
+/// Connects the Telegram accounts the environment names.
 async fn start_accounts() -> Result<App, String> {
     let creds = runtime::credentials(env).map_err(|e| e.to_string())?;
     let vars: Vec<(String, String)> = std::env::vars().collect();
@@ -110,6 +111,7 @@ async fn run(settings: Settings) -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
+    // A bad transcription toggle fails at start-up.
     if let Err(e) = tg_tools::tools::transcription::validate_config() {
         report(&format!("Error: {e}"));
         return ExitCode::FAILURE;

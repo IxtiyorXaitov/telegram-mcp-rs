@@ -1,4 +1,4 @@
-//! Signed, expiring URLs that move files between the server and a remote client
+//! Signed, expiring URLs that move files between the server and a remote client.
 //!
 //! File-path tools read and write the server's disk, which a client on another machine cannot
 //! reach. With `TELEGRAM_MEDIA_BASE_URL` set, `download_media` also returns a URL that serves
@@ -101,6 +101,7 @@ fn signature(kind: &str, rel_path: &str, expires: i64) -> String {
     hex(&mac.finalize().into_bytes())
 }
 
+/// Percent-encodes the UTF-8 bytes of `s`, leaving ASCII letters, digits, `_.-~` and `/` as is.
 fn quote(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     for b in s.bytes() {

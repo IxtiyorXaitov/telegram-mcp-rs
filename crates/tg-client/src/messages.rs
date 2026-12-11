@@ -1,4 +1,5 @@
-//! fetching by id, with the same offsets, local range checks and stop rules.
+//! Reading messages: the [`Message`] view, history and search paging
+//! ([`Client::iter_messages`]) and fetching by id, with local range checks and stop rules.
 
 use std::collections::HashMap;
 
@@ -10,6 +11,7 @@ use crate::entity::{Entity, PeerRef, ResolveError, input_channel_of};
 use crate::error::Error;
 use crate::store::SessionStore;
 
+/// Largest page requested at once.
 pub const MAX_CHUNK_SIZE: i32 = 100;
 
 fn peer_key(p: &enums::Peer) -> Option<(PeerKind, i64)> {
@@ -21,13 +23,13 @@ fn peer_key(p: &enums::Peer) -> Option<(PeerKind, i64)> {
     }
 }
 
-/// `utils.get_peer_id(peer)` for a `Peer`.
+/// Marked id of a `Peer`.
 #[must_use]
 pub fn marked_peer_id(p: &enums::Peer) -> Option<i64> {
     peer_key(p).map(|(k, id)| tg_session::peer::marked_id(k, id))
 }
 
-/// `Message._finish_init`).
+/// A message plus the sender and chat objects that came with it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Message {
     /// The raw message (`message`, `messageService` or `messageEmpty`).
@@ -119,6 +121,7 @@ impl Message {
         self.peer().and_then(marked_peer_id)
     }
 
+    /// Marked id of the sender: `from_id` if present, otherwise the
     /// channel for posts, or the other user for incoming private messages.
     #[must_use]
     pub fn sender_id(&self) -> Option<i64> {
@@ -259,6 +262,7 @@ fn page_of(r: enums::messages::Messages) -> Page {
     }
 }
 
+/// Arguments of [`Client::iter_messages`].
 #[derive(Debug, Clone, Default)]
 pub struct IterParams<'a> {
     /// `None` means no limit.
@@ -344,6 +348,7 @@ pub struct MessagesIter<'c, N> {
     last_id: i64,
     buffer: std::collections::VecDeque<Message>,
     done: bool,
+    /// `count` of the last answer (total number of matching messages).
     pub total: Option<i32>,
 }
 
@@ -356,9 +361,11 @@ impl<N> std::fmt::Debug for MessagesIter<'_, N> {
 }
 
 impl<N: Network> Client<N, SessionStore> {
+    /// Pages through the history or search results of `entity`; `entity = None` searches
+    /// globally.
     ///
     /// # Errors
-    /// Resolution failures; `ValueError("Cannot reverse global search")`.
+    /// Resolution failures; [`ResolveError::NotFound`] with "Cannot reverse global search".
     pub async fn iter_messages<'c>(
         &'c self,
         entity: Option<PeerRef<'_>>,
@@ -485,6 +492,8 @@ impl<N: Network> Client<N, SessionStore> {
                 };
                 if !filter_empty && p.offset_date.is_some() && p.search.is_none() && offset_id == 0
                 {
+                    // A filtered search does not start reliably from `max_date` alone: find the
+                    // newest message before the date in the history and start from its id.
                     let mut probe = MessagesIter {
                         client: self,
                         entity: Some(peer.clone()),
@@ -562,6 +571,7 @@ impl<N: Network> Client<N, SessionStore> {
         })
     }
 
+    /// Messages by id, in request order: `None` for
     /// missing ids or ids that belong to another chat.
     ///
     /// # Errors
@@ -714,6 +724,7 @@ impl<N: Network> MessagesIter<'_, N> {
                 Req::Search(r) => r.max_date = 0,
                 Req::History(r) => r.offset_date = last_date,
                 Req::Replies(r) => r.offset_date = last_date,
+                // searchGlobal has no `offset_date`; the rate, peer and id carry the position.
                 Req::Global(r) => {
                     r.offset_peer = last_chat.unwrap_or(enums::InputPeer::Empty);
                     r.offset_rate = page.next_rate.unwrap_or(0);

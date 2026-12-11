@@ -134,7 +134,7 @@ mod tests {
     use crate::test_util::seq;
 
     #[test]
-    fn reference_v2_key_from_nonce() {
+    fn key_from_nonce_vector() {
         let kv = generate_key_data_from_nonce(&seq::<16>(), &seq::<32>());
         assert_eq!(
             hex::encode(kv.key),
@@ -147,7 +147,8 @@ mod tests {
     }
 
     #[test]
-    fn reference_v1_key_from_nonce() {
+    fn key_from_little_endian_nonces() {
+        // Nonces given as little-endian integers.
         let mut server_nonce = [0u8; 16];
         server_nonce[..8].copy_from_slice(&123_456_789_u64.to_le_bytes());
         let mut new_nonce = [0u8; 32];

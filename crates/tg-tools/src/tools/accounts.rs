@@ -1,3 +1,4 @@
+//! `list_accounts`: the configured Telegram accounts and who each one is logged in as.
 
 use std::fmt::Write as _;
 
@@ -16,6 +17,7 @@ pub fn register(reg: &mut ToolRegistry<App>) -> Result<(), RegistryError> {
     Ok(())
 }
 
+/// Short lowercase name of a user status (`online`, `lastweek`, ...).
 fn status_name(s: &enums::UserStatus) -> &'static str {
     match s {
         enums::UserStatus::Empty => "empty",

@@ -39,6 +39,7 @@ pub(crate) fn entity_ref(entity: &Entity) -> PeerRef<'static> {
     }
 }
 
+/// The forum topics the policy allows for this chat (`None` when all are allowed).
 pub(crate) fn allowed_topics(app: &App, target: &Target, entity: &Entity) -> Topics {
     app.policy
         .allowed_topics(Some(target.ident()), Some(&core_entity(entity)))
@@ -67,7 +68,7 @@ pub(crate) fn read_refusal(
     Some(tg_core::errors::privacy_refusal(tool, err.as_deref()))
 }
 
-/// The JSON value of a chat argument after `validate_id` (an int, or the string as given).
+/// The JSON value of a chat argument after validation (an int, or the string as given).
 pub(crate) fn target_value(target: &Target) -> Value {
     match target {
         Target::Id(id) | Target::Alias { id, .. } => json!(id),
@@ -75,6 +76,7 @@ pub(crate) fn target_value(target: &Target) -> Value {
     }
 }
 
+/// A list of ids as `[1, 2]`.
 fn int_list(ids: &[i64]) -> String {
     let parts: Vec<String> = ids.iter().map(ToString::to_string).collect();
     format!("[{}]", parts.join(", "))
@@ -211,6 +213,7 @@ async fn get_messages_body(
 // list_messages
 // ---------------------------------------------------------------------------------------------
 
+/// The error for a day argument that is not `YYYY-MM-DD`.
 pub(crate) fn day_format_error(name: &str) -> String {
     format!("Invalid {name} format. Use YYYY-MM-DD.")
 }
@@ -225,6 +228,7 @@ fn days_in_month(year: i64, month: i64) -> i64 {
     }
 }
 
+/// Parses a `YYYY-MM-DD` day as the Unix time of that UTC midnight.
 /// `%Y` takes four digits, `%m` and `%d` one or two (`%d` also a space and one digit).
 pub(crate) fn parse_utc_day(value: &str) -> Option<i64> {
     let mut parts = value.splitn(3, '-');

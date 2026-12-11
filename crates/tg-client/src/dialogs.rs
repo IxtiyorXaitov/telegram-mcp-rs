@@ -1,3 +1,4 @@
+//! Dialog list paging ([`Client::iter_dialogs`]) and the [`Dialog`] view.
 
 use std::collections::{HashMap, HashSet, VecDeque};
 
@@ -8,7 +9,7 @@ use crate::entity::{Entity, ResolveError};
 use crate::messages::{MAX_CHUNK_SIZE, Message, entity_map, marked_peer_id};
 use crate::store::SessionStore;
 
-/// `utils.get_display_name`.
+/// Display name: "first last" for users (either part may be missing), the title for chats.
 #[must_use]
 pub fn display_name(e: &Entity) -> String {
     match e {
@@ -119,6 +120,7 @@ pub struct DialogParams {
 }
 
 impl DialogParams {
+    /// Archived dialogs only (`folder = 1`) or non-archived only (`folder = 0`).
     #[must_use]
     pub fn archived(mut self, archived: bool) -> Self {
         self.folder = Some(i32::from(archived));
@@ -148,6 +150,7 @@ impl<N> std::fmt::Debug for DialogsIter<'_, N> {
     }
 }
 
+/// Top messages are keyed by (channel id or none, message id).
 fn message_key(peer: &enums::Peer, id: i32) -> (Option<i64>, i32) {
     match peer {
         enums::Peer::Channel(c) => (Some(c.channel_id), id),
@@ -156,6 +159,7 @@ fn message_key(peer: &enums::Peer, id: i32) -> (Option<i64>, i32) {
 }
 
 impl<N: Network> Client<N, SessionStore> {
+    /// Pages through the dialog list.
     ///
     /// # Errors
     /// Request failures (for `limit = 0`, which only counts).
@@ -303,7 +307,7 @@ impl<N: Network> DialogsIter<'_, N> {
         Ok(Some(d))
     }
 
-    /// Collects everything that is left (`get_dialogs`).
+    /// Collects everything that is left.
     ///
     /// # Errors
     /// Request failures.

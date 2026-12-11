@@ -1,3 +1,5 @@
+//! Group and channel tools: creating, inviting, members, admin and ban rights, invite links
+//! and the admin log.
 
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
@@ -59,13 +61,14 @@ pub fn register(reg: &mut ToolRegistry<App>) -> Result<(), RegistryError> {
 // Shared helpers (also used by the folder tools).
 // ---------------------------------------------------------------------------------------------
 
+/// Why a tool body stopped.
 #[derive(Debug)]
 pub(crate) enum Fail {
     /// A resolution or request failure.
     Resolve(ResolveError),
     /// A saved or free-text reference did not resolve: the ask-the-user payload.
     Ask(String),
-    /// Anything else (`TypeError`, `AttributeError`, ...).
+    /// Anything else (a bad argument type, a missing field, ...).
     Other,
 }
 
@@ -90,15 +93,18 @@ impl Fail {
         }
     }
 
+    /// Whether this is the Telegram RPC error of the given name.
     pub(crate) fn is(&self, class_name: &str) -> bool {
         self.rpc().is_some_and(|r| r.is(class_name))
     }
 
+    /// Whether this is a flood wait (regular or premium).
     pub(crate) fn is_flood_wait(&self) -> bool {
         self.rpc()
             .is_some_and(|r| r.is("FloodWaitError") || r.is("FloodPremiumWaitError"))
     }
 
+    /// The error text, naming the request that failed.
     pub(crate) fn text(&self, caused_by: &str) -> String {
         match self {
             Self::Resolve(ResolveError::Rpc(tg_client::Error::Rpc(r))) => r.display(caused_by),
@@ -117,7 +123,7 @@ impl Fail {
     }
 }
 
-/// `log_and_format_error(tool, error, prefix, user_message)`.
+/// Logs a failure and formats the error reply with the given code prefix and user message.
 pub(crate) fn fail_reply(
     tool: &str,
     fail: &Fail,
@@ -133,17 +139,17 @@ pub(crate) fn fail_reply(
     .text
 }
 
-/// `log_and_format_error(tool, error)`.
+/// Logs a failure and formats the error reply.
 pub(crate) fn reply(tool: &str, fail: &Fail) -> String {
     fail_reply(tool, fail, CodePrefix::Auto, None)
 }
 
-/// `log_and_format_error(tool, Exception(...))` for an error raised by the tool itself.
+/// The generic error reply for a failure of the tool itself.
 fn other_reply(tool: &str) -> String {
     reply(tool, &Fail::Other)
 }
 
-/// `validate_id` for one argument.
+/// Validates one chat or user argument against the policy (read or write).
 pub(crate) async fn check_arg(
     app: &App,
     acc: &Account,
@@ -204,6 +210,7 @@ pub(crate) fn ask_or(app: &App, target: &Target, err: ResolveError) -> Fail {
     }
 }
 
+/// Resolves a target; on failure asks the user about the alias when one applies.
 pub(crate) async fn resolve(app: &App, acc: &Account, target: &Target) -> Result<Entity, Fail> {
     resolve_entity(acc, target)
         .await
@@ -228,6 +235,7 @@ fn chat_title(c: &enums::Chat) -> Option<&str> {
     }
 }
 
+/// The class string of an entity shown in some error replies.
 fn type_repr(e: &Entity) -> String {
     let name = match e {
         Entity::User(_) => "User",
@@ -240,7 +248,7 @@ fn type_repr(e: &Entity) -> String {
     format!("<class '{name}'>")
 }
 
-/// `isinstance(entity, Channel)`.
+/// The channel or supergroup behind an entity.
 fn as_channel(e: &Entity) -> Option<&types::Channel> {
     match e {
         Entity::Chat(enums::Chat::Channel(c)) => Some(c),
@@ -248,7 +256,7 @@ fn as_channel(e: &Entity) -> Option<&types::Channel> {
     }
 }
 
-/// `isinstance(entity, Chat)`: the bare id of a basic group.
+/// The bare id of a basic group.
 fn basic_chat_id(e: &Entity) -> Option<i64> {
     match e {
         Entity::Chat(enums::Chat::Chat(c)) => Some(c.id),
@@ -256,7 +264,7 @@ fn basic_chat_id(e: &Entity) -> Option<i64> {
     }
 }
 
-/// `utils.get_input_channel(entity)`.
+/// The input channel of an entity; fails for anything that is not a channel.
 fn input_channel(e: &Entity) -> Result<enums::InputChannel, Fail> {
     e.input_peer()
         .as_ref()
@@ -264,7 +272,7 @@ fn input_channel(e: &Entity) -> Result<enums::InputChannel, Fail> {
         .ok_or(Fail::Other)
 }
 
-/// `utils.get_input_user(entity)`.
+/// The input user of an entity; fails for anything that is not a user.
 fn input_user(e: &Entity) -> Result<enums::InputUser, Fail> {
     e.input_peer()
         .as_ref()
@@ -272,7 +280,7 @@ fn input_user(e: &Entity) -> Result<enums::InputUser, Fail> {
         .ok_or(Fail::Other)
 }
 
-/// `utils.get_input_peer(entity)`.
+/// The input peer of an entity.
 fn input_peer(e: &Entity) -> Result<enums::InputPeer, Fail> {
     e.input_peer().ok_or(Fail::Other)
 }
@@ -285,6 +293,7 @@ fn is_self(e: &Entity) -> bool {
     matches!(e, Entity::User(u) if u.is_self)
 }
 
+/// Whether a JSON value counts as set: not null, false, zero, or empty.
 pub(crate) fn truthy(v: &Value) -> bool {
     match v {
         Value::Null => false,
@@ -296,6 +305,7 @@ pub(crate) fn truthy(v: &Value) -> bool {
     }
 }
 
+/// The validated argument as it appears in replies: a number or a string.
 fn target_json(t: &Target) -> Value {
     match t {
         Target::Id(id) | Target::Alias { id, .. } => Value::from(*id),
@@ -362,7 +372,9 @@ fn users_by_id(users: &[enums::User]) -> HashMap<i64, &types::User> {
         .collect()
 }
 
+/// The members of a chat, up to `limit`, optionally filtered.
 ///
+/// A basic group returns every member whatever the limit.
 async fn iter_participants(
     acc: &Account,
     peer: &enums::InputPeer,
@@ -491,7 +503,7 @@ fn chat_participant_user(p: &enums::ChatParticipant) -> i64 {
     }
 }
 
-/// `_participant_record`.
+/// The record of a member: id, sanitized name and username.
 fn participant_record(u: &types::User) -> Value {
     let mut m = Map::new();
     m.insert("id".into(), Value::from(u.id));
@@ -1217,7 +1229,7 @@ const RIGHT_PARAMS: [&str; 12] = [
     "other",
 ];
 
-/// `_format_admin_rights`: every right as an explicit bool.
+/// Every admin right as an explicit bool.
 fn rights_list(r: Option<&enums::ChatAdminRights>) -> Vec<(&'static str, bool)> {
     let v = r.and_then(|r| match r {
         enums::ChatAdminRights::ChatAdminRights(r) => Some([
@@ -1247,7 +1259,7 @@ fn rights_list(r: Option<&enums::ChatAdminRights>) -> Vec<(&'static str, bool)> 
     ADMIN_RIGHTS.into_iter().zip(v).collect()
 }
 
-/// `ChatAdminRights(**rights)`; rights not named are off.
+/// Admin rights built from a lookup; rights not named are off.
 fn admin_rights(get: impl Fn(&str) -> bool) -> enums::ChatAdminRights {
     enums::ChatAdminRights::ChatAdminRights(Box::new(types::ChatAdminRights {
         change_info: get("change_info"),
@@ -1272,7 +1284,7 @@ fn admin_rights(get: impl Fn(&str) -> bool) -> enums::ChatAdminRights {
     }))
 }
 
-/// `ChatBannedRights(until_date, **rights)`; rights not named are off.
+/// Banned rights built from a lookup; rights not named are off.
 fn banned_rights(until_date: i32, get: impl Fn(&str) -> bool) -> enums::ChatBannedRights {
     enums::ChatBannedRights::ChatBannedRights(Box::new(types::ChatBannedRights {
         view_messages: get("view_messages"),
@@ -1741,7 +1753,7 @@ async fn toggle_slow_mode_on(app: &App, acc: &Account, args: &Args) -> Result<St
 // edit_admin_rights.
 // ---------------------------------------------------------------------------------------------
 
-/// `repr(sanitize_name(rank))`, or `none` for no rank.
+/// A sanitized rank in quotes, or `none` for no rank.
 fn rank_text(rank: &str) -> String {
     if rank.is_empty() {
         return "none".into();
@@ -1751,7 +1763,7 @@ fn rank_text(rank: &str) -> String {
     out
 }
 
-/// `_admin_rights_change`.
+/// A summary of the rights turned on and off and of the rank change.
 fn admin_rights_change(
     before: &[(&'static str, bool)],
     after: &[(&'static str, bool)],
@@ -1795,7 +1807,7 @@ fn not_creator_self(user_id: &Target) -> String {
     )
 }
 
-/// `_admin_to_patch`: the current rights and rank, or the refusal.
+/// The current admin rights and rank of a user, or the refusal text.
 async fn admin_to_patch(
     acc: &Account,
     channel: &enums::InputChannel,
@@ -1870,7 +1882,7 @@ async fn admin_to_patch(
     }
 }
 
-/// `_patch_admin_rights`.
+/// Changes only the given admin rights and rank, keeping the others.
 async fn patch_admin_rights(
     acc: &Account,
     chat: &Entity,
@@ -2040,7 +2052,7 @@ async fn get_admins_on(app: &App, acc: &Account, args: &Args) -> Result<String, 
     })
 }
 
-/// `_participant_role`.
+/// The role of a channel participant (`creator`, `admin`, `banned`, `restricted`, ...).
 fn participant_role(p: Option<&enums::ChannelParticipant>) -> &'static str {
     match p {
         Some(enums::ChannelParticipant::Creator(_)) => "creator",
@@ -2213,11 +2225,12 @@ async fn export_chat_invite_on(app: &App, acc: &Account, args: &Args) -> Result<
     };
     Ok(match export_invite_link(acc, &entity).await {
         Ok(link) => link,
+        // There is no fallback here, so the generic error is reported.
         Err(_) => other_reply(T),
     })
 }
 
-/// `_invite_chat_result`.
+/// The reply after joining by invite (or finding the user already a member).
 fn invite_chat_result(app: &App, chat: &enums::Chat, already_member: bool) -> String {
     let entity = Entity::Chat(chat.clone());
     let core = core_entity(&entity);
@@ -2240,7 +2253,7 @@ fn invite_chat_result(app: &App, chat: &enums::Chat, already_member: bool) -> St
     }
 }
 
-/// `_check_chat_invite`: the chat an invite already gives access to.
+/// The chat an invite already gives access to.
 async fn check_chat_invite(
     acc: &Account,
     hash: &str,
@@ -2264,7 +2277,7 @@ async fn check_chat_invite(
     }
 }
 
-/// `_join_invited_chat`.
+/// Joins a chat by invite hash and builds the reply.
 async fn join_invited_chat(app: &App, acc: &Account, hash: &str) -> Result<String, Fail> {
     let res = acc
         .client
@@ -2351,7 +2364,8 @@ async fn import_chat_invite_on(app: &App, acc: &Account, args: &Args) -> Result<
 // get_recent_actions.
 // ---------------------------------------------------------------------------------------------
 
-/// `to_dict()` output after `sanitize_dict` and `json_serializer`.
+/// A reflected TL value as sanitized JSON: strings sanitized, dates in ISO format, objects
+/// tagged with `_`.
 fn to_json_text(v: &tl_api::pretty::PrettyValue) -> Value {
     use tg_core::sanitize::{sanitize, sanitize_bytes};
     use tl_api::pretty::PrettyValue;
@@ -2364,7 +2378,9 @@ fn to_json_text(v: &tl_api::pretty::PrettyValue) -> Value {
             .map(Value::from)
             .or_else(|_| s.parse::<u64>().map(Value::from))
             .unwrap_or_else(|_| Value::from(s.as_str())),
-        PrettyValue::Float(f) => serde_json::Number::from_f64(*f).map_or(Value::Null, Value::Number),
+        PrettyValue::Float(f) => {
+            serde_json::Number::from_f64(*f).map_or(Value::Null, Value::Number)
+        }
         PrettyValue::Str(s) => Value::from(sanitize(s)),
         PrettyValue::Bytes(b) => Value::from(sanitize_bytes(b)),
         PrettyValue::Date(ts) => Value::from(tl_api::pretty::date_isoformat(*ts)),
@@ -2411,7 +2427,11 @@ async fn get_recent_actions_on(app: &App, acc: &Account, args: &Args) -> Result<
         if r.events.is_empty() {
             return Ok("No recent admin actions found.".into());
         }
-        let events: Vec<Value> = r.events.iter().map(|e| to_json_text(&e.reflect())).collect();
+        let events: Vec<Value> = r
+            .events
+            .iter()
+            .map(|e| to_json_text(&e.reflect()))
+            .collect();
         tg_core::json::dumps_indent2(&Value::Array(events)).map_err(|_| Fail::Other)
     }
     .await;

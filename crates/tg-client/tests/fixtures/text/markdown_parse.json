@@ -1,8 +1,5 @@
 {
  "meta": {
-  "generator": "fixture generator",
-  "lib_version": "1.46.0",
-  "runtime_version": "3.12.13",
   "offsets": "UTF-16 code units"
  },
  "cases": [
@@ -273,8 +270,8 @@
    "roundtrip_output": "```pre block```"
   },
   {
-   "input": "```text\nprint(1)\n```",
-   "text": "text\nprint(1)",
+   "input": "```kotlin\nprint(1)\n```",
+   "text": "kotlin\nprint(1)",
    "entities": [
     {
      "_": "MessageEntityPre",
@@ -283,7 +280,7 @@
      "language": ""
     }
    ],
-   "roundtrip_output": "```text\nprint(1)```"
+   "roundtrip_output": "```kotlin\nprint(1)```"
   },
   {
    "input": "```**not bold** __x__```",
@@ -869,17 +866,17 @@
    "roundtrip_output": "--under--"
   },
   {
-   "input": "[the client](https://docs.tl.dev)",
-   "text": "the client",
+   "input": "[Examples](https://docs.example.dev)",
+   "text": "Examples",
    "entities": [
     {
      "_": "MessageEntityTextUrl",
      "offset": 0,
      "length": 8,
-     "url": "https://docs.tl.dev"
+     "url": "https://docs.example.dev"
     }
    ],
-   "roundtrip_output": "[the client](https://docs.tl.dev)"
+   "roundtrip_output": "[Examples](https://docs.example.dev)"
   },
   {
    "input": "[**bold link**](https://example.com)",

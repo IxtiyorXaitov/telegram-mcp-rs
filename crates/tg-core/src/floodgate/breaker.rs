@@ -1,7 +1,8 @@
 //! Reactive circuit breaker per (operation, account).
 //!
-//! reacts to Telegram already throttling us: after repeated flood waits on one operation for
-//! one account, the pair is suspended for a cooldown and then allowed a single trial call.
+//! Telegram publishes no limits to calibrate against, so this breaker reacts to Telegram
+//! already throttling us: after repeated flood waits on one operation for one account, the
+//! pair is suspended for a cooldown and then allowed a single trial call.
 //! The key includes the operation so a broken warm-up on one account does not stop anything
 //! else.
 
@@ -35,7 +36,8 @@ fn key(operation: &str, phone: &str) -> Key {
     (operation.to_owned(), phone.to_owned())
 }
 
-/// Tracks repeated flood waits per (operation, account) and suspends the pair
+/// Tracks repeated flood waits per (operation, account) and suspends the pair.
+/// Not internally synchronised: callers share it behind a
 /// lock, and the check/record cycle never awaits in between.
 pub struct FloodCircuitBreaker {
     threshold: u32,

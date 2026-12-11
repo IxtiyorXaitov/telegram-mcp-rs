@@ -1,4 +1,6 @@
-//! `with_account`, `validate_id`, `resolve_entity` and `log_and_format_error`.
+//! Shared state of the tools and the steps every tool goes through: picking the account
+//! ([`with_account`]), checking chat arguments ([`validate_target`]), resolving peers
+//! ([`resolve_entity`]) and formatting client errors ([`error_reply`]).
 
 use std::future::Future;
 use std::sync::Arc;
@@ -20,6 +22,7 @@ use tg_mcp::{Args, ToolContext, ToolRegistry};
 
 use crate::runtime::{Account, Accounts};
 
+/// Per-call state: the tool being run, the account label
 /// the flood gate charges, and whether a real flood wait was reported during the call.
 #[derive(Default)]
 struct CallScope {
@@ -29,6 +32,7 @@ struct CallScope {
     flooded: std::cell::Cell<bool>,
     /// A write tool touched a blocklisted chat: its reply is withheld.
     redact: std::cell::Cell<bool>,
+    /// Chat arguments that went through `validate_target`,
     /// with the kind of action the tool performs.
     targets: std::cell::RefCell<Vec<(Target, PolicyAction)>>,
     /// The tool's shared state, for the checks `resolve_entity` makes.
@@ -129,6 +133,7 @@ impl std::fmt::Debug for App {
 }
 
 impl App {
+    /// Builds the state from the environment.
     #[must_use]
     pub fn from_env(accounts: Accounts, get: impl Fn(&str) -> Option<String>) -> Self {
         let policy = ChatPolicy::new(
@@ -156,20 +161,22 @@ impl App {
         }
     }
 
+    /// The saved aliases (read on every call; never fails).
     #[must_use]
     pub fn load_aliases(&self) -> Aliases {
         self.aliases.load_lenient()
     }
 
-    /// `get_client(account)`.
+    /// The account a tool call uses: the named one, or the only one when none is named.
     ///
     /// # Errors
+    /// The missing or unknown account message.
     pub fn account(&self, account: Option<&str>) -> Result<Arc<Account>, String> {
         self.accounts.get(account).cloned()
     }
 }
 
-/// A chat or user argument after `validate_id`.
+/// A chat or user argument after `validate_target`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Target {
     /// Integer id.
@@ -186,6 +193,7 @@ pub enum Target {
 }
 
 impl Target {
+    /// The chat as the policy checks see it.
     #[must_use]
     pub fn ident(&self) -> ChatIdent<'_> {
         match self {
@@ -213,7 +221,8 @@ impl std::fmt::Display for Target {
     }
 }
 
-/// What `validate_id` saw for one value.
+/// The id value an argument holds, plus the text shown for a value that is neither an integer
+/// nor a string.
 fn id_value(v: &Value) -> (IdValue<'_>, Option<String>) {
     match v {
         Value::Number(n) => {
@@ -282,7 +291,8 @@ async fn match_dialog_title(account: &Account, reference: &str) -> Option<i64> {
     found
 }
 
-/// `validate_id` for one argument. `Err` is the reply the tool returns instead of running.
+/// Checks one chat or user argument: parses it, resolves aliases and applies the chat policy
+/// and topic limits. `Err` is the reply the tool returns instead of running.
 ///
 /// # Errors
 /// The validation or privacy message, already formatted.
@@ -360,8 +370,7 @@ pub async fn validate_target(
     Ok(target)
 }
 
-/// Tools that keep to a chat's allowed forum topics themselves
-/// (`validate_id(topic_aware=True)`); every other tool is refused a chat limited to topics.
+/// Tools that keep to a chat's allowed forum topics themselves; every other tool is refused a chat limited to topics.
 const TOPIC_AWARE_TOOLS: [&str; 14] = [
     "get_chat",
     "list_topics",
@@ -379,6 +388,7 @@ const TOPIC_AWARE_TOOLS: [&str; 14] = [
     "get_messages_after",
 ];
 
+/// The forum topics the chat is limited to. A name is resolved
 /// first, since the limit may be listed under the chat's id; a chat that does not resolve is
 /// matched as written.
 async fn topic_limit(
@@ -478,7 +488,7 @@ pub fn entity_type(e: &Entity) -> &'static str {
     }
 }
 
-/// `_marked_id_candidates`.
+/// The marked ids a bare positive id may stand for: channel first, then basic group.
 fn marked_candidates(id: i64) -> Vec<i64> {
     if id <= 0 {
         return Vec::new();
@@ -526,7 +536,8 @@ async fn resolve_lookup(
 
 /// `resolve_entity`: the client lookup, a dialog warm-up on a cold cache, and the marked-id
 /// fallback for a bare positive id (not for an id from an alias). For a chat argument that went
-/// through `validate_target` while a chat policy is set, the resolved peer is checked again as
+/// through `validate_target` while a chat policy is set, the resolved peer is checked again: a
+/// blocklisted chat is refused for reading tools (and the reply of a
 /// writing tool withheld), and under an allowlist the peer must be the allowed one.
 ///
 /// # Errors
@@ -542,7 +553,8 @@ pub async fn resolve_entity(account: &Account, target: &Target) -> Result<Entity
     }
 }
 
-/// `ValueError` and the peer errors there).
+/// Whether a resolution failure means the reference names nothing (not found, or a peer
+/// error from Telegram).
 fn is_peer_failure(e: &ResolveError) -> bool {
     match e {
         ResolveError::NotFound(_) => true,
@@ -553,6 +565,7 @@ fn is_peer_failure(e: &ResolveError) -> bool {
     }
 }
 
+/// The ask-the-user payload for a saved nickname or free-text reference
 /// that did not resolve.
 fn ask_user(app: &App, target: &Target) -> Option<ResolveError> {
     use tg_core::aliases::{AliasRef, Reference, alias_failure};
@@ -648,7 +661,7 @@ pub fn failure_of(e: &ResolveError) -> Failure {
     }
 }
 
-/// Feeds a reported flood wait to the gate and the breaker, as `_floodgate_report_flood` does.
+/// Feeds a reported flood wait to the gate and the breaker.
 fn note_flood(tool: &str, seconds: Option<f64>) {
     let Some(seconds) = seconds else { return };
     let Ok((gate, label)) = CALL.try_with(|c| {
@@ -662,19 +675,19 @@ fn note_flood(tool: &str, seconds: Option<f64>) {
     }
 }
 
-/// `log_and_format_error(tool, error)` with the prefix derived from the tool name.
+/// The error reply for a client failure, with the code prefix derived from the tool name.
 #[must_use]
 pub fn error_reply(tool: &str, e: &ResolveError) -> String {
     error_reply_full(tool, e, CodePrefix::Auto, None)
 }
 
-/// `log_and_format_error(tool, error, user_message=...)`.
+/// [`error_reply`] with a custom user message.
 #[must_use]
 pub fn error_reply_with(tool: &str, e: &ResolveError, message: &str) -> String {
     error_reply_full(tool, e, CodePrefix::Auto, Some(message))
 }
 
-/// `log_and_format_error(tool, error, prefix=..., user_message=...)`. Every client failure
+/// The error reply with an explicit code prefix and optional user message. Every client failure
 /// reply goes through here so that a flood wait reaches the flood gate whatever the prefix.
 #[must_use]
 pub fn error_reply_full(
@@ -699,6 +712,7 @@ pub fn account_arg(args: &tg_mcp::Args) -> Option<String> {
         .map(str::to_owned)
 }
 
+/// Runs a tool on its account(s): one call for an explicit account or a single account; for
 /// several accounts and no `account`, a read-only tool runs on each and the results are
 /// labelled, a writing tool refuses.
 ///

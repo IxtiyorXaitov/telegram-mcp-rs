@@ -15,12 +15,14 @@ use crate::proxy::{Proxy, TargetAddr, http_connect, socks4_connect, socks5_conne
 /// Connection tuning.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ConnectOptions {
+    /// Deadline for TCP connect plus proxy and fake-TLS handshakes.
     pub connect_timeout: Duration,
     /// Local address to bind before connecting.
     pub local_addr: Option<IpAddr>,
     /// TCP keepalive idle time, `None` to leave the OS default.
     pub keepalive: Option<Duration>,
     /// After sending the MTProxy header, wait this long for the proxy to hang up before handing
+    /// the connection out. Not used for fake-TLS proxies, whose handshake
     /// already proves the proxy accepted us.
     pub mtproxy_probe: Option<Duration>,
     /// Largest accepted incoming payload.

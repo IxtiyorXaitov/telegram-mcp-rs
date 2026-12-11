@@ -1,7 +1,9 @@
+//! The JSON text layout used for tool results.
 //!
-//! `", "` and keys from values with `": "`, prints floats with `repr()` (`1e+16`, not `1e16`)
-//! and never escapes non-ASCII. Key order is insertion order (the workspace enables
-//! `serde_json/preserve_order`).
+//! Tool results are JSON strings that clients read byte for byte. Items are separated with
+//! `", "` and keys from values with `": "`, floats are printed by [`float_repr`] (`1e+16`,
+//! not `1e16`) and non-ASCII text is written as is, never escaped. Key order is insertion
+//! order (the workspace enables `serde_json/preserve_order`).
 
 use std::io;
 
@@ -10,7 +12,7 @@ use serde_json::ser::{Formatter, PrettyFormatter};
 
 use crate::strconv::float_repr;
 
-/// Formatter for `json.dumps(obj, ensure_ascii=False)`.
+/// Single-line formatter: `", "` between items, `": "` after keys.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct SpacedFormatter;
 
@@ -52,7 +54,7 @@ impl Formatter for SpacedFormatter {
     }
 }
 
-/// Formatter for `json.dump(obj, ensure_ascii=False, indent=2)`.
+/// Multi-line formatter: two-space indent, one item per line, `": "` after keys.
 #[derive(Debug, Clone)]
 pub struct IndentFormatter {
     inner: PrettyFormatter<'static>,
@@ -133,7 +135,7 @@ fn write_with<T: Serialize + ?Sized, F: Formatter>(
     })
 }
 
-/// `json.dumps(value, ensure_ascii=False)`.
+/// `value` as single-line JSON text ([`SpacedFormatter`]).
 ///
 /// # Errors
 /// Fails only when `value`'s `Serialize` implementation fails (for example a map with
@@ -142,10 +144,10 @@ pub fn dumps<T: Serialize + ?Sized>(value: &T) -> Result<String, serde_json::Err
     write_with(value, SpacedFormatter)
 }
 
-/// `json.dumps(value, ensure_ascii=False, indent=2)`.
+/// `value` as JSON text indented by two spaces.
 ///
 /// # Errors
-/// Same as [`dumps`].
+/// Fails under the same conditions as [`dumps`].
 pub fn dumps_indent2<T: Serialize + ?Sized>(value: &T) -> Result<String, serde_json::Error> {
     write_with(value, IndentFormatter::default())
 }

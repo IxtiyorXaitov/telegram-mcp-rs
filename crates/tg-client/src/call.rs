@@ -1,6 +1,7 @@
 //! Retry policy around a single request: server errors, flood waits and remembered waits.
 //!
-//! only uses the client-wide value for the latter).
+//! The per-call flood threshold is honoured both for the pre-emptive check against remembered
+//! waits and for sleeping on a fresh `FLOOD_WAIT`.
 
 use std::collections::HashMap;
 use std::sync::Mutex;
@@ -51,7 +52,7 @@ pub struct CallOpts {
     pub enqueue: Option<EnqueueOpts>,
 }
 
-/// `_flood_waited_requests`).
+/// Flood waits per request constructor, shared by all calls of a client.
 #[derive(Debug, Default)]
 pub struct FloodCache {
     until: Mutex<HashMap<u32, Instant>>,

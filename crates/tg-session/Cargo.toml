@@ -1,5 +1,6 @@
 [package]
 name = "tg-session"
+description = "Memory-first session state persisted in redb; session string and .session import."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

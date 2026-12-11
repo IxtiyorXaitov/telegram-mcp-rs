@@ -1,5 +1,5 @@
 //! Accounts and their clients: discovery from the environment, connecting, the authorization and
-//! expected-username checks, and `get_client(account)`.
+//! expected-username checks, and picking the client for a tool call.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -54,6 +54,7 @@ pub struct AccountSpec {
     pub optional: bool,
 }
 
+/// Start-up errors, with the messages printed to the user.
 #[derive(Debug, thiserror::Error)]
 pub enum RuntimeError {
     /// Credentials missing.
@@ -91,7 +92,8 @@ impl std::fmt::Debug for Credentials {
     }
 }
 
-/// `_require_api_credentials`.
+/// Reads `TELEGRAM_API_ID` and `TELEGRAM_API_HASH`; both are required and the id must be an
+/// integer.
 ///
 /// # Errors
 /// [`RuntimeError::MissingCredentials`] or [`RuntimeError::BadApiId`].
@@ -108,7 +110,9 @@ pub fn credentials(get: impl Fn(&str) -> Option<String>) -> Result<Credentials, 
     })
 }
 
-/// `_resolve_session_path`.
+/// Resolves a session name: empty, absolute and `:memory:` names are kept; a relative name
+/// is taken from `project_root` when the file (or `<name>.session`) exists there or `cwd` is
+/// inside the project, else it is left relative.
 #[must_use]
 pub fn resolve_session_path(name: &str, project_root: &Path, cwd: &Path) -> PathBuf {
     let p = Path::new(name);
@@ -132,8 +136,9 @@ pub fn resolve_session_path(name: &str, project_root: &Path, cwd: &Path) -> Path
     p.to_path_buf()
 }
 
-/// `_discover_accounts` over `(name, value)` pairs in process order. For the session pool
-/// (`TELEGRAM_SESSION_STRINGS`, de-duplicated) `claim` picks the entry this process uses and
+/// Finds the configured accounts in `(name, value)` environment pairs, in process order. For
+/// the session pool (`TELEGRAM_SESSION_STRINGS`, de-duplicated) `claim` picks the entry this
+/// process uses and returns its index.
 ///
 /// # Errors
 /// [`RuntimeError::NoAccounts`], or the error of `claim`.
@@ -210,6 +215,7 @@ pub fn discover_accounts(
     Ok(accounts)
 }
 
+/// Adds or updates an account: a repeated label keeps its first position, the last value wins.
 fn put(accounts: &mut Vec<AccountSpec>, label: String, source: SessionSource, optional: bool) {
     if let Some(a) = accounts.iter_mut().find(|a| a.label == label) {
         a.source = source;
@@ -289,15 +295,15 @@ async fn open_store(spec: &AccountSpec) -> Result<Arc<tg_session::Store>, Runtim
             let store = tg_session::Store::open(tg_session::StoreConfig::new(&redb, key))
                 .await
                 .map_err(|e| err(&e))?;
-            let mut tl = path.as_os_str().to_owned();
-            tl.push(".session");
-            let tl = PathBuf::from(tl);
-            if fresh && tl.is_file() {
-                let data = tg_session::SqliteSessionFile::read(&tl)
-                    .and_then(|s| s.to_session_data(&tl))
+            let mut sqlite = path.as_os_str().to_owned();
+            sqlite.push(".session");
+            let sqlite = PathBuf::from(sqlite);
+            if fresh && sqlite.is_file() {
+                let data = tg_session::SqliteSessionFile::read(&sqlite)
+                    .and_then(|s| s.to_session_data(&sqlite))
                     .map_err(|e| err(&e))?;
                 store.import(data).await.map_err(|e| err(&e))?;
-                tracing::info!(path = %tl.display(), "imported the session file");
+                tracing::info!(path = %sqlite.display(), "imported the existing .session file");
             }
             Ok(Arc::new(store))
         }
@@ -313,6 +319,7 @@ pub enum ConnectOutcome {
     Skipped(String),
 }
 
+/// Seconds of `FLOOD_WAIT` the client sleeps through
 /// (default 60, negative means 0, anything else not an integer means 60).
 fn flood_sleep_threshold(raw: Option<String>) -> u64 {
     let raw = raw.unwrap_or_else(|| "60".to_owned());
@@ -335,9 +342,11 @@ fn flood_sleep_threshold(raw: Option<String>) -> u64 {
 /// Connection attempts while Telegram answers `AUTH_KEY_DUPLICATED`.
 const AUTH_KEY_DUPLICATED_ATTEMPTS: u32 = 4;
 
-/// `_connect_authorized_client` for one account.
+/// Connects one account: takes the session lock, connects, checks the login and the expected
+/// username.
 ///
 /// # Errors
+/// [`RuntimeError::Start`] with the message shown to the user.
 pub async fn connect_account(
     spec: &AccountSpec,
     creds: &Credentials,
@@ -368,6 +377,7 @@ pub async fn connect_account(
         let duplicated = |e: &tg_client::Error| matches!(e, tg_client::Error::Rpc(r) if r.message == "AUTH_KEY_DUPLICATED");
         let outcome = match Client::connect(cfg, net, store.clone()).await {
             Ok((client, incoming)) => {
+                // Logged in when updates.getState succeeds.
                 match client.invoke(&functions::updates::GetState).await {
                     Ok(_) => Ok((client, incoming, true)),
                     Err(e) if duplicated(&e) => {
@@ -400,7 +410,7 @@ pub async fn connect_account(
             )));
         }
         return Err(RuntimeError::Start(format!(
-            "Error starting client: Telegram client '{label}' is not authorized. Interactive phone login is disabled for the MCP server because it runs over stdio. Generate a session string with `uv run session_string_generator.py`, then set TELEGRAM_SESSION_STRING or TELEGRAM_SESSION_STRING_<LABEL> in .env. For existing file sessions, run the login outside the MCP server first."
+            "Error starting client: Telegram client '{label}' is not authorized. Interactive phone login is disabled for the MCP server because it runs over stdio. Generate a session string with `telegram-mcp-login`, then set TELEGRAM_SESSION_STRING or TELEGRAM_SESSION_STRING_<LABEL> in .env. For existing file sessions, run the login outside the MCP server first."
         )));
     }
     client.set_authorized(true);
@@ -453,8 +463,8 @@ pub async fn connect_account(
     })))
 }
 
-/// `session_identity` for a configured source. `None` for sessions no other process can share:
-/// never collides). Undecodable strings also give `None`; opening the store reports them.
+/// Lock identity of a configured source. `None` for sessions no other process can share:
+/// `:memory:` and string sessions without an auth key. Undecodable strings also give `None`; opening the store reports them.
 fn session_identity(source: &SessionSource, cwd: &Path) -> Option<Vec<u8>> {
     match source {
         SessionSource::Memory => None,
@@ -466,7 +476,7 @@ fn session_identity(source: &SessionSource, cwd: &Path) -> Option<Vec<u8>> {
     }
 }
 
-/// Step 1 of `_connect_authorized_client`: waits up to `TELEGRAM_LOCK_GRACE_SECONDS` for the
+/// First step of connecting an account: waits up to `TELEGRAM_LOCK_GRACE_SECONDS` for the
 /// session lock in the mode `TELEGRAM_SESSION_LOCK` selects.
 async fn acquire_session_lock(
     source: &SessionSource,
@@ -496,6 +506,7 @@ async fn acquire_session_lock(
     }
 }
 
+/// Server start-up: connects every account concurrently, reports progress, and warms
 /// the dialog caches in the background.
 ///
 /// # Errors
@@ -515,8 +526,8 @@ pub async fn start(
         "Starting {} Telegram client(s) ({labels})...",
         specs.len()
     ));
-    // The first failure ends start-up at once, as `asyncio.gather` does; the other connections
-    // are dropped, which releases their session locks.
+    // The first failure ends start-up at once; the other connections are dropped, which
+    // releases their session locks.
     let outcomes = futures::future::try_join_all(
         specs
             .iter()
@@ -558,7 +569,8 @@ pub async fn start(
         futures::future::join_all(runs).await;
         report("Entity caches warmed.");
     });
-    // The update runner fetches the difference itself after every reconnect and gap, which is
+    // The update runner fetches the difference itself after every reconnect and gap, so a
+    // periodic catch-up is not needed.
     if get("TELEGRAM_CATCH_UP_INTERVAL")
         .and_then(|v| crate::singleton::parse_float_text(&v))
         .is_some_and(|v| v > 0.0)
@@ -586,12 +598,14 @@ const CONNECTION_CHECK_TIMEOUT: std::time::Duration = std::time::Duration::from_
 /// Longest wait between failing checks (unless the interval is longer).
 const MAX_CONNECTION_RETRY_INTERVAL: f64 = 300.0;
 
+/// `TELEGRAM_CONNECTION_CHECK_INTERVAL`: seconds between checks, `None` when off (unset, not a
 /// number, not finite or not positive); at least 30 s.
 fn connection_check_interval(raw: Option<String>) -> Option<f64> {
     let value = crate::singleton::parse_float_text(&raw?)?;
     (value.is_finite() && value > 0.0).then(|| value.max(MIN_CONNECTION_CHECK_INTERVAL))
 }
 
+/// Error class name reported for a failed check.
 fn check_failure_name(e: &tg_client::Error) -> &'static str {
     match e {
         tg_client::Error::Rpc(r) => r.class_name,
@@ -600,6 +614,7 @@ fn check_failure_name(e: &tg_client::Error) -> &'static str {
     }
 }
 
+/// A round trip every `interval` seconds, with the
 /// first failure and the recovery reported once and the delay doubling while it fails.
 async fn periodic_connection_check(
     account: &Account,
@@ -674,7 +689,7 @@ impl Accounts {
         &self.list
     }
 
-    /// Shutdown, as `_main`'s `finally`: disconnects every client, then releases the session
+    /// Shutdown: disconnects every client, then releases the session
     /// locks, so a waiting successor connects only after this process has let go.
     ///
     /// Cancel-safe: a lock not yet released is released on drop or by the OS at exit.
@@ -697,12 +712,13 @@ impl Accounts {
         }
     }
 
-    /// `is_multi_mode()`.
+    /// Whether more than one account is configured.
     #[must_use]
     pub fn is_multi(&self) -> bool {
         self.list.len() > 1
     }
 
+    /// The account a tool call uses: the named one, or the only one when none is named.
     ///
     /// # Errors
     /// `Account is required...` or `Unknown account...`.

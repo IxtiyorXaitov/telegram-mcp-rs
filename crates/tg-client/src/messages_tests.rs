@@ -130,7 +130,7 @@ async fn cached_client(
 }
 
 #[tokio::test]
-async fn pages_newest_first_with_reference_offsets() {
+async fn pages_newest_first_with_expected_offsets() {
     let (c, log) = cached_client(250).await;
     let p = IterParams {
         limit: Some(150),
@@ -223,7 +223,7 @@ async fn by_id_keeps_order_and_drops_foreign_or_missing() {
 }
 
 #[tokio::test]
-async fn sender_rules_follow_reference() {
+async fn sender_id_rules() {
     let (c, _) = cached_client(3).await;
     let got = c
         .get_messages_by_id(Some(PeerRef::Id(CHAT)), &[2])
