@@ -11,9 +11,9 @@
 //!    (ties go to the first member).
 //!
 //! On failure the call returns `Error executing tool <name>: <errors>`, where
-//! the error text lists every failing location with its error code, input
-//! value and input type. `tests/fixtures/validation_golden.json` pins that
-//! text.
+//! the error text lists every failing argument path with what was expected and
+//! the JSON type that was sent. `tests/fixtures/validation_golden.json` pins
+//! that text.
 //!
 //! Integers outside the `i64` range are rejected (`int_parsing_size`), and
 //! non-finite floats (`"inf"`, `"nan"`) are rejected with `finite_number`.
@@ -28,10 +28,12 @@ use crate::schema::{ObjectSchema, ParamType};
 /// One step of an error location.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LocItem {
-    /// Object key or union member label.
+    /// Object key.
     Key(String),
     /// List index.
     Index(usize),
+    /// The union member that was tried; not part of the path shown to clients.
+    Branch(String),
 }
 
 /// Kind of validation failure, named after its error code.
@@ -114,8 +116,8 @@ impl ErrorKind {
                 "Input should be a valid number, unable to parse string as a number".to_owned()
             }
             Self::FiniteNumber => "Input should be a finite number".to_owned(),
-            Self::ListType => "Input should be a valid list".to_owned(),
-            Self::DictType => "Input should be a valid dictionary".to_owned(),
+            Self::ListType => "Input should be a valid array".to_owned(),
+            Self::DictType => "Input should be a valid object".to_owned(),
             Self::Literal(expected) => format!("Input should be {expected}"),
         }
     }
@@ -157,32 +159,99 @@ pub struct ValidationError {
     pub errors: Vec<LineError>,
 }
 
-impl std::fmt::Display for ValidationError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let count = self.errors.len();
-        let plural = if count == 1 { "" } else { "s" };
-        write!(f, "{count} validation error{plural} for {}", self.title)?;
-        for error in &self.errors {
-            let mut loc = String::new();
-            for (i, item) in error.loc.iter().enumerate() {
-                if i > 0 {
-                    loc.push('.');
+impl ValidationError {
+    /// The tool name: the schema title without its `Arguments` suffix.
+    fn tool(&self) -> &str {
+        self.title.strip_suffix("Arguments").unwrap_or(&self.title)
+    }
+}
+
+/// `chat_id`, `items[0].name`; union members are left out.
+fn render_path(loc: &[LocItem]) -> String {
+    let mut out = String::new();
+    for item in loc {
+        match item {
+            LocItem::Key(key) => {
+                if !out.is_empty() {
+                    out.push('.');
                 }
-                match item {
-                    LocItem::Key(key) => loc.push_str(key),
-                    LocItem::Index(index) => {
-                        let _ = write!(loc, "{index}");
+                out.push_str(key);
+            }
+            LocItem::Index(index) => {
+                let _ = write!(out, "[{index}]");
+            }
+            LocItem::Branch(_) => {}
+        }
+    }
+    if out.is_empty() {
+        out.push_str("arguments");
+    }
+    out
+}
+
+/// The JSON type of `value`, with its article.
+fn json_type(value: &Value) -> &'static str {
+    match value {
+        Value::Null => "null",
+        Value::Bool(_) => "a boolean",
+        Value::Number(n) if n.is_f64() => "a number",
+        Value::Number(_) => "an integer",
+        Value::String(_) => "a string",
+        Value::Array(_) => "an array",
+        Value::Object(_) => "an object",
+    }
+}
+
+const SHOULD_BE: &str = "Input should be ";
+
+impl std::fmt::Display for ValidationError {
+    /// One line per argument path. The members of a failed union share a path and are joined
+    /// with "or", each cut to its first clause; the sent value's JSON type follows unless the
+    /// argument is missing.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let mut lines: Vec<(String, Vec<String>, Option<&'static str>)> = Vec::new();
+        for error in &self.errors {
+            let path = render_path(&error.loc);
+            let message = error.kind.message();
+            let got = (error.kind != ErrorKind::Missing).then(|| json_type(&error.input));
+            match lines.last_mut() {
+                Some((last, messages, _)) if *last == path => {
+                    if !messages.contains(&message) {
+                        messages.push(message);
                     }
                 }
+                _ => lines.push((path, vec![message], got)),
             }
-            let code = error.kind.code();
-            write!(
-                f,
-                "\n{loc}\n  {} [type={code}, input_value={}, input_type={}]",
-                error.kind.message(),
-                reprfmt::truncate_repr(&reprfmt::repr(&error.input)),
-                reprfmt::type_name(&error.input),
-            )?;
+        }
+        write!(f, "Invalid arguments for {}:", self.tool())?;
+        for (path, messages, got) in &lines {
+            write!(f, "\n  {path}: ")?;
+            let many = messages.len() > 1;
+            let messages: Vec<&str> = messages
+                .iter()
+                .map(|m| {
+                    if many {
+                        m.split(", ").next().unwrap_or(m)
+                    } else {
+                        m.as_str()
+                    }
+                })
+                .collect();
+            let shared = messages.iter().all(|m| m.starts_with(SHOULD_BE));
+            for (i, message) in messages.iter().enumerate() {
+                if i > 0 {
+                    f.write_str(" or ")?;
+                }
+                let text = if shared && i > 0 {
+                    message.strip_prefix(SHOULD_BE).unwrap_or(message)
+                } else {
+                    message
+                };
+                f.write_str(text)?;
+            }
+            if let Some(got) = got {
+                write!(f, " (got {got})")?;
+            }
         }
         Ok(())
     }
@@ -368,7 +437,7 @@ fn validate_union(
                     errors.extend(
                         choice_errors
                             .into_iter()
-                            .map(|e| e.prefixed(LocItem::Key(label.clone()))),
+                            .map(|e| e.prefixed(LocItem::Branch(label.clone()))),
                     );
                 }
             }

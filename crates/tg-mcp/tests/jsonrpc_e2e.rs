@@ -247,7 +247,7 @@ async fn tool_results_have_expected_shape() {
         json!({
             "content": [{
                 "type": "text",
-                "text": "Error executing tool send_message: 1 validation error for send_messageArguments\nchat_id\n  Field required [type=missing, input_value={'message': 'hi'}, input_type=dict]",
+                "text": "Error executing tool send_message: Invalid arguments for send_message:\n  chat_id: Field required",
                 "annotations": {"audience": ["user"]}
             }],
             "isError": true
@@ -262,7 +262,7 @@ async fn tool_results_have_expected_shape() {
         response["content"][0]["text"]
             .as_str()
             .unwrap()
-            .starts_with("Error executing tool send_message: 2 validation errors for send_messageArguments\nchat_id\n")
+            .starts_with("Error executing tool send_message: Invalid arguments for send_message:\n  chat_id: Field required\n  message: Field required")
     );
 }
 
