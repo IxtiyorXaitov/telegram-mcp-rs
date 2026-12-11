@@ -619,23 +619,25 @@ fn note_flood(tool: &str, seconds: Option<f64>) {
 /// `log_and_format_error(tool, error)` with the prefix derived from the tool name.
 #[must_use]
 pub fn error_reply(tool: &str, e: &ResolveError) -> String {
-    let reply = format_error(tool, &failure_of(e), CodePrefix::Auto, None, |_, _| {
-        String::new()
-    });
-    note_flood(tool, reply.flood_wait_seconds);
-    reply.text
+    error_reply_full(tool, e, CodePrefix::Auto, None)
 }
 
 /// `log_and_format_error(tool, error, user_message=...)`.
 #[must_use]
 pub fn error_reply_with(tool: &str, e: &ResolveError, message: &str) -> String {
-    let reply = format_error(
-        tool,
-        &failure_of(e),
-        CodePrefix::Auto,
-        Some(message),
-        |_, _| String::new(),
-    );
+    error_reply_full(tool, e, CodePrefix::Auto, Some(message))
+}
+
+/// `log_and_format_error(tool, error, prefix=..., user_message=...)`. Every client failure
+/// reply goes through here so that a flood wait reaches the flood gate whatever the prefix.
+#[must_use]
+pub fn error_reply_full(
+    tool: &str,
+    e: &ResolveError,
+    prefix: CodePrefix,
+    message: Option<&str>,
+) -> String {
+    let reply = format_error(tool, &failure_of(e), prefix, message, |_, _| String::new());
     note_flood(tool, reply.flood_wait_seconds);
     reply.text
 }
