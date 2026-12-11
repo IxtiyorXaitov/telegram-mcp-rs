@@ -739,3 +739,38 @@ fn shutdown_fails_everything() {
         ]
     );
 }
+
+#[test]
+fn gate_holds_back_everything_else() {
+    let mut h = Harness::new();
+    h.s.enqueue(req(1), EnqueueOpts::default());
+    let g = h.s.enqueue_gate(req(9), EnqueueOpts::default());
+    h.s.enqueue(req(2), EnqueueOpts::default());
+    let p = h.transmit().unwrap();
+    assert_eq!(p.outer.body, req(9));
+    assert!(h.transmit().is_none());
+    h.deliver(1, &rpc_result(p.outer.msg_id, &[7, 7, 7, 7]));
+    assert_eq!(
+        h.events(),
+        [Event::Response {
+            id: g,
+            result: Ok(vec![7, 7, 7, 7])
+        }]
+    );
+    let p = h.transmit().unwrap();
+    let bodies: Vec<Vec<u8>> = p.messages.iter().map(|m| m.body.clone()).collect();
+    assert_eq!(bodies[bodies.len() - 2..], [req(1), req(2)]);
+}
+
+#[test]
+fn gate_is_dropped_on_reconnect() {
+    let mut h = Harness::new();
+    h.s.enqueue_gate(req(9), EnqueueOpts::default());
+    h.s.enqueue(req(1), EnqueueOpts::default());
+    h.transmit().unwrap();
+    h.s.on_connection_lost(&mut h.rng);
+    h.s.enqueue_gate(req(8), EnqueueOpts::default());
+    let p = h.transmit().unwrap();
+    assert_eq!(p.outer.body, req(8));
+    assert_eq!(h.s.pending(), 2);
+}

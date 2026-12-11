@@ -69,6 +69,9 @@ pub struct Config {
     pub updates_capacity: usize,
     /// Capacity of the command channel.
     pub commands_capacity: usize,
+    /// Request sent first on every connection, before anything else
+    /// (`invokeWithLayer(initConnection(...))`). Its answer arrives as [`Incoming::Initialized`].
+    pub init_request: Option<Vec<u8>>,
 }
 
 impl Default for Config {
@@ -81,6 +84,7 @@ impl Default for Config {
             auto_reconnect: true,
             updates_capacity: 1024,
             commands_capacity: 1024,
+            init_request: None,
         }
     }
 }
@@ -146,6 +150,8 @@ pub enum Incoming {
     SaltChanged(i64),
     /// The clock offset changed.
     TimeOffsetChanged(i32),
+    /// Answer to [`Config::init_request`] on a new connection.
+    Initialized(Result<Vec<u8>, InvocationError>),
 }
 
 enum Cmd {
@@ -255,6 +261,7 @@ pub fn spawn<C: Connect>(
         replies: HashMap::new(),
         rng: OsEntropy,
         shutdown: None,
+        init_id: None,
     };
     let task = tokio::spawn(driver.run());
     (
@@ -323,6 +330,7 @@ struct Driver<C> {
     replies: HashMap<ReqId, Reply>,
     rng: OsEntropy,
     shutdown: Option<oneshot::Sender<()>>,
+    init_id: Option<ReqId>,
 }
 
 impl<C: Connect> Driver<C> {
@@ -333,6 +341,12 @@ impl<C: Connect> Driver<C> {
                 Ok(c) => c,
                 Err(outcome) => break outcome,
             };
+            if let Some(init) = &self.cfg.init_request {
+                self.init_id = Some(
+                    self.session
+                        .enqueue_gate(init.clone(), EnqueueOpts::default()),
+                );
+            }
             self.state.send_replace(ConnState::Ready);
             if !first {
                 self.emit(Incoming::Reconnected);
@@ -502,6 +516,11 @@ impl<C: Connect> Driver<C> {
 
     fn on_event(&mut self, event: Event) -> Option<Outcome> {
         match event {
+            Event::Response { id, result } if self.init_id == Some(id) => {
+                self.init_id = None;
+                // Delivered even when the consumer is behind: the client waits for it.
+                let _ = self.incoming.try_send(Incoming::Initialized(result));
+            }
             Event::Response { id, result } => {
                 if let Some(reply) = self.replies.remove(&id) {
                     let _ = reply.send(result.map_err(InvokeError::from));

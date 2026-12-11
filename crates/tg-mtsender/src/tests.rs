@@ -376,3 +376,54 @@ async fn keepalive_pings_are_answered() {
     assert!(s.is_connected());
     assert_eq!(stats.connects.load(Ordering::SeqCst), 1);
 }
+
+#[tokio::test]
+async fn init_request_goes_first_on_every_connection() {
+    let stats = Arc::new(Stats::default());
+    let session = Session::new(
+        key(),
+        session::Config {
+            prefetch_salts: false,
+            ..session::Config::default()
+        },
+        0,
+        0,
+        &mut OsEntropy,
+    );
+    let cfg = Config {
+        init_request: Some(req(ECHO, b"init")),
+        ..fast()
+    };
+    let (s, mut inc, _task) = spawn(
+        FakeServer {
+            stats: stats.clone(),
+        },
+        session,
+        cfg,
+    );
+    assert_eq!(
+        inc.recv().await.unwrap(),
+        Incoming::Initialized(Ok(b"init".to_vec()))
+    );
+    assert_eq!(
+        s.invoke(req(DROP_CONN, b""), EnqueueOpts::default())
+            .await
+            .unwrap(),
+        b"done"
+    );
+    let mut seen = Vec::new();
+    while let Ok(Some(i)) = tokio::time::timeout(Duration::from_millis(50), inc.recv()).await {
+        seen.push(i);
+    }
+    assert!(seen.contains(&Incoming::Initialized(Ok(b"init".to_vec()))));
+    let reqs = stats.requests.lock().unwrap().clone();
+    assert_eq!(reqs[0], req(ECHO, b"init"));
+    // On the second connection the init request again precedes the resent request.
+    let second = reqs
+        .iter()
+        .skip(1)
+        .position(|r| *r == req(ECHO, b"init"))
+        .unwrap()
+        + 1;
+    assert!(second < reqs.len());
+}

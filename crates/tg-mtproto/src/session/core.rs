@@ -93,6 +93,8 @@ pub struct Session {
     received_any: bool,
 
     ping: Option<ReqId>,
+    /// While set, nothing but this request is sent until it is answered.
+    gate: Option<ReqId>,
     next_ping: Option<Instant>,
     salts_in_flight: Option<ReqId>,
 
@@ -133,6 +135,7 @@ impl Session {
             ignored: 0,
             received_any: false,
             ping: None,
+            gate: None,
             next_ping: None,
             salts_in_flight: None,
             events: VecDeque::new(),
@@ -206,11 +209,29 @@ impl Session {
         id
     }
 
+    /// Queues a request that must be answered before anything else is sent, such as
+    /// `invokeWithLayer(initConnection(...))` at the start of every connection.
+    ///
+    /// It goes ahead of everything already queued. A new gate replaces an older one.
+    pub fn enqueue_gate(&mut self, body: Vec<u8>, opts: EnqueueOpts) -> ReqId {
+        if let Some(old) = self.gate.take() {
+            self.cancel(old);
+        }
+        let id = self.push(body, opts, Kind::User);
+        self.queue.retain(|q| *q != id);
+        self.queue.push_front(id);
+        self.gate = Some(id);
+        id
+    }
+
     /// Forgets a request. If it was already sent its answer is still acknowledged, then dropped.
     pub fn cancel(&mut self, id: ReqId) {
         let Some(req) = self.reqs.get_mut(&id) else {
             return;
         };
+        if self.gate == Some(id) && req.sent.is_none() {
+            self.gate = None;
+        }
         if req.sent.is_some() {
             req.cancelled = true;
         } else {
@@ -320,6 +341,10 @@ impl Session {
         self.ping = None;
         self.next_ping = None;
         self.salts_in_flight = None;
+        if let Some(gate) = self.gate.take() {
+            self.reqs.remove(&gate);
+            self.queue.retain(|q| *q != gate);
+        }
         let in_flight: Vec<ReqId> = self
             .reqs
             .iter()
@@ -391,7 +416,11 @@ impl Session {
     /// write fails the driver reports [`Self::on_connection_lost`] and it is resent.
     pub fn poll_transmit(&mut self, now: Now, rng: &mut impl Entropy) -> Option<Vec<u8>> {
         self.rotate_salts(now);
+        let gate_waiting = self
+            .gate
+            .is_some_and(|g| self.reqs.get(&g).is_some_and(|r| r.sent.is_some()));
         if self.cfg.prefetch_salts
+            && self.gate.is_none()
             && !self.queue.is_empty()
             && self.salts.len() == 1
             && self.salt() != 0
@@ -407,7 +436,7 @@ impl Session {
                 || self
                     .ack_since
                     .is_some_and(|t| later(t, self.cfg.ack_delay) <= now.instant));
-        if self.queue.is_empty() && self.raw_out.is_empty() && !ack_due {
+        if (self.queue.is_empty() || gate_waiting) && self.raw_out.is_empty() && !ack_due {
             return None;
         }
 
@@ -444,10 +473,11 @@ impl Session {
             count = count.saturating_add(1);
             untracked.push((msg_id, body));
         }
-        while count < MAX_MESSAGES {
+        while count < MAX_MESSAGES && !gate_waiting {
             let Some(id) = self.queue.pop_front() else {
                 break;
             };
+            let is_gate = self.gate == Some(id);
             let Some(body) = self.prepare_body(id) else {
                 continue;
             };
@@ -472,6 +502,9 @@ impl Session {
             }
             self.by_msg_id.insert(msg_id, id);
             batch.push(id);
+            if is_gate {
+                break;
+            }
         }
         if count == 0 {
             return None;
@@ -665,6 +698,9 @@ impl Session {
         let Some(req) = self.reqs.remove(&id) else {
             return;
         };
+        if self.gate == Some(id) {
+            self.gate = None;
+        }
         if let Some(sent) = req.sent {
             self.by_msg_id.remove(&sent.msg_id);
         }
