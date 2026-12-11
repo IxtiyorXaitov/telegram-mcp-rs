@@ -775,6 +775,7 @@ dependencies = [
  "tg-mtproto",
  "tg-mtsender",
  "tg-net",
+ "tg-session",
  "tg-updates",
  "thiserror",
  "tl-api",
