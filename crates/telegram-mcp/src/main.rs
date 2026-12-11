@@ -101,6 +101,11 @@ async fn run(settings: Settings) -> ExitCode {
         report(&format!("Error: {e}"));
         return ExitCode::FAILURE;
     }
+    // A bad TELEGRAM_SESSION_LOCK fails before any account connects.
+    if let Err(e) = tg_tools::singleton::lock_shared(env) {
+        report(&e);
+        return ExitCode::FAILURE;
+    }
     let app = match start_accounts().await {
         Ok(app) => app,
         Err(e) => {
@@ -109,6 +114,7 @@ async fn run(settings: Settings) -> ExitCode {
         }
     };
     let app = Arc::new(app);
+    let accounts_app = Arc::clone(&app);
     tg_tools::tools::events::install(&app);
     let mut registry = ToolRegistry::<App>::new();
     if let Err(e) = tg_tools::tools::register(&mut registry) {
@@ -141,14 +147,16 @@ async fn run(settings: Settings) -> ExitCode {
 
     let shutdown = CancellationToken::new();
     tokio::spawn(watch_signals(shutdown.clone()));
-    match tg_mcp::transport::serve_with_routes(
+    let outcome = tg_mcp::transport::serve_with_routes(
         server,
         &settings,
         tg_tools::media_links::router(),
         shutdown,
     )
-    .await
-    {
+    .await;
+    // Disconnect every client, then release the session locks.
+    accounts_app.accounts.close().await;
+    match outcome {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             tracing::error!(error = %e, "server stopped with an error");
