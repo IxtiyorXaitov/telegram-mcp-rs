@@ -77,6 +77,7 @@ html:not(.js) .copy { display: none; }
 .term pre { min-height: 420px; padding: var(--space-xl) var(--pane-pad); background: var(--color-paper-3); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); font-size: var(--text-md); }
 .term__you { color: var(--color-accent); }
 .term__out { color: var(--color-cool); }
+.term__note { color: var(--color-muted); }
 .term figcaption { font-size: var(--text-sm); color: var(--color-muted); }
 
 .headsplit { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--gap-columns); align-items: end; margin-bottom: var(--space-2xl); }

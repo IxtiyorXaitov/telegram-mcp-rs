@@ -104,14 +104,30 @@ pub(crate) fn wait_for_expiry(expires: i64, now_millis: i128) -> Duration {
     Duration::from_millis(millis)
 }
 
-/// The QR section: the link (no QR renderer is available) and the expiry.
+/// The login link drawn as a QR code in Unicode half blocks, two rows per line. Light modules
+/// are full blocks so the code reads correctly on the usual dark terminal background; the quiet
+/// zone is included. `None` if the link is too long for a QR code.
+pub(crate) fn qr_art(url: &str) -> Option<String> {
+    use qrcode::render::unicode::Dense1x2;
+    let code = qrcode::QrCode::new(url.as_bytes()).ok()?;
+    Some(
+        code.render::<Dense1x2>()
+            .dark_color(Dense1x2::Light)
+            .light_color(Dense1x2::Dark)
+            .quiet_zone(true)
+            .build(),
+    )
+}
+
+/// The QR section: the code, where to scan it, and the expiry.
 pub(crate) fn qr_text(url: &str, expires: i64) -> String {
+    let code = qr_art(url)
+        .unwrap_or_else(|| format!("The link is too long to draw as a QR code:\n  {url}"));
     format!(
-        "\n----- QR Code Login -----\n\n\
-         This build cannot draw the QR code.\n\
-         Open this link on a device where you're logged in instead:\n  {url}\n\n\
-         Or turn the link into a QR code and scan it with your Telegram app:\n  \
-         Open Telegram > Settings > Devices > Link Desktop Device\n\n\
+        "\n----- QR Code Login -----\n\n{code}\n\n\
+         Scan it with the Telegram app on your phone:\n  \
+         Settings > Devices > Link Desktop Device\n\
+         (The link cannot be opened from a chat; Telegram only accepts it scanned.)\n\n\
          Expires at: {}\n\
          Waiting for you to scan...",
         clock_utc(expires)
@@ -228,7 +244,8 @@ mod tests {
         assert_eq!(wait_for_expiry(100, 99_900), Duration::from_secs(1));
         assert_eq!(wait_for_expiry(100, 200_000), Duration::from_secs(1));
         let text = qr_text("tg://login?token=abc", 0);
-        assert!(text.contains("\n  tg://login?token=abc\n"));
+        assert!(text.contains('\u{2588}'), "the QR code is drawn");
+        assert!(text.contains("Settings > Devices > Link Desktop Device"));
         assert!(text.ends_with("Expires at: 00:00:00\nWaiting for you to scan..."));
     }
 
