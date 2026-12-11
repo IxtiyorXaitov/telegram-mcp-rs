@@ -13,7 +13,77 @@ use tg_core::validate::{IdCheck, IdValue, after_title_lookup, check_id, dialog_t
 use tg_mcp::ToolError;
 use tl_api::enums;
 
+use tg_core::floodgate::{Floodgate, floodgate_enabled_from_env};
+use tg_mcp::{Args, ToolContext, ToolRegistry};
+
 use crate::runtime::{Account, Accounts};
+
+/// the flood gate charges, and whether a real flood wait was reported during the call.
+#[derive(Default)]
+struct CallScope {
+    tool: String,
+    gate: Option<Arc<std::sync::Mutex<Floodgate>>>,
+    label: Option<String>,
+    flooded: std::cell::Cell<bool>,
+}
+
+fn lock(gate: &std::sync::Mutex<Floodgate>) -> std::sync::MutexGuard<'_, Floodgate> {
+    gate.lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+tokio::task_local! {
+    static CALL: CallScope;
+}
+
+fn current_call() -> (String, Option<Arc<std::sync::Mutex<Floodgate>>>) {
+    CALL.try_with(|c| (c.tool.clone(), c.gate.clone()))
+        .unwrap_or_default()
+}
+
+/// Runs `fut` with `label` as the account the flood gate charges; returns whether a flood
+/// wait was reported meanwhile.
+async fn charged<T>(label: Option<String>, fut: impl Future<Output = T>) -> (T, bool) {
+    let (tool, gate) = current_call();
+    let scope = CallScope {
+        tool,
+        gate,
+        label,
+        flooded: std::cell::Cell::new(false),
+    };
+    CALL.scope(scope, async move {
+        let out = fut.await;
+        (out, CALL.with(|c| c.flooded.get()))
+    })
+    .await
+}
+
+/// Wraps every handler so it runs with the per-call state that `with_account` and
+/// `error_reply` use for the flood gate.
+#[must_use]
+pub fn with_call_scope(reg: &ToolRegistry<App>) -> ToolRegistry<App> {
+    let mut out = ToolRegistry::new();
+    let names: Vec<String> = reg.names().map(str::to_owned).collect();
+    for name in names {
+        let Some(handler) = reg.get(&name) else {
+            continue;
+        };
+        let tool = name.clone();
+        let wrapped = move |ctx: ToolContext<App>, args: Args| {
+            let handler = std::sync::Arc::clone(&handler);
+            let scope = CallScope {
+                tool: tool.clone(),
+                gate: Some(Arc::clone(&ctx.state().floodgate)),
+                ..CallScope::default()
+            };
+            CALL.scope(scope, async move { handler.call(ctx, args).await })
+        };
+        if out.register(&name, wrapped).is_err() {
+            tracing::error!(tool = %name, "tool registered twice");
+        }
+    }
+    out
+}
 
 /// What every tool handler can reach.
 pub struct App {
@@ -25,6 +95,8 @@ pub struct App {
     pub aliases: AliasStore,
     /// `TELEGRAM_CONTACT_FUZZY`.
     pub fuzzy: bool,
+    /// The local flood gate and circuit breaker (`TELEGRAM_FLOODGATE`).
+    pub floodgate: Arc<std::sync::Mutex<Floodgate>>,
 }
 
 impl std::fmt::Debug for App {
@@ -51,11 +123,15 @@ impl App {
             None,
         );
         let fuzzy = fuzzy_aliases_enabled(get("TELEGRAM_CONTACT_FUZZY").as_deref());
+        let floodgate = Arc::new(std::sync::Mutex::new(Floodgate::new(
+            floodgate_enabled_from_env(get("TELEGRAM_FLOODGATE").as_deref()),
+        )));
         Self {
             accounts,
             policy,
             aliases,
             fuzzy,
+            floodgate,
         }
     }
 
@@ -393,26 +469,42 @@ pub fn failure_of(e: &ResolveError) -> Failure {
     }
 }
 
+/// Feeds a reported flood wait to the gate and the breaker, as `_floodgate_report_flood` does.
+fn note_flood(tool: &str, seconds: Option<f64>) {
+    let Some(seconds) = seconds else { return };
+    let Ok((gate, label)) = CALL.try_with(|c| {
+        c.flooded.set(true);
+        (c.gate.clone(), c.label.clone())
+    }) else {
+        return;
+    };
+    if let Some(gate) = gate {
+        lock(&gate).report_flood(tool, label.as_deref(), seconds, false);
+    }
+}
+
 /// `log_and_format_error(tool, error)` with the prefix derived from the tool name.
 #[must_use]
 pub fn error_reply(tool: &str, e: &ResolveError) -> String {
-    format_error(tool, &failure_of(e), CodePrefix::Auto, None, |_, _| {
+    let reply = format_error(tool, &failure_of(e), CodePrefix::Auto, None, |_, _| {
         String::new()
-    })
-    .text
+    });
+    note_flood(tool, reply.flood_wait_seconds);
+    reply.text
 }
 
 /// `log_and_format_error(tool, error, user_message=...)`.
 #[must_use]
 pub fn error_reply_with(tool: &str, e: &ResolveError, message: &str) -> String {
-    format_error(
+    let reply = format_error(
         tool,
         &failure_of(e),
         CodePrefix::Auto,
         Some(message),
         |_, _| String::new(),
-    )
-    .text
+    );
+    note_flood(tool, reply.flood_wait_seconds);
+    reply.text
 }
 
 /// The account argument of a tool.
@@ -438,9 +530,23 @@ where
     F: Fn(Arc<Account>) -> Fut,
     Fut: Future<Output = Result<String, ToolError>>,
 {
-    if account.is_some() || !app.accounts.is_multi() {
+    let (tool, _) = current_call();
+    let gate = &app.floodgate;
+    let single = account.is_some() || !app.accounts.is_multi();
+    if single {
+        let label = match &account {
+            Some(a) => Some(tg_core::account::canonical_account_label(a)),
+            None => app.accounts.labels().first().map(|l| (*l).to_owned()),
+        };
+        if let Some(label) = &label
+            && let Some(reply) = lock(gate).admit(&tool, label)
+        {
+            return Ok(reply);
+        }
         let acc = app.account(account.as_deref()).map_err(ToolError::Failed)?;
-        return f(acc).await;
+        let (out, flooded) = charged(label.clone(), f(acc)).await;
+        lock(gate).settle(&tool, label.as_deref(), flooded);
+        return out;
     }
     if !readonly {
         return Ok(format!(
@@ -449,10 +555,17 @@ where
         ));
     }
     let runs = app.accounts.all().iter().map(|a| {
-        let fut = f(Arc::clone(a));
         let label = a.label.clone();
+        let admitted = lock(gate).admit(&tool, &label);
+        let fut = admitted.is_none().then(|| f(Arc::clone(a)));
+        let tool = tool.clone();
         async move {
-            match fut.await {
+            let Some(fut) = fut else {
+                return (label, admitted.unwrap_or_default(), false);
+            };
+            let (out, flooded) = charged(Some(label.clone()), fut).await;
+            lock(gate).settle(&tool, Some(&label), flooded);
+            match out {
                 Ok(text) => (label, text, false),
                 Err(e) => (label, e.to_string(), true),
             }
