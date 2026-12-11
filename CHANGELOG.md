@@ -18,6 +18,9 @@ Every entry here is an explicit exception in the parity test suite.
   remembered waits.
 - Update deadlines are reset for every entry that receives updates, so idle checks no longer
   run every 15 minutes while updates are flowing.
+- Session strings with missing base64 padding, the standard alphabet or stray whitespace are
+  accepted; an empty `TELEGRAM_SESSION_STRING` is reported as an error instead of silently
+  starting a logged-out session.
 - A malformed MTProxy secret in `TELEGRAM_PROXY_*` is rejected at startup instead of on the
   first connection attempt.
 - The full TCP transport fails the connection on a bad CRC or sequence number, and the
