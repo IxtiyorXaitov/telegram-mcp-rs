@@ -1423,8 +1423,19 @@ async fn download_media_inner(
         let _ = std::fs::remove_file(&staged);
         return Err(local(e.to_string()));
     }
-    if let Some(metadata) = metadata {
+    let root = crate::media_links::first_server_root();
+    let url = crate::media_links::download_url(&final_path, root.as_deref(), None);
+    if let Some(mut metadata) = metadata {
+        if let (Some(url), Some(m)) = (url, metadata.as_object_mut()) {
+            m.insert("download_url".into(), Value::String(url));
+        }
         return Ok(dumps(&metadata).unwrap_or_default());
+    }
+    if let Some(url) = url {
+        return Ok(format!(
+            "Media downloaded to {}. From another machine, fetch it from {url} (expires in an hour).",
+            final_path.display()
+        ));
     }
     Ok(format!("Media downloaded to {}.", final_path.display()))
 }

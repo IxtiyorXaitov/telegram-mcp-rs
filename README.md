@@ -25,9 +25,12 @@ Work in progress.
 - login: code, 2FA, bot, QR;
 - the MCP server layer, over stdio and streamable HTTP;
 - account discovery from the environment;
-- the policy layer: allow/block lists, aliases, flood gate.
+- the policy layer: allow/block lists, aliases, forum-topic limits, flood gate;
+  (a tool without a handler answers with an error saying so);
+- signed media links over HTTP (`prepare_upload`, and `download_url` from `download_media`);
+- voice transcription through Telegram, Groq or an OpenAI-compatible endpoint, sharing the
 
-**Still being ported:** the tool handlers. Tools that are not ported yet answer with an error saying so.
+The tool handlers are unit tested but have not yet been run against a real account.
 
 ## Building
 
@@ -47,12 +50,23 @@ The toolchain is pinned in `rust-toolchain.toml`. The binary is `target/release/
 | `TELEGRAM_PROXY_*` | Proxy settings, per account with a `_<LABEL>` suffix |
 | `TELEGRAM_FLOODGATE` | Local rate limiting, on by default |
 | `MCP_TRANSPORT`, `MCP_HOST`, `MCP_PORT` | `stdio` (default) or `http` |
+| `TELEGRAM_ALLOWED_ROOTS` | Directories the file tools may read and write |
+| `TELEGRAM_MEDIA_BASE_URL` | Public base URL for signed media download and upload links (HTTP transport) |
+| `TELEGRAM_TRANSCRIBE`, `TELEGRAM_TRANSCRIBE_ENGINE` | Voice transcription mode (`off`, `on-demand`, `auto`) and engine |
 
 
 ```sh
 telegram-mcp                                   # stdio
 telegram-mcp --transport http --port 8000      # streamable HTTP on /mcp
 ```
+
+### Creating a session
+
+```sh
+cargo run --release -p telegram-mcp-login
+```
+
+It asks for the API credentials and a login method, prints a session string that works with both
 
 ## Layout
 
@@ -69,7 +83,8 @@ telegram-mcp --transport http --port 8000      # streamable HTTP on /mcp
 | `tg-core` | Policies, formatting, validation, flood gate |
 | `tg-mcp` | MCP server: catalog, validation, transports |
 | `tg-tools` | Tool handlers |
-| `telegram-mcp` | The binary |
+| `telegram-mcp` | The server binary |
+| `tg-login` | `telegram-mcp-login`: creates a session string (phone code, 2FA, bot token or QR) |
 
 ## Testing
 

@@ -184,32 +184,75 @@ pub(crate) fn format_duration(seconds: Option<i64>) -> String {
 pub(crate) struct VoiceInfo {
     /// Duration in seconds.
     pub duration: Option<i64>,
-    /// `"pending"`, or `None` when transcription is off or there is no chat id.
-    pub pending: bool,
+    /// `transcript_status`.
+    pub status: TranscriptStatus,
 }
 
-/// `TELEGRAM_TRANSCRIBE` is `off`.
-fn transcription_off() -> bool {
-    std::env::var("TELEGRAM_TRANSCRIBE")
-        .is_ok_and(|v| tg_core::strconv::lower(tg_core::strconv::strip(&v)) == "off")
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum TranscriptStatus {
+    /// Transcription is off or there is no chat id.
+    Unknown,
+    /// Not transcribed (yet).
+    Pending,
+    /// A cached transcript and the engine that made it.
+    Ready { text: String, source: String },
+}
+
+pub(crate) fn log_cache_unavailable() {
+    static WARNED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    if !WARNED.swap(true, std::sync::atomic::Ordering::Relaxed) {
+        tracing::error!(
+            "The transcript cache is unavailable. Message listings will continue. \
+             Set TELEGRAM_TRANSCRIPT_CACHE_DIR to a writable path to keep transcripts."
+        );
+    }
 }
 
 pub(crate) fn voice_attachment_info(msg: &Message, chat_id: Option<i64>) -> Option<VoiceInfo> {
+    use crate::tools::transcription::{
+        Engine, Mode, cached_transcript_blocking, default_engine, transcribe_mode,
+    };
     if !is_transcribable(msg) {
         return None;
     }
-    Some(VoiceInfo {
-        duration: voice_duration(msg),
-        pending: chat_id.is_some() && !transcription_off(),
-    })
+    let duration = voice_duration(msg);
+    let Some(chat_id) = chat_id else {
+        return Some(VoiceInfo {
+            duration,
+            status: TranscriptStatus::Unknown,
+        });
+    };
+    // An invalid setting stopped the server at start-up; read it as the defaults then.
+    if transcribe_mode().is_ok_and(|m| m == Mode::Off) {
+        return Some(VoiceInfo {
+            duration,
+            status: TranscriptStatus::Unknown,
+        });
+    }
+    let default_source = default_engine().unwrap_or(Engine::Groq).name();
+    let cached = cached_transcript_blocking(chat_id, i64::from(msg.id()), None, default_source)
+        .unwrap_or_else(|_| {
+            log_cache_unavailable();
+            None
+        });
+    let status = match cached {
+        Some(c) => TranscriptStatus::Ready {
+            text: c.text,
+            source: c.source,
+        },
+        None => TranscriptStatus::Pending,
+    };
+    Some(VoiceInfo { duration, status })
 }
 
 pub(crate) fn render_voice_text(info: &VoiceInfo) -> String {
     let label = format!("voice {}", format_duration(info.duration));
-    if info.pending {
-        format!("{label} | transcript pending")
-    } else {
-        label
+    match &info.status {
+        TranscriptStatus::Ready { text, source } => {
+            format!("{label} | transcript ({source}, not verbatim): {text}")
+        }
+        TranscriptStatus::Pending => format!("{label} | transcript pending"),
+        TranscriptStatus::Unknown => label,
     }
 }
 
@@ -1150,8 +1193,19 @@ pub(crate) fn message_to_dict_with(
         if let Some(duration) = info.duration {
             d.insert("duration".into(), json!(duration));
         }
-        if info.pending {
-            d.insert("transcript_status".into(), json!("pending"));
+        match info.status {
+            TranscriptStatus::Ready { text, source } => {
+                d.insert("transcript".into(), json!(text));
+                d.insert("transcript_source".into(), json!(source));
+                d.insert(
+                    "transcript_note".into(),
+                    json!("Machine transcript, not a verbatim quote."),
+                );
+            }
+            TranscriptStatus::Pending => {
+                d.insert("transcript_status".into(), json!("pending"));
+            }
+            TranscriptStatus::Unknown => {}
         }
     }
     if let Some(g) = msg

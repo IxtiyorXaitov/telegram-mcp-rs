@@ -2048,6 +2048,8 @@ async fn search_messages(ctx: ToolContext<App>, args: Args) -> Result<String, To
                 Err(e) => return Ok(error_reply(TOOL, &e)),
             };
             let numeric = entity.marked_id();
+            super::messages::prefetch::prefetch_transcripts(&acc, &entity, numeric, &messages)
+                .await;
             let records = records_of(&acc, &messages, numeric, is_forum(&entity)).await;
             let topics = render::topics_for_messages(&acc.client, &entity, &messages).await;
             Ok(tg_core::sanitize::format_tool_result(
@@ -2074,6 +2076,10 @@ fn history_message_source(app: &App, msg: &tg_client::Message, requested: &Entit
         .as_ref()
         .filter(|c| c.marked_id() == Some(source_id))
         .map(core_entity);
+    // Without the chat object a username rule cannot be checked: hide the row.
+    if source_chat.is_none() && policy.blocklist_has_names() {
+        return None;
+    }
     let ident = Some(ChatIdent::Int(source_id));
     if !policy.is_allowed(ident, source_chat.as_ref(), PolicyAction::Read) {
         return None;
@@ -2163,6 +2169,18 @@ async fn get_history(ctx: ToolContext<App>, args: Args) -> Result<String, ToolEr
                     permitted.push((msg, source));
                 }
             }
+            let original_chat: Vec<tg_client::Message> = permitted
+                .iter()
+                .filter(|(_, source)| *source == numeric)
+                .map(|(m, _)| m.clone())
+                .collect();
+            super::messages::prefetch::prefetch_transcripts(
+                &acc,
+                &entity,
+                Some(numeric),
+                &original_chat,
+            )
+            .await;
             let all: Vec<tg_client::Message> = permitted.iter().map(|(m, _)| m.clone()).collect();
             let fwd = render::forward_entities(&acc.client, &all).await;
             let mut records = Vec::with_capacity(permitted.len());
