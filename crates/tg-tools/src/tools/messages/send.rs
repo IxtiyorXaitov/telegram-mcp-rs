@@ -467,21 +467,12 @@ const fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {
     era * 146_097 + doe - 719_468
 }
 
-/// The current year (UTC).
+/// The current year in the server's local time zone (`datetime.now().year`).
 fn current_year() -> i64 {
-    let days = now_utc().unix.div_euclid(86_400);
-    // Walk from an estimate; at most one step either way.
-    let mut y = 1970 + days * 400 / 146_097;
-    while days_from_civil(y + 1, 1, 1) <= days {
-        y += 1;
-    }
-    while days_from_civil(y, 1, 1) > days {
-        y -= 1;
-    }
-    y
+    i64::from(jiff::ZonedDateTime::now().year())
 }
 
-/// time zone).
+/// `datetime(...).astimezone()` does.
 fn date_span(message: &[char], format_date: &str, now_year: i64) -> Result<Span, PlainError> {
     let fd: Vec<char> = format_date.chars().collect();
     let Some(idx) = find_chars(message, &fd, 0) else {
@@ -553,7 +544,8 @@ fn date_span(message: &[char], format_date: &str, now_year: i64) -> Result<Span,
     {
         return Err(invalid());
     }
-    let unix = days_from_civil(year, month, day) * 86_400 + hour * 3600 + minute * 60;
+    let unix = local_timestamp(year, month, day, hour, minute)
+        .unwrap_or_else(|| days_from_civil(year, month, day) * 86_400 + hour * 3600 + minute * 60);
     Ok(Span {
         offset: utf16_len(message.get(..idx).unwrap_or(&[])),
         length: utf16_len(&fd),
@@ -565,6 +557,23 @@ fn date_span(message: &[char], format_date: &str, now_year: i64) -> Result<Span,
             short_time: clock.is_some(),
         },
     })
+}
+
+/// Seconds since the epoch of a wall-clock time in the server's local time zone (a time that
+/// falls in a DST gap is moved forward, like `mktime`).
+fn local_timestamp(year: i64, month: i64, day: i64, hour: i64, minute: i64) -> Option<i64> {
+    let dt = jiff::civil::DateTime::new(
+        i16::try_from(year).ok()?,
+        i8::try_from(month).ok()?,
+        i8::try_from(day).ok()?,
+        i8::try_from(hour).ok()?,
+        i8::try_from(minute).ok()?,
+        0,
+        0,
+    )
+    .ok()?;
+    let zoned = dt.to_zoned_datetime(jiff::tz::TimeZone::system()).ok()?;
+    Some(zoned.timestamp().as_second())
 }
 
 const fn is_skin_tone(c: char) -> bool {
