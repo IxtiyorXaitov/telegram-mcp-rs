@@ -16,6 +16,7 @@ use crate::app::App;
 pub(crate) mod buttons;
 pub(crate) mod common;
 pub(crate) mod manage;
+pub(crate) mod prefetch;
 pub(crate) mod read;
 pub(crate) mod render;
 pub(crate) mod rich;
