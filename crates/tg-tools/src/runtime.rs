@@ -132,14 +132,15 @@ pub fn resolve_session_path(name: &str, project_root: &Path, cwd: &Path) -> Path
     p.to_path_buf()
 }
 
-/// `_discover_accounts` over `(name, value)` pairs in process order. The session pool
-/// (`TELEGRAM_SESSION_STRINGS`) takes its first entry; slot locking is not done here.
+/// `_discover_accounts` over `(name, value)` pairs in process order. For the session pool
+/// (`TELEGRAM_SESSION_STRINGS`, de-duplicated) `claim` picks the entry this process uses and
 ///
 /// # Errors
-/// [`RuntimeError::NoAccounts`].
+/// [`RuntimeError::NoAccounts`], or the error of `claim`.
 pub fn discover_accounts(
     vars: &[(String, String)],
     resolve: impl Fn(&str) -> PathBuf,
+    claim: impl FnOnce(&[String]) -> Result<usize, RuntimeError>,
 ) -> Result<Vec<AccountSpec>, RuntimeError> {
     const STRING: &str = "TELEGRAM_SESSION_STRING_";
     const NAME: &str = "TELEGRAM_SESSION_NAME_";
@@ -173,16 +174,23 @@ pub fn discover_accounts(
             .map(|(_, v)| v.as_str())
     };
     if !accounts.iter().any(|a| a.label == "default") {
-        let pool = get("TELEGRAM_SESSION_STRINGS").and_then(|p| {
-            p.split(|c: char| c.is_whitespace() || c == ',' || c == ';')
-                .find(|s| !s.is_empty())
-        });
+        let mut pool: Vec<String> = Vec::new();
+        for tok in get("TELEGRAM_SESSION_STRINGS")
+            .unwrap_or_default()
+            .split(|c: char| c.is_whitespace() || c == ',' || c == ';')
+        {
+            if !tok.is_empty() && !pool.iter().any(|p| p == tok) {
+                pool.push(tok.to_owned());
+            }
+        }
         let others = !accounts.is_empty();
-        if let Some(first) = pool {
+        if !pool.is_empty() {
+            let idx = claim(&pool)?;
+            let session = pool.get(idx).cloned().unwrap_or_default();
             put(
                 &mut accounts,
                 "default".into(),
-                SessionSource::String(first.to_owned()),
+                SessionSource::String(session),
                 false,
             );
         } else if let Some(s) = get("TELEGRAM_SESSION_STRING").filter(|s| !s.is_empty()) {
@@ -594,6 +602,7 @@ mod tests {
     #[test]
     fn discovery_follows_reference() {
         let resolve = |n: &str| PathBuf::from(n);
+        let first = |_: &[String]| Ok(0);
         let a = discover_accounts(
             &vars(&[
                 ("TELEGRAM_SESSION_STRING_WORK", "s1"),
@@ -602,10 +611,23 @@ mod tests {
                 ("TELEGRAM_SESSION_NAME", "telegram_session"),
             ]),
             resolve,
+            first,
         )
         .unwrap();
         assert_eq!(labels(&a), ["work", "my_home", "default"]);
         assert_eq!(a[2].source, SessionSource::String("a".into()));
+
+        // The pool is de-duplicated and the claimed slot is used.
+        let a = discover_accounts(
+            &vars(&[("TELEGRAM_SESSION_STRINGS", "a;b, a\tc")]),
+            resolve,
+            |pool: &[String]| {
+                assert_eq!(pool, ["a", "b", "c"]);
+                Ok(2)
+            },
+        )
+        .unwrap();
+        assert_eq!(a[0].source, SessionSource::String("c".into()));
 
         let a = discover_accounts(
             &vars(&[
@@ -613,11 +635,16 @@ mod tests {
                 ("TELEGRAM_SESSION_NAME", "tg"),
             ]),
             resolve,
+            first,
         )
         .unwrap();
         assert!(a[1].optional);
-        let a =
-            discover_accounts(&vars(&[("TELEGRAM_SESSION_NAME", ":memory:")]), resolve).unwrap();
+        let a = discover_accounts(
+            &vars(&[("TELEGRAM_SESSION_NAME", ":memory:")]),
+            resolve,
+            first,
+        )
+        .unwrap();
         assert_eq!(
             (a[0].source.clone(), a[0].optional),
             (SessionSource::Memory, false)
@@ -632,6 +659,7 @@ mod tests {
                 ("TELEGRAM_SESSION_STRING", "x"),
             ]),
             resolve,
+            first,
         )
         .unwrap();
         assert_eq!(labels(&a), ["my_work", "default"]);
@@ -639,7 +667,7 @@ mod tests {
         assert_eq!(a[1].source, SessionSource::String("d".into()));
 
         assert!(matches!(
-            discover_accounts(&[], resolve),
+            discover_accounts(&[], resolve, first),
             Err(RuntimeError::NoAccounts)
         ));
     }
