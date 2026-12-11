@@ -16,6 +16,7 @@ pub mod messages;
 pub mod messages_more;
 pub mod profile;
 pub mod stats;
+pub mod transcription;
 
 /// Registers every implemented tool.
 ///
@@ -35,5 +36,6 @@ pub fn register(reg: &mut ToolRegistry<App>) -> Result<(), RegistryError> {
     messages_more::register(reg)?;
     profile::register(reg)?;
     stats::register(reg)?;
+    transcription::register(reg)?;
     Ok(())
 }

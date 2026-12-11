@@ -19,9 +19,16 @@ serde_json.workspace = true
 futures.workspace = true
 getrandom.workspace = true
 indexmap.workspace = true
-tokio = { workspace = true, features = ["sync", "rt", "time", "macros"] }
+tokio = { workspace = true, features = ["sync", "rt", "time", "macros", "process", "io-util", "fs"] }
 thiserror.workspace = true
 tracing.workspace = true
+hmac.workspace = true
+sha2.workspace = true
+pdf-extract.workspace = true
+axum.workspace = true
+image.workspace = true
+reqwest = { workspace = true, features = ["multipart"] }
+rusqlite.workspace = true
 
 [lints]
 workspace = true
