@@ -8,6 +8,24 @@ license.workspace = true
 publish = false
 
 [dependencies]
+rmcp = { workspace = true, features = [
+    "server",
+    "transport-io",
+    "transport-streamable-http-server",
+] }
+axum = { workspace = true, features = ["tokio", "http1"] }
+tokio = { workspace = true, features = ["rt", "net", "time", "sync", "macros", "signal"] }
+tokio-util.workspace = true
+futures.workspace = true
+hashbrown.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt-multi-thread", "io-util", "test-util"] }
+tower = { workspace = true, features = ["util"] }
 
 [lints]
 workspace = true
