@@ -1400,14 +1400,20 @@ mod tests {
         };
         assert_eq!((d.offset, d.length), (8, 11));
         assert!(d.short_date && !d.long_date && d.short_time);
-        // 2026-09-13 17:00 UTC
-        assert_eq!(d.date, 1_789_318_800);
+        // 2026-09-13 17:00 in the local time zone (1_789_318_800 is the UTC reading).
+        assert_eq!(
+            i64::from(d.date),
+            local_timestamp(2026, 9, 13, 17, 0).unwrap_or(1_789_318_800)
+        );
         let e = entities("on 01/02/2027", Some("01/02/2027"), &Value::Null).unwrap();
         let enums::MessageEntity::FormattedDate(d) = &e[0] else {
             panic!("wrong entity");
         };
         assert!(d.long_date && !d.short_date && !d.short_time);
-        assert_eq!(d.date, 1_801_440_000);
+        assert_eq!(
+            i64::from(d.date),
+            local_timestamp(2027, 2, 1, 0, 0).unwrap_or(1_801_440_000)
+        );
         assert_eq!(
             entities("x", Some("13/09"), &Value::Null),
             Err(PlainError::Reply(

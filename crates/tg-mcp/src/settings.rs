@@ -14,7 +14,11 @@
 //! - `TELEGRAM_TOOL_TIMEOUT_SECONDS`: default 55, `<= 0` disables the limit,
 //!   unparsable values fall back to the default.
 //! - `MCP_ALLOWED_HOSTS` / `MCP_ALLOWED_ORIGINS`: comma lists for DNS
-//!   rebinding protection on HTTP. `host:*` means any port.
+//!   rebinding protection on HTTP. `host:*` means any port. Custom hosts
+//!   without custom origins reject every browser `Origin`.
+//! - `TELEGRAM_MCP_HTTP_TOKEN`: bearer token required on `/mcp`; read only
+//!   for HTTP transports. When set it must be at least 32 printable ASCII
+//!   characters, otherwise startup fails (exit status 1).
 //! - `TELEGRAM_LOG_FORMAT=json|pretty` selects the log format (the level
 //!   comes from `RUST_LOG`).
 //!
@@ -23,6 +27,7 @@
 
 use std::time::Duration;
 
+use crate::http_security::HttpToken;
 use crate::server::DEFAULT_TOOL_TIMEOUT;
 
 const DEFAULT_HOST: &str = "127.0.0.1";
@@ -106,14 +111,16 @@ pub struct Settings {
     pub allowed_roots: Vec<String>,
     /// Per-call timeout; `None` means unbounded.
     pub tool_timeout: Option<Duration>,
-    /// Accepted `Host` header values, `host` or `host:port` (any port when
-    /// the port is omitted).
+    /// Accepted `Host` header values: exact, or `host:*` for `host:` and
+    /// any port.
     pub allowed_hosts: Vec<String>,
     /// Accepted browser `Origin` values; `scheme://host:*` means any port.
     pub allowed_origins: Vec<String>,
     /// Reject every browser `Origin` when `allowed_origins` is empty
     /// (custom hosts without custom origins).
     pub reject_all_origins: bool,
+    /// Bearer token for HTTP transports (`TELEGRAM_MCP_HTTP_TOKEN`).
+    pub http_token: Option<HttpToken>,
     /// Log format.
     pub log_format: LogFormat,
 }
@@ -206,11 +213,6 @@ fn split_list(value: &str) -> Vec<String> {
         .filter(|s| !s.is_empty())
         .map(str::to_owned)
         .collect()
-}
-
-/// `host:*` means any port; rmcp expresses that by leaving the port out.
-fn host_pattern(entry: &str) -> String {
-    entry.strip_suffix(":*").unwrap_or(entry).to_owned()
 }
 
 /// Splits `TELEGRAM_ALLOWED_ROOTS` on `;`, `,` and `:` (but not a Windows
@@ -318,10 +320,7 @@ impl Settings {
                 .iter()
                 .map(|s| (*s).to_owned())
                 .collect(),
-        }
-        .iter()
-        .map(|h| host_pattern(h))
-        .collect();
+        };
         let allowed_origins = match origins_env.filter(|o| !o.is_empty()) {
             Some(origins) => origins,
             None if custom_hosts => Vec::new(),
@@ -331,6 +330,14 @@ impl Settings {
                 .collect(),
         };
         let reject_all_origins = allowed_origins.is_empty();
+
+        let http_token = match transport {
+            Transport::Stdio => None,
+            Transport::Http | Transport::Sse => env("TELEGRAM_MCP_HTTP_TOKEN")
+                .map(|raw| HttpToken::new(&raw))
+                .transpose()
+                .map_err(SettingsError::Invalid)?,
+        };
 
         let log_format = match env("TELEGRAM_LOG_FORMAT").map(|v| v.trim().to_lowercase()) {
             Some(v) if v == "json" => LogFormat::Json,
@@ -346,6 +353,7 @@ impl Settings {
             allowed_hosts,
             allowed_origins,
             reject_all_origins,
+            http_token,
             log_format,
         })
     }
@@ -374,7 +382,8 @@ mod tests {
         assert_eq!(s.host, "127.0.0.1");
         assert_eq!(s.port, 8765);
         assert_eq!(s.tool_timeout, Some(Duration::from_secs(55)));
-        assert_eq!(s.allowed_hosts, ["127.0.0.1", "localhost", "[::1]"]);
+        assert_eq!(s.allowed_hosts, ["127.0.0.1:*", "localhost:*", "[::1]:*"]);
+        assert_eq!(s.http_token, None);
         assert_eq!(s.allowed_origins.len(), 3);
         assert!(!s.reject_all_origins);
         assert_eq!(s.log_format, LogFormat::Pretty);
@@ -448,7 +457,7 @@ mod tests {
             &[("MCP_ALLOWED_HOSTS", "example.com:*, api.example.com:8443")],
         )
         .unwrap();
-        assert_eq!(s.allowed_hosts, ["example.com", "api.example.com:8443"]);
+        assert_eq!(s.allowed_hosts, ["example.com:*", "api.example.com:8443"]);
         assert_eq!(s.allowed_origins, Vec::<String>::new());
         assert!(s.reject_all_origins);
         let s = settings(
@@ -460,6 +469,35 @@ mod tests {
         )
         .unwrap();
         assert_eq!(s.allowed_origins, ["https://example.com"]);
+    }
+
+    #[test]
+    fn http_token_validation() {
+        let good = "a".repeat(32);
+        let s = settings(&[], &[("TELEGRAM_MCP_HTTP_TOKEN", "short")]).unwrap();
+        assert_eq!(s.http_token, None);
+        let s = settings(
+            &["--transport", "http"],
+            &[("TELEGRAM_MCP_HTTP_TOKEN", good.as_str())],
+        )
+        .unwrap();
+        assert!(s.http_token.unwrap().matches(good.as_bytes()));
+        let message = "TELEGRAM_MCP_HTTP_TOKEN must contain at least 32 printable ASCII characters";
+        for bad in [
+            String::new(),
+            "a".repeat(31),
+            format!("{good}\n"),
+            format!("{good} x"),
+            format!("{good}\u{e9}"),
+        ] {
+            let err = settings(
+                &["--transport", "sse"],
+                &[("TELEGRAM_MCP_HTTP_TOKEN", bad.as_str())],
+            )
+            .unwrap_err();
+            assert_eq!(err, SettingsError::Invalid(message.to_owned()));
+            assert_eq!(err.exit_code(), 1);
+        }
     }
 
     #[test]

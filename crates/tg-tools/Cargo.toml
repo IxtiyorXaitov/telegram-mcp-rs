@@ -29,7 +29,11 @@ axum.workspace = true
 image.workspace = true
 reqwest = { workspace = true, features = ["multipart"] }
 rusqlite.workspace = true
+fs4.workspace = true
 jiff = { workspace = true, features = ["tz-system", "tzdb-zoneinfo", "tzdb-bundle-platform"] }
+
+[dev-dependencies]
+tempfile.workspace = true
 
 [lints]
 workspace = true

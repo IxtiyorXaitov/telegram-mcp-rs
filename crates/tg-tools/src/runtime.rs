@@ -8,6 +8,8 @@ use tg_client::updates::{OwnUpdates, RunnerConfig};
 use tg_client::{Client, ClientConfig, SessionStore, TcpNetwork};
 use tg_net::{Connector, DcEnvironment};
 use tg_session::{SessionData, StringSession};
+
+use crate::singleton::{self, SessionLock, SessionLockError};
 use tl_api::{enums, functions};
 use tokio::sync::{Mutex, mpsc};
 
@@ -223,6 +225,8 @@ pub struct Account {
     pub updates: Mutex<mpsc::Receiver<tg_updates::Batch>>,
     /// Input for answers to our own requests.
     pub own: OwnUpdates,
+    /// The session lock, held until [`Accounts::close`] or drop.
+    pub session_lock: std::sync::Mutex<Option<SessionLock>>,
 }
 
 impl std::fmt::Debug for Account {
@@ -310,6 +314,9 @@ pub async fn connect_account(
     get: impl Fn(&str) -> Option<String>,
 ) -> Result<ConnectOutcome, RuntimeError> {
     let label = &spec.label;
+    // Taken before the session store is opened: a redb file still open in an exiting process
+    // would otherwise fail at once instead of waiting out the grace period.
+    let session_lock = acquire_session_lock(&spec.source, &get).await?;
     let store = SessionStore::new(open_store(spec).await?, DcEnvironment::Production);
     let proxy = tg_net::proxy_from_env(label)
         .map_err(|e| RuntimeError::Start(format!("Error starting client: {e}")))?;
@@ -378,7 +385,51 @@ pub async fn connect_account(
         client,
         updates: Mutex::new(batches),
         own,
+        session_lock: std::sync::Mutex::new(session_lock),
     })))
+}
+
+/// `session_identity` for a configured source. `None` for sessions no other process can share:
+/// never collides). Undecodable strings also give `None`; opening the store reports them.
+fn session_identity(source: &SessionSource, cwd: &Path) -> Option<Vec<u8>> {
+    match source {
+        SessionSource::Memory => None,
+        SessionSource::File(path) => Some(singleton::file_identity(path, cwd)),
+        SessionSource::String(s) => {
+            let saved = StringSession::decode(s).ok()?.encode();
+            (!saved.is_empty()).then(|| singleton::string_identity(&saved))
+        }
+    }
+}
+
+/// Step 1 of `_connect_authorized_client`: waits up to `TELEGRAM_LOCK_GRACE_SECONDS` for the
+/// session lock in the mode `TELEGRAM_SESSION_LOCK` selects.
+async fn acquire_session_lock(
+    source: &SessionSource,
+    get: &impl Fn(&str) -> Option<String>,
+) -> Result<Option<SessionLock>, RuntimeError> {
+    let shared = singleton::lock_shared(get).map_err(RuntimeError::Start)?;
+    let cwd = std::env::current_dir().unwrap_or_default();
+    let Some(identity) = session_identity(source, &cwd) else {
+        return Ok(None);
+    };
+    let grace = singleton::lock_grace(get);
+    let dir = singleton::default_lock_dir(get);
+    let acquired = tokio::task::spawn_blocking(move || {
+        let mut lock = SessionLock::new(&identity, &dir)?;
+        lock.acquire(grace, singleton::DEFAULT_POLL_INTERVAL, shared)?;
+        Ok::<_, SessionLockError>(lock)
+    })
+    .await
+    .map_err(|e| RuntimeError::Start(format!("Error starting client: {e}")))?;
+    match acquired {
+        Ok(lock) => Ok(Some(lock)),
+        Err(e @ SessionLockError::Held { .. }) => Err(RuntimeError::Start(format!(
+            "Error starting client: {e}\n{}",
+            singleton::SESSION_LOCK_HINT
+        ))),
+        Err(e) => Err(RuntimeError::Start(format!("Error starting client: {e}"))),
+    }
 }
 
 /// the dialog caches in the background.
@@ -400,15 +451,17 @@ pub async fn start(
         "Starting {} Telegram client(s) ({labels})...",
         specs.len()
     ));
-    let outcomes = futures::future::join_all(
+    // The first failure ends start-up at once, as `asyncio.gather` does; the other connections
+    // are dropped, which releases their session locks.
+    let outcomes = futures::future::try_join_all(
         specs
             .iter()
             .map(|spec| connect_account(spec, creds, get.clone())),
     )
-    .await;
+    .await?;
     let mut list = Vec::new();
     for outcome in outcomes {
-        match outcome? {
+        match outcome {
             ConnectOutcome::Connected(a) => list.push(a),
             ConnectOutcome::Skipped(msg) => report(&msg),
         }
@@ -443,6 +496,9 @@ pub async fn start(
     Ok(Accounts::new(list))
 }
 
+/// Upper bound for disconnecting one client on shutdown.
+const CLOSE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
+
 /// Every connected account, in configuration order.
 #[derive(Debug, Default)]
 pub struct Accounts {
@@ -466,6 +522,29 @@ impl Accounts {
     #[must_use]
     pub fn all(&self) -> &[Arc<Account>] {
         &self.list
+    }
+
+    /// Shutdown, as `_main`'s `finally`: disconnects every client, then releases the session
+    /// locks, so a waiting successor connects only after this process has let go.
+    ///
+    /// Cancel-safe: a lock not yet released is released on drop or by the OS at exit.
+    pub async fn close(&self) {
+        futures::future::join_all(self.list.iter().map(|a| async move {
+            if tokio::time::timeout(CLOSE_TIMEOUT, a.client.disconnect())
+                .await
+                .is_err()
+            {
+                tracing::warn!(account = %a.label, "disconnect timed out on shutdown");
+            }
+        }))
+        .await;
+        for a in &self.list {
+            if let Ok(mut lock) = a.session_lock.lock()
+                && let Some(mut lock) = lock.take()
+            {
+                lock.release();
+            }
+        }
     }
 
     /// `is_multi_mode()`.

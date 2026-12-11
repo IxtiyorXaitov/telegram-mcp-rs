@@ -3,8 +3,9 @@
 //! - stdio: newline-delimited JSON-RPC on stdin/stdout. Nothing else may
 //!   write to stdout; logs go to stderr.
 //!   (`stateless_http=True`): no `Mcp-Session-Id`, every POST is served on
-//!   its own, and responses use SSE framing (`json_response=False`). `Host`
-//!   and `Origin` are checked against the configured allowlists.
+//!   its own, and responses use SSE framing (`json_response=False`). The
+//!   request checks in [`crate::http_security`] (Origin, protocol
+//!   negotiation, bearer token, Host) run in front of rmcp, whose own Host and
 
 use std::sync::Arc;
 
@@ -14,6 +15,7 @@ use rmcp::transport::streamable_http_server::session::local::LocalSessionManager
 use rmcp::transport::streamable_http_server::{StreamableHttpServerConfig, StreamableHttpService};
 use tokio_util::sync::CancellationToken;
 
+use crate::http_security::{self, GuardConfig, HttpToken, NegotiationConfig};
 use crate::server::TelegramMcpServer;
 use crate::settings::{Settings, Transport};
 
@@ -37,12 +39,13 @@ pub enum TransportError {
 /// HTTP transport options.
 #[derive(Debug, Clone, PartialEq)]
 pub struct HttpOptions {
-    /// Accepted `Host` values (`host` or `host:port`).
+    /// Accepted `Host` values: exact, or `host:*` for any port.
     pub allowed_hosts: Vec<String>,
-    /// Accepted `Origin` values.
+    /// Accepted `Origin` values: exact, or `scheme://host:*` for any port.
+    /// Empty rejects every request that carries an `Origin` header.
     pub allowed_origins: Vec<String>,
-    /// Reject every `Origin` when `allowed_origins` is empty.
-    pub reject_all_origins: bool,
+    /// Bearer token required on `/mcp`, if any.
+    pub http_token: Option<HttpToken>,
 }
 
 impl HttpOptions {
@@ -52,7 +55,7 @@ impl HttpOptions {
         Self {
             allowed_hosts: settings.allowed_hosts.clone(),
             allowed_origins: settings.allowed_origins.clone(),
-            reject_all_origins: settings.reject_all_origins,
+            http_token: settings.http_token.clone(),
         }
     }
 }
@@ -107,21 +110,44 @@ pub fn http_router<S: Send + Sync + 'static>(
     options: &HttpOptions,
     shutdown: &CancellationToken,
 ) -> axum::Router {
-    let mut config = StreamableHttpServerConfig::default()
+    http_router_with_routes(server, options, axum::Router::new(), shutdown)
+}
+
+/// [`http_router`] with extra routes (for example the signed media download
+/// and upload routes) next to `/mcp`. The extra routes get the Origin check
+pub fn http_router_with_routes<S: Send + Sync + 'static>(
+    server: TelegramMcpServer<S>,
+    options: &HttpOptions,
+    extra_routes: axum::Router,
+    shutdown: &CancellationToken,
+) -> axum::Router {
+    let config = StreamableHttpServerConfig::default()
         .with_legacy_session_mode(false)
         .with_json_response(false)
         .with_cancellation_token(shutdown.child_token())
-        .with_allowed_hosts(options.allowed_hosts.iter().cloned())
-        .with_allowed_origins(options.allowed_origins.iter().cloned());
-    if options.reject_all_origins {
-        config = config.enforce_origin_validation();
-    }
+        .disable_allowed_hosts()
+        .disable_allowed_origins();
     let service = StreamableHttpService::new(
         move || Ok(server.clone()),
         Arc::new(LocalSessionManager::default()),
         config,
     );
-    axum::Router::new().route_service("/mcp", service)
+    let guard = Arc::new(GuardConfig {
+        token: options.http_token.clone(),
+        allowed_hosts: options.allowed_hosts.clone(),
+    });
+    let negotiation = Arc::new(NegotiationConfig {
+        allowed_origins: options.allowed_origins.clone(),
+        authenticated: options.http_token.is_some(),
+    });
+    let mcp = axum::Router::new().route_service("/mcp", service).layer(
+        axum::middleware::from_fn_with_state(guard, http_security::guard_mcp),
+    );
+    mcp.merge(extra_routes)
+        .layer(axum::middleware::from_fn_with_state(
+            negotiation,
+            http_security::negotiate,
+        ))
 }
 
 /// Serves Streamable HTTP on `host:port` until `shutdown` is cancelled.
@@ -153,7 +179,7 @@ pub async fn serve_http_with_routes<S: Send + Sync + 'static>(
     extra_routes: axum::Router,
     shutdown: CancellationToken,
 ) -> Result<(), TransportError> {
-    let router = http_router(server, options, &shutdown).merge(extra_routes);
+    let router = http_router_with_routes(server, options, extra_routes, &shutdown);
     let listener = tokio::net::TcpListener::bind((host, port)).await?;
     tracing::info!(address = %listener.local_addr()?, "serving Streamable HTTP on /mcp");
     axum::serve(listener, router)
