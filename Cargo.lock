@@ -575,6 +575,7 @@ dependencies = [
  "tg-crypto",
  "tg-mtproto",
  "tg-mtsender",
+ "tg-net",
  "thiserror",
  "tl-api",
  "tokio",

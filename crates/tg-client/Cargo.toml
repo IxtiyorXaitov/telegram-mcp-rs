@@ -13,12 +13,13 @@ tg-crypto.workspace = true
 getrandom.workspace = true
 tg-mtproto.workspace = true
 tg-mtsender.workspace = true
+tg-net.workspace = true
 tokio = { workspace = true, features = ["time", "sync", "rt"] }
 thiserror.workspace = true
 tracing.workspace = true
 
 [dev-dependencies]
-tokio = { workspace = true, features = ["rt", "macros", "time", "sync", "test-util"] }
+tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros", "time", "sync", "test-util"] }
 
 [lints]
 workspace = true
