@@ -7,6 +7,7 @@ pub mod entity;
 pub mod error;
 pub mod messages;
 pub mod net;
+pub mod ops;
 pub mod store;
 #[cfg(test)]
 mod testkit;
@@ -19,4 +20,5 @@ pub use entity::{Entity, PeerRef, ResolveError};
 pub use error::{Error, RpcError};
 pub use messages::{IterParams, Message, MessagesIter};
 pub use net::TcpNetwork;
+pub use ops::SendOptions;
 pub use store::SessionStore;

@@ -184,6 +184,7 @@ struct Inner<N, S> {
     others: tokio::sync::Mutex<HashMap<i32, Arc<Conn>>>,
     flood: FloodCache,
     updates: mpsc::Sender<Incoming>,
+    own_updates: Mutex<Option<crate::updates::OwnUpdates>>,
     config: Mutex<Option<types::Config>>,
     authorized: AtomicBool,
     primes: Mutex<SafePrimeCache>,
@@ -239,6 +240,7 @@ impl<N: Network, S: Store> Client<N, S> {
             updates,
             config: Mutex::new(None),
             authorized: AtomicBool::new(false),
+            own_updates: Mutex::new(None),
             primes: Mutex::new(SafePrimeCache::new()),
         });
         let client = Self { inner };
@@ -275,6 +277,27 @@ impl<N: Network, S: Store> Client<N, S> {
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
             .clone()
+    }
+
+    /// Where answers to our own requests that carry updates go (the update runner).
+    pub fn set_own_updates(&self, own: crate::updates::OwnUpdates) {
+        *self
+            .inner
+            .own_updates
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(own);
+    }
+
+    /// Feeds an `Updates` answer to the update runner, if one is attached.
+    pub fn feed_own_updates(&self, updates: &enums::Updates) {
+        let own = self
+            .inner
+            .own_updates
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let Some(own) = own.as_ref() {
+            own.feed(updates.clone());
+        }
     }
 
     /// The store the client was built with.
