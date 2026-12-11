@@ -611,6 +611,10 @@ version = "0.1.0"
 [[package]]
 name = "tg-updates"
 version = "0.1.0"
+dependencies = [
+ "thiserror",
+ "tl-api",
+]
 
 [[package]]
 name = "thiserror"
