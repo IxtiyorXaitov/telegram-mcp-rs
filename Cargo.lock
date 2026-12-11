@@ -1305,6 +1305,8 @@ name = "tg-client"
 version = "0.1.0"
 dependencies = [
  "getrandom",
+ "proptest",
+ "serde_json",
  "tg-crypto",
  "tg-mtproto",
  "tg-mtsender",

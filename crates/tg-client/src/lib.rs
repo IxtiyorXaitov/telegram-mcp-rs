@@ -11,6 +11,7 @@ pub mod ops;
 pub mod store;
 #[cfg(test)]
 mod testkit;
+pub mod text;
 pub mod updates;
 
 pub use call::{CallOpts, FloodCache, RawInvoke, RetryPolicy, call_raw};

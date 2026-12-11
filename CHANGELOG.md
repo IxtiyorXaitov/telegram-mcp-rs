@@ -21,6 +21,10 @@ Every entry here is an explicit exception in the parity test suite.
 - Session strings with missing base64 padding, the standard alphabet or stray whitespace are
   accepted; an empty `TELEGRAM_SESSION_STRING` is reported as an error instead of silently
   starting a logged-out session.
+- Markdown and HTML unparsing no longer fails when an entity boundary splits a UTF-16
+  surrogate pair (an emoji); the broken halves become U+FFFD.
+- A custom emoji id or `tg://user?id=` id that does not fit in 64 bits is rejected or dropped
+  while parsing instead of failing later when the message is sent.
 - A malformed MTProxy secret in `TELEGRAM_PROXY_*` is rejected at startup instead of on the
   first connection attempt.
 - The full TCP transport fails the connection on a bad CRC or sequence number, and the
