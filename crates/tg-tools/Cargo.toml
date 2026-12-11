@@ -8,6 +8,14 @@ license.workspace = true
 publish = false
 
 [dependencies]
+tl-api.workspace = true
+tg-net.workspace = true
+tg-session.workspace = true
+tg-updates.workspace = true
+tg-client.workspace = true
+tokio = { workspace = true, features = ["sync"] }
+thiserror.workspace = true
+tracing.workspace = true
 
 [lints]
 workspace = true
