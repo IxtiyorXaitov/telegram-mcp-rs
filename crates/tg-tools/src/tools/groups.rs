@@ -187,7 +187,7 @@ pub(crate) fn ask_or(app: &App, target: &Target, err: ResolveError) -> Fail {
         ResolveError::Rpc(tg_client::Error::Rpc(r)) => {
             tg_core::errors::is_peer_error(r.code, &r.message)
         }
-        ResolveError::Rpc(_) | ResolveError::Denied(_) => false,
+        ResolveError::Rpc(_) | ResolveError::Denied(_) | ResolveError::AskUser(_) => false,
     };
     if !peer_error {
         return Fail::Resolve(err);
