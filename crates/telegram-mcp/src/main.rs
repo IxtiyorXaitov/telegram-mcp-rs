@@ -1,7 +1,8 @@
 //! `telegram-mcp` binary: MCP server and CLI entry point.
 //!
 //! Reads the server-shell settings (CLI flags and environment, see
-//! [`tg_mcp::settings`]), sets up logging on stderr and serves MCP over the
+//! [`tg_mcp::settings`]; `.env` in the working directory fills in what the environment leaves
+//! unset), sets up logging on stderr and serves MCP over the
 //! selected transport until the client disconnects or SIGINT/SIGTERM.
 
 use std::io::{IsTerminal as _, Write as _};
@@ -15,6 +16,8 @@ use tg_mcp::{
 use tg_tools::{App, runtime};
 use tokio_util::sync::CancellationToken;
 use tracing_subscriber::EnvFilter;
+
+mod dotenv;
 
 #[global_allocator]
 static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
@@ -182,6 +185,10 @@ async fn run(settings: Settings) -> ExitCode {
 }
 
 fn main() -> ExitCode {
+    // Before anything reads the environment.
+    if let Some(code) = dotenv::apply() {
+        return code;
+    }
     let settings = match Settings::from_process() {
         Ok(settings) => settings,
         Err(e) => {

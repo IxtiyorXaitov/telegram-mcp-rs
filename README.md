@@ -47,7 +47,8 @@ The toolchain is pinned in `rust-toolchain.toml`. The binary is `target/release/
 
 ## Configuration
 
-All settings come from environment variables:
+All settings come from environment variables. A `.env` file in the working directory fills in
+the ones the environment leaves unset:
 
 | Variable | Meaning |
 |---|---|
