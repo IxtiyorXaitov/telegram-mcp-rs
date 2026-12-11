@@ -88,3 +88,48 @@ async fn every_transport_works() {
         client.disconnect().await;
     }
 }
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "needs network access"]
+async fn auth_key_survives_a_restart() {
+    use tg_client::SessionStore;
+    use tg_session::{StaticKey, StoreConfig, StoreKey};
+
+    let dir = std::env::temp_dir().join(format!("tg-live-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("test.redb");
+    let open = || async {
+        let cfg = StoreConfig::new(&path, StaticKey(StoreKey::from_bytes([9; 32])));
+        let store = Arc::new(tg_session::Store::open(cfg).await.unwrap());
+        SessionStore::new(store, DcEnvironment::Test)
+    };
+
+    let store = open().await;
+    let net = TcpNetwork::new(Connector::new(None), DcEnvironment::Test, false);
+    let (client, _u) = Client::connect(ClientConfig::new(1), net, store.clone())
+        .await
+        .unwrap();
+    let key = store.auth(2).unwrap().auth_key;
+    client.disconnect().await;
+    store.session().shutdown().await.unwrap();
+    drop(store);
+
+    let store = open().await;
+    assert_eq!(store.auth(2).unwrap().auth_key, key);
+    let net = TcpNetwork::new(Connector::new(None), DcEnvironment::Test, false);
+    let (client, _u) = Client::connect(ClientConfig::new(1), net, store.clone())
+        .await
+        .unwrap();
+    client
+        .invoke(&tl_api::functions::help::GetNearestDc)
+        .await
+        .unwrap();
+    assert_eq!(
+        store.auth(2).unwrap().auth_key,
+        key,
+        "no new key was created"
+    );
+    client.disconnect().await;
+    store.session().shutdown().await.unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
+}
