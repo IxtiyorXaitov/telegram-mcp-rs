@@ -4,6 +4,8 @@
 
 ### Added
 
+- The server reads `.env` from its working directory, like `telegram-mcp-login`; variables
+  already in the environment take precedence.
 - `TELEGRAM_TEST_DC=1` points the server and `telegram-mcp-login` at Telegram's test servers.
 
 ### Fixed
