@@ -375,7 +375,7 @@ fn read_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<CachedTranscript> {
     })
 }
 
-fn cached_transcript_blocking(
+pub(crate) fn cached_transcript_blocking(
     chat_id: i64,
     message_id: i64,
     source: Option<&str>,
