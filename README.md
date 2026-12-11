@@ -3,6 +3,8 @@
 An MCP server for Telegram, written in Rust. It lets an MCP client read and act on a Telegram
 account. Notable changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
+Website: https://ixtiyorxaitov.github.io/telegram-mcp-rs/ · Downloads: [latest release](https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest)
+
 The Telegram side is the project's own MTProto client. It covers:
 
 - MTProto 2.0;
