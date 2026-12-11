@@ -14,6 +14,7 @@ getrandom.workspace = true
 tg-mtproto.workspace = true
 tg-mtsender.workspace = true
 tg-net.workspace = true
+tg-updates.workspace = true
 tokio = { workspace = true, features = ["time", "sync", "rt"] }
 thiserror.workspace = true
 tracing.workspace = true
