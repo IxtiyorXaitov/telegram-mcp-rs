@@ -923,7 +923,6 @@ async fn transcribe_voice(ctx: ToolContext<App>, args: Args) -> Result<String, T
             "chat_id",
             &raw_arg(args, "chat_id"),
             PolicyAction::Read,
-            true,
         )
         .await
         {

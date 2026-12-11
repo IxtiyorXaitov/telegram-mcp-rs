@@ -7,10 +7,10 @@ mod mp4;
 mod photos;
 mod sheet;
 // `view_video` waits for the transcription engines; see `video::speech_without_engine`.
-#[allow(dead_code)]
-mod video;
 pub(crate) mod transfer;
 pub(crate) mod util;
+#[allow(dead_code)]
+mod video;
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
