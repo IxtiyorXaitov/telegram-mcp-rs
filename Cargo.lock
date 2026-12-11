@@ -566,6 +566,17 @@ dependencies = [
 [[package]]
 name = "tg-auth"
 version = "0.1.0"
+dependencies = [
+ "base64",
+ "getrandom",
+ "tg-client",
+ "tg-crypto",
+ "tg-net",
+ "thiserror",
+ "tl-api",
+ "tokio",
+ "zeroize",
+]
 
 [[package]]
 name = "tg-client"
