@@ -25,6 +25,11 @@ Every entry here is an explicit exception in the parity test suite.
   surrogate pair (an emoji); the broken halves become U+FFFD.
 - A custom emoji id or `tg://user?id=` id that does not fit in 64 bits is rejected or dropped
   while parsing instead of failing later when the message is sent.
+- An allowlist or blocklist entry of more than 4,300 digits is treated as a chat name instead of
+- Reading a file whose path cannot be resolved for a reason other than "not found" (a component
+  that is a file, a symlink loop, missing permission) returns `File not found: <path>` instead of an
+  unhandled exception; a failing `mkdir -p` when writing returns `Directory not writable: <dir>`.
+- A message entity that splits an emoji no longer fails the whole tool when its text is extracted.
 - A malformed MTProxy secret in `TELEGRAM_PROXY_*` is rejected at startup instead of on the
   first connection attempt.
 - The full TCP transport fails the connection on a bad CRC or sequence number, and the
