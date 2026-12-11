@@ -115,6 +115,9 @@ pub enum Error {
     /// The response could not be decoded.
     #[error("could not decode response: {0}")]
     Decode(String),
+    /// Connecting or creating the auth key failed.
+    #[error("could not connect: {0}")]
+    Connect(String),
     /// The connection is closed for good.
     #[error("connection closed: {0}")]
     Closed(Closed),
