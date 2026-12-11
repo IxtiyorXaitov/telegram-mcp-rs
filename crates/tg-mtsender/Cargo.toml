@@ -8,6 +8,15 @@ license.workspace = true
 publish = false
 
 [dependencies]
+tg-crypto.workspace = true
+tg-mtproto.workspace = true
+tokio = { workspace = true, features = ["rt", "sync", "time", "macros"] }
+getrandom.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt", "rt-multi-thread", "sync", "time", "macros", "test-util"] }
 
 [lints]
 workspace = true
