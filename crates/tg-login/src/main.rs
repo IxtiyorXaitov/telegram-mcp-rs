@@ -321,11 +321,12 @@ async fn connect_and_login(
 ) -> Result<Zeroizing<String>, Stop> {
     let proxy = tg_net::env_proxy::proxy_from_lookup(label, |name| env.get(name))
         .map_err(|e| Stop::Error(e.to_string()))?;
-    let store = SessionStore::new(
-        Arc::new(tg_session::Store::memory()),
-        DcEnvironment::Production,
-    );
-    let net = TcpNetwork::new(Connector::new(proxy), DcEnvironment::Production, false);
+    let dc_env = DcEnvironment::from_flag(env.get("TELEGRAM_TEST_DC").as_deref());
+    if dc_env == DcEnvironment::Test {
+        println!("Using Telegram's test servers (TELEGRAM_TEST_DC).");
+    }
+    let store = SessionStore::new(Arc::new(tg_session::Store::memory()), dc_env);
+    let net = TcpNetwork::new(Connector::new(proxy), dc_env, false);
     let mut cfg = ClientConfig::new(creds.api_id);
     cfg.init = init_params(creds.api_id, env);
     let (client, incoming) = Client::connect(cfg, net, store)

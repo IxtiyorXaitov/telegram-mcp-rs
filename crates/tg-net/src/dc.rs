@@ -24,6 +24,18 @@ pub enum DcEnvironment {
     Test,
 }
 
+impl DcEnvironment {
+    /// The environment selected by a `TELEGRAM_TEST_DC` value: `1`, `true`, `yes` or `on`
+    /// (any case) pick the test servers, anything else (or no value) production.
+    #[must_use]
+    pub fn from_flag(value: Option<&str>) -> Self {
+        match value.map(|v| v.trim().to_ascii_lowercase()).as_deref() {
+            Some("1" | "true" | "yes" | "on") => Self::Test,
+            _ => Self::Production,
+        }
+    }
+}
+
 struct DcRow {
     id: u8,
     v4: Ipv4Addr,
@@ -178,5 +190,24 @@ mod tests {
         assert_eq!(header_dc_id(30_000, DcEnvironment::Test, false), None);
         let ep = DcEndpoint::bootstrap(1, DcEnvironment::Test, false).unwrap();
         assert_eq!(ep.dc_id, 10_001);
+    }
+
+    #[test]
+    fn test_flag_selects_the_environment() {
+        for on in ["1", "true", "TRUE", " yes ", "On"] {
+            assert_eq!(
+                DcEnvironment::from_flag(Some(on)),
+                DcEnvironment::Test,
+                "{on}"
+            );
+        }
+        for off in ["", "0", "false", "no", "off", "test"] {
+            assert_eq!(
+                DcEnvironment::from_flag(Some(off)),
+                DcEnvironment::Production,
+                "{off}"
+            );
+        }
+        assert_eq!(DcEnvironment::from_flag(None), DcEnvironment::Production);
     }
 }

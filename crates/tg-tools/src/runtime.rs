@@ -357,18 +357,15 @@ pub async fn connect_account(
     // Taken before the session store is opened: a redb file still open in an exiting process
     // would otherwise fail at once instead of waiting out the grace period.
     let session_lock = acquire_session_lock(&spec.source, &get).await?;
-    let store = SessionStore::new(open_store(spec).await?, DcEnvironment::Production);
+    let dc_env = DcEnvironment::from_flag(get("TELEGRAM_TEST_DC").as_deref());
+    let store = SessionStore::new(open_store(spec).await?, dc_env);
     let proxy = tg_net::proxy_from_env(label)
         .map_err(|e| RuntimeError::Start(format!("Error starting client: {e}")))?;
     // A session briefly seen from two addresses (a VPN reconnect, say) gets
     // AUTH_KEY_DUPLICATED from Telegram; that is retried a few times before giving up.
     let mut attempt = 1u32;
     let (client, incoming, authorized) = loop {
-        let net = TcpNetwork::new(
-            Connector::new(proxy.clone()),
-            DcEnvironment::Production,
-            false,
-        );
+        let net = TcpNetwork::new(Connector::new(proxy.clone()), dc_env, false);
         let mut cfg = ClientConfig::new(creds.api_id);
         cfg.init = init_params(creds.api_id, &get);
         cfg.retry.flood_sleep_threshold = std::time::Duration::from_secs(flood_sleep_threshold(
