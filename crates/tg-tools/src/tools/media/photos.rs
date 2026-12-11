@@ -21,19 +21,19 @@ use crate::runtime::Account;
 const AVATARS: &str = "avatars";
 const MESSAGES: &str = "messages";
 const SEARCH_DEPTH: i64 = 100;
-const UNKNOWN_SOURCE: &str = "Unknown photo source. Expected one of: avatars, messages.";
+pub(super) const UNKNOWN_SOURCE: &str = "Unknown photo source. Expected one of: avatars, messages.";
 
 /// One retrievable photo and the id that opens it again.
-struct PhotoRef {
-    identifier: i64,
-    photo: enums::Photo,
+pub(super) struct PhotoRef {
+    pub(super) identifier: i64,
+    pub(super) photo: enums::Photo,
     is_current: bool,
     taken_at: Option<i32>,
     caption: String,
 }
 
 /// `validate_source(source)`.
-fn validate_source(source: Option<&str>) -> Option<&'static str> {
+pub(super) fn validate_source(source: Option<&str>) -> Option<&'static str> {
     let s = source.filter(|s| !s.is_empty()).unwrap_or(AVATARS);
     match tg_core::strconv::lower(tg_core::strconv::strip(s)).as_str() {
         "avatars" => Some(AVATARS),
@@ -109,7 +109,7 @@ async fn search(
 }
 
 /// `list_photo_references(client, entity, source, limit)`.
-async fn list_refs(
+pub(super) async fn list_refs(
     acc: &Account,
     entity: &Entity,
     source: &str,
