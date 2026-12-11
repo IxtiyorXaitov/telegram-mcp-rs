@@ -150,6 +150,9 @@ pub enum ResolveError {
     /// The request failed.
     #[error(transparent)]
     Rpc(#[from] Error),
+    /// message, if any, is safe to show.
+    #[error("{}", .0.as_deref().unwrap_or("access denied"))]
+    Denied(Option<String>),
 }
 
 const ENTITIES_DOC: &str = "Please read https://docs.tl.dev/en/stable/concepts/entities.html to find out more details.";
