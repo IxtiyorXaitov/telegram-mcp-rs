@@ -13,6 +13,11 @@ path = "src/main.rs"
 
 [dependencies]
 mimalloc.workspace = true
+tg-mcp.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "signal", "macros"] }
+tokio-util.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
 
 [lints]
 workspace = true

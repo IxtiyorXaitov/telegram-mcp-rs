@@ -1,0 +1,179 @@
+//! Serving the MCP server over stdio and Streamable HTTP.
+//!
+//! - stdio: newline-delimited JSON-RPC on stdin/stdout. Nothing else may
+//!   write to stdout; logs go to stderr.
+//!   (`stateless_http=True`): no `Mcp-Session-Id`, every POST is served on
+//!   its own, and responses use SSE framing (`json_response=False`). `Host`
+//!   and `Origin` are checked against the configured allowlists.
+
+use std::sync::Arc;
+
+use rmcp::ServiceExt as _;
+use rmcp::service::ServerInitializeError;
+use rmcp::transport::streamable_http_server::session::local::LocalSessionManager;
+use rmcp::transport::streamable_http_server::{StreamableHttpServerConfig, StreamableHttpService};
+use tokio_util::sync::CancellationToken;
+
+use crate::server::TelegramMcpServer;
+use crate::settings::{Settings, Transport};
+
+/// Errors from running a transport.
+#[derive(Debug, thiserror::Error)]
+pub enum TransportError {
+    /// The MCP session failed during initialization.
+    #[error("MCP initialization failed: {0}")]
+    Initialize(Box<ServerInitializeError>),
+    /// The background service task failed.
+    #[error("MCP service task failed: {0}")]
+    Join(#[from] tokio::task::JoinError),
+    /// Binding or serving the HTTP listener failed.
+    #[error("HTTP server error: {0}")]
+    Io(#[from] std::io::Error),
+    /// The selected transport is not available in this build.
+    #[error("{0}")]
+    Unsupported(String),
+}
+
+/// HTTP transport options.
+#[derive(Debug, Clone, PartialEq)]
+pub struct HttpOptions {
+    /// Accepted `Host` values (`host` or `host:port`).
+    pub allowed_hosts: Vec<String>,
+    /// Accepted `Origin` values.
+    pub allowed_origins: Vec<String>,
+    /// Reject every `Origin` when `allowed_origins` is empty.
+    pub reject_all_origins: bool,
+}
+
+impl HttpOptions {
+    /// Options taken from [`Settings`].
+    #[must_use]
+    pub fn from_settings(settings: &Settings) -> Self {
+        Self {
+            allowed_hosts: settings.allowed_hosts.clone(),
+            allowed_origins: settings.allowed_origins.clone(),
+            reject_all_origins: settings.reject_all_origins,
+        }
+    }
+}
+
+/// Serves one MCP session over stdin/stdout until the client disconnects or
+/// `shutdown` is cancelled.
+///
+/// # Errors
+///
+/// Returns an error if initialization fails for a reason other than the
+/// client closing the connection or shutdown being requested.
+pub async fn serve_stdio<S: Send + Sync + 'static>(
+    server: TelegramMcpServer<S>,
+    shutdown: CancellationToken,
+) -> Result<(), TransportError> {
+    serve_io(server, rmcp::transport::stdio(), shutdown).await
+}
+
+/// Serves one MCP session over any byte stream pair, e.g. a
+/// `tokio::io::duplex` in tests.
+///
+/// # Errors
+///
+/// As [`serve_stdio`].
+pub async fn serve_io<S, R, W>(
+    server: TelegramMcpServer<S>,
+    io: (R, W),
+    shutdown: CancellationToken,
+) -> Result<(), TransportError>
+where
+    S: Send + Sync + 'static,
+    R: tokio::io::AsyncRead + Send + Unpin + 'static,
+    W: tokio::io::AsyncWrite + Send + Unpin + 'static,
+{
+    let running = match server.serve_with_ct(io, shutdown.child_token()).await {
+        Ok(running) => running,
+        Err(ServerInitializeError::ConnectionClosed(reason)) => {
+            tracing::info!(%reason, "client disconnected before initializing");
+            return Ok(());
+        }
+        Err(ServerInitializeError::Cancelled) => return Ok(()),
+        Err(e) => return Err(TransportError::Initialize(Box::new(e))),
+    };
+    let reason = running.waiting().await?;
+    tracing::info!(?reason, "MCP session ended");
+    Ok(())
+}
+
+/// Builds the axum router for the Streamable HTTP transport.
+pub fn http_router<S: Send + Sync + 'static>(
+    server: TelegramMcpServer<S>,
+    options: &HttpOptions,
+    shutdown: &CancellationToken,
+) -> axum::Router {
+    let mut config = StreamableHttpServerConfig::default()
+        .with_legacy_session_mode(false)
+        .with_json_response(false)
+        .with_cancellation_token(shutdown.child_token())
+        .with_allowed_hosts(options.allowed_hosts.iter().cloned())
+        .with_allowed_origins(options.allowed_origins.iter().cloned());
+    if options.reject_all_origins {
+        config = config.enforce_origin_validation();
+    }
+    let service = StreamableHttpService::new(
+        move || Ok(server.clone()),
+        Arc::new(LocalSessionManager::default()),
+        config,
+    );
+    axum::Router::new().route_service("/mcp", service)
+}
+
+/// Serves Streamable HTTP on `host:port` until `shutdown` is cancelled.
+///
+/// # Errors
+///
+/// Returns an error if the listener cannot be bound or the server fails.
+pub async fn serve_http<S: Send + Sync + 'static>(
+    server: TelegramMcpServer<S>,
+    host: &str,
+    port: u16,
+    options: &HttpOptions,
+    shutdown: CancellationToken,
+) -> Result<(), TransportError> {
+    let router = http_router(server, options, &shutdown);
+    let listener = tokio::net::TcpListener::bind((host, port)).await?;
+    tracing::info!(address = %listener.local_addr()?, "serving Streamable HTTP on /mcp");
+    axum::serve(listener, router)
+        .with_graceful_shutdown(async move { shutdown.cancelled_owned().await })
+        .await?;
+    Ok(())
+}
+
+/// Serves the transport selected in `settings`.
+///
+/// # Errors
+///
+/// Returns [`TransportError::Unsupported`] for the legacy SSE transport,
+/// which is not available yet, and transport errors otherwise.
+pub async fn serve<S: Send + Sync + 'static>(
+    server: TelegramMcpServer<S>,
+    settings: &Settings,
+    shutdown: CancellationToken,
+) -> Result<(), TransportError> {
+    match settings.transport {
+        Transport::Stdio => {
+            tracing::info!("Running MCP server (stdio)...");
+            serve_stdio(server, shutdown).await
+        }
+        Transport::Http => {
+            tracing::info!(
+                "Running MCP server (http) on {}:{}...",
+                settings.host,
+                settings.port
+            );
+            let options = HttpOptions::from_settings(settings);
+            serve_http(server, &settings.host, settings.port, &options, shutdown).await
+        }
+        Transport::Sse => Err(TransportError::Unsupported(
+            "MCP_TRANSPORT 'sse' (legacy HTTP+SSE) is not supported by this build yet; \
+             use stdio or http."
+                .to_owned(),
+        )),
+    }
+}
