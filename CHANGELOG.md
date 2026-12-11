@@ -12,6 +12,9 @@
 
 ### Fixed
 
+- Argument errors read as one line per argument, e.g. `chat_id: Input should be a valid integer
+  or a valid string (got a boolean)`, instead of listing every union member with internal type
+  labels and a literal dump of the input.
 - Message ids stay monotonic when the clock offset is corrected backwards; a new session is
   started instead of reusing lower ids.
 - Containers hold at most 100 messages, never 101.

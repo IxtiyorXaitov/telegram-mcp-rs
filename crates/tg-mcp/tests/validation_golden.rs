@@ -65,8 +65,8 @@ async fn validation_matches_golden_cases() {
         let is_error = result.is_error == Some(true);
 
         if case.get("deviation").is_some() {
-            // Non-finite floats are rejected with `finite_number`.
-            if !is_error || !text.contains("[type=finite_number") {
+            // Non-finite floats are rejected as not finite.
+            if !is_error || !text.contains("Input should be a finite number") {
                 failures.push(format!(
                     "{tool} {arguments:?}: expected a finite_number error, got {text}"
                 ));

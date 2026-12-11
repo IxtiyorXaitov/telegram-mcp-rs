@@ -1,9 +1,5 @@
-//! Rendering of JSON values for validation error text.
-//!
-//! Validation errors show the offending input and a type name. Inputs are
-//! written in a compact literal syntax: `None`, `True`/`False`, quoted strings
-//! with escapes, `[...]` lists and `{...}` dicts; types are named `NoneType`,
-//! `bool`, `int`, `float`, `str`, `list` and `dict`.
+//! Compact literal rendering of JSON values for tool messages: `None`, `True`/`False`, quoted
+//! strings with escapes, `[...]` lists and `{...}` dicts.
 
 use std::fmt::Write as _;
 
@@ -15,44 +11,6 @@ pub fn repr(value: &Value) -> String {
     let mut out = String::new();
     write_repr(&mut out, value);
     out
-}
-
-/// Type name of `value` as shown in `input_type=`.
-#[must_use]
-pub fn type_name(value: &Value) -> &'static str {
-    match value {
-        Value::Null => "NoneType",
-        Value::Bool(_) => "bool",
-        Value::Number(n) if n.is_f64() => "float",
-        Value::Number(_) => "int",
-        Value::String(_) => "str",
-        Value::Array(_) => "list",
-        Value::Object(_) => "dict",
-    }
-}
-
-/// Shortens a long rendering: when it is longer than 50
-/// bytes, keep the first 25 bytes and the last 24, joined by `...`, without
-/// splitting a character.
-#[must_use]
-pub fn truncate_repr(repr: &str) -> String {
-    const MAX: usize = 50;
-    const HEAD: usize = MAX.div_ceil(2);
-    const TAIL: usize = HEAD - 1;
-    if repr.len() <= MAX {
-        return repr.to_owned();
-    }
-    let mut head_end = HEAD;
-    while !repr.is_char_boundary(head_end) {
-        head_end -= 1;
-    }
-    let mut tail_start = repr.len() - TAIL;
-    while !repr.is_char_boundary(tail_start) {
-        tail_start += 1;
-    }
-    let head = repr.get(..head_end).unwrap_or_default();
-    let tail = repr.get(tail_start..).unwrap_or_default();
-    format!("{head}...{tail}")
 }
 
 fn write_repr(out: &mut String, value: &Value) {
@@ -325,28 +283,5 @@ mod tests {
     fn containers_render_as_literals() {
         let value = json!({"a": [1, 2.0, null, true], "b": {"c": "d"}});
         assert_eq!(repr(&value), "{'a': [1, 2.0, None, True], 'b': {'c': 'd'}}");
-        assert_eq!(type_name(&value), "dict");
-        assert_eq!(type_name(&json!(1.0)), "float");
-        assert_eq!(type_name(&json!(1)), "int");
-    }
-
-    #[test]
-    fn truncation_respects_char_boundaries() {
-        let long = format!("'{}'", "x".repeat(60));
-        assert_eq!(
-            truncate_repr(&long),
-            format!("'{}...{}'", "x".repeat(24), "x".repeat(23))
-        );
-        let accented = format!("'{}'", "\u{e9}".repeat(30));
-        assert_eq!(
-            truncate_repr(&accented),
-            format!("'{}...{}'", "\u{e9}".repeat(12), "\u{e9}".repeat(11))
-        );
-        let head_split = format!("'{}\u{e9}{}'", "x".repeat(23), "z".repeat(40));
-        assert_eq!(
-            truncate_repr(&head_split),
-            format!("'{}...{}'", "x".repeat(23), "z".repeat(23))
-        );
-        assert_eq!(truncate_repr("short"), "short");
     }
 }
