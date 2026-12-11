@@ -992,7 +992,7 @@ async fn get_user_status(ctx: ToolContext<App>, args: Args) -> Result<String, To
                 .status
                 .as_ref()
                 .map_or_else(|| "None".to_owned(), |s| s.reflect().pretty()),
-            // A chat has no `status` (AttributeError).
+            // Only users have an online status.
             Ok(_) => other_reply(TOOL),
             Err(e) => error_reply(TOOL, &e),
         })

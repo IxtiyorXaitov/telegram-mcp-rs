@@ -555,7 +555,7 @@ async fn create_group_on(app: &App, acc: &Account, args: &Args) -> Result<String
         .await;
     if let Err(e) = res {
         let fail = Fail::from(e);
-        if fail.text("CreateChatRequest").contains("PEER_FLOOD") {
+        if fail.text("messages.createChat").contains("PEER_FLOOD") {
             return Ok(
                 "Error: Cannot create group due to Telegram limits. Try again later.".into(),
             );
@@ -2304,12 +2304,12 @@ async fn join_chat_by_link_on(app: &App, acc: &Account, args: &Args) -> Result<S
     } else {
         link.clone()
     };
-    let mut caused_by = "CheckChatInviteRequest";
+    let mut caused_by = "messages.checkChatInvite";
     let res: Result<String, Fail> = async {
         if let Some(chat) = check_chat_invite(acc, &hash, true).await? {
             return Ok(invite_chat_result(app, &chat, true));
         }
-        caused_by = "ImportChatInviteRequest";
+        caused_by = "messages.importChatInvite";
         join_invited_chat(app, acc, &hash).await
     }
     .await;
@@ -2342,7 +2342,7 @@ async fn import_chat_invite_on(app: &App, acc: &Account, args: &Args) -> Result<
     Ok(match join_invited_chat(app, acc, hash).await {
         Ok(text) => text,
         Err(f) => {
-            let err = tg_core::strconv::lower(&f.text("ImportChatInviteRequest"));
+            let err = tg_core::strconv::lower(&f.text("messages.importChatInvite"));
             if err.contains("expired") {
                 "The invite hash has expired and is no longer valid.".into()
             } else if err.contains("invalid") {
