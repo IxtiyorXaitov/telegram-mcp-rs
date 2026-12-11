@@ -97,6 +97,10 @@ async fn run(settings: Settings) -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
+    if let Err(e) = tg_tools::tools::transcription::validate_config() {
+        report(&format!("Error: {e}"));
+        return ExitCode::FAILURE;
+    }
     let app = match start_accounts().await {
         Ok(app) => app,
         Err(e) => {
