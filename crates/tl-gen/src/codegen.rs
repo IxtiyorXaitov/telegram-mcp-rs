@@ -1,6 +1,6 @@
 //! Struct-per-constructor / enum-per-type code generation.
 
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fmt::Write as _;
 
 use anyhow::{Result, bail};
@@ -561,8 +561,53 @@ fn variant_names(type_rust: &str, ctors: &[&Item<'_>]) -> Vec<String> {
     names
 }
 
-fn gen_enum(ty: &Ty, rust: &str, ctors: &[&Item<'_>], out: &mut String) {
+/// `impl Entities` for an API enum: exposes top-level `users` / `chats` vectors, the same
+fn gen_entities(rust: &str, variants: &[String], ctors: &[&Item<'_>], out: &mut String) {
+    let pick = |name: &str, elem: &str| -> Vec<String> {
+        variants
+            .iter()
+            .zip(ctors)
+            .filter(|(_, c)| {
+                c.fields.iter().any(|f| {
+                    f.name == name
+                        && f.flag.is_none()
+                        && rust_ty(&f.ty) == format!("Vec<crate::enums::{elem}>")
+                })
+            })
+            .map(|(v, _)| v.clone())
+            .collect()
+    };
+    let users = pick("users", "User");
+    let chats = pick("chats", "Chat");
+    if users.is_empty() && chats.is_empty() {
+        let _ = writeln!(out, "impl crate::Entities for {rust} {{}}");
+        return;
+    }
+    let _ = writeln!(out, "impl crate::Entities for {rust} {{");
+    for (method, elem, list) in [("users", "User", &users), ("chats", "Chat", &chats)] {
+        if list.is_empty() {
+            continue;
+        }
+        let _ = writeln!(
+            out,
+            "fn {method}(&self) -> &[crate::enums::{elem}] {{ match self {{"
+        );
+        for v in list {
+            let _ = writeln!(out, "Self::{v}(x) => &x.{method},");
+        }
+        if list.len() < variants.len() {
+            out.push_str("#[allow(unreachable_patterns)] _ => &[],\n");
+        }
+        out.push_str("} }\n");
+    }
+    out.push_str("}\n");
+}
+
+fn gen_enum(ty: &Ty, rust: &str, ctors: &[&Item<'_>], api: bool, out: &mut String) {
     let variants = variant_names(rust, ctors);
+    if api {
+        gen_entities(rust, &variants, ctors, out);
+    }
     let _ = writeln!(out, "/// TL type `{}`.", ty.full_name());
     out.push_str("#[derive(Debug, Clone, PartialEq)]\n#[non_exhaustive]\n");
     let _ = writeln!(out, "pub enum {rust} {{");
@@ -771,6 +816,29 @@ pub(crate) fn generate(schema: &Schema, flavor: Flavor, layer: Option<i32>) -> R
         }
     }
 
+    if flavor == Flavor::Api {
+        let mut vec_returns: BTreeSet<String> = BTreeSet::new();
+        for it in items
+            .iter()
+            .filter(|i| i.def.category == Category::Function)
+        {
+            let ret = return_ty(&ctx, it)?;
+            if ret.starts_with("Vec<crate::enums::") {
+                vec_returns.insert(ret);
+            }
+        }
+        for ret in vec_returns {
+            if ret == "Vec<crate::enums::User>" {
+                let _ = writeln!(
+                    out,
+                    "impl crate::Entities for {ret} {{ fn users(&self) -> &[crate::enums::User] {{ self }} }}"
+                );
+            } else {
+                let _ = writeln!(out, "impl crate::Entities for {ret} {{}}");
+            }
+        }
+    }
+
     let mut enums_by_ns: BTreeMap<String, String> = BTreeMap::new();
     for ty in &type_order {
         let ctors: Vec<&Item<'_>> = items
@@ -780,7 +848,7 @@ pub(crate) fn generate(schema: &Schema, flavor: Flavor, layer: Option<i32>) -> R
         let buf = enums_by_ns
             .entry(module_of(ty.namespace.as_ref()))
             .or_default();
-        gen_enum(ty, &rust_name(&ty.name), &ctors, buf);
+        gen_enum(ty, &rust_name(&ty.name), &ctors, flavor == Flavor::Api, buf);
     }
 
     // Dynamic decoding by constructor id (tests, logging, untyped payloads).

@@ -10,7 +10,7 @@ use tg_mtproto::session::{self, Entropy, Session};
 use tg_mtsender::auth::{AuthKeyOpts, create_auth_key};
 use tg_mtsender::{Connect, Incoming, Sender};
 use tl_api::runtime::{Deserializable, Identifiable, RemoteCall, Serializable};
-use tl_api::{enums, functions, types};
+use tl_api::{Entities, enums, functions, types};
 use tokio::sync::{RwLock, mpsc};
 use tokio::task::JoinHandle;
 
@@ -129,6 +129,10 @@ pub trait Store: Send + Sync + 'static {
     fn save_home_dc(&self, dc_id: i32) -> impl Future<Output = ()> + Send;
     /// Forgets the auth key of a DC (the server no longer knows it).
     fn drop_auth(&self, dc_id: i32) -> impl Future<Output = ()> + Send;
+    /// Users and chats seen in an answer. The default ignores them.
+    fn absorb(&self, users: &[enums::User], chats: &[enums::Chat]) {
+        let _ = (users, chats);
+    }
 }
 
 /// Client settings.
@@ -298,6 +302,7 @@ impl<N: Network, S: Store> Client<N, S> {
     pub async fn invoke<R>(&self, req: &R) -> Result<R::Return, Error>
     where
         R: RemoteCall + Identifiable,
+        R::Return: Entities,
     {
         self.invoke_with(req, CallOpts::default()).await
     }
@@ -309,11 +314,21 @@ impl<N: Network, S: Store> Client<N, S> {
     pub async fn invoke_with<R>(&self, req: &R, opts: CallOpts) -> Result<R::Return, Error>
     where
         R: RemoteCall + Identifiable,
+        R::Return: Entities,
     {
         let bytes = self
             .invoke_raw(R::CONSTRUCTOR_ID, req.to_bytes(), opts)
             .await?;
-        Ok(R::Return::from_bytes(&bytes)?)
+        let ret = R::Return::from_bytes(&bytes)?;
+        self.absorb(&ret);
+        Ok(ret)
+    }
+
+    fn absorb(&self, ret: &impl Entities) {
+        let (users, chats) = (ret.users(), ret.chats());
+        if !users.is_empty() || !chats.is_empty() {
+            self.inner.store.absorb(users, chats);
+        }
     }
 
     /// Sends serialized bytes to the home DC, following `USER_MIGRATE` (and `PHONE_MIGRATE` /
@@ -366,6 +381,7 @@ impl<N: Network, S: Store> Client<N, S> {
     pub async fn invoke_in_dc<R>(&self, dc_id: i32, req: &R) -> Result<R::Return, Error>
     where
         R: RemoteCall + Identifiable,
+        R::Return: Entities,
     {
         let conn = self.borrow(dc_id).await?;
         let bytes = call_raw(
@@ -377,7 +393,9 @@ impl<N: Network, S: Store> Client<N, S> {
             CallOpts::default(),
         )
         .await?;
-        Ok(R::Return::from_bytes(&bytes)?)
+        let ret = R::Return::from_bytes(&bytes)?;
+        self.absorb(&ret);
+        Ok(ret)
     }
 
     /// Closes every connection.

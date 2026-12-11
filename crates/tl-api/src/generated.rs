@@ -3,6 +3,40 @@
 /// API layer of the generated schema.
 pub const LAYER: i32 = 237;
 
+impl crate::Entities for Vec<crate::enums::BotCommand> {}
+impl crate::Entities for Vec<crate::enums::BotPreviewMedia> {}
+impl crate::Entities for Vec<crate::enums::ContactStatus> {}
+impl crate::Entities for Vec<crate::enums::DialogFilterSuggested> {}
+impl crate::Entities for Vec<crate::enums::DialogPeer> {}
+impl crate::Entities for Vec<crate::enums::Document> {}
+impl crate::Entities for Vec<crate::enums::EmojiLanguage> {}
+impl crate::Entities for Vec<crate::enums::FactCheck> {}
+impl crate::Entities for Vec<crate::enums::FileHash> {}
+impl crate::Entities for Vec<crate::enums::LangPackLanguage> {}
+impl crate::Entities for Vec<crate::enums::LangPackString> {}
+impl crate::Entities for Vec<crate::enums::MessageRange> {}
+impl crate::Entities for Vec<crate::enums::OnrampProviderInfo> {}
+impl crate::Entities for Vec<crate::enums::Peer> {}
+impl crate::Entities for Vec<crate::enums::PremiumGiftCodeOption> {}
+impl crate::Entities for Vec<crate::enums::ReadParticipantDate> {}
+impl crate::Entities for Vec<crate::enums::ReceivedNotifyMessage> {}
+impl crate::Entities for Vec<crate::enums::RecentStory> {}
+impl crate::Entities for Vec<crate::enums::RequirementToContact> {}
+impl crate::Entities for Vec<crate::enums::SavedContact> {}
+impl crate::Entities for Vec<crate::enums::SecureValue> {}
+impl crate::Entities for Vec<crate::enums::StarsGiftOption> {}
+impl crate::Entities for Vec<crate::enums::StarsGiveawayOption> {}
+impl crate::Entities for Vec<crate::enums::StarsTopupOption> {}
+impl crate::Entities for Vec<crate::enums::StickerSetCovered> {}
+impl crate::Entities for Vec<crate::enums::TranscriptionModel> {}
+impl crate::Entities for Vec<crate::enums::User> {
+    fn users(&self) -> &[crate::enums::User] {
+        self
+    }
+}
+impl crate::Entities for Vec<crate::enums::WallPaper> {}
+impl crate::Entities for Vec<crate::enums::messages::SearchCounter> {}
+impl crate::Entities for Vec<crate::enums::wallet::HolderDc> {}
 /// Decodes any boxed constructor, returning its reflection and re-serialised bytes.
 ///
 /// Returns `None` for unknown constructor ids.
@@ -154708,6 +154742,7 @@ pub mod types {
 }
 /// Generated `enums`.
 pub mod enums {
+    impl crate::Entities for InputPeer {}
     /// TL type `InputPeer`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -154855,6 +154890,7 @@ pub mod enums {
             Self::ChannelFromMessage(Box::new(x))
         }
     }
+    impl crate::Entities for InputUser {}
     /// TL type `InputUser`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -154954,6 +154990,7 @@ pub mod enums {
             Self::FromMessage(Box::new(x))
         }
     }
+    impl crate::Entities for InputContact {}
     /// TL type `InputContact`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -155009,6 +155046,7 @@ pub mod enums {
             Self::InputPhoneContact(Box::new(x))
         }
     }
+    impl crate::Entities for InputFile {}
     /// TL type `InputFile`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -155094,6 +155132,7 @@ pub mod enums {
             Self::StoryDocument(Box::new(x))
         }
     }
+    impl crate::Entities for InputMedia {}
     /// TL type `InputMedia`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -155483,6 +155522,7 @@ pub mod enums {
             Self::WidgetId(Box::new(x))
         }
     }
+    impl crate::Entities for InputChatPhoto {}
     /// TL type `InputChatPhoto`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -155568,6 +155608,7 @@ pub mod enums {
             Self::InputChatPhoto(Box::new(x))
         }
     }
+    impl crate::Entities for InputGeoPoint {}
     /// TL type `InputGeoPoint`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -155637,6 +155678,7 @@ pub mod enums {
             Self::InputGeoPoint(Box::new(x))
         }
     }
+    impl crate::Entities for InputPhoto {}
     /// TL type `InputPhoto`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -155706,6 +155748,7 @@ pub mod enums {
             Self::InputPhoto(Box::new(x))
         }
     }
+    impl crate::Entities for InputFileLocation {}
     /// TL type `InputFileLocation`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -155913,6 +155956,7 @@ pub mod enums {
             Self::InputGroupCallStream(Box::new(x))
         }
     }
+    impl crate::Entities for Peer {}
     /// TL type `Peer`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -155996,6 +156040,7 @@ pub mod enums {
             Self::Channel(Box::new(x))
         }
     }
+    impl crate::Entities for User {}
     /// TL type `User`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -156063,6 +156108,7 @@ pub mod enums {
             Self::User(Box::new(x))
         }
     }
+    impl crate::Entities for UserProfilePhoto {}
     /// TL type `UserProfilePhoto`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -156132,6 +156178,7 @@ pub mod enums {
             Self::UserProfilePhoto(Box::new(x))
         }
     }
+    impl crate::Entities for UserStatus {}
     /// TL type `UserStatus`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -156279,6 +156326,7 @@ pub mod enums {
             Self::Hidden
         }
     }
+    impl crate::Entities for Chat {}
     /// TL type `Chat`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -156424,6 +156472,7 @@ pub mod enums {
             Self::Community(Box::new(x))
         }
     }
+    impl crate::Entities for ChatFull {}
     /// TL type `ChatFull`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -156511,6 +156560,7 @@ pub mod enums {
             Self::CommunityFull(Box::new(x))
         }
     }
+    impl crate::Entities for ChatParticipant {}
     /// TL type `ChatParticipant`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -156598,6 +156648,7 @@ pub mod enums {
             Self::Admin(Box::new(x))
         }
     }
+    impl crate::Entities for ChatParticipants {}
     /// TL type `ChatParticipants`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -156669,6 +156720,7 @@ pub mod enums {
             Self::ChatParticipants(Box::new(x))
         }
     }
+    impl crate::Entities for ChatPhoto {}
     /// TL type `ChatPhoto`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -156738,6 +156790,7 @@ pub mod enums {
             Self::ChatPhoto(Box::new(x))
         }
     }
+    impl crate::Entities for Message {}
     /// TL type `Message`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -156823,6 +156876,7 @@ pub mod enums {
             Self::Service(Box::new(x))
         }
     }
+    impl crate::Entities for MessageMedia {}
     /// TL type `MessageMedia`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -157178,6 +157232,7 @@ pub mod enums {
             Self::Widget(Box::new(x))
         }
     }
+    impl crate::Entities for MessageAction {}
     /// TL type `MessageAction`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -158405,6 +158460,7 @@ pub mod enums {
             Self::PhoneNumberRequest
         }
     }
+    impl crate::Entities for Dialog {}
     /// TL type `Dialog`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -158490,6 +158546,7 @@ pub mod enums {
             Self::Community(Box::new(x))
         }
     }
+    impl crate::Entities for Photo {}
     /// TL type `Photo`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -158557,6 +158614,7 @@ pub mod enums {
             Self::Photo(Box::new(x))
         }
     }
+    impl crate::Entities for PhotoSize {}
     /// TL type `PhotoSize`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -158692,6 +158750,7 @@ pub mod enums {
             Self::PhotoPathSize(Box::new(x))
         }
     }
+    impl crate::Entities for GeoPoint {}
     /// TL type `GeoPoint`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -158761,6 +158820,7 @@ pub mod enums {
             Self::GeoPoint(Box::new(x))
         }
     }
+    impl crate::Entities for InputNotifyPeer {}
     /// TL type `InputNotifyPeer`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -158890,6 +158950,7 @@ pub mod enums {
             Self::InputNotifyCommunity(Box::new(x))
         }
     }
+    impl crate::Entities for InputPeerNotifySettings {}
     /// TL type `InputPeerNotifySettings`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -158945,6 +159006,7 @@ pub mod enums {
             Self::InputPeerNotifySettings(Box::new(x))
         }
     }
+    impl crate::Entities for PeerNotifySettings {}
     /// TL type `PeerNotifySettings`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -159000,6 +159062,7 @@ pub mod enums {
             Self::PeerNotifySettings(Box::new(x))
         }
     }
+    impl crate::Entities for PeerSettings {}
     /// TL type `PeerSettings`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -159055,6 +159118,7 @@ pub mod enums {
             Self::PeerSettings(Box::new(x))
         }
     }
+    impl crate::Entities for WallPaper {}
     /// TL type `WallPaper`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -159126,6 +159190,7 @@ pub mod enums {
             Self::NoFile(Box::new(x))
         }
     }
+    impl crate::Entities for ReportReason {}
     /// TL type `ReportReason`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -159319,6 +159384,7 @@ pub mod enums {
             Self::InputReportReasonPersonalDetails
         }
     }
+    impl crate::Entities for UserFull {}
     /// TL type `UserFull`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -159374,6 +159440,7 @@ pub mod enums {
             Self::UserFull(Box::new(x))
         }
     }
+    impl crate::Entities for Contact {}
     /// TL type `Contact`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -159427,6 +159494,7 @@ pub mod enums {
             Self::Contact(Box::new(x))
         }
     }
+    impl crate::Entities for ImportedContact {}
     /// TL type `ImportedContact`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -159482,6 +159550,7 @@ pub mod enums {
             Self::ImportedContact(Box::new(x))
         }
     }
+    impl crate::Entities for ContactStatus {}
     /// TL type `ContactStatus`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -159537,6 +159606,7 @@ pub mod enums {
             Self::ContactStatus(Box::new(x))
         }
     }
+    impl crate::Entities for MessagesFilter {}
     /// TL type `MessagesFilter`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -159876,6 +159946,7 @@ pub mod enums {
             Self::InputMessagesFilterPhotoVideoDocuments
         }
     }
+    impl crate::Entities for Update {}
     /// TL type `Update`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -162837,6 +162908,24 @@ pub mod enums {
             Self::BotProfileWidgetData(Box::new(x))
         }
     }
+    impl crate::Entities for Updates {
+        fn users(&self) -> &[crate::enums::User] {
+            match self {
+                Self::Combined(x) => &x.users,
+                Self::Updates(x) => &x.users,
+                #[allow(unreachable_patterns)]
+                _ => &[],
+            }
+        }
+        fn chats(&self) -> &[crate::enums::Chat] {
+            match self {
+                Self::Combined(x) => &x.chats,
+                Self::Updates(x) => &x.chats,
+                #[allow(unreachable_patterns)]
+                _ => &[],
+            }
+        }
+    }
     /// TL type `Updates`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -162984,6 +163073,7 @@ pub mod enums {
             Self::UpdateShortSentMessage(Box::new(x))
         }
     }
+    impl crate::Entities for DcOption {}
     /// TL type `DcOption`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -163039,6 +163129,7 @@ pub mod enums {
             Self::DcOption(Box::new(x))
         }
     }
+    impl crate::Entities for Config {}
     /// TL type `Config`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -163092,6 +163183,7 @@ pub mod enums {
             Self::Config(Box::new(x))
         }
     }
+    impl crate::Entities for NearestDc {}
     /// TL type `NearestDc`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -163147,6 +163239,7 @@ pub mod enums {
             Self::NearestDc(Box::new(x))
         }
     }
+    impl crate::Entities for EncryptedChat {}
     /// TL type `EncryptedChat`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -163266,6 +163359,7 @@ pub mod enums {
             Self::Discarded(Box::new(x))
         }
     }
+    impl crate::Entities for InputEncryptedChat {}
     /// TL type `InputEncryptedChat`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -163321,6 +163415,7 @@ pub mod enums {
             Self::InputEncryptedChat(Box::new(x))
         }
     }
+    impl crate::Entities for EncryptedFile {}
     /// TL type `EncryptedFile`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -163390,6 +163485,7 @@ pub mod enums {
             Self::EncryptedFile(Box::new(x))
         }
     }
+    impl crate::Entities for InputEncryptedFile {}
     /// TL type `InputEncryptedFile`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -163491,6 +163587,7 @@ pub mod enums {
             Self::BigUploaded(Box::new(x))
         }
     }
+    impl crate::Entities for EncryptedMessage {}
     /// TL type `EncryptedMessage`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -163562,6 +163659,7 @@ pub mod enums {
             Self::Service(Box::new(x))
         }
     }
+    impl crate::Entities for InputDocument {}
     /// TL type `InputDocument`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -163631,6 +163729,7 @@ pub mod enums {
             Self::InputDocument(Box::new(x))
         }
     }
+    impl crate::Entities for Document {}
     /// TL type `Document`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -163702,6 +163801,7 @@ pub mod enums {
             Self::Document(Box::new(x))
         }
     }
+    impl crate::Entities for NotifyPeer {}
     /// TL type `NotifyPeer`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -163831,6 +163931,7 @@ pub mod enums {
             Self::NotifyCommunity(Box::new(x))
         }
     }
+    impl crate::Entities for SendMessageAction {}
     /// TL type `SendMessageAction`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -164248,6 +164349,7 @@ pub mod enums {
             Self::SendMessageStopDraftAction(Box::new(x))
         }
     }
+    impl crate::Entities for InputPrivacyKey {}
     /// TL type `InputPrivacyKey`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -164483,6 +164585,7 @@ pub mod enums {
             Self::SavedMusic
         }
     }
+    impl crate::Entities for PrivacyKey {}
     /// TL type `PrivacyKey`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -164718,6 +164821,7 @@ pub mod enums {
             Self::SavedMusic
         }
     }
+    impl crate::Entities for InputPrivacyRule {}
     /// TL type `InputPrivacyRule`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -164961,6 +165065,7 @@ pub mod enums {
             Self::InputPrivacyValueDisallowBots
         }
     }
+    impl crate::Entities for PrivacyRule {}
     /// TL type `PrivacyRule`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -165196,6 +165301,7 @@ pub mod enums {
             Self::PrivacyValueDisallowBots
         }
     }
+    impl crate::Entities for AccountDaysTTL {}
     /// TL type `AccountDaysTTL`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -165251,6 +165357,7 @@ pub mod enums {
             Self::AccountDaysTTL(Box::new(x))
         }
     }
+    impl crate::Entities for DocumentAttribute {}
     /// TL type `DocumentAttribute`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -165414,6 +165521,7 @@ pub mod enums {
             Self::CustomEmoji(Box::new(x))
         }
     }
+    impl crate::Entities for StickerPack {}
     /// TL type `StickerPack`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -165469,6 +165577,7 @@ pub mod enums {
             Self::StickerPack(Box::new(x))
         }
     }
+    impl crate::Entities for WebPage {}
     /// TL type `WebPage`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -165586,6 +165695,7 @@ pub mod enums {
             Self::UrlPending(Box::new(x))
         }
     }
+    impl crate::Entities for Authorization {}
     /// TL type `Authorization`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -165641,6 +165751,7 @@ pub mod enums {
             Self::Authorization(Box::new(x))
         }
     }
+    impl crate::Entities for ReceivedNotifyMessage {}
     /// TL type `ReceivedNotifyMessage`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -165696,6 +165807,7 @@ pub mod enums {
             Self::ReceivedNotifyMessage(Box::new(x))
         }
     }
+    impl crate::Entities for ExportedChatInvite {}
     /// TL type `ExportedChatInvite`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -165767,6 +165879,7 @@ pub mod enums {
             Self::ChatInvitePublicJoinRequests
         }
     }
+    impl crate::Entities for ChatInvite {}
     /// TL type `ChatInvite`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -165854,6 +165967,7 @@ pub mod enums {
             Self::Peek(Box::new(x))
         }
     }
+    impl crate::Entities for InputStickerSet {}
     /// TL type `InputStickerSet`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -166071,6 +166185,7 @@ pub mod enums {
             Self::TonGifts
         }
     }
+    impl crate::Entities for StickerSet {}
     /// TL type `StickerSet`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -166126,6 +166241,7 @@ pub mod enums {
             Self::StickerSet(Box::new(x))
         }
     }
+    impl crate::Entities for BotCommand {}
     /// TL type `BotCommand`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -166181,6 +166297,7 @@ pub mod enums {
             Self::BotCommand(Box::new(x))
         }
     }
+    impl crate::Entities for BotInfo {}
     /// TL type `BotInfo`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -166234,6 +166351,7 @@ pub mod enums {
             Self::BotInfo(Box::new(x))
         }
     }
+    impl crate::Entities for KeyboardButton {}
     /// TL type `KeyboardButton`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -166289,6 +166407,7 @@ pub mod enums {
             Self::KeyboardButton(Box::new(x))
         }
     }
+    impl crate::Entities for KeyboardButtonRow {}
     /// TL type `KeyboardButtonRow`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -166344,6 +166463,7 @@ pub mod enums {
             Self::KeyboardButtonRow(Box::new(x))
         }
     }
+    impl crate::Entities for ReplyMarkup {}
     /// TL type `ReplyMarkup`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -166447,6 +166567,7 @@ pub mod enums {
             Self::ReplyInlineMarkup(Box::new(x))
         }
     }
+    impl crate::Entities for MessageEntity {}
     /// TL type `MessageEntity`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -166904,6 +167025,7 @@ pub mod enums {
             Self::TonAddress(Box::new(x))
         }
     }
+    impl crate::Entities for InputChannel {}
     /// TL type `InputChannel`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -166989,6 +167111,7 @@ pub mod enums {
             Self::FromMessage(Box::new(x))
         }
     }
+    impl crate::Entities for MessageRange {}
     /// TL type `MessageRange`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -167044,6 +167167,7 @@ pub mod enums {
             Self::MessageRange(Box::new(x))
         }
     }
+    impl crate::Entities for ChannelMessagesFilter {}
     /// TL type `ChannelMessagesFilter`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -167113,6 +167237,7 @@ pub mod enums {
             Self::ChannelMessagesFilter(Box::new(x))
         }
     }
+    impl crate::Entities for ChannelParticipant {}
     /// TL type `ChannelParticipant`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -167248,6 +167373,7 @@ pub mod enums {
             Self::Left(Box::new(x))
         }
     }
+    impl crate::Entities for ChannelParticipantsFilter {}
     /// TL type `ChannelParticipantsFilter`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -167425,6 +167551,7 @@ pub mod enums {
             Self::ChannelParticipantsMentions(Box::new(x))
         }
     }
+    impl crate::Entities for InputBotInlineMessage {}
     /// TL type `InputBotInlineMessage`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -167640,6 +167767,7 @@ pub mod enums {
             Self::WidgetId(Box::new(x))
         }
     }
+    impl crate::Entities for InputBotInlineResult {}
     /// TL type `InputBotInlineResult`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -167743,6 +167871,7 @@ pub mod enums {
             Self::Game(Box::new(x))
         }
     }
+    impl crate::Entities for BotInlineMessage {}
     /// TL type `BotInlineMessage`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -167926,6 +168055,7 @@ pub mod enums {
             Self::Widget(Box::new(x))
         }
     }
+    impl crate::Entities for BotInlineResult {}
     /// TL type `BotInlineResult`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -167997,6 +168127,7 @@ pub mod enums {
             Self::BotInlineMediaResult(Box::new(x))
         }
     }
+    impl crate::Entities for ExportedMessageLink {}
     /// TL type `ExportedMessageLink`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -168052,6 +168183,7 @@ pub mod enums {
             Self::ExportedMessageLink(Box::new(x))
         }
     }
+    impl crate::Entities for MessageFwdHeader {}
     /// TL type `MessageFwdHeader`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -168107,6 +168239,7 @@ pub mod enums {
             Self::MessageFwdHeader(Box::new(x))
         }
     }
+    impl crate::Entities for InputBotInlineMessageID {}
     /// TL type `InputBotInlineMessageID`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -168180,6 +168313,7 @@ pub mod enums {
             Self::InputBotInlineMessageID64(Box::new(x))
         }
     }
+    impl crate::Entities for InlineBotSwitchPM {}
     /// TL type `InlineBotSwitchPM`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -168235,6 +168369,7 @@ pub mod enums {
             Self::InlineBotSwitchPM(Box::new(x))
         }
     }
+    impl crate::Entities for TopPeer {}
     /// TL type `TopPeer`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -168288,6 +168423,7 @@ pub mod enums {
             Self::TopPeer(Box::new(x))
         }
     }
+    impl crate::Entities for TopPeerCategory {}
     /// TL type `TopPeerCategory`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -168467,6 +168603,7 @@ pub mod enums {
             Self::BotsGuestChat
         }
     }
+    impl crate::Entities for TopPeerCategoryPeers {}
     /// TL type `TopPeerCategoryPeers`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -168522,6 +168659,7 @@ pub mod enums {
             Self::TopPeerCategoryPeers(Box::new(x))
         }
     }
+    impl crate::Entities for DraftMessage {}
     /// TL type `DraftMessage`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -168593,6 +168731,7 @@ pub mod enums {
             Self::DraftMessage(Box::new(x))
         }
     }
+    impl crate::Entities for StickerSetCovered {}
     /// TL type `StickerSetCovered`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -168696,6 +168835,7 @@ pub mod enums {
             Self::StickerSetNoCovered(Box::new(x))
         }
     }
+    impl crate::Entities for MaskCoords {}
     /// TL type `MaskCoords`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -168751,6 +168891,7 @@ pub mod enums {
             Self::MaskCoords(Box::new(x))
         }
     }
+    impl crate::Entities for InputStickeredMedia {}
     /// TL type `InputStickeredMedia`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -168822,6 +168963,7 @@ pub mod enums {
             Self::Document(Box::new(x))
         }
     }
+    impl crate::Entities for Game {}
     /// TL type `Game`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -168875,6 +169017,7 @@ pub mod enums {
             Self::Game(Box::new(x))
         }
     }
+    impl crate::Entities for InputGame {}
     /// TL type `InputGame`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -168944,6 +169087,7 @@ pub mod enums {
             Self::ShortName(Box::new(x))
         }
     }
+    impl crate::Entities for HighScore {}
     /// TL type `HighScore`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -168999,6 +169143,7 @@ pub mod enums {
             Self::HighScore(Box::new(x))
         }
     }
+    impl crate::Entities for RichText {}
     /// TL type `RichText`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -169546,6 +169691,7 @@ pub mod enums {
             Self::TextTonAddress(Box::new(x))
         }
     }
+    impl crate::Entities for PageBlock {}
     /// TL type `PageBlock`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -170251,6 +170397,7 @@ pub mod enums {
             Self::Group(Box::new(x))
         }
     }
+    impl crate::Entities for PhoneCallDiscardReason {}
     /// TL type `PhoneCallDiscardReason`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -170362,6 +170509,7 @@ pub mod enums {
             Self::MigrateConferenceCall(Box::new(x))
         }
     }
+    impl crate::Entities for DataJSON {}
     /// TL type `DataJSON`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -170417,6 +170565,7 @@ pub mod enums {
             Self::DataJSON(Box::new(x))
         }
     }
+    impl crate::Entities for LabeledPrice {}
     /// TL type `LabeledPrice`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -170472,6 +170621,7 @@ pub mod enums {
             Self::LabeledPrice(Box::new(x))
         }
     }
+    impl crate::Entities for Invoice {}
     /// TL type `Invoice`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -170525,6 +170675,7 @@ pub mod enums {
             Self::Invoice(Box::new(x))
         }
     }
+    impl crate::Entities for PaymentCharge {}
     /// TL type `PaymentCharge`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -170580,6 +170731,7 @@ pub mod enums {
             Self::PaymentCharge(Box::new(x))
         }
     }
+    impl crate::Entities for PostAddress {}
     /// TL type `PostAddress`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -170635,6 +170787,7 @@ pub mod enums {
             Self::PostAddress(Box::new(x))
         }
     }
+    impl crate::Entities for PaymentRequestedInfo {}
     /// TL type `PaymentRequestedInfo`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -170690,6 +170843,7 @@ pub mod enums {
             Self::PaymentRequestedInfo(Box::new(x))
         }
     }
+    impl crate::Entities for PaymentSavedCredentials {}
     /// TL type `PaymentSavedCredentials`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -170745,6 +170899,7 @@ pub mod enums {
             Self::Card(Box::new(x))
         }
     }
+    impl crate::Entities for WebDocument {}
     /// TL type `WebDocument`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -170816,6 +170971,7 @@ pub mod enums {
             Self::NoProxy(Box::new(x))
         }
     }
+    impl crate::Entities for InputWebDocument {}
     /// TL type `InputWebDocument`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -170871,6 +171027,7 @@ pub mod enums {
             Self::InputWebDocument(Box::new(x))
         }
     }
+    impl crate::Entities for InputWebFileLocation {}
     /// TL type `InputWebFileLocation`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -170962,6 +171119,7 @@ pub mod enums {
             Self::InputWebFileAudioAlbumThumbLocation(Box::new(x))
         }
     }
+    impl crate::Entities for InputPaymentCredentials {}
     /// TL type `InputPaymentCredentials`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -171065,6 +171223,7 @@ pub mod enums {
             Self::GooglePay(Box::new(x))
         }
     }
+    impl crate::Entities for ShippingOption {}
     /// TL type `ShippingOption`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -171120,6 +171279,7 @@ pub mod enums {
             Self::ShippingOption(Box::new(x))
         }
     }
+    impl crate::Entities for InputStickerSetItem {}
     /// TL type `InputStickerSetItem`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -171175,6 +171335,7 @@ pub mod enums {
             Self::InputStickerSetItem(Box::new(x))
         }
     }
+    impl crate::Entities for InputPhoneCall {}
     /// TL type `InputPhoneCall`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -171230,6 +171391,7 @@ pub mod enums {
             Self::InputPhoneCall(Box::new(x))
         }
     }
+    impl crate::Entities for PhoneCall {}
     /// TL type `PhoneCall`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -171365,6 +171527,7 @@ pub mod enums {
             Self::Discarded(Box::new(x))
         }
     }
+    impl crate::Entities for PhoneConnection {}
     /// TL type `PhoneConnection`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -171436,6 +171599,7 @@ pub mod enums {
             Self::Webrtc(Box::new(x))
         }
     }
+    impl crate::Entities for PhoneCallProtocol {}
     /// TL type `PhoneCallProtocol`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -171491,6 +171655,7 @@ pub mod enums {
             Self::PhoneCallProtocol(Box::new(x))
         }
     }
+    impl crate::Entities for CdnPublicKey {}
     /// TL type `CdnPublicKey`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -171546,6 +171711,7 @@ pub mod enums {
             Self::CdnPublicKey(Box::new(x))
         }
     }
+    impl crate::Entities for CdnConfig {}
     /// TL type `CdnConfig`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -171601,6 +171767,7 @@ pub mod enums {
             Self::CdnConfig(Box::new(x))
         }
     }
+    impl crate::Entities for LangPackString {}
     /// TL type `LangPackString`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -171688,6 +171855,7 @@ pub mod enums {
             Self::Deleted(Box::new(x))
         }
     }
+    impl crate::Entities for LangPackDifference {}
     /// TL type `LangPackDifference`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -171743,6 +171911,7 @@ pub mod enums {
             Self::LangPackDifference(Box::new(x))
         }
     }
+    impl crate::Entities for LangPackLanguage {}
     /// TL type `LangPackLanguage`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -171798,6 +171967,7 @@ pub mod enums {
             Self::LangPackLanguage(Box::new(x))
         }
     }
+    impl crate::Entities for ChannelAdminLogEventAction {}
     /// TL type `ChannelAdminLogEventAction`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -172624,6 +172794,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::ChangeTheme(Box::new(x))
         }
     }
+    impl crate::Entities for ChannelAdminLogEvent {}
     /// TL type `ChannelAdminLogEvent`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -172679,6 +172850,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::ChannelAdminLogEvent(Box::new(x))
         }
     }
+    impl crate::Entities for ChannelAdminLogEventsFilter {}
     /// TL type `ChannelAdminLogEventsFilter`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -172736,6 +172908,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::ChannelAdminLogEventsFilter(Box::new(x))
         }
     }
+    impl crate::Entities for PopularContact {}
     /// TL type `PopularContact`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -172791,6 +172964,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::PopularContact(Box::new(x))
         }
     }
+    impl crate::Entities for RecentMeUrl {}
     /// TL type `RecentMeUrl`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -172910,6 +173084,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StickerSet(Box::new(x))
         }
     }
+    impl crate::Entities for InputSingleMedia {}
     /// TL type `InputSingleMedia`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -172965,6 +173140,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::InputSingleMedia(Box::new(x))
         }
     }
+    impl crate::Entities for WebAuthorization {}
     /// TL type `WebAuthorization`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -173020,6 +173196,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::WebAuthorization(Box::new(x))
         }
     }
+    impl crate::Entities for InputMessage {}
     /// TL type `InputMessage`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -173121,6 +173298,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::CallbackQuery(Box::new(x))
         }
     }
+    impl crate::Entities for InputDialogPeer {}
     /// TL type `InputDialogPeer`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -173208,6 +173386,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Community(Box::new(x))
         }
     }
+    impl crate::Entities for DialogPeer {}
     /// TL type `DialogPeer`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -173295,6 +173474,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Community(Box::new(x))
         }
     }
+    impl crate::Entities for FileHash {}
     /// TL type `FileHash`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -173350,6 +173530,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::FileHash(Box::new(x))
         }
     }
+    impl crate::Entities for InputClientProxy {}
     /// TL type `InputClientProxy`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -173405,6 +173586,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::InputClientProxy(Box::new(x))
         }
     }
+    impl crate::Entities for InputSecureFile {}
     /// TL type `InputSecureFile`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -173476,6 +173658,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::InputSecureFile(Box::new(x))
         }
     }
+    impl crate::Entities for SecureFile {}
     /// TL type `SecureFile`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -173545,6 +173728,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::SecureFile(Box::new(x))
         }
     }
+    impl crate::Entities for SecureData {}
     /// TL type `SecureData`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -173600,6 +173784,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::SecureData(Box::new(x))
         }
     }
+    impl crate::Entities for SecurePlainData {}
     /// TL type `SecurePlainData`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -173671,6 +173856,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::SecurePlainEmail(Box::new(x))
         }
     }
+    impl crate::Entities for SecureValueType {}
     /// TL type `SecureValueType`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -173892,6 +174078,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Email
         }
     }
+    impl crate::Entities for SecureValue {}
     /// TL type `SecureValue`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -173947,6 +174134,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::SecureValue(Box::new(x))
         }
     }
+    impl crate::Entities for InputSecureValue {}
     /// TL type `InputSecureValue`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -174002,6 +174190,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::InputSecureValue(Box::new(x))
         }
     }
+    impl crate::Entities for SecureValueHash {}
     /// TL type `SecureValueHash`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -174057,6 +174246,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::SecureValueHash(Box::new(x))
         }
     }
+    impl crate::Entities for SecureValueError {}
     /// TL type `SecureValueError`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -174240,6 +174430,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::TranslationFiles(Box::new(x))
         }
     }
+    impl crate::Entities for SecureCredentialsEncrypted {}
     /// TL type `SecureCredentialsEncrypted`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -174297,6 +174488,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::SecureCredentialsEncrypted(Box::new(x))
         }
     }
+    impl crate::Entities for SavedContact {}
     /// TL type `SavedContact`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -174352,6 +174544,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::SavedPhoneContact(Box::new(x))
         }
     }
+    impl crate::Entities for PasswordKdfAlgo {}
     /// TL type `PasswordKdfAlgo`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -174422,6 +174615,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::SHA256SHA256PBKDF2HMACSHA512iter100000SHA256ModPow(Box::new(x))
         }
     }
+    impl crate::Entities for SecurePasswordKdfAlgo {}
     /// TL type `SecurePasswordKdfAlgo`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -174502,6 +174696,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::SHA512(Box::new(x))
         }
     }
+    impl crate::Entities for SecureSecretSettings {}
     /// TL type `SecureSecretSettings`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -174557,6 +174752,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::SecureSecretSettings(Box::new(x))
         }
     }
+    impl crate::Entities for InputCheckPasswordSRP {}
     /// TL type `InputCheckPasswordSRP`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -174628,6 +174824,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::InputCheckPasswordSRP(Box::new(x))
         }
     }
+    impl crate::Entities for SecureRequiredType {}
     /// TL type `SecureRequiredType`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -174699,6 +174896,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::OneOf(Box::new(x))
         }
     }
+    impl crate::Entities for InputAppEvent {}
     /// TL type `InputAppEvent`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -174754,6 +174952,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::InputAppEvent(Box::new(x))
         }
     }
+    impl crate::Entities for JSONObjectValue {}
     /// TL type `JSONObjectValue`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -174809,6 +175008,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::JsonObjectValue(Box::new(x))
         }
     }
+    impl crate::Entities for JSONValue {}
     /// TL type `JSONValue`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -174942,6 +175142,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::JsonObject(Box::new(x))
         }
     }
+    impl crate::Entities for PageTableCell {}
     /// TL type `PageTableCell`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -174997,6 +175198,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::PageTableCell(Box::new(x))
         }
     }
+    impl crate::Entities for PageTableRow {}
     /// TL type `PageTableRow`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -175052,6 +175254,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::PageTableRow(Box::new(x))
         }
     }
+    impl crate::Entities for PageCaption {}
     /// TL type `PageCaption`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -175107,6 +175310,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::PageCaption(Box::new(x))
         }
     }
+    impl crate::Entities for PageListItem {}
     /// TL type `PageListItem`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -175178,6 +175382,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Blocks(Box::new(x))
         }
     }
+    impl crate::Entities for PageListOrderedItem {}
     /// TL type `PageListOrderedItem`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -175249,6 +175454,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Blocks(Box::new(x))
         }
     }
+    impl crate::Entities for PageRelatedArticle {}
     /// TL type `PageRelatedArticle`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -175304,6 +175510,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::PageRelatedArticle(Box::new(x))
         }
     }
+    impl crate::Entities for Page {}
     /// TL type `Page`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -175357,6 +175564,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Page(Box::new(x))
         }
     }
+    impl crate::Entities for PollAnswer {}
     /// TL type `PollAnswer`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -175428,6 +175636,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::InputPollAnswer(Box::new(x))
         }
     }
+    impl crate::Entities for Poll {}
     /// TL type `Poll`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -175481,6 +175690,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Poll(Box::new(x))
         }
     }
+    impl crate::Entities for PollAnswerVoters {}
     /// TL type `PollAnswerVoters`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -175536,6 +175746,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::PollAnswerVoters(Box::new(x))
         }
     }
+    impl crate::Entities for PollResults {}
     /// TL type `PollResults`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -175591,6 +175802,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::PollResults(Box::new(x))
         }
     }
+    impl crate::Entities for ChatOnlines {}
     /// TL type `ChatOnlines`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -175646,6 +175858,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::ChatOnlines(Box::new(x))
         }
     }
+    impl crate::Entities for StatsURL {}
     /// TL type `StatsURL`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -175701,6 +175914,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StatsURL(Box::new(x))
         }
     }
+    impl crate::Entities for ChatAdminRights {}
     /// TL type `ChatAdminRights`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -175756,6 +175970,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::ChatAdminRights(Box::new(x))
         }
     }
+    impl crate::Entities for ChatBannedRights {}
     /// TL type `ChatBannedRights`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -175811,6 +176026,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::ChatBannedRights(Box::new(x))
         }
     }
+    impl crate::Entities for InputWallPaper {}
     /// TL type `InputWallPaper`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -175898,6 +176114,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::NoFile(Box::new(x))
         }
     }
+    impl crate::Entities for CodeSettings {}
     /// TL type `CodeSettings`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -175953,6 +176170,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::CodeSettings(Box::new(x))
         }
     }
+    impl crate::Entities for WallPaperSettings {}
     /// TL type `WallPaperSettings`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -176008,6 +176226,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::WallPaperSettings(Box::new(x))
         }
     }
+    impl crate::Entities for AutoDownloadSettings {}
     /// TL type `AutoDownloadSettings`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -176063,6 +176282,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::AutoDownloadSettings(Box::new(x))
         }
     }
+    impl crate::Entities for EmojiKeyword {}
     /// TL type `EmojiKeyword`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -176134,6 +176354,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Deleted(Box::new(x))
         }
     }
+    impl crate::Entities for EmojiKeywordsDifference {}
     /// TL type `EmojiKeywordsDifference`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -176189,6 +176410,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::EmojiKeywordsDifference(Box::new(x))
         }
     }
+    impl crate::Entities for EmojiURL {}
     /// TL type `EmojiURL`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -176244,6 +176466,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::EmojiURL(Box::new(x))
         }
     }
+    impl crate::Entities for EmojiLanguage {}
     /// TL type `EmojiLanguage`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -176299,6 +176522,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::EmojiLanguage(Box::new(x))
         }
     }
+    impl crate::Entities for Folder {}
     /// TL type `Folder`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -176352,6 +176576,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Folder(Box::new(x))
         }
     }
+    impl crate::Entities for InputFolderPeer {}
     /// TL type `InputFolderPeer`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -176407,6 +176632,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::InputFolderPeer(Box::new(x))
         }
     }
+    impl crate::Entities for FolderPeer {}
     /// TL type `FolderPeer`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -176462,6 +176688,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::FolderPeer(Box::new(x))
         }
     }
+    impl crate::Entities for UrlAuthResult {}
     /// TL type `UrlAuthResult`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -176547,6 +176774,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Default
         }
     }
+    impl crate::Entities for ChannelLocation {}
     /// TL type `ChannelLocation`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -176616,6 +176844,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::ChannelLocation(Box::new(x))
         }
     }
+    impl crate::Entities for PeerLocated {}
     /// TL type `PeerLocated`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -176687,6 +176916,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::PeerSelfLocated(Box::new(x))
         }
     }
+    impl crate::Entities for RestrictionReason {}
     /// TL type `RestrictionReason`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -176742,6 +176972,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::RestrictionReason(Box::new(x))
         }
     }
+    impl crate::Entities for InputTheme {}
     /// TL type `InputTheme`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -176813,6 +177044,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Slug(Box::new(x))
         }
     }
+    impl crate::Entities for Theme {}
     /// TL type `Theme`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -176866,6 +177098,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Theme(Box::new(x))
         }
     }
+    impl crate::Entities for BaseTheme {}
     /// TL type `BaseTheme`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -176975,6 +177208,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Arctic
         }
     }
+    impl crate::Entities for InputThemeSettings {}
     /// TL type `InputThemeSettings`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -177030,6 +177264,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::InputThemeSettings(Box::new(x))
         }
     }
+    impl crate::Entities for ThemeSettings {}
     /// TL type `ThemeSettings`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -177085,6 +177320,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::ThemeSettings(Box::new(x))
         }
     }
+    impl crate::Entities for WebPageAttribute {}
     /// TL type `WebPageAttribute`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -177236,6 +177472,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::AiComposeTone(Box::new(x))
         }
     }
+    impl crate::Entities for BankCardOpenUrl {}
     /// TL type `BankCardOpenUrl`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -177291,6 +177528,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::BankCardOpenUrl(Box::new(x))
         }
     }
+    impl crate::Entities for DialogFilter {}
     /// TL type `DialogFilter`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -177376,6 +177614,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Chatlist(Box::new(x))
         }
     }
+    impl crate::Entities for DialogFilterSuggested {}
     /// TL type `DialogFilterSuggested`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -177431,6 +177670,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::DialogFilterSuggested(Box::new(x))
         }
     }
+    impl crate::Entities for StatsDateRangeDays {}
     /// TL type `StatsDateRangeDays`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -177486,6 +177726,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StatsDateRangeDays(Box::new(x))
         }
     }
+    impl crate::Entities for StatsAbsValueAndPrev {}
     /// TL type `StatsAbsValueAndPrev`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -177541,6 +177782,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StatsAbsValueAndPrev(Box::new(x))
         }
     }
+    impl crate::Entities for StatsPercentValue {}
     /// TL type `StatsPercentValue`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -177596,6 +177838,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StatsPercentValue(Box::new(x))
         }
     }
+    impl crate::Entities for StatsGraph {}
     /// TL type `StatsGraph`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -177683,6 +177926,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StatsGraph(Box::new(x))
         }
     }
+    impl crate::Entities for VideoSize {}
     /// TL type `VideoSize`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -177770,6 +178014,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StickerMarkup(Box::new(x))
         }
     }
+    impl crate::Entities for StatsGroupTopPoster {}
     /// TL type `StatsGroupTopPoster`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -177825,6 +178070,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StatsGroupTopPoster(Box::new(x))
         }
     }
+    impl crate::Entities for StatsGroupTopAdmin {}
     /// TL type `StatsGroupTopAdmin`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -177880,6 +178126,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StatsGroupTopAdmin(Box::new(x))
         }
     }
+    impl crate::Entities for StatsGroupTopInviter {}
     /// TL type `StatsGroupTopInviter`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -177935,6 +178182,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StatsGroupTopInviter(Box::new(x))
         }
     }
+    impl crate::Entities for GlobalPrivacySettings {}
     /// TL type `GlobalPrivacySettings`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -177990,6 +178238,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::GlobalPrivacySettings(Box::new(x))
         }
     }
+    impl crate::Entities for MessageViews {}
     /// TL type `MessageViews`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -178045,6 +178294,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::MessageViews(Box::new(x))
         }
     }
+    impl crate::Entities for MessageReplyHeader {}
     /// TL type `MessageReplyHeader`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -178116,6 +178366,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::MessageReplyStoryHeader(Box::new(x))
         }
     }
+    impl crate::Entities for MessageReplies {}
     /// TL type `MessageReplies`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -178171,6 +178422,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::MessageReplies(Box::new(x))
         }
     }
+    impl crate::Entities for PeerBlocked {}
     /// TL type `PeerBlocked`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -178226,6 +178478,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::PeerBlocked(Box::new(x))
         }
     }
+    impl crate::Entities for GroupCall {}
     /// TL type `GroupCall`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -178297,6 +178550,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::GroupCall(Box::new(x))
         }
     }
+    impl crate::Entities for InputGroupCall {}
     /// TL type `InputGroupCall`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -178384,6 +178638,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::InviteMessage(Box::new(x))
         }
     }
+    impl crate::Entities for GroupCallParticipant {}
     /// TL type `GroupCallParticipant`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -178439,6 +178694,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::GroupCallParticipant(Box::new(x))
         }
     }
+    impl crate::Entities for InlineQueryPeerType {}
     /// TL type `InlineQueryPeerType`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -178562,6 +178818,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::BotPM
         }
     }
+    impl crate::Entities for ChatInviteImporter {}
     /// TL type `ChatInviteImporter`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -178617,6 +178874,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::ChatInviteImporter(Box::new(x))
         }
     }
+    impl crate::Entities for ChatAdminWithInvites {}
     /// TL type `ChatAdminWithInvites`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -178672,6 +178930,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::ChatAdminWithInvites(Box::new(x))
         }
     }
+    impl crate::Entities for GroupCallParticipantVideoSourceGroup {}
     /// TL type `GroupCallParticipantVideoSourceGroup`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -178733,6 +178992,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::GroupCallParticipantVideoSourceGroup(Box::new(x))
         }
     }
+    impl crate::Entities for GroupCallParticipantVideo {}
     /// TL type `GroupCallParticipantVideo`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -178790,6 +179050,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::GroupCallParticipantVideo(Box::new(x))
         }
     }
+    impl crate::Entities for BotCommandScope {}
     /// TL type `BotCommandScope`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -178933,6 +179194,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::PeerUser(Box::new(x))
         }
     }
+    impl crate::Entities for ChatTheme {}
     /// TL type `ChatTheme`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -179004,6 +179266,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::UniqueGift(Box::new(x))
         }
     }
+    impl crate::Entities for SponsoredMessage {}
     /// TL type `SponsoredMessage`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -179059,6 +179322,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::SponsoredMessage(Box::new(x))
         }
     }
+    impl crate::Entities for SearchResultsCalendarPeriod {}
     /// TL type `SearchResultsCalendarPeriod`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -179116,6 +179380,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::SearchResultsCalendarPeriod(Box::new(x))
         }
     }
+    impl crate::Entities for SearchResultsPosition {}
     /// TL type `SearchResultsPosition`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -179171,6 +179436,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::SearchResultPosition(Box::new(x))
         }
     }
+    impl crate::Entities for ReactionCount {}
     /// TL type `ReactionCount`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -179226,6 +179492,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::ReactionCount(Box::new(x))
         }
     }
+    impl crate::Entities for MessageReactions {}
     /// TL type `MessageReactions`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -179281,6 +179548,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::MessageReactions(Box::new(x))
         }
     }
+    impl crate::Entities for AvailableReaction {}
     /// TL type `AvailableReaction`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -179336,6 +179604,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::AvailableReaction(Box::new(x))
         }
     }
+    impl crate::Entities for MessagePeerReaction {}
     /// TL type `MessagePeerReaction`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -179391,6 +179660,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::MessagePeerReaction(Box::new(x))
         }
     }
+    impl crate::Entities for GroupCallStreamChannel {}
     /// TL type `GroupCallStreamChannel`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -179446,6 +179716,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::GroupCallStreamChannel(Box::new(x))
         }
     }
+    impl crate::Entities for AttachMenuBotIconColor {}
     /// TL type `AttachMenuBotIconColor`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -179501,6 +179772,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::AttachMenuBotIconColor(Box::new(x))
         }
     }
+    impl crate::Entities for AttachMenuBotIcon {}
     /// TL type `AttachMenuBotIcon`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -179556,6 +179828,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::AttachMenuBotIcon(Box::new(x))
         }
     }
+    impl crate::Entities for AttachMenuBot {}
     /// TL type `AttachMenuBot`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -179609,6 +179882,15 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
     impl From<crate::types::AttachMenuBot> for AttachMenuBot {
         fn from(x: crate::types::AttachMenuBot) -> Self {
             Self::AttachMenuBot(Box::new(x))
+        }
+    }
+    impl crate::Entities for AttachMenuBots {
+        fn users(&self) -> &[crate::enums::User] {
+            match self {
+                Self::AttachMenuBots(x) => &x.users,
+                #[allow(unreachable_patterns)]
+                _ => &[],
+            }
         }
     }
     /// TL type `AttachMenuBots`.
@@ -179680,6 +179962,13 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::AttachMenuBots(Box::new(x))
         }
     }
+    impl crate::Entities for AttachMenuBotsBot {
+        fn users(&self) -> &[crate::enums::User] {
+            match self {
+                Self::AttachMenuBotsBot(x) => &x.users,
+            }
+        }
+    }
     /// TL type `AttachMenuBotsBot`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -179735,6 +180024,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::AttachMenuBotsBot(Box::new(x))
         }
     }
+    impl crate::Entities for WebViewResult {}
     /// TL type `WebViewResult`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -179790,6 +180080,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Url(Box::new(x))
         }
     }
+    impl crate::Entities for WebViewMessageSent {}
     /// TL type `WebViewMessageSent`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -179845,6 +180136,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::WebViewMessageSent(Box::new(x))
         }
     }
+    impl crate::Entities for BotMenuButton {}
     /// TL type `BotMenuButton`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -179928,6 +180220,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::BotMenuButton(Box::new(x))
         }
     }
+    impl crate::Entities for NotificationSound {}
     /// TL type `NotificationSound`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -180027,6 +180320,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Ringtone(Box::new(x))
         }
     }
+    impl crate::Entities for AttachMenuPeerType {}
     /// TL type `AttachMenuPeerType`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -180136,6 +180430,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Broadcast
         }
     }
+    impl crate::Entities for InputInvoice {}
     /// TL type `InputInvoice`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -180417,6 +180712,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StarGiftAuctionBid(Box::new(x))
         }
     }
+    impl crate::Entities for InputStorePaymentPurpose {}
     /// TL type `InputStorePaymentPurpose`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -180602,6 +180898,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::InputStorePaymentAuthCode(Box::new(x))
         }
     }
+    impl crate::Entities for PaymentFormMethod {}
     /// TL type `PaymentFormMethod`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -180657,6 +180954,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::PaymentFormMethod(Box::new(x))
         }
     }
+    impl crate::Entities for EmojiStatus {}
     /// TL type `EmojiStatus`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -180760,6 +181058,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::InputEmojiStatusCollectible(Box::new(x))
         }
     }
+    impl crate::Entities for Reaction {}
     /// TL type `Reaction`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -180859,6 +181158,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Paid
         }
     }
+    impl crate::Entities for ChatReactions {}
     /// TL type `ChatReactions`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -180944,6 +181244,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Some(Box::new(x))
         }
     }
+    impl crate::Entities for EmailVerifyPurpose {}
     /// TL type `EmailVerifyPurpose`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -181027,6 +181328,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Passport
         }
     }
+    impl crate::Entities for EmailVerification {}
     /// TL type `EmailVerification`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -181114,6 +181416,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Apple(Box::new(x))
         }
     }
+    impl crate::Entities for PremiumSubscriptionOption {}
     /// TL type `PremiumSubscriptionOption`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -181171,6 +181474,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::PremiumSubscriptionOption(Box::new(x))
         }
     }
+    impl crate::Entities for SendAsPeer {}
     /// TL type `SendAsPeer`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -181226,6 +181530,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::SendAsPeer(Box::new(x))
         }
     }
+    impl crate::Entities for MessageExtendedMedia {}
     /// TL type `MessageExtendedMedia`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -181297,6 +181602,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::MessageExtendedMedia(Box::new(x))
         }
     }
+    impl crate::Entities for StickerKeyword {}
     /// TL type `StickerKeyword`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -181352,6 +181658,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StickerKeyword(Box::new(x))
         }
     }
+    impl crate::Entities for Username {}
     /// TL type `Username`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -181407,6 +181714,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Username(Box::new(x))
         }
     }
+    impl crate::Entities for ForumTopic {}
     /// TL type `ForumTopic`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -181478,6 +181786,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::ForumTopic(Box::new(x))
         }
     }
+    impl crate::Entities for DefaultHistoryTTL {}
     /// TL type `DefaultHistoryTTL`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -181533,6 +181842,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::DefaultHistoryTTL(Box::new(x))
         }
     }
+    impl crate::Entities for ExportedContactToken {}
     /// TL type `ExportedContactToken`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -181588,6 +181898,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::ExportedContactToken(Box::new(x))
         }
     }
+    impl crate::Entities for RequestPeerType {}
     /// TL type `RequestPeerType`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -181691,6 +182002,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::CreateBot(Box::new(x))
         }
     }
+    impl crate::Entities for EmojiList {}
     /// TL type `EmojiList`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -181760,6 +182072,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::EmojiList(Box::new(x))
         }
     }
+    impl crate::Entities for EmojiGroup {}
     /// TL type `EmojiGroup`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -181847,6 +182160,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Premium(Box::new(x))
         }
     }
+    impl crate::Entities for TextWithEntities {}
     /// TL type `TextWithEntities`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -181902,6 +182216,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::TextWithEntities(Box::new(x))
         }
     }
+    impl crate::Entities for AutoSaveSettings {}
     /// TL type `AutoSaveSettings`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -181957,6 +182272,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::AutoSaveSettings(Box::new(x))
         }
     }
+    impl crate::Entities for AutoSaveException {}
     /// TL type `AutoSaveException`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -182012,6 +182328,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::AutoSaveException(Box::new(x))
         }
     }
+    impl crate::Entities for InputBotApp {}
     /// TL type `InputBotApp`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -182081,6 +182398,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::ShortName(Box::new(x))
         }
     }
+    impl crate::Entities for BotApp {}
     /// TL type `BotApp`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -182148,6 +182466,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::BotApp(Box::new(x))
         }
     }
+    impl crate::Entities for InlineBotWebView {}
     /// TL type `InlineBotWebView`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -182203,6 +182522,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::InlineBotWebView(Box::new(x))
         }
     }
+    impl crate::Entities for ReadParticipantDate {}
     /// TL type `ReadParticipantDate`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -182258,6 +182578,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::ReadParticipantDate(Box::new(x))
         }
     }
+    impl crate::Entities for InputChatlist {}
     /// TL type `InputChatlist`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -182313,6 +182634,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::DialogFilter(Box::new(x))
         }
     }
+    impl crate::Entities for ExportedChatlistInvite {}
     /// TL type `ExportedChatlistInvite`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -182368,6 +182690,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::ExportedChatlistInvite(Box::new(x))
         }
     }
+    impl crate::Entities for MessagePeerVote {}
     /// TL type `MessagePeerVote`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -182455,6 +182778,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Multiple(Box::new(x))
         }
     }
+    impl crate::Entities for StoryViews {}
     /// TL type `StoryViews`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -182510,6 +182834,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StoryViews(Box::new(x))
         }
     }
+    impl crate::Entities for StoryItem {}
     /// TL type `StoryItem`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -182597,6 +182922,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StoryItem(Box::new(x))
         }
     }
+    impl crate::Entities for StoryView {}
     /// TL type `StoryView`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -182684,6 +183010,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::PublicRepost(Box::new(x))
         }
     }
+    impl crate::Entities for InputReplyTo {}
     /// TL type `InputReplyTo`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -182787,6 +183114,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::EphemeralMessage(Box::new(x))
         }
     }
+    impl crate::Entities for ExportedStoryLink {}
     /// TL type `ExportedStoryLink`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -182842,6 +183170,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::ExportedStoryLink(Box::new(x))
         }
     }
+    impl crate::Entities for StoriesStealthMode {}
     /// TL type `StoriesStealthMode`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -182897,6 +183226,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StoriesStealthMode(Box::new(x))
         }
     }
+    impl crate::Entities for MediaAreaCoordinates {}
     /// TL type `MediaAreaCoordinates`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -182952,6 +183282,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::MediaAreaCoordinates(Box::new(x))
         }
     }
+    impl crate::Entities for MediaArea {}
     /// TL type `MediaArea`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -183135,6 +183466,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StarGift(Box::new(x))
         }
     }
+    impl crate::Entities for PeerStories {}
     /// TL type `PeerStories`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -183190,6 +183522,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::PeerStories(Box::new(x))
         }
     }
+    impl crate::Entities for PremiumGiftCodeOption {}
     /// TL type `PremiumGiftCodeOption`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -183245,6 +183578,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::PremiumGiftCodeOption(Box::new(x))
         }
     }
+    impl crate::Entities for PrepaidGiveaway {}
     /// TL type `PrepaidGiveaway`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -183316,6 +183650,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::PrepaidStarsGiveaway(Box::new(x))
         }
     }
+    impl crate::Entities for Boost {}
     /// TL type `Boost`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -183369,6 +183704,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Boost(Box::new(x))
         }
     }
+    impl crate::Entities for MyBoost {}
     /// TL type `MyBoost`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -183422,6 +183758,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::MyBoost(Box::new(x))
         }
     }
+    impl crate::Entities for StoryFwdHeader {}
     /// TL type `StoryFwdHeader`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -183477,6 +183814,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StoryFwdHeader(Box::new(x))
         }
     }
+    impl crate::Entities for PostInteractionCounters {}
     /// TL type `PostInteractionCounters`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -183548,6 +183886,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Story(Box::new(x))
         }
     }
+    impl crate::Entities for PublicForward {}
     /// TL type `PublicForward`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -183619,6 +183958,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Story(Box::new(x))
         }
     }
+    impl crate::Entities for PeerColor {}
     /// TL type `PeerColor`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -183708,6 +184048,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::InputPeerColorCollectible(Box::new(x))
         }
     }
+    impl crate::Entities for StoryReaction {}
     /// TL type `StoryReaction`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -183795,6 +184136,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::PublicRepost(Box::new(x))
         }
     }
+    impl crate::Entities for SavedDialog {}
     /// TL type `SavedDialog`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -183866,6 +184208,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::MonoForumDialog(Box::new(x))
         }
     }
+    impl crate::Entities for SavedReactionTag {}
     /// TL type `SavedReactionTag`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -183921,6 +184264,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::SavedReactionTag(Box::new(x))
         }
     }
+    impl crate::Entities for OutboxReadDate {}
     /// TL type `OutboxReadDate`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -183976,6 +184320,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::OutboxReadDate(Box::new(x))
         }
     }
+    impl crate::Entities for SmsJob {}
     /// TL type `SmsJob`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -184029,6 +184374,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::SmsJob(Box::new(x))
         }
     }
+    impl crate::Entities for BusinessWeeklyOpen {}
     /// TL type `BusinessWeeklyOpen`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -184084,6 +184430,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::BusinessWeeklyOpen(Box::new(x))
         }
     }
+    impl crate::Entities for BusinessWorkHours {}
     /// TL type `BusinessWorkHours`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -184139,6 +184486,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::BusinessWorkHours(Box::new(x))
         }
     }
+    impl crate::Entities for BusinessLocation {}
     /// TL type `BusinessLocation`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -184194,6 +184542,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::BusinessLocation(Box::new(x))
         }
     }
+    impl crate::Entities for InputBusinessRecipients {}
     /// TL type `InputBusinessRecipients`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -184249,6 +184598,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::InputBusinessRecipients(Box::new(x))
         }
     }
+    impl crate::Entities for BusinessRecipients {}
     /// TL type `BusinessRecipients`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -184304,6 +184654,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::BusinessRecipients(Box::new(x))
         }
     }
+    impl crate::Entities for BusinessAwayMessageSchedule {}
     /// TL type `BusinessAwayMessageSchedule`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -184389,6 +184740,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Custom(Box::new(x))
         }
     }
+    impl crate::Entities for InputBusinessGreetingMessage {}
     /// TL type `InputBusinessGreetingMessage`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -184446,6 +184798,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::InputBusinessGreetingMessage(Box::new(x))
         }
     }
+    impl crate::Entities for BusinessGreetingMessage {}
     /// TL type `BusinessGreetingMessage`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -184501,6 +184854,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::BusinessGreetingMessage(Box::new(x))
         }
     }
+    impl crate::Entities for InputBusinessAwayMessage {}
     /// TL type `InputBusinessAwayMessage`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -184556,6 +184910,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::InputBusinessAwayMessage(Box::new(x))
         }
     }
+    impl crate::Entities for BusinessAwayMessage {}
     /// TL type `BusinessAwayMessage`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -184611,6 +184966,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::BusinessAwayMessage(Box::new(x))
         }
     }
+    impl crate::Entities for Timezone {}
     /// TL type `Timezone`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -184666,6 +185022,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Timezone(Box::new(x))
         }
     }
+    impl crate::Entities for QuickReply {}
     /// TL type `QuickReply`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -184721,6 +185078,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::QuickReply(Box::new(x))
         }
     }
+    impl crate::Entities for InputQuickReplyShortcut {}
     /// TL type `InputQuickReplyShortcut`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -184792,6 +185150,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Id(Box::new(x))
         }
     }
+    impl crate::Entities for ConnectedBot {}
     /// TL type `ConnectedBot`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -184847,6 +185206,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::ConnectedBot(Box::new(x))
         }
     }
+    impl crate::Entities for Birthday {}
     /// TL type `Birthday`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -184902,6 +185262,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Birthday(Box::new(x))
         }
     }
+    impl crate::Entities for BotBusinessConnection {}
     /// TL type `BotBusinessConnection`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -184957,6 +185318,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::BotBusinessConnection(Box::new(x))
         }
     }
+    impl crate::Entities for InputBusinessIntro {}
     /// TL type `InputBusinessIntro`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -185012,6 +185374,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::InputBusinessIntro(Box::new(x))
         }
     }
+    impl crate::Entities for BusinessIntro {}
     /// TL type `BusinessIntro`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -185067,6 +185430,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::BusinessIntro(Box::new(x))
         }
     }
+    impl crate::Entities for InputCollectible {}
     /// TL type `InputCollectible`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -185138,6 +185502,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Phone(Box::new(x))
         }
     }
+    impl crate::Entities for InputBusinessBotRecipients {}
     /// TL type `InputBusinessBotRecipients`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -185195,6 +185560,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::InputBusinessBotRecipients(Box::new(x))
         }
     }
+    impl crate::Entities for BusinessBotRecipients {}
     /// TL type `BusinessBotRecipients`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -185250,6 +185616,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::BusinessBotRecipients(Box::new(x))
         }
     }
+    impl crate::Entities for ContactBirthday {}
     /// TL type `ContactBirthday`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -185305,6 +185672,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::ContactBirthday(Box::new(x))
         }
     }
+    impl crate::Entities for MissingInvitee {}
     /// TL type `MissingInvitee`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -185360,6 +185728,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::MissingInvitee(Box::new(x))
         }
     }
+    impl crate::Entities for InputBusinessChatLink {}
     /// TL type `InputBusinessChatLink`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -185415,6 +185784,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::InputBusinessChatLink(Box::new(x))
         }
     }
+    impl crate::Entities for BusinessChatLink {}
     /// TL type `BusinessChatLink`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -185470,6 +185840,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::BusinessChatLink(Box::new(x))
         }
     }
+    impl crate::Entities for RequestedPeer {}
     /// TL type `RequestedPeer`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -185557,6 +185928,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Channel(Box::new(x))
         }
     }
+    impl crate::Entities for SponsoredMessageReportOption {}
     /// TL type `SponsoredMessageReportOption`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -185614,6 +185986,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::SponsoredMessageReportOption(Box::new(x))
         }
     }
+    impl crate::Entities for ReactionNotificationsFrom {}
     /// TL type `ReactionNotificationsFrom`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -185681,6 +186054,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::All
         }
     }
+    impl crate::Entities for ReactionsNotifySettings {}
     /// TL type `ReactionsNotifySettings`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -185736,6 +186110,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::ReactionsNotifySettings(Box::new(x))
         }
     }
+    impl crate::Entities for AvailableEffect {}
     /// TL type `AvailableEffect`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -185791,6 +186166,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::AvailableEffect(Box::new(x))
         }
     }
+    impl crate::Entities for FactCheck {}
     /// TL type `FactCheck`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -185846,6 +186222,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::FactCheck(Box::new(x))
         }
     }
+    impl crate::Entities for StarsTransactionPeer {}
     /// TL type `StarsTransactionPeer`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -185999,6 +186376,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::API
         }
     }
+    impl crate::Entities for StarsTopupOption {}
     /// TL type `StarsTopupOption`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -186054,6 +186432,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StarsTopupOption(Box::new(x))
         }
     }
+    impl crate::Entities for StarsTransaction {}
     /// TL type `StarsTransaction`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -186109,6 +186488,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StarsTransaction(Box::new(x))
         }
     }
+    impl crate::Entities for FoundStory {}
     /// TL type `FoundStory`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -186164,6 +186544,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::FoundStory(Box::new(x))
         }
     }
+    impl crate::Entities for GeoPointAddress {}
     /// TL type `GeoPointAddress`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -186219,6 +186600,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::GeoPointAddress(Box::new(x))
         }
     }
+    impl crate::Entities for StarsRevenueStatus {}
     /// TL type `StarsRevenueStatus`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -186274,6 +186656,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StarsRevenueStatus(Box::new(x))
         }
     }
+    impl crate::Entities for InputStarsTransaction {}
     /// TL type `InputStarsTransaction`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -186329,6 +186712,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::InputStarsTransaction(Box::new(x))
         }
     }
+    impl crate::Entities for StarsGiftOption {}
     /// TL type `StarsGiftOption`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -186384,6 +186768,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StarsGiftOption(Box::new(x))
         }
     }
+    impl crate::Entities for BotPreviewMedia {}
     /// TL type `BotPreviewMedia`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -186439,6 +186824,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::BotPreviewMedia(Box::new(x))
         }
     }
+    impl crate::Entities for StarsSubscriptionPricing {}
     /// TL type `StarsSubscriptionPricing`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -186494,6 +186880,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StarsSubscriptionPricing(Box::new(x))
         }
     }
+    impl crate::Entities for StarsSubscription {}
     /// TL type `StarsSubscription`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -186549,6 +186936,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StarsSubscription(Box::new(x))
         }
     }
+    impl crate::Entities for MessageReactor {}
     /// TL type `MessageReactor`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -186604,6 +186992,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::MessageReactor(Box::new(x))
         }
     }
+    impl crate::Entities for StarsGiveawayOption {}
     /// TL type `StarsGiveawayOption`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -186659,6 +187048,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StarsGiveawayOption(Box::new(x))
         }
     }
+    impl crate::Entities for StarsGiveawayWinnersOption {}
     /// TL type `StarsGiveawayWinnersOption`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -186716,6 +187106,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StarsGiveawayWinnersOption(Box::new(x))
         }
     }
+    impl crate::Entities for StarGift {}
     /// TL type `StarGift`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -186787,6 +187178,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Unique(Box::new(x))
         }
     }
+    impl crate::Entities for MessageReportOption {}
     /// TL type `MessageReportOption`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -186842,6 +187234,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::MessageReportOption(Box::new(x))
         }
     }
+    impl crate::Entities for ReportResult {}
     /// TL type `ReportResult`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -186927,6 +187320,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Reported
         }
     }
+    impl crate::Entities for BotAppSettings {}
     /// TL type `BotAppSettings`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -186982,6 +187376,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::BotAppSettings(Box::new(x))
         }
     }
+    impl crate::Entities for StarRefProgram {}
     /// TL type `StarRefProgram`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -187037,6 +187432,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StarRefProgram(Box::new(x))
         }
     }
+    impl crate::Entities for ConnectedBotStarRef {}
     /// TL type `ConnectedBotStarRef`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -187092,6 +187488,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::ConnectedBotStarRef(Box::new(x))
         }
     }
+    impl crate::Entities for StarsAmount {}
     /// TL type `StarsAmount`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -187163,6 +187560,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StarsTonAmount(Box::new(x))
         }
     }
+    impl crate::Entities for BotVerifierSettings {}
     /// TL type `BotVerifierSettings`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -187218,6 +187616,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::BotVerifierSettings(Box::new(x))
         }
     }
+    impl crate::Entities for BotVerification {}
     /// TL type `BotVerification`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -187273,6 +187672,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::BotVerification(Box::new(x))
         }
     }
+    impl crate::Entities for StarGiftAttribute {}
     /// TL type `StarGiftAttribute`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -187376,6 +187776,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::OriginalDetails(Box::new(x))
         }
     }
+    impl crate::Entities for SavedStarGift {}
     /// TL type `SavedStarGift`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -187431,6 +187832,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::SavedStarGift(Box::new(x))
         }
     }
+    impl crate::Entities for InputSavedStarGift {}
     /// TL type `InputSavedStarGift`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -187518,6 +187920,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Slug(Box::new(x))
         }
     }
+    impl crate::Entities for PaidReactionPrivacy {}
     /// TL type `PaidReactionPrivacy`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -187601,6 +188004,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Peer(Box::new(x))
         }
     }
+    impl crate::Entities for RequirementToContact {}
     /// TL type `RequirementToContact`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -187684,6 +188088,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::PaidMessages(Box::new(x))
         }
     }
+    impl crate::Entities for BusinessBotRights {}
     /// TL type `BusinessBotRights`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -187739,6 +188144,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::BusinessBotRights(Box::new(x))
         }
     }
+    impl crate::Entities for DisallowedGiftsSettings {}
     /// TL type `DisallowedGiftsSettings`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -187794,6 +188200,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::DisallowedGiftsSettings(Box::new(x))
         }
     }
+    impl crate::Entities for SponsoredPeer {}
     /// TL type `SponsoredPeer`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -187849,6 +188256,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::SponsoredPeer(Box::new(x))
         }
     }
+    impl crate::Entities for StarGiftAttributeId {}
     /// TL type `StarGiftAttributeId`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -187936,6 +188344,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Backdrop(Box::new(x))
         }
     }
+    impl crate::Entities for StarGiftAttributeCounter {}
     /// TL type `StarGiftAttributeCounter`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -187991,6 +188400,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StarGiftAttributeCounter(Box::new(x))
         }
     }
+    impl crate::Entities for PendingSuggestion {}
     /// TL type `PendingSuggestion`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -188046,6 +188456,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::PendingSuggestion(Box::new(x))
         }
     }
+    impl crate::Entities for TodoItem {}
     /// TL type `TodoItem`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -188101,6 +188512,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::TodoItem(Box::new(x))
         }
     }
+    impl crate::Entities for TodoList {}
     /// TL type `TodoList`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -188156,6 +188568,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::TodoList(Box::new(x))
         }
     }
+    impl crate::Entities for TodoCompletion {}
     /// TL type `TodoCompletion`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -188211,6 +188624,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::TodoCompletion(Box::new(x))
         }
     }
+    impl crate::Entities for SuggestedPost {}
     /// TL type `SuggestedPost`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -188266,6 +188680,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::SuggestedPost(Box::new(x))
         }
     }
+    impl crate::Entities for StarsRating {}
     /// TL type `StarsRating`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -188321,6 +188736,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StarsRating(Box::new(x))
         }
     }
+    impl crate::Entities for StarGiftCollection {}
     /// TL type `StarGiftCollection`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -188376,6 +188792,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StarGiftCollection(Box::new(x))
         }
     }
+    impl crate::Entities for StoryAlbum {}
     /// TL type `StoryAlbum`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -188431,6 +188848,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StoryAlbum(Box::new(x))
         }
     }
+    impl crate::Entities for SearchPostsFlood {}
     /// TL type `SearchPostsFlood`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -188486,6 +188904,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::SearchPostsFlood(Box::new(x))
         }
     }
+    impl crate::Entities for ProfileTab {}
     /// TL type `ProfileTab`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -188637,6 +189056,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Gifs
         }
     }
+    impl crate::Entities for InputChatTheme {}
     /// TL type `InputChatTheme`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -188722,6 +189142,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::UniqueGift(Box::new(x))
         }
     }
+    impl crate::Entities for StarGiftUpgradePrice {}
     /// TL type `StarGiftUpgradePrice`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -188777,6 +189198,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StarGiftUpgradePrice(Box::new(x))
         }
     }
+    impl crate::Entities for GroupCallMessage {}
     /// TL type `GroupCallMessage`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -188832,6 +189254,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::GroupCallMessage(Box::new(x))
         }
     }
+    impl crate::Entities for GroupCallDonor {}
     /// TL type `GroupCallDonor`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -188887,6 +189310,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::GroupCallDonor(Box::new(x))
         }
     }
+    impl crate::Entities for RecentStory {}
     /// TL type `RecentStory`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -188942,6 +189366,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::RecentStory(Box::new(x))
         }
     }
+    impl crate::Entities for AuctionBidLevel {}
     /// TL type `AuctionBidLevel`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -188997,6 +189422,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::AuctionBidLevel(Box::new(x))
         }
     }
+    impl crate::Entities for StarGiftAuctionState {}
     /// TL type `StarGiftAuctionState`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -189082,6 +189508,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Finished(Box::new(x))
         }
     }
+    impl crate::Entities for StarGiftAuctionUserState {}
     /// TL type `StarGiftAuctionUserState`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -189137,6 +189564,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StarGiftAuctionUserState(Box::new(x))
         }
     }
+    impl crate::Entities for StarGiftAuctionAcquiredGift {}
     /// TL type `StarGiftAuctionAcquiredGift`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -189194,6 +189622,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StarGiftAuctionAcquiredGift(Box::new(x))
         }
     }
+    impl crate::Entities for StarGiftActiveAuctionState {}
     /// TL type `StarGiftActiveAuctionState`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -189251,6 +189680,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StarGiftActiveAuctionState(Box::new(x))
         }
     }
+    impl crate::Entities for InputStarGiftAuction {}
     /// TL type `InputStarGiftAuction`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -189322,6 +189752,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Slug(Box::new(x))
         }
     }
+    impl crate::Entities for Passkey {}
     /// TL type `Passkey`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -189375,6 +189806,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Passkey(Box::new(x))
         }
     }
+    impl crate::Entities for InputPasskeyResponse {}
     /// TL type `InputPasskeyResponse`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -189446,6 +189878,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Login(Box::new(x))
         }
     }
+    impl crate::Entities for InputPasskeyCredential {}
     /// TL type `InputPasskeyCredential`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -189501,6 +189934,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::PublicKey(Box::new(x))
         }
     }
+    impl crate::Entities for StarGiftBackground {}
     /// TL type `StarGiftBackground`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -189556,6 +189990,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::StarGiftBackground(Box::new(x))
         }
     }
+    impl crate::Entities for StarGiftAuctionRound {}
     /// TL type `StarGiftAuctionRound`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -189627,6 +190062,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Extendable(Box::new(x))
         }
     }
+    impl crate::Entities for StarGiftAttributeRarity {}
     /// TL type `StarGiftAttributeRarity`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -189738,6 +190174,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Legendary
         }
     }
+    impl crate::Entities for KeyboardButtonStyle {}
     /// TL type `KeyboardButtonStyle`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -189793,6 +190230,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::KeyboardButtonStyle(Box::new(x))
         }
     }
+    impl crate::Entities for InputMessageReadMetric {}
     /// TL type `InputMessageReadMetric`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -189848,6 +190286,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::InputMessageReadMetric(Box::new(x))
         }
     }
+    impl crate::Entities for InputAiComposeTone {}
     /// TL type `InputAiComposeTone`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -189951,6 +190390,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::SingleUse(Box::new(x))
         }
     }
+    impl crate::Entities for AiComposeTone {}
     /// TL type `AiComposeTone`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -190022,6 +190462,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Default(Box::new(x))
         }
     }
+    impl crate::Entities for AiComposeToneExample {}
     /// TL type `AiComposeToneExample`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -190077,6 +190518,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::AiComposeToneExample(Box::new(x))
         }
     }
+    impl crate::Entities for JoinChatBotResult {}
     /// TL type `JoinChatBotResult`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -190174,6 +190616,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::WebView(Box::new(x))
         }
     }
+    impl crate::Entities for WebDomainException {}
     /// TL type `WebDomainException`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -190229,6 +190672,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::WebDomainException(Box::new(x))
         }
     }
+    impl crate::Entities for InputRichFile {}
     /// TL type `InputRichFile`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -190300,6 +190744,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Document(Box::new(x))
         }
     }
+    impl crate::Entities for InputRichMessage {}
     /// TL type `InputRichMessage`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -190387,6 +190832,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Markdown(Box::new(x))
         }
     }
+    impl crate::Entities for RichMessage {}
     /// TL type `RichMessage`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -190442,6 +190888,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::RichMessage(Box::new(x))
         }
     }
+    impl crate::Entities for CommunityPeer {}
     /// TL type `CommunityPeer`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -190497,6 +190944,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::CommunityPeer(Box::new(x))
         }
     }
+    impl crate::Entities for CommunityPeerRequest {}
     /// TL type `CommunityPeerRequest`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -190552,6 +191000,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::CommunityPeerRequest(Box::new(x))
         }
     }
+    impl crate::Entities for EphemeralMessage {}
     /// TL type `EphemeralMessage`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -190607,6 +191056,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::EphemeralMessage(Box::new(x))
         }
     }
+    impl crate::Entities for ButtonType {}
     /// TL type `ButtonType`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -190754,6 +191204,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::SimpleWebView(Box::new(x))
         }
     }
+    impl crate::Entities for InlineButtonType {}
     /// TL type `InlineButtonType`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -190983,6 +191434,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Disabled
         }
     }
+    impl crate::Entities for KeyboardInlineButton {}
     /// TL type `KeyboardInlineButton`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -191038,6 +191490,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::KeyboardInlineButton(Box::new(x))
         }
     }
+    impl crate::Entities for KeyboardInlineButtonRow {}
     /// TL type `KeyboardInlineButtonRow`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -191093,6 +191546,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::KeyboardInlineButtonRow(Box::new(x))
         }
     }
+    impl crate::Entities for RichButtonStyle {}
     /// TL type `RichButtonStyle`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -191148,6 +191602,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::RichButtonStyle(Box::new(x))
         }
     }
+    impl crate::Entities for PageButton {}
     /// TL type `PageButton`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -191203,6 +191658,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::PageButton(Box::new(x))
         }
     }
+    impl crate::Entities for CurrencyRate {}
     /// TL type `CurrencyRate`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -191258,6 +191714,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::CurrencyRate(Box::new(x))
         }
     }
+    impl crate::Entities for OnrampMethodAvailability {}
     /// TL type `OnrampMethodAvailability`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -191313,6 +191770,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::OnrampMethodAvailability(Box::new(x))
         }
     }
+    impl crate::Entities for OnrampProviderInfo {}
     /// TL type `OnrampProviderInfo`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -191368,6 +191826,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::OnrampProviderInfo(Box::new(x))
         }
     }
+    impl crate::Entities for OnrampAvailability {}
     /// TL type `OnrampAvailability`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -191423,6 +191882,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::OnrampAvailability(Box::new(x))
         }
     }
+    impl crate::Entities for OnrampLimits {}
     /// TL type `OnrampLimits`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -191478,6 +191938,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::OnrampLimits(Box::new(x))
         }
     }
+    impl crate::Entities for OnrampQuote {}
     /// TL type `OnrampQuote`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -191533,6 +191994,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::OnrampQuote(Box::new(x))
         }
     }
+    impl crate::Entities for OnrampSession {}
     /// TL type `OnrampSession`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -191588,6 +192050,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::OnrampSession(Box::new(x))
         }
     }
+    impl crate::Entities for WalletState {}
     /// TL type `WalletState`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -191659,6 +192122,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::WalletState(Box::new(x))
         }
     }
+    impl crate::Entities for WalletUserAddress {}
     /// TL type `WalletUserAddress`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -191714,6 +192178,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::WalletUserAddress(Box::new(x))
         }
     }
+    impl crate::Entities for WalletTransactionPeer {}
     /// TL type `WalletTransactionPeer`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -191879,6 +192344,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Staking(Box::new(x))
         }
     }
+    impl crate::Entities for WalletTransaction {}
     /// TL type `WalletTransaction`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -191934,6 +192400,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::WalletTransaction(Box::new(x))
         }
     }
+    impl crate::Entities for WalletOwnershipProof {}
     /// TL type `WalletOwnershipProof`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -191989,6 +192456,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::WalletOwnershipProof(Box::new(x))
         }
     }
+    impl crate::Entities for InputWalletReplacement {}
     /// TL type `InputWalletReplacement`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -192058,6 +192526,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::InputWalletImported(Box::new(x))
         }
     }
+    impl crate::Entities for TonConnectManifest {}
     /// TL type `TonConnectManifest`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -192113,6 +192582,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::TonConnectManifest(Box::new(x))
         }
     }
+    impl crate::Entities for TonConnectSession {}
     /// TL type `TonConnectSession`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -192168,6 +192638,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::TonConnectSession(Box::new(x))
         }
     }
+    impl crate::Entities for TonConnectNextEventId {}
     /// TL type `TonConnectNextEventId`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -192223,6 +192694,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::TonConnectNextEventId(Box::new(x))
         }
     }
+    impl crate::Entities for TonConnectRequest {}
     /// TL type `TonConnectRequest`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -192278,6 +192750,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::TonConnectRequest(Box::new(x))
         }
     }
+    impl crate::Entities for InputTonConnectOauthSession {}
     /// TL type `InputTonConnectOauthSession`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -192335,6 +192808,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::InputTonConnectOauthSession(Box::new(x))
         }
     }
+    impl crate::Entities for ExportedNoPaidMessagesToken {}
     /// TL type `ExportedNoPaidMessagesToken`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -192392,6 +192866,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::ExportedNoPaidMessagesToken(Box::new(x))
         }
     }
+    impl crate::Entities for ShareTheme {}
     /// TL type `ShareTheme`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -192493,6 +192968,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::InputShareThemeGift(Box::new(x))
         }
     }
+    impl crate::Entities for ShareThemeBackdropOption {}
     /// TL type `ShareThemeBackdropOption`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -192548,6 +193024,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::ShareThemeBackdropOption(Box::new(x))
         }
     }
+    impl crate::Entities for ShareThemeBackdrops {}
     /// TL type `ShareThemeBackdrops`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -192617,6 +193094,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::ShareThemeBackdrops(Box::new(x))
         }
     }
+    impl crate::Entities for InputWalletCardSticker {}
     /// TL type `InputWalletCardSticker`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -192672,6 +193150,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::InputWalletCardSticker(Box::new(x))
         }
     }
+    impl crate::Entities for UserWallet {}
     /// TL type `UserWallet`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -192727,6 +193206,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::UserWallet(Box::new(x))
         }
     }
+    impl crate::Entities for WidgetQueryType {}
     /// TL type `WidgetQueryType`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -192814,6 +193294,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::SentTransaction(Box::new(x))
         }
     }
+    impl crate::Entities for WalletOnchainGiftAction {}
     /// TL type `WalletOnchainGiftAction`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -192977,6 +193458,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::OfferExpire(Box::new(x))
         }
     }
+    impl crate::Entities for InputAiComposeStyle {}
     /// TL type `InputAiComposeStyle`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -193032,6 +193514,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::InputAiComposeStyle(Box::new(x))
         }
     }
+    impl crate::Entities for TranscriptionModel {}
     /// TL type `TranscriptionModel`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -193087,6 +193570,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::TranscriptionModel(Box::new(x))
         }
     }
+    impl crate::Entities for VoipModel {}
     /// TL type `VoipModel`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -193142,6 +193626,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::VoipModel(Box::new(x))
         }
     }
+    impl crate::Entities for WalletStakingAction {}
     /// TL type `WalletStakingAction`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -193223,6 +193708,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Withdraw
         }
     }
+    impl crate::Entities for FeedPosition {}
     /// TL type `FeedPosition`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -193278,6 +193764,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::FeedPosition(Box::new(x))
         }
     }
+    impl crate::Entities for FeedItem {}
     /// TL type `FeedItem`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -193363,6 +193850,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::Message(Box::new(x))
         }
     }
+    impl crate::Entities for InputFeedEvent {}
     /// TL type `InputFeedEvent`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -193418,6 +193906,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::InputFeedEvent(Box::new(x))
         }
     }
+    impl crate::Entities for PremiumGiftOption {}
     /// TL type `PremiumGiftOption`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -193473,6 +193962,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::PremiumGiftOption(Box::new(x))
         }
     }
+    impl crate::Entities for BotProfileWidget {}
     /// TL type `BotProfileWidget`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -193528,6 +194018,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::BotProfileWidget(Box::new(x))
         }
     }
+    impl crate::Entities for InputSimInfo {}
     /// TL type `InputSimInfo`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -193583,6 +194074,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::InputSimInfo(Box::new(x))
         }
     }
+    impl crate::Entities for InputSimBindDiagnosticSubscription {}
     /// TL type `InputSimBindDiagnosticSubscription`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -193640,6 +194132,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::InputSimBindDiagnosticSubscription(Box::new(x))
         }
     }
+    impl crate::Entities for InputSimBindDiagnosticEvent {}
     /// TL type `InputSimBindDiagnosticEvent`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -193697,6 +194190,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::InputSimBindDiagnosticEvent(Box::new(x))
         }
     }
+    impl crate::Entities for FeedSourcesSettings {}
     /// TL type `FeedSourcesSettings`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -193752,6 +194246,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::FeedSourcesSettings(Box::new(x))
         }
     }
+    impl crate::Entities for FeedSettings {}
     /// TL type `FeedSettings`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -193807,6 +194302,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
             Self::FeedSettings(Box::new(x))
         }
     }
+    impl crate::Entities for InputFeedPost {}
     /// TL type `InputFeedPost`.
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
@@ -193880,6 +194376,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
     }
     /// Namespace `account`.
     pub mod account {
+        impl crate::Entities for PrivacyRules {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::PrivacyRules(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::PrivacyRules(x) => &x.chats,
+                }
+            }
+        }
         /// TL type `account.PrivacyRules`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -193935,6 +194443,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::PrivacyRules(Box::new(x))
             }
         }
+        impl crate::Entities for Authorizations {}
         /// TL type `account.Authorizations`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -193990,6 +194499,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::Authorizations(Box::new(x))
             }
         }
+        impl crate::Entities for Password {}
         /// TL type `account.Password`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -194045,6 +194555,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::Password(Box::new(x))
             }
         }
+        impl crate::Entities for PasswordSettings {}
         /// TL type `account.PasswordSettings`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -194100,6 +194611,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::PasswordSettings(Box::new(x))
             }
         }
+        impl crate::Entities for PasswordInputSettings {}
         /// TL type `account.PasswordInputSettings`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -194157,6 +194669,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::PasswordInputSettings(Box::new(x))
             }
         }
+        impl crate::Entities for TmpPassword {}
         /// TL type `account.TmpPassword`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -194210,6 +194723,13 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::account::TmpPassword> for TmpPassword {
             fn from(x: crate::types::account::TmpPassword) -> Self {
                 Self::TmpPassword(Box::new(x))
+            }
+        }
+        impl crate::Entities for WebAuthorizations {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::WebAuthorizations(x) => &x.users,
+                }
             }
         }
         /// TL type `account.WebAuthorizations`.
@@ -194267,6 +194787,13 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::WebAuthorizations(Box::new(x))
             }
         }
+        impl crate::Entities for AuthorizationForm {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::AuthorizationForm(x) => &x.users,
+                }
+            }
+        }
         /// TL type `account.AuthorizationForm`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -194322,6 +194849,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::AuthorizationForm(Box::new(x))
             }
         }
+        impl crate::Entities for SentEmailCode {}
         /// TL type `account.SentEmailCode`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -194377,6 +194905,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::SentEmailCode(Box::new(x))
             }
         }
+        impl crate::Entities for Takeout {}
         /// TL type `account.Takeout`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -194432,6 +194961,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::Takeout(Box::new(x))
             }
         }
+        impl crate::Entities for WallPapers {}
         /// TL type `account.WallPapers`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -194501,6 +195031,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::WallPapers(Box::new(x))
             }
         }
+        impl crate::Entities for AutoDownloadSettings {}
         /// TL type `account.AutoDownloadSettings`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -194556,6 +195087,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::AutoDownloadSettings(Box::new(x))
             }
         }
+        impl crate::Entities for Themes {}
         /// TL type `account.Themes`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -194625,6 +195157,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::Themes(Box::new(x))
             }
         }
+        impl crate::Entities for ContentSettings {}
         /// TL type `account.ContentSettings`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -194680,6 +195213,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::ContentSettings(Box::new(x))
             }
         }
+        impl crate::Entities for ResetPasswordResult {}
         /// TL type `account.ResetPasswordResult`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -194769,6 +195303,22 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::ResetPasswordOk
             }
         }
+        impl crate::Entities for ChatThemes {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::ChatThemes(x) => &x.users,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::ChatThemes(x) => &x.chats,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
+            }
+        }
         /// TL type `account.ChatThemes`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -194838,6 +195388,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::ChatThemes(Box::new(x))
             }
         }
+        impl crate::Entities for SavedRingtones {}
         /// TL type `account.SavedRingtones`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -194907,6 +195458,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::SavedRingtones(Box::new(x))
             }
         }
+        impl crate::Entities for SavedRingtone {}
         /// TL type `account.SavedRingtone`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -194976,6 +195528,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::Converted(Box::new(x))
             }
         }
+        impl crate::Entities for EmojiStatuses {}
         /// TL type `account.EmojiStatuses`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -195045,6 +195598,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::EmojiStatuses(Box::new(x))
             }
         }
+        impl crate::Entities for EmailVerified {}
         /// TL type `account.EmailVerified`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -195116,6 +195670,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::Login(Box::new(x))
             }
         }
+        impl crate::Entities for AutoSaveSettings {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::AutoSaveSettings(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::AutoSaveSettings(x) => &x.chats,
+                }
+            }
+        }
         /// TL type `account.AutoSaveSettings`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -195169,6 +195735,13 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::account::AutoSaveSettings> for AutoSaveSettings {
             fn from(x: crate::types::account::AutoSaveSettings) -> Self {
                 Self::AutoSaveSettings(Box::new(x))
+            }
+        }
+        impl crate::Entities for ConnectedBots {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::ConnectedBots(x) => &x.users,
+                }
             }
         }
         /// TL type `account.ConnectedBots`.
@@ -195226,6 +195799,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::ConnectedBots(Box::new(x))
             }
         }
+        impl crate::Entities for BusinessChatLinks {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::BusinessChatLinks(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::BusinessChatLinks(x) => &x.chats,
+                }
+            }
+        }
         /// TL type `account.BusinessChatLinks`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -195279,6 +195864,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::account::BusinessChatLinks> for BusinessChatLinks {
             fn from(x: crate::types::account::BusinessChatLinks) -> Self {
                 Self::BusinessChatLinks(Box::new(x))
+            }
+        }
+        impl crate::Entities for ResolvedBusinessChatLinks {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::ResolvedBusinessChatLinks(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::ResolvedBusinessChatLinks(x) => &x.chats,
+                }
             }
         }
         /// TL type `account.ResolvedBusinessChatLinks`.
@@ -195338,6 +195935,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::ResolvedBusinessChatLinks(Box::new(x))
             }
         }
+        impl crate::Entities for PaidMessagesRevenue {}
         /// TL type `account.PaidMessagesRevenue`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -195393,6 +195991,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::PaidMessagesRevenue(Box::new(x))
             }
         }
+        impl crate::Entities for SavedMusicIds {}
         /// TL type `account.SavedMusicIds`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -195462,6 +196061,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::SavedMusicIds(Box::new(x))
             }
         }
+        impl crate::Entities for Passkeys {}
         /// TL type `account.Passkeys`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -195517,6 +196117,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::Passkeys(Box::new(x))
             }
         }
+        impl crate::Entities for PasskeyRegistrationOptions {}
         /// TL type `account.PasskeyRegistrationOptions`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -195574,6 +196175,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::PasskeyRegistrationOptions(Box::new(x))
             }
         }
+        impl crate::Entities for WebBrowserSettings {}
         /// TL type `account.WebBrowserSettings`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -195643,6 +196245,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::WebBrowserSettings(Box::new(x))
             }
         }
+        impl crate::Entities for SimBindState {}
         /// TL type `account.SimBindState`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -195698,6 +196301,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::SimBindState(Box::new(x))
             }
         }
+        impl crate::Entities for SimBindChallenge {}
         /// TL type `account.SimBindChallenge`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -195756,6 +196360,15 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
     }
     /// Namespace `aicompose`.
     pub mod aicompose {
+        impl crate::Entities for Tones {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::Tones(x) => &x.users,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
+            }
+        }
         /// TL type `aicompose.Tones`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -195828,6 +196441,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
     }
     /// Namespace `auth`.
     pub mod auth {
+        impl crate::Entities for SentCode {}
         /// TL type `auth.SentCode`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -195915,6 +196529,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::PaymentRequired(Box::new(x))
             }
         }
+        impl crate::Entities for Authorization {}
         /// TL type `auth.Authorization`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -195986,6 +196601,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::SignUpRequired(Box::new(x))
             }
         }
+        impl crate::Entities for ExportedAuthorization {}
         /// TL type `auth.ExportedAuthorization`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -196043,6 +196659,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::ExportedAuthorization(Box::new(x))
             }
         }
+        impl crate::Entities for PasswordRecovery {}
         /// TL type `auth.PasswordRecovery`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -196098,6 +196715,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::PasswordRecovery(Box::new(x))
             }
         }
+        impl crate::Entities for CodeType {}
         /// TL type `auth.CodeType`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -196207,6 +196825,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::FragmentSms
             }
         }
+        impl crate::Entities for SentCodeType {}
         /// TL type `auth.SentCodeType`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -196422,6 +197041,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::SmsPhrase(Box::new(x))
             }
         }
+        impl crate::Entities for LoginToken {}
         /// TL type `auth.LoginToken`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -196509,6 +197129,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::Success(Box::new(x))
             }
         }
+        impl crate::Entities for LoggedOut {}
         /// TL type `auth.LoggedOut`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -196564,6 +197185,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::LoggedOut(Box::new(x))
             }
         }
+        impl crate::Entities for PasskeyLoginOptions {}
         /// TL type `auth.PasskeyLoginOptions`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -196619,6 +197241,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::PasskeyLoginOptions(Box::new(x))
             }
         }
+        impl crate::Entities for FirebasePnvIntent {}
         /// TL type `auth.FirebasePnvIntent`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -196677,6 +197300,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
     }
     /// Namespace `bots`.
     pub mod bots {
+        impl crate::Entities for BotInfo {}
         /// TL type `bots.BotInfo`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -196730,6 +197354,13 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::bots::BotInfo> for BotInfo {
             fn from(x: crate::types::bots::BotInfo) -> Self {
                 Self::BotInfo(Box::new(x))
+            }
+        }
+        impl crate::Entities for PopularAppBots {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::PopularAppBots(x) => &x.users,
+                }
             }
         }
         /// TL type `bots.PopularAppBots`.
@@ -196787,6 +197418,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::PopularAppBots(Box::new(x))
             }
         }
+        impl crate::Entities for PreviewInfo {}
         /// TL type `bots.PreviewInfo`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -196842,6 +197474,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::PreviewInfo(Box::new(x))
             }
         }
+        impl crate::Entities for ExportedBotToken {}
         /// TL type `bots.ExportedBotToken`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -196897,6 +197530,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::ExportedBotToken(Box::new(x))
             }
         }
+        impl crate::Entities for RequestedButton {}
         /// TL type `bots.RequestedButton`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -196952,6 +197586,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::RequestedButton(Box::new(x))
             }
         }
+        impl crate::Entities for AccessSettings {}
         /// TL type `bots.AccessSettings`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -197010,6 +197645,22 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
     }
     /// Namespace `channels`.
     pub mod channels {
+        impl crate::Entities for ChannelParticipants {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::ChannelParticipants(x) => &x.users,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::ChannelParticipants(x) => &x.chats,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
+            }
+        }
         /// TL type `channels.ChannelParticipants`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -197079,6 +197730,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::NotModified
             }
         }
+        impl crate::Entities for ChannelParticipant {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::ChannelParticipant(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::ChannelParticipant(x) => &x.chats,
+                }
+            }
+        }
         /// TL type `channels.ChannelParticipant`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -197132,6 +197795,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::channels::ChannelParticipant> for ChannelParticipant {
             fn from(x: crate::types::channels::ChannelParticipant) -> Self {
                 Self::ChannelParticipant(Box::new(x))
+            }
+        }
+        impl crate::Entities for AdminLogResults {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::AdminLogResults(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::AdminLogResults(x) => &x.chats,
+                }
             }
         }
         /// TL type `channels.AdminLogResults`.
@@ -197189,6 +197864,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::AdminLogResults(Box::new(x))
             }
         }
+        impl crate::Entities for SendAsPeers {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::SendAsPeers(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::SendAsPeers(x) => &x.chats,
+                }
+            }
+        }
         /// TL type `channels.SendAsPeers`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -197244,6 +197931,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::SendAsPeers(Box::new(x))
             }
         }
+        impl crate::Entities for SponsoredMessageReportResult {}
         /// TL type `channels.SponsoredMessageReportResult`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -197329,6 +198017,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
     }
     /// Namespace `chatlists`.
     pub mod chatlists {
+        impl crate::Entities for ExportedChatlistInvite {}
         /// TL type `chatlists.ExportedChatlistInvite`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -197386,6 +198075,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::ExportedChatlistInvite(Box::new(x))
             }
         }
+        impl crate::Entities for ExportedInvites {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::ExportedInvites(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::ExportedInvites(x) => &x.chats,
+                }
+            }
+        }
         /// TL type `chatlists.ExportedInvites`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -197439,6 +198140,20 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::chatlists::ExportedInvites> for ExportedInvites {
             fn from(x: crate::types::chatlists::ExportedInvites) -> Self {
                 Self::ExportedInvites(Box::new(x))
+            }
+        }
+        impl crate::Entities for ChatlistInvite {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::Already(x) => &x.users,
+                    Self::ChatlistInvite(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::Already(x) => &x.chats,
+                    Self::ChatlistInvite(x) => &x.chats,
+                }
             }
         }
         /// TL type `chatlists.ChatlistInvite`.
@@ -197512,6 +198227,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::ChatlistInvite(Box::new(x))
             }
         }
+        impl crate::Entities for ChatlistUpdates {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::ChatlistUpdates(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::ChatlistUpdates(x) => &x.chats,
+                }
+            }
+        }
         /// TL type `chatlists.ChatlistUpdates`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -197570,6 +198297,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
     }
     /// Namespace `communities`.
     pub mod communities {
+        impl crate::Entities for PeerLinkRequests {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::PeerLinkRequests(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::PeerLinkRequests(x) => &x.chats,
+                }
+            }
+        }
         /// TL type `communities.PeerLinkRequests`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -197623,6 +198362,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::communities::PeerLinkRequests> for PeerLinkRequests {
             fn from(x: crate::types::communities::PeerLinkRequests) -> Self {
                 Self::PeerLinkRequests(Box::new(x))
+            }
+        }
+        impl crate::Entities for ParticipantJoinedChats {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::ParticipantJoinedChats(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::ParticipantJoinedChats(x) => &x.chats,
+                }
             }
         }
         /// TL type `communities.ParticipantJoinedChats`.
@@ -197685,6 +198436,15 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
     }
     /// Namespace `contacts`.
     pub mod contacts {
+        impl crate::Entities for Contacts {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::Contacts(x) => &x.users,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
+            }
+        }
         /// TL type `contacts.Contacts`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -197754,6 +198514,13 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::Contacts(Box::new(x))
             }
         }
+        impl crate::Entities for ImportedContacts {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::ImportedContacts(x) => &x.users,
+                }
+            }
+        }
         /// TL type `contacts.ImportedContacts`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -197807,6 +198574,20 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::contacts::ImportedContacts> for ImportedContacts {
             fn from(x: crate::types::contacts::ImportedContacts) -> Self {
                 Self::ImportedContacts(Box::new(x))
+            }
+        }
+        impl crate::Entities for Blocked {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::Blocked(x) => &x.users,
+                    Self::Slice(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::Blocked(x) => &x.chats,
+                    Self::Slice(x) => &x.chats,
+                }
             }
         }
         /// TL type `contacts.Blocked`.
@@ -197880,6 +198661,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::Slice(Box::new(x))
             }
         }
+        impl crate::Entities for Found {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::Found(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::Found(x) => &x.chats,
+                }
+            }
+        }
         /// TL type `contacts.Found`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -197935,6 +198728,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::Found(Box::new(x))
             }
         }
+        impl crate::Entities for ResolvedPeer {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::ResolvedPeer(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::ResolvedPeer(x) => &x.chats,
+                }
+            }
+        }
         /// TL type `contacts.ResolvedPeer`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -197988,6 +198793,22 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::contacts::ResolvedPeer> for ResolvedPeer {
             fn from(x: crate::types::contacts::ResolvedPeer) -> Self {
                 Self::ResolvedPeer(Box::new(x))
+            }
+        }
+        impl crate::Entities for TopPeers {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::TopPeers(x) => &x.users,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::TopPeers(x) => &x.chats,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
             }
         }
         /// TL type `contacts.TopPeers`.
@@ -198073,6 +198894,13 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::Disabled
             }
         }
+        impl crate::Entities for ContactBirthdays {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::ContactBirthdays(x) => &x.users,
+                }
+            }
+        }
         /// TL type `contacts.ContactBirthdays`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -198126,6 +198954,22 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::contacts::ContactBirthdays> for ContactBirthdays {
             fn from(x: crate::types::contacts::ContactBirthdays) -> Self {
                 Self::ContactBirthdays(Box::new(x))
+            }
+        }
+        impl crate::Entities for SponsoredPeers {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::SponsoredPeers(x) => &x.users,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::SponsoredPeers(x) => &x.chats,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
             }
         }
         /// TL type `contacts.SponsoredPeers`.
@@ -198200,6 +199044,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
     }
     /// Namespace `ephemeral`.
     pub mod ephemeral {
+        impl crate::Entities for WelcomeMessages {}
         /// TL type `ephemeral.WelcomeMessages`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -198272,6 +199117,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
     }
     /// Namespace `feed`.
     pub mod feed {
+        impl crate::Entities for InterestCategory {}
         /// TL type `feed.InterestCategory`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -198327,6 +199173,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::InterestCategory(Box::new(x))
             }
         }
+        impl crate::Entities for InterestCategories {}
         /// TL type `feed.InterestCategories`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -198396,6 +199243,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::InterestCategories(Box::new(x))
             }
         }
+        impl crate::Entities for ForYouFeed {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::ForYouFeed(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::ForYouFeed(x) => &x.chats,
+                }
+            }
+        }
         /// TL type `feed.ForYouFeed`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -198449,6 +199308,22 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::feed::ForYouFeed> for ForYouFeed {
             fn from(x: crate::types::feed::ForYouFeed) -> Self {
                 Self::ForYouFeed(Box::new(x))
+            }
+        }
+        impl crate::Entities for FeedMessages {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::FeedMessages(x) => &x.users,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::FeedMessages(x) => &x.chats,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
             }
         }
         /// TL type `feed.FeedMessages`.
@@ -198522,6 +199397,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::FeedMessages(Box::new(x))
             }
         }
+        impl crate::Entities for HiddenChannel {}
         /// TL type `feed.HiddenChannel`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -198575,6 +199451,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::feed::HiddenChannel> for HiddenChannel {
             fn from(x: crate::types::feed::HiddenChannel) -> Self {
                 Self::HiddenChannel(Box::new(x))
+            }
+        }
+        impl crate::Entities for HiddenChannels {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::HiddenChannels(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::HiddenChannels(x) => &x.chats,
+                }
             }
         }
         /// TL type `feed.HiddenChannels`.
@@ -198635,6 +199523,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
     }
     /// Namespace `fragment`.
     pub mod fragment {
+        impl crate::Entities for CollectibleInfo {}
         /// TL type `fragment.CollectibleInfo`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -198693,6 +199582,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
     }
     /// Namespace `help`.
     pub mod help {
+        impl crate::Entities for AppUpdate {}
         /// TL type `help.AppUpdate`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -198762,6 +199652,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::NoAppUpdate
             }
         }
+        impl crate::Entities for InviteText {}
         /// TL type `help.InviteText`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -198817,6 +199708,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::InviteText(Box::new(x))
             }
         }
+        impl crate::Entities for Support {}
         /// TL type `help.Support`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -198872,6 +199764,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::Support(Box::new(x))
             }
         }
+        impl crate::Entities for TermsOfService {}
         /// TL type `help.TermsOfService`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -198925,6 +199818,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::help::TermsOfService> for TermsOfService {
             fn from(x: crate::types::help::TermsOfService) -> Self {
                 Self::TermsOfService(Box::new(x))
+            }
+        }
+        impl crate::Entities for RecentMeUrls {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::RecentMeUrls(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::RecentMeUrls(x) => &x.chats,
+                }
             }
         }
         /// TL type `help.RecentMeUrls`.
@@ -198982,6 +199887,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::RecentMeUrls(Box::new(x))
             }
         }
+        impl crate::Entities for TermsOfServiceUpdate {}
         /// TL type `help.TermsOfServiceUpdate`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -199053,6 +199959,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::TermsOfServiceUpdate(Box::new(x))
             }
         }
+        impl crate::Entities for DeepLinkInfo {}
         /// TL type `help.DeepLinkInfo`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -199122,6 +200029,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::DeepLinkInfo(Box::new(x))
             }
         }
+        impl crate::Entities for PassportConfig {}
         /// TL type `help.PassportConfig`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -199191,6 +200099,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::PassportConfig(Box::new(x))
             }
         }
+        impl crate::Entities for SupportName {}
         /// TL type `help.SupportName`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -199246,6 +200155,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::SupportName(Box::new(x))
             }
         }
+        impl crate::Entities for UserInfo {}
         /// TL type `help.UserInfo`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -199313,6 +200223,22 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::help::UserInfo> for UserInfo {
             fn from(x: crate::types::help::UserInfo) -> Self {
                 Self::UserInfo(Box::new(x))
+            }
+        }
+        impl crate::Entities for PromoData {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::PromoData(x) => &x.users,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::PromoData(x) => &x.chats,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
             }
         }
         /// TL type `help.PromoData`.
@@ -199386,6 +200312,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::PromoData(Box::new(x))
             }
         }
+        impl crate::Entities for CountryCode {}
         /// TL type `help.CountryCode`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -199441,6 +200368,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::CountryCode(Box::new(x))
             }
         }
+        impl crate::Entities for Country {}
         /// TL type `help.Country`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -199496,6 +200424,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::Country(Box::new(x))
             }
         }
+        impl crate::Entities for CountriesList {}
         /// TL type `help.CountriesList`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -199565,6 +200494,13 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::CountriesList(Box::new(x))
             }
         }
+        impl crate::Entities for PremiumPromo {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::PremiumPromo(x) => &x.users,
+                }
+            }
+        }
         /// TL type `help.PremiumPromo`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -199620,6 +200556,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::PremiumPromo(Box::new(x))
             }
         }
+        impl crate::Entities for AppConfig {}
         /// TL type `help.AppConfig`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -199689,6 +200626,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::AppConfig(Box::new(x))
             }
         }
+        impl crate::Entities for PeerColorSet {}
         /// TL type `help.PeerColorSet`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -199760,6 +200698,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::PeerColorProfileSet(Box::new(x))
             }
         }
+        impl crate::Entities for PeerColorOption {}
         /// TL type `help.PeerColorOption`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -199815,6 +200754,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::PeerColorOption(Box::new(x))
             }
         }
+        impl crate::Entities for PeerColors {}
         /// TL type `help.PeerColors`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -199884,6 +200824,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::PeerColors(Box::new(x))
             }
         }
+        impl crate::Entities for TimezonesList {}
         /// TL type `help.TimezonesList`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -199956,6 +200897,24 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
     }
     /// Namespace `messages`.
     pub mod messages {
+        impl crate::Entities for Dialogs {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::Dialogs(x) => &x.users,
+                    Self::Slice(x) => &x.users,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::Dialogs(x) => &x.chats,
+                    Self::Slice(x) => &x.chats,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
+            }
+        }
         /// TL type `messages.Dialogs`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -200041,6 +201000,26 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::messages::DialogsNotModified> for Dialogs {
             fn from(x: crate::types::messages::DialogsNotModified) -> Self {
                 Self::NotModified(Box::new(x))
+            }
+        }
+        impl crate::Entities for Messages {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::Messages(x) => &x.users,
+                    Self::Slice(x) => &x.users,
+                    Self::ChannelMessages(x) => &x.users,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::Messages(x) => &x.chats,
+                    Self::Slice(x) => &x.chats,
+                    Self::ChannelMessages(x) => &x.chats,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
             }
         }
         /// TL type `messages.Messages`.
@@ -200146,6 +201125,14 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::NotModified(Box::new(x))
             }
         }
+        impl crate::Entities for Chats {
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::Chats(x) => &x.chats,
+                    Self::Slice(x) => &x.chats,
+                }
+            }
+        }
         /// TL type `messages.Chats`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -200217,6 +201204,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::Slice(Box::new(x))
             }
         }
+        impl crate::Entities for ChatFull {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::ChatFull(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::ChatFull(x) => &x.chats,
+                }
+            }
+        }
         /// TL type `messages.ChatFull`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -200272,6 +201271,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::ChatFull(Box::new(x))
             }
         }
+        impl crate::Entities for AffectedHistory {}
         /// TL type `messages.AffectedHistory`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -200327,6 +201327,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::AffectedHistory(Box::new(x))
             }
         }
+        impl crate::Entities for DhConfig {}
         /// TL type `messages.DhConfig`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -200398,6 +201399,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::DhConfig(Box::new(x))
             }
         }
+        impl crate::Entities for SentEncryptedMessage {}
         /// TL type `messages.SentEncryptedMessage`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -200469,6 +201471,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::SentEncryptedFile(Box::new(x))
             }
         }
+        impl crate::Entities for Stickers {}
         /// TL type `messages.Stickers`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -200538,6 +201541,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::Stickers(Box::new(x))
             }
         }
+        impl crate::Entities for AllStickers {}
         /// TL type `messages.AllStickers`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -200607,6 +201611,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::AllStickers(Box::new(x))
             }
         }
+        impl crate::Entities for AffectedMessages {}
         /// TL type `messages.AffectedMessages`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -200662,6 +201667,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::AffectedMessages(Box::new(x))
             }
         }
+        impl crate::Entities for StickerSet {}
         /// TL type `messages.StickerSet`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -200731,6 +201737,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::NotModified
             }
         }
+        impl crate::Entities for SavedGifs {}
         /// TL type `messages.SavedGifs`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -200800,6 +201807,13 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::SavedGifs(Box::new(x))
             }
         }
+        impl crate::Entities for BotResults {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::BotResults(x) => &x.users,
+                }
+            }
+        }
         /// TL type `messages.BotResults`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -200855,6 +201869,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::BotResults(Box::new(x))
             }
         }
+        impl crate::Entities for BotCallbackAnswer {}
         /// TL type `messages.BotCallbackAnswer`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -200910,6 +201925,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::BotCallbackAnswer(Box::new(x))
             }
         }
+        impl crate::Entities for MessageEditData {}
         /// TL type `messages.MessageEditData`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -200963,6 +201979,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::messages::MessageEditData> for MessageEditData {
             fn from(x: crate::types::messages::MessageEditData) -> Self {
                 Self::MessageEditData(Box::new(x))
+            }
+        }
+        impl crate::Entities for PeerDialogs {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::PeerDialogs(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::PeerDialogs(x) => &x.chats,
+                }
             }
         }
         /// TL type `messages.PeerDialogs`.
@@ -201020,6 +202048,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::PeerDialogs(Box::new(x))
             }
         }
+        impl crate::Entities for FeaturedStickers {}
         /// TL type `messages.FeaturedStickers`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -201091,6 +202120,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::FeaturedStickers(Box::new(x))
             }
         }
+        impl crate::Entities for RecentStickers {}
         /// TL type `messages.RecentStickers`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -201160,6 +202190,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::RecentStickers(Box::new(x))
             }
         }
+        impl crate::Entities for ArchivedStickers {}
         /// TL type `messages.ArchivedStickers`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -201215,6 +202246,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::ArchivedStickers(Box::new(x))
             }
         }
+        impl crate::Entities for StickerSetInstallResult {}
         /// TL type `messages.StickerSetInstallResult`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -201286,6 +202318,13 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::Archive(Box::new(x))
             }
         }
+        impl crate::Entities for HighScores {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::HighScores(x) => &x.users,
+                }
+            }
+        }
         /// TL type `messages.HighScores`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -201341,6 +202380,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::HighScores(Box::new(x))
             }
         }
+        impl crate::Entities for FavedStickers {}
         /// TL type `messages.FavedStickers`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -201410,6 +202450,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::FavedStickers(Box::new(x))
             }
         }
+        impl crate::Entities for FoundStickerSets {}
         /// TL type `messages.FoundStickerSets`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -201479,6 +202520,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::FoundStickerSets(Box::new(x))
             }
         }
+        impl crate::Entities for SearchCounter {}
         /// TL type `messages.SearchCounter`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -201532,6 +202574,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::messages::SearchCounter> for SearchCounter {
             fn from(x: crate::types::messages::SearchCounter) -> Self {
                 Self::SearchCounter(Box::new(x))
+            }
+        }
+        impl crate::Entities for InactiveChats {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::InactiveChats(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::InactiveChats(x) => &x.chats,
+                }
             }
         }
         /// TL type `messages.InactiveChats`.
@@ -201589,6 +202643,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::InactiveChats(Box::new(x))
             }
         }
+        impl crate::Entities for VotesList {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::VotesList(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::VotesList(x) => &x.chats,
+                }
+            }
+        }
         /// TL type `messages.VotesList`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -201642,6 +202708,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::messages::VotesList> for VotesList {
             fn from(x: crate::types::messages::VotesList) -> Self {
                 Self::VotesList(Box::new(x))
+            }
+        }
+        impl crate::Entities for MessageViews {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::MessageViews(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::MessageViews(x) => &x.chats,
+                }
             }
         }
         /// TL type `messages.MessageViews`.
@@ -201699,6 +202777,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::MessageViews(Box::new(x))
             }
         }
+        impl crate::Entities for DiscussionMessage {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::DiscussionMessage(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::DiscussionMessage(x) => &x.chats,
+                }
+            }
+        }
         /// TL type `messages.DiscussionMessage`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -201754,6 +202844,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::DiscussionMessage(Box::new(x))
             }
         }
+        impl crate::Entities for HistoryImport {}
         /// TL type `messages.HistoryImport`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -201809,6 +202900,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::HistoryImport(Box::new(x))
             }
         }
+        impl crate::Entities for HistoryImportParsed {}
         /// TL type `messages.HistoryImportParsed`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -201864,6 +202956,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::HistoryImportParsed(Box::new(x))
             }
         }
+        impl crate::Entities for AffectedFoundMessages {}
         /// TL type `messages.AffectedFoundMessages`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -201921,6 +203014,13 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::AffectedFoundMessages(Box::new(x))
             }
         }
+        impl crate::Entities for ExportedChatInvites {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::ExportedChatInvites(x) => &x.users,
+                }
+            }
+        }
         /// TL type `messages.ExportedChatInvites`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -201974,6 +203074,14 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::messages::ExportedChatInvites> for ExportedChatInvites {
             fn from(x: crate::types::messages::ExportedChatInvites) -> Self {
                 Self::ExportedChatInvites(Box::new(x))
+            }
+        }
+        impl crate::Entities for ExportedChatInvite {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::ExportedChatInvite(x) => &x.users,
+                    Self::Replaced(x) => &x.users,
+                }
             }
         }
         /// TL type `messages.ExportedChatInvite`.
@@ -202047,6 +203155,13 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::Replaced(Box::new(x))
             }
         }
+        impl crate::Entities for ChatInviteImporters {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::ChatInviteImporters(x) => &x.users,
+                }
+            }
+        }
         /// TL type `messages.ChatInviteImporters`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -202100,6 +203215,13 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::messages::ChatInviteImporters> for ChatInviteImporters {
             fn from(x: crate::types::messages::ChatInviteImporters) -> Self {
                 Self::ChatInviteImporters(Box::new(x))
+            }
+        }
+        impl crate::Entities for ChatAdminsWithInvites {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::ChatAdminsWithInvites(x) => &x.users,
+                }
             }
         }
         /// TL type `messages.ChatAdminsWithInvites`.
@@ -202159,6 +203281,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::ChatAdminsWithInvites(Box::new(x))
             }
         }
+        impl crate::Entities for CheckedHistoryImportPeer {}
         /// TL type `messages.CheckedHistoryImportPeer`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -202214,6 +203337,22 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::messages::CheckedHistoryImportPeer> for CheckedHistoryImportPeer {
             fn from(x: crate::types::messages::CheckedHistoryImportPeer) -> Self {
                 Self::CheckedHistoryImportPeer(Box::new(x))
+            }
+        }
+        impl crate::Entities for SponsoredMessages {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::SponsoredMessages(x) => &x.users,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::SponsoredMessages(x) => &x.chats,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
             }
         }
         /// TL type `messages.SponsoredMessages`.
@@ -202285,6 +203424,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::Empty
             }
         }
+        impl crate::Entities for SearchResultsCalendar {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::SearchResultsCalendar(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::SearchResultsCalendar(x) => &x.chats,
+                }
+            }
+        }
         /// TL type `messages.SearchResultsCalendar`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -202342,6 +203493,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::SearchResultsCalendar(Box::new(x))
             }
         }
+        impl crate::Entities for SearchResultsPositions {}
         /// TL type `messages.SearchResultsPositions`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -202399,6 +203551,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::SearchResultsPositions(Box::new(x))
             }
         }
+        impl crate::Entities for PeerSettings {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::PeerSettings(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::PeerSettings(x) => &x.chats,
+                }
+            }
+        }
         /// TL type `messages.PeerSettings`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -202452,6 +203616,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::messages::PeerSettings> for PeerSettings {
             fn from(x: crate::types::messages::PeerSettings) -> Self {
                 Self::PeerSettings(Box::new(x))
+            }
+        }
+        impl crate::Entities for MessageReactionsList {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::MessageReactionsList(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::MessageReactionsList(x) => &x.chats,
+                }
             }
         }
         /// TL type `messages.MessageReactionsList`.
@@ -202509,6 +203685,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::MessageReactionsList(Box::new(x))
             }
         }
+        impl crate::Entities for AvailableReactions {}
         /// TL type `messages.AvailableReactions`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -202578,6 +203755,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::AvailableReactions(Box::new(x))
             }
         }
+        impl crate::Entities for TranscribedAudio {}
         /// TL type `messages.TranscribedAudio`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -202633,6 +203811,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::TranscribedAudio(Box::new(x))
             }
         }
+        impl crate::Entities for Reactions {}
         /// TL type `messages.Reactions`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -202702,6 +203881,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::Reactions(Box::new(x))
             }
         }
+        impl crate::Entities for ForumTopics {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::ForumTopics(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::ForumTopics(x) => &x.chats,
+                }
+            }
+        }
         /// TL type `messages.ForumTopics`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -202757,6 +203948,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::ForumTopics(Box::new(x))
             }
         }
+        impl crate::Entities for EmojiGroups {}
         /// TL type `messages.EmojiGroups`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -202826,6 +204018,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::EmojiGroups(Box::new(x))
             }
         }
+        impl crate::Entities for TranslatedText {}
         /// TL type `messages.TranslatedText`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -202881,6 +204074,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::TranslateResult(Box::new(x))
             }
         }
+        impl crate::Entities for BotApp {}
         /// TL type `messages.BotApp`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -202936,6 +204130,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::BotApp(Box::new(x))
             }
         }
+        impl crate::Entities for WebPage {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::WebPage(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::WebPage(x) => &x.chats,
+                }
+            }
+        }
         /// TL type `messages.WebPage`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -202989,6 +204195,24 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::messages::WebPage> for WebPage {
             fn from(x: crate::types::messages::WebPage) -> Self {
                 Self::WebPage(Box::new(x))
+            }
+        }
+        impl crate::Entities for SavedDialogs {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::SavedDialogs(x) => &x.users,
+                    Self::Slice(x) => &x.users,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::SavedDialogs(x) => &x.chats,
+                    Self::Slice(x) => &x.chats,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
             }
         }
         /// TL type `messages.SavedDialogs`.
@@ -203078,6 +204302,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::NotModified(Box::new(x))
             }
         }
+        impl crate::Entities for SavedReactionTags {}
         /// TL type `messages.SavedReactionTags`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -203145,6 +204370,22 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::messages::SavedReactionTags> for SavedReactionTags {
             fn from(x: crate::types::messages::SavedReactionTags) -> Self {
                 Self::SavedReactionTags(Box::new(x))
+            }
+        }
+        impl crate::Entities for QuickReplies {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::QuickReplies(x) => &x.users,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::QuickReplies(x) => &x.chats,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
             }
         }
         /// TL type `messages.QuickReplies`.
@@ -203216,6 +204457,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::NotModified
             }
         }
+        impl crate::Entities for DialogFilters {}
         /// TL type `messages.DialogFilters`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -203271,6 +204513,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::DialogFilters(Box::new(x))
             }
         }
+        impl crate::Entities for MyStickers {}
         /// TL type `messages.MyStickers`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -203326,6 +204569,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::MyStickers(Box::new(x))
             }
         }
+        impl crate::Entities for InvitedUsers {}
         /// TL type `messages.InvitedUsers`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -203381,6 +204625,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::InvitedUsers(Box::new(x))
             }
         }
+        impl crate::Entities for AvailableEffects {}
         /// TL type `messages.AvailableEffects`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -203450,6 +204695,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::AvailableEffects(Box::new(x))
             }
         }
+        impl crate::Entities for BotPreparedInlineMessage {}
         /// TL type `messages.BotPreparedInlineMessage`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -203505,6 +204751,13 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::messages::BotPreparedInlineMessage> for BotPreparedInlineMessage {
             fn from(x: crate::types::messages::BotPreparedInlineMessage) -> Self {
                 Self::BotPreparedInlineMessage(Box::new(x))
+            }
+        }
+        impl crate::Entities for PreparedInlineMessage {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::PreparedInlineMessage(x) => &x.users,
+                }
             }
         }
         /// TL type `messages.PreparedInlineMessage`.
@@ -203564,6 +204817,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::PreparedInlineMessage(Box::new(x))
             }
         }
+        impl crate::Entities for FoundStickers {}
         /// TL type `messages.FoundStickers`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -203635,6 +204889,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::FoundStickers(Box::new(x))
             }
         }
+        impl crate::Entities for WebPagePreview {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::WebPagePreview(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::WebPagePreview(x) => &x.chats,
+                }
+            }
+        }
         /// TL type `messages.WebPagePreview`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -203690,6 +204956,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::WebPagePreview(Box::new(x))
             }
         }
+        impl crate::Entities for EmojiGameOutcome {}
         /// TL type `messages.EmojiGameOutcome`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -203745,6 +205012,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::EmojiGameOutcome(Box::new(x))
             }
         }
+        impl crate::Entities for EmojiGameInfo {}
         /// TL type `messages.EmojiGameInfo`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -203816,6 +205084,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::EmojiGameDiceInfo(Box::new(x))
             }
         }
+        impl crate::Entities for ComposedMessageWithAI {}
         /// TL type `messages.ComposedMessageWithAI`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -203871,6 +205140,15 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::messages::ComposedMessageWithAI> for ComposedMessageWithAI {
             fn from(x: crate::types::messages::ComposedMessageWithAI) -> Self {
                 Self::ComposedMessageWithAI(Box::new(x))
+            }
+        }
+        impl crate::Entities for ChatInviteJoinResult {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::WebView(x) => &x.users,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
             }
         }
         /// TL type `messages.ChatInviteJoinResult`.
@@ -203944,6 +205222,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::WebView(Box::new(x))
             }
         }
+        impl crate::Entities for TranslatedRichMessage {}
         /// TL type `messages.TranslatedRichMessage`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -204001,6 +205280,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::TranslatedRichMessage(Box::new(x))
             }
         }
+        impl crate::Entities for ComposedRichMessageWithAI {}
         /// TL type `messages.ComposedRichMessageWithAI`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -204058,6 +205338,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::ComposedRichMessageWithAI(Box::new(x))
             }
         }
+        impl crate::Entities for BotWidgetQueryAnswer {}
         /// TL type `messages.BotWidgetQueryAnswer`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -204113,6 +205394,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::BotWidgetQueryAnswer(Box::new(x))
             }
         }
+        impl crate::Entities for WidgetPublicData {}
         /// TL type `messages.WidgetPublicData`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -204184,6 +205466,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::WidgetPublicData(Box::new(x))
             }
         }
+        impl crate::Entities for Message {}
         /// TL type `messages.Message`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -204235,6 +205518,13 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::messages::MessageEmpty> for Message {
             fn from(_: crate::types::messages::MessageEmpty) -> Self {
                 Self::Empty
+            }
+        }
+        impl crate::Entities for WebViewResult {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::WebViewResult(x) => &x.users,
+                }
             }
         }
         /// TL type `messages.WebViewResult`.
@@ -204295,6 +205585,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
     }
     /// Namespace `mnemonic`.
     pub mod mnemonic {
+        impl crate::Entities for DecryptedKeyPart {}
         /// TL type `mnemonic.DecryptedKeyPart`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -204353,6 +205644,16 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
     }
     /// Namespace `payments`.
     pub mod payments {
+        impl crate::Entities for PaymentForm {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::PaymentForm(x) => &x.users,
+                    Self::Stars(x) => &x.users,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
+            }
+        }
         /// TL type `payments.PaymentForm`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -204440,6 +205741,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::StarGift(Box::new(x))
             }
         }
+        impl crate::Entities for ValidatedRequestedInfo {}
         /// TL type `payments.ValidatedRequestedInfo`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -204497,6 +205799,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::ValidatedRequestedInfo(Box::new(x))
             }
         }
+        impl crate::Entities for PaymentResult {}
         /// TL type `payments.PaymentResult`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -204570,6 +205873,14 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::PaymentVerificationNeeded(Box::new(x))
             }
         }
+        impl crate::Entities for PaymentReceipt {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::PaymentReceipt(x) => &x.users,
+                    Self::Stars(x) => &x.users,
+                }
+            }
+        }
         /// TL type `payments.PaymentReceipt`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -204641,6 +205952,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::Stars(Box::new(x))
             }
         }
+        impl crate::Entities for SavedInfo {}
         /// TL type `payments.SavedInfo`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -204696,6 +206008,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::SavedInfo(Box::new(x))
             }
         }
+        impl crate::Entities for BankCardData {}
         /// TL type `payments.BankCardData`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -204751,6 +206064,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::BankCardData(Box::new(x))
             }
         }
+        impl crate::Entities for ExportedInvoice {}
         /// TL type `payments.ExportedInvoice`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -204804,6 +206118,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::payments::ExportedInvoice> for ExportedInvoice {
             fn from(x: crate::types::payments::ExportedInvoice) -> Self {
                 Self::ExportedInvoice(Box::new(x))
+            }
+        }
+        impl crate::Entities for CheckedGiftCode {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::CheckedGiftCode(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::CheckedGiftCode(x) => &x.chats,
+                }
             }
         }
         /// TL type `payments.CheckedGiftCode`.
@@ -204861,6 +206187,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::CheckedGiftCode(Box::new(x))
             }
         }
+        impl crate::Entities for GiveawayInfo {}
         /// TL type `payments.GiveawayInfo`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -204932,6 +206259,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::Results(Box::new(x))
             }
         }
+        impl crate::Entities for StarsStatus {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::StarsStatus(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::StarsStatus(x) => &x.chats,
+                }
+            }
+        }
         /// TL type `payments.StarsStatus`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -204987,6 +206326,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::StarsStatus(Box::new(x))
             }
         }
+        impl crate::Entities for StarsRevenueStats {}
         /// TL type `payments.StarsRevenueStats`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -205042,6 +206382,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::StarsRevenueStats(Box::new(x))
             }
         }
+        impl crate::Entities for StarsRevenueWithdrawalUrl {}
         /// TL type `payments.StarsRevenueWithdrawalUrl`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -205099,6 +206440,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::StarsRevenueWithdrawalUrl(Box::new(x))
             }
         }
+        impl crate::Entities for StarsRevenueAdsAccountUrl {}
         /// TL type `payments.StarsRevenueAdsAccountUrl`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -205154,6 +206496,22 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::payments::StarsRevenueAdsAccountUrl> for StarsRevenueAdsAccountUrl {
             fn from(x: crate::types::payments::StarsRevenueAdsAccountUrl) -> Self {
                 Self::StarsRevenueAdsAccountUrl(Box::new(x))
+            }
+        }
+        impl crate::Entities for StarGifts {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::StarGifts(x) => &x.users,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::StarGifts(x) => &x.chats,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
             }
         }
         /// TL type `payments.StarGifts`.
@@ -205225,6 +206583,13 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::StarGifts(Box::new(x))
             }
         }
+        impl crate::Entities for ConnectedStarRefBots {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::ConnectedStarRefBots(x) => &x.users,
+                }
+            }
+        }
         /// TL type `payments.ConnectedStarRefBots`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -205278,6 +206643,13 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::payments::ConnectedStarRefBots> for ConnectedStarRefBots {
             fn from(x: crate::types::payments::ConnectedStarRefBots) -> Self {
                 Self::ConnectedStarRefBots(Box::new(x))
+            }
+        }
+        impl crate::Entities for SuggestedStarRefBots {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::SuggestedStarRefBots(x) => &x.users,
+                }
             }
         }
         /// TL type `payments.SuggestedStarRefBots`.
@@ -205335,6 +206707,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::SuggestedStarRefBots(Box::new(x))
             }
         }
+        impl crate::Entities for StarGiftUpgradePreview {}
         /// TL type `payments.StarGiftUpgradePreview`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -205392,6 +206765,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::StarGiftUpgradePreview(Box::new(x))
             }
         }
+        impl crate::Entities for UniqueStarGift {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::UniqueStarGift(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::UniqueStarGift(x) => &x.chats,
+                }
+            }
+        }
         /// TL type `payments.UniqueStarGift`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -205445,6 +206830,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::payments::UniqueStarGift> for UniqueStarGift {
             fn from(x: crate::types::payments::UniqueStarGift) -> Self {
                 Self::UniqueStarGift(Box::new(x))
+            }
+        }
+        impl crate::Entities for SavedStarGifts {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::SavedStarGifts(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::SavedStarGifts(x) => &x.chats,
+                }
             }
         }
         /// TL type `payments.SavedStarGifts`.
@@ -205502,6 +206899,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::SavedStarGifts(Box::new(x))
             }
         }
+        impl crate::Entities for StarGiftWithdrawalUrl {}
         /// TL type `payments.StarGiftWithdrawalUrl`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -205559,6 +206957,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::StarGiftWithdrawalUrl(Box::new(x))
             }
         }
+        impl crate::Entities for ResaleStarGifts {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::ResaleStarGifts(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::ResaleStarGifts(x) => &x.chats,
+                }
+            }
+        }
         /// TL type `payments.ResaleStarGifts`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -205614,6 +207024,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::ResaleStarGifts(Box::new(x))
             }
         }
+        impl crate::Entities for StarGiftCollections {}
         /// TL type `payments.StarGiftCollections`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -205683,6 +207094,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::StarGiftCollections(Box::new(x))
             }
         }
+        impl crate::Entities for UniqueStarGiftValueInfo {}
         /// TL type `payments.UniqueStarGiftValueInfo`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -205740,6 +207152,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::UniqueStarGiftValueInfo(Box::new(x))
             }
         }
+        impl crate::Entities for CheckCanSendGiftResult {}
         /// TL type `payments.CheckCanSendGiftResult`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -205809,6 +207222,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::Fail(Box::new(x))
             }
         }
+        impl crate::Entities for StarGiftAuctionState {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::StarGiftAuctionState(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::StarGiftAuctionState(x) => &x.chats,
+                }
+            }
+        }
         /// TL type `payments.StarGiftAuctionState`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -205862,6 +207287,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::payments::StarGiftAuctionState> for StarGiftAuctionState {
             fn from(x: crate::types::payments::StarGiftAuctionState) -> Self {
                 Self::StarGiftAuctionState(Box::new(x))
+            }
+        }
+        impl crate::Entities for StarGiftAuctionAcquiredGifts {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::StarGiftAuctionAcquiredGifts(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::StarGiftAuctionAcquiredGifts(x) => &x.chats,
+                }
             }
         }
         /// TL type `payments.StarGiftAuctionAcquiredGifts`.
@@ -205919,6 +207356,22 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::payments::StarGiftAuctionAcquiredGifts> for StarGiftAuctionAcquiredGifts {
             fn from(x: crate::types::payments::StarGiftAuctionAcquiredGifts) -> Self {
                 Self::StarGiftAuctionAcquiredGifts(Box::new(x))
+            }
+        }
+        impl crate::Entities for StarGiftActiveAuctions {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::StarGiftActiveAuctions(x) => &x.users,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::StarGiftActiveAuctions(x) => &x.chats,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
             }
         }
         /// TL type `payments.StarGiftActiveAuctions`.
@@ -205992,6 +207445,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::StarGiftActiveAuctions(Box::new(x))
             }
         }
+        impl crate::Entities for StarGiftUpgradeAttributes {}
         /// TL type `payments.StarGiftUpgradeAttributes`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -206049,6 +207503,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::StarGiftUpgradeAttributes(Box::new(x))
             }
         }
+        impl crate::Entities for CurrencyRates {}
         /// TL type `payments.CurrencyRates`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -206104,6 +207559,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::CurrencyRates(Box::new(x))
             }
         }
+        impl crate::Entities for StarGiftDepositPayload {}
         /// TL type `payments.StarGiftDepositPayload`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -206161,6 +207617,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::StarGiftDepositPayload(Box::new(x))
             }
         }
+        impl crate::Entities for StarGiftOnchainSalePayload {}
         /// TL type `payments.StarGiftOnchainSalePayload`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -206240,6 +207697,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::StarGiftOnchainFixedSalePayload(Box::new(x))
             }
         }
+        impl crate::Entities for StarGiftOnchainOfferTxInitState {}
         /// TL type `payments.StarGiftOnchainOfferTxInitState`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -206303,6 +207761,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::StarGiftOnchainOfferTxInitState(Box::new(x))
             }
         }
+        impl crate::Entities for StarGiftOnchainOfferTxMessage {}
         /// TL type `payments.StarGiftOnchainOfferTxMessage`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -206362,6 +207821,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::StarGiftOnchainOfferTxMessage(Box::new(x))
             }
         }
+        impl crate::Entities for StarGiftOnchainOfferTx {}
         /// TL type `payments.StarGiftOnchainOfferTx`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -206422,6 +207882,13 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
     }
     /// Namespace `phone`.
     pub mod phone {
+        impl crate::Entities for PhoneCall {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::PhoneCall(x) => &x.users,
+                }
+            }
+        }
         /// TL type `phone.PhoneCall`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -206475,6 +207942,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::phone::PhoneCall> for PhoneCall {
             fn from(x: crate::types::phone::PhoneCall) -> Self {
                 Self::PhoneCall(Box::new(x))
+            }
+        }
+        impl crate::Entities for GroupCall {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::GroupCall(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::GroupCall(x) => &x.chats,
+                }
             }
         }
         /// TL type `phone.GroupCall`.
@@ -206532,6 +208011,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::GroupCall(Box::new(x))
             }
         }
+        impl crate::Entities for GroupParticipants {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::GroupParticipants(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::GroupParticipants(x) => &x.chats,
+                }
+            }
+        }
         /// TL type `phone.GroupParticipants`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -206585,6 +208076,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::phone::GroupParticipants> for GroupParticipants {
             fn from(x: crate::types::phone::GroupParticipants) -> Self {
                 Self::GroupParticipants(Box::new(x))
+            }
+        }
+        impl crate::Entities for JoinAsPeers {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::JoinAsPeers(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::JoinAsPeers(x) => &x.chats,
+                }
             }
         }
         /// TL type `phone.JoinAsPeers`.
@@ -206642,6 +208145,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::JoinAsPeers(Box::new(x))
             }
         }
+        impl crate::Entities for ExportedGroupCallInvite {}
         /// TL type `phone.ExportedGroupCallInvite`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -206699,6 +208203,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::ExportedGroupCallInvite(Box::new(x))
             }
         }
+        impl crate::Entities for GroupCallStreamChannels {}
         /// TL type `phone.GroupCallStreamChannels`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -206756,6 +208261,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::GroupCallStreamChannels(Box::new(x))
             }
         }
+        impl crate::Entities for GroupCallStreamRtmpUrl {}
         /// TL type `phone.GroupCallStreamRtmpUrl`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -206811,6 +208317,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::phone::GroupCallStreamRtmpUrl> for GroupCallStreamRtmpUrl {
             fn from(x: crate::types::phone::GroupCallStreamRtmpUrl) -> Self {
                 Self::GroupCallStreamRtmpUrl(Box::new(x))
+            }
+        }
+        impl crate::Entities for GroupCallStars {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::GroupCallStars(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::GroupCallStars(x) => &x.chats,
+                }
             }
         }
         /// TL type `phone.GroupCallStars`.
@@ -206871,6 +208389,14 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
     }
     /// Namespace `photos`.
     pub mod photos {
+        impl crate::Entities for Photos {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::Photos(x) => &x.users,
+                    Self::Slice(x) => &x.users,
+                }
+            }
+        }
         /// TL type `photos.Photos`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -206942,6 +208468,13 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::Slice(Box::new(x))
             }
         }
+        impl crate::Entities for Photo {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::Photo(x) => &x.users,
+                }
+            }
+        }
         /// TL type `photos.Photo`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -207000,6 +208533,13 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
     }
     /// Namespace `premium`.
     pub mod premium {
+        impl crate::Entities for BoostsList {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::BoostsList(x) => &x.users,
+                }
+            }
+        }
         /// TL type `premium.BoostsList`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -207053,6 +208593,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::premium::BoostsList> for BoostsList {
             fn from(x: crate::types::premium::BoostsList) -> Self {
                 Self::BoostsList(Box::new(x))
+            }
+        }
+        impl crate::Entities for MyBoosts {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::MyBoosts(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::MyBoosts(x) => &x.chats,
+                }
             }
         }
         /// TL type `premium.MyBoosts`.
@@ -207110,6 +208662,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::MyBoosts(Box::new(x))
             }
         }
+        impl crate::Entities for BoostsStatus {}
         /// TL type `premium.BoostsStatus`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -207168,6 +208721,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
     }
     /// Namespace `smsjobs`.
     pub mod smsjobs {
+        impl crate::Entities for EligibilityToJoin {}
         /// TL type `smsjobs.EligibilityToJoin`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -207223,6 +208777,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::EligibleToJoin(Box::new(x))
             }
         }
+        impl crate::Entities for Status {}
         /// TL type `smsjobs.Status`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -207281,6 +208836,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
     }
     /// Namespace `stats`.
     pub mod stats {
+        impl crate::Entities for BroadcastStats {}
         /// TL type `stats.BroadcastStats`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -207334,6 +208890,13 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::stats::BroadcastStats> for BroadcastStats {
             fn from(x: crate::types::stats::BroadcastStats) -> Self {
                 Self::BroadcastStats(Box::new(x))
+            }
+        }
+        impl crate::Entities for MegagroupStats {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::MegagroupStats(x) => &x.users,
+                }
             }
         }
         /// TL type `stats.MegagroupStats`.
@@ -207391,6 +208954,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::MegagroupStats(Box::new(x))
             }
         }
+        impl crate::Entities for MessageStats {}
         /// TL type `stats.MessageStats`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -207446,6 +209010,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::MessageStats(Box::new(x))
             }
         }
+        impl crate::Entities for StoryStats {}
         /// TL type `stats.StoryStats`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -207499,6 +209064,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::stats::StoryStats> for StoryStats {
             fn from(x: crate::types::stats::StoryStats) -> Self {
                 Self::StoryStats(Box::new(x))
+            }
+        }
+        impl crate::Entities for PublicForwards {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::PublicForwards(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::PublicForwards(x) => &x.chats,
+                }
             }
         }
         /// TL type `stats.PublicForwards`.
@@ -207556,6 +209133,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::PublicForwards(Box::new(x))
             }
         }
+        impl crate::Entities for PollStats {}
         /// TL type `stats.PollStats`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -207614,6 +209192,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
     }
     /// Namespace `stickers`.
     pub mod stickers {
+        impl crate::Entities for SuggestedShortName {}
         /// TL type `stickers.SuggestedShortName`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -207672,6 +209251,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
     }
     /// Namespace `storage`.
     pub mod storage {
+        impl crate::Entities for FileType {}
         /// TL type `storage.FileType`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -207854,6 +209434,22 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
     }
     /// Namespace `stories`.
     pub mod stories {
+        impl crate::Entities for AllStories {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::AllStories(x) => &x.users,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::AllStories(x) => &x.chats,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
+            }
+        }
         /// TL type `stories.AllStories`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -207925,6 +209521,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::AllStories(Box::new(x))
             }
         }
+        impl crate::Entities for Stories {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::Stories(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::Stories(x) => &x.chats,
+                }
+            }
+        }
         /// TL type `stories.Stories`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -207978,6 +209586,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::stories::Stories> for Stories {
             fn from(x: crate::types::stories::Stories) -> Self {
                 Self::Stories(Box::new(x))
+            }
+        }
+        impl crate::Entities for StoryViewsList {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::StoryViewsList(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::StoryViewsList(x) => &x.chats,
+                }
             }
         }
         /// TL type `stories.StoryViewsList`.
@@ -208035,6 +209655,13 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::StoryViewsList(Box::new(x))
             }
         }
+        impl crate::Entities for StoryViews {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::StoryViews(x) => &x.users,
+                }
+            }
+        }
         /// TL type `stories.StoryViews`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -208088,6 +209715,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::stories::StoryViews> for StoryViews {
             fn from(x: crate::types::stories::StoryViews) -> Self {
                 Self::StoryViews(Box::new(x))
+            }
+        }
+        impl crate::Entities for PeerStories {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::PeerStories(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::PeerStories(x) => &x.chats,
+                }
             }
         }
         /// TL type `stories.PeerStories`.
@@ -208145,6 +209784,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::PeerStories(Box::new(x))
             }
         }
+        impl crate::Entities for StoryReactionsList {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::StoryReactionsList(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::StoryReactionsList(x) => &x.chats,
+                }
+            }
+        }
         /// TL type `stories.StoryReactionsList`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -208198,6 +209849,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::stories::StoryReactionsList> for StoryReactionsList {
             fn from(x: crate::types::stories::StoryReactionsList) -> Self {
                 Self::StoryReactionsList(Box::new(x))
+            }
+        }
+        impl crate::Entities for FoundStories {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::FoundStories(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::FoundStories(x) => &x.chats,
+                }
             }
         }
         /// TL type `stories.FoundStories`.
@@ -208255,6 +209918,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::FoundStories(Box::new(x))
             }
         }
+        impl crate::Entities for CanSendStoryCount {}
         /// TL type `stories.CanSendStoryCount`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -208310,6 +209974,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::CanSendStoryCount(Box::new(x))
             }
         }
+        impl crate::Entities for Albums {}
         /// TL type `stories.Albums`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -208382,6 +210047,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
     }
     /// Namespace `toncenter`.
     pub mod toncenter {
+        impl crate::Entities for ApiResponse {}
         /// TL type `toncenter.ApiResponse`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -208437,6 +210103,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::ApiResponse(Box::new(x))
             }
         }
+        impl crate::Entities for StreamingUrl {}
         /// TL type `toncenter.StreamingUrl`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -208495,6 +210162,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
     }
     /// Namespace `updates`.
     pub mod updates {
+        impl crate::Entities for State {}
         /// TL type `updates.State`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -208548,6 +210216,24 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::updates::State> for State {
             fn from(x: crate::types::updates::State) -> Self {
                 Self::State(Box::new(x))
+            }
+        }
+        impl crate::Entities for Difference {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::Difference(x) => &x.users,
+                    Self::Slice(x) => &x.users,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::Difference(x) => &x.chats,
+                    Self::Slice(x) => &x.chats,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
             }
         }
         /// TL type `updates.Difference`.
@@ -208653,6 +210339,24 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::TooLong(Box::new(x))
             }
         }
+        impl crate::Entities for ChannelDifference {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::TooLong(x) => &x.users,
+                    Self::ChannelDifference(x) => &x.users,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::TooLong(x) => &x.chats,
+                    Self::ChannelDifference(x) => &x.chats,
+                    #[allow(unreachable_patterns)]
+                    _ => &[],
+                }
+            }
+        }
         /// TL type `updates.ChannelDifference`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -208743,6 +210447,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
     }
     /// Namespace `upload`.
     pub mod upload {
+        impl crate::Entities for File {}
         /// TL type `upload.File`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -208814,6 +210519,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::CdnRedirect(Box::new(x))
             }
         }
+        impl crate::Entities for WebFile {}
         /// TL type `upload.WebFile`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -208869,6 +210575,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::WebFile(Box::new(x))
             }
         }
+        impl crate::Entities for CdnFile {}
         /// TL type `upload.CdnFile`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -208943,6 +210650,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
     }
     /// Namespace `users`.
     pub mod users {
+        impl crate::Entities for UserFull {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::UserFull(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::UserFull(x) => &x.chats,
+                }
+            }
+        }
         /// TL type `users.UserFull`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -208996,6 +210715,14 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::users::UserFull> for UserFull {
             fn from(x: crate::types::users::UserFull) -> Self {
                 Self::UserFull(Box::new(x))
+            }
+        }
+        impl crate::Entities for Users {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::Users(x) => &x.users,
+                    Self::Slice(x) => &x.users,
+                }
             }
         }
         /// TL type `users.Users`.
@@ -209069,6 +210796,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::Slice(Box::new(x))
             }
         }
+        impl crate::Entities for SavedMusic {}
         /// TL type `users.SavedMusic`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -209143,6 +210871,13 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
     }
     /// Namespace `wallet`.
     pub mod wallet {
+        impl crate::Entities for UserAddresses {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::UserAddresses(x) => &x.users,
+                }
+            }
+        }
         /// TL type `wallet.UserAddresses`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -209196,6 +210931,18 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
         impl From<crate::types::wallet::UserAddresses> for UserAddresses {
             fn from(x: crate::types::wallet::UserAddresses) -> Self {
                 Self::UserAddresses(Box::new(x))
+            }
+        }
+        impl crate::Entities for Transactions {
+            fn users(&self) -> &[crate::enums::User] {
+                match self {
+                    Self::Transactions(x) => &x.users,
+                }
+            }
+            fn chats(&self) -> &[crate::enums::Chat] {
+                match self {
+                    Self::Transactions(x) => &x.chats,
+                }
             }
         }
         /// TL type `wallet.Transactions`.
@@ -209253,6 +211000,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::Transactions(Box::new(x))
             }
         }
+        impl crate::Entities for SecretPhraseParts {}
         /// TL type `wallet.SecretPhraseParts`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -209308,6 +211056,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::SecretPhraseParts(Box::new(x))
             }
         }
+        impl crate::Entities for EncryptedSecretPhrasePart {}
         /// TL type `wallet.EncryptedSecretPhrasePart`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -209365,6 +211114,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::EncryptedSecretPhrasePart(Box::new(x))
             }
         }
+        impl crate::Entities for HolderDc {}
         /// TL type `wallet.HolderDc`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -209420,6 +211170,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::HolderDc(Box::new(x))
             }
         }
+        impl crate::Entities for ProofChallenge {}
         /// TL type `wallet.ProofChallenge`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -209475,6 +211226,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::ProofChallenge(Box::new(x))
             }
         }
+        impl crate::Entities for TonConnectChallenge {}
         /// TL type `wallet.TonConnectChallenge`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -209530,6 +211282,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::TonConnectChallenge(Box::new(x))
             }
         }
+        impl crate::Entities for TonConnectPending {}
         /// TL type `wallet.TonConnectPending`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -209585,6 +211338,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::TonConnectPending(Box::new(x))
             }
         }
+        impl crate::Entities for TonConnectSessions {}
         /// TL type `wallet.TonConnectSessions`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -209640,6 +211394,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::TonConnectSessions(Box::new(x))
             }
         }
+        impl crate::Entities for ExistingBalance {}
         /// TL type `wallet.ExistingBalance`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -209695,6 +211450,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::ExistingBalance(Box::new(x))
             }
         }
+        impl crate::Entities for NftAttribute {}
         /// TL type `wallet.NftAttribute`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -209750,6 +211506,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::NftAttribute(Box::new(x))
             }
         }
+        impl crate::Entities for NftItem {}
         /// TL type `wallet.NftItem`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -209805,6 +211562,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::NftItem(Box::new(x))
             }
         }
+        impl crate::Entities for NftItems {}
         /// TL type `wallet.NftItems`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -209860,6 +211618,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::NftItems(Box::new(x))
             }
         }
+        impl crate::Entities for CardSticker {}
         /// TL type `wallet.CardSticker`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -209915,6 +211674,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::CardSticker(Box::new(x))
             }
         }
+        impl crate::Entities for Card {}
         /// TL type `wallet.Card`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -209970,6 +211730,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::Card(Box::new(x))
             }
         }
+        impl crate::Entities for StakingPrepared {}
         /// TL type `wallet.StakingPrepared`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]
@@ -210027,6 +211788,7 @@ id => return Err(crate::runtime::DeserializeError::UnexpectedConstructor { id, e
                 Self::WalletStakingPrepared(Box::new(x))
             }
         }
+        impl crate::Entities for StakingInfo {}
         /// TL type `wallet.StakingInfo`.
         #[derive(Debug, Clone, PartialEq)]
         #[non_exhaustive]

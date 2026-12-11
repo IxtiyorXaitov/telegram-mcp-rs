@@ -23,3 +23,24 @@ mod generated;
 pub mod errors;
 
 pub use generated::{LAYER, decode_any, enums, functions, types};
+
+/// The users and chats an object carries at the top level (`users` / `chats` fields, or a
+pub trait Entities {
+    /// Users carried by the object.
+    fn users(&self) -> &[enums::User] {
+        &[]
+    }
+    /// Chats carried by the object.
+    fn chats(&self) -> &[enums::Chat] {
+        &[]
+    }
+}
+
+impl Entities for bool {}
+impl Entities for i32 {}
+impl Entities for i64 {}
+impl Entities for Vec<i32> {}
+impl Entities for Vec<i64> {}
+impl Entities for Vec<String> {}
+impl Entities for Vec<u8> {}
+impl Entities for String {}
