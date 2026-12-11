@@ -18,5 +18,9 @@ Every entry here is an explicit exception in the parity test suite.
   remembered waits.
 - Update deadlines are reset for every entry that receives updates, so idle checks no longer
   run every 15 minutes while updates are flowing.
+- A malformed MTProxy secret in `TELEGRAM_PROXY_*` is rejected at startup instead of on the
+  first connection attempt.
+- The full TCP transport fails the connection on a bad CRC or sequence number, and the
+  obfuscation header avoids every reserved prefix, not only some of them.
 - Updates of the chat whose difference is being applied (edits, deletes, reads) are delivered
   instead of being dropped.
