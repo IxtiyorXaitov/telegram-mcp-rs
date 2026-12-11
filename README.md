@@ -50,6 +50,8 @@ The toolchain is pinned in `rust-toolchain.toml`. The binary is `target/release/
 | `TELEGRAM_PROXY_*` | Proxy settings, per account with a `_<LABEL>` suffix |
 | `TELEGRAM_FLOODGATE` | Local rate limiting, on by default |
 | `MCP_TRANSPORT`, `MCP_HOST`, `MCP_PORT` | `stdio` (default) or `http` |
+| `TELEGRAM_MCP_HTTP_TOKEN` | Bearer token required on `/mcp` over HTTP (32+ printable characters) |
+| `TELEGRAM_SESSION_LOCK`, `TELEGRAM_LOCK_GRACE_SECONDS` | One server per session: `exclusive` (default) or `shared`, and how long to wait for an exiting process |
 | `TELEGRAM_ALLOWED_ROOTS` | Directories the file tools may read and write |
 | `TELEGRAM_MEDIA_BASE_URL` | Public base URL for signed media download and upload links (HTTP transport) |
 | `TELEGRAM_TRANSCRIBE`, `TELEGRAM_TRANSCRIBE_ENGINE` | Voice transcription mode (`off`, `on-demand`, `auto`) and engine |
