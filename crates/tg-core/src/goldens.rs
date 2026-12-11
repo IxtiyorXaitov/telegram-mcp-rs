@@ -1,8 +1,9 @@
-//!
+//! Checks the text and number rules against a fixed table of expected answers in
+//! `tests/golden/core_golden.json`.
 
-use crate::strconv::{self, WideInt};
-use crate::sanitize::{sanitize_name_with, sanitize_user_content};
 use crate::peer_text::{ParsedUsername, parse_phone, parse_username};
+use crate::sanitize::{sanitize_name_with, sanitize_user_content};
+use crate::strconv::{self, WideInt};
 use crate::time::parse_isoformat;
 use crate::unicode;
 use serde_json::Value;
@@ -168,5 +169,5 @@ fn peer_parsers() {
             failures.push(format!("phone {input:?}: want {:?}, got {got:?}", case[1]));
         }
     }
-    check_all(&failures, "parser");
+    check_all(&failures, "peer parser");
 }

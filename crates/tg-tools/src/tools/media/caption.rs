@@ -1,4 +1,4 @@
-//! Caption formatting of the file tools (`_caption_format_kwargs`) and the `custom_emojis`
+//! Caption formatting of the file tools and the `custom_emojis` entities of plain-text captions.
 
 use serde_json::Value;
 use tg_client::text::{ParseMode, TextEntity, parse_message_text, sanitize_parse_mode};
@@ -14,6 +14,7 @@ const CUSTOM_EMOJI_SHAPE: &str = r#"{"emoji": "<fallback emoji>", "id": "<docume
 /// How a caption is turned into text and entities.
 #[derive(Debug, Clone)]
 pub(crate) enum CaptionFormat {
+    /// The default parse mode (Markdown).
     Default,
     /// An explicit parse mode name (`None` for plain).
     Mode(Option<String>),
@@ -133,7 +134,8 @@ fn custom_emoji_id(value: &Value) -> Option<i64> {
     }
 }
 
-/// `_plain_entities(text, None, custom_emojis)`.
+/// Custom emoji entities for a plain-text caption, after checking each `{emoji, id}` entry
+/// against the text.
 fn plain_entities(text: &str, custom_emojis: &Value) -> Result<Vec<enums::MessageEntity>, String> {
     let Value::Array(items) = custom_emojis else {
         return Err(format!(
@@ -219,7 +221,8 @@ fn has_custom_emojis(custom_emojis: Option<&Value>) -> bool {
     }
 }
 
-/// `_caption_format_kwargs(caption, parse_mode, custom_emojis)`.
+/// How a caption is formatted, from `parse_mode` and `custom_emojis`; `Err` is the text shown
+/// to the client.
 pub(crate) fn caption_format(
     caption: Option<&str>,
     parse_mode: Option<&str>,
@@ -246,6 +249,7 @@ pub(crate) fn caption_format(
         return plain_entities(caption, custom_emojis.unwrap_or(&Value::Null))
             .map(CaptionFormat::Entities);
     }
+    // Only a missing `parse_mode` means the default; an empty string means no mode.
     let Some(mode) = raw_mode else {
         return Ok(CaptionFormat::Default);
     };
@@ -256,7 +260,8 @@ pub(crate) fn caption_format(
     }
 }
 
-/// the text and entities to send.
+/// Parses the caption and resolves its mentions: the text and entities to send. Mentions that
+/// cannot be resolved are dropped.
 pub(crate) async fn render_caption(
     client: &TgClient,
     caption: &str,

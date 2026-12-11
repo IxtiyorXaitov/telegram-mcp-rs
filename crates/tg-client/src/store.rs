@@ -67,6 +67,7 @@ impl SessionStore {
     }
 }
 
+/// Display name of a user: "first last", either part alone, or `None` when both are empty.
 fn display_name(first: Option<&str>, last: Option<&str>) -> Option<String> {
     match (
         first.filter(|s| !s.is_empty()),
@@ -363,7 +364,7 @@ mod tests {
     }
 
     #[test]
-    fn display_names_follow_reference() {
+    fn display_names_join_first_and_last() {
         assert_eq!(display_name(Some("A"), Some("B")).as_deref(), Some("A B"));
         assert_eq!(display_name(Some(""), Some("B")).as_deref(), Some("B"));
         assert_eq!(display_name(None, None), None);

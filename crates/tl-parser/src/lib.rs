@@ -402,7 +402,7 @@ pub fn infer_id(definition: &str) -> u32 {
     crc32(out.join(" ").as_bytes())
 }
 
-/// IEEE CRC32 (same as `zlib.crc32`).
+/// IEEE CRC32 (the polynomial used by zlib and TL constructor ids).
 #[must_use]
 pub fn crc32(data: &[u8]) -> u32 {
     let mut crc = 0xffff_ffff_u32;

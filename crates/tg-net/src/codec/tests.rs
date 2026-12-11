@@ -36,6 +36,7 @@ fn server_frame(kind: TransportKind, payload: &[u8]) -> BytesMut {
     encode(&mut FrameEncoder::new(kind, true), payload)
 }
 
+// Known-good framing vectors (see `m2_test_vectors.txt`).
 
 #[test]
 fn full_pack_vectors() {
@@ -212,6 +213,7 @@ fn full_unpack_errors() {
     let mut dec = FrameDecoder::new(TransportKind::Full, DEFAULT_MAX_FRAME_LEN);
     assert_eq!(dec.decode(b"\0\x01\x02").unwrap(), None);
 
+    // Bad CRC.
     let mut wire = server_frame(TransportKind::Full, &seq(128));
     let last = wire.len() - 1;
     wire[last] ^= 0xff;

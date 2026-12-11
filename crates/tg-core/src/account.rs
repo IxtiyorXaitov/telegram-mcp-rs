@@ -7,17 +7,19 @@
 
 use crate::strconv;
 
+/// The canonical label: whitespace trimmed, lowercased, `-` replaced by `_`.
 #[must_use]
 pub fn canonical_account_label(label: &str) -> String {
     strconv::lower(strconv::strip(label)).replace('-', "_")
 }
 
-/// The env var suffix for a label (`label.upper()`), as in `TELEGRAM_SESSION_STRING_<SUFFIX>`.
+/// The env var suffix for a label (uppercased), as in `TELEGRAM_SESSION_STRING_<SUFFIX>`.
 #[must_use]
 pub fn env_suffix(label: &str) -> String {
     strconv::upper(label)
 }
 
+/// Error from [`AccountSet::select`]. The display texts are shown to the client as is.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum AccountError {
     /// No account given while several are configured.
@@ -43,7 +45,7 @@ pub struct AccountSet {
 }
 
 impl AccountSet {
-    /// Builds the set from canonical labels. A label given twice keeps its first position, like
+    /// Builds the set from canonical labels. A label given twice keeps its first position.
     #[must_use]
     pub fn new<I, S>(labels: I) -> Self
     where
@@ -78,6 +80,7 @@ impl AccountSet {
         self.labels.is_empty()
     }
 
+    /// Whether more than one account is configured.
     #[must_use]
     pub fn is_multi(&self) -> bool {
         self.labels.len() > 1
@@ -92,12 +95,13 @@ impl AccountSet {
         }
     }
 
-    /// `", ".join(labels)`.
+    /// The labels joined with `", "`.
     #[must_use]
     pub fn joined(&self) -> String {
         self.labels.join(", ")
     }
 
+    /// Picks the label a tool call runs under.
     ///
     /// # Errors
     /// [`AccountError::Required`] when `account` is `None` and there is not exactly one

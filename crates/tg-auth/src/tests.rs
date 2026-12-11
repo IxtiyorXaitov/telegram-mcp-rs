@@ -15,7 +15,7 @@ fn qr_url_is_urlsafe_base64_with_padding() {
 }
 
 #[test]
-fn hints_follow_the_reference_generator() {
+fn code_delivery_hints() {
     assert_eq!(CodeDelivery::App.hint(), "inside the Telegram app");
     assert_eq!(CodeDelivery::FragmentSms.hint(), "by SMS (Fragment)");
     assert_eq!(CodeDelivery::Other.hint(), "by Telegram");

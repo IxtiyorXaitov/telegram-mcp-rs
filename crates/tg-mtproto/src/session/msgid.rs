@@ -39,6 +39,7 @@ impl MsgIds {
 
     /// Corrects the clock from the id of a message the server just sent.
     ///
+    /// The last id is kept, so ids stay monotonic within the session. Returns
     /// whether the offset moved backwards by more than a few seconds, in which case the caller
     /// should start a new session.
     pub(crate) fn correct(&mut self, server_msg_id: i64, unix_nanos: i64) -> bool {

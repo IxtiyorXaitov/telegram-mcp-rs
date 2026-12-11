@@ -1,7 +1,13 @@
+//! Value model behind `to_dict`, `str()` and `stringify()` of TL objects.
 //!
+//! `str()` prints an object as `Name(field=value, ...)`; `stringify()` is the same with one field
+//! per line, indented with tabs. Scalars use a fixed literal syntax: `None`, `True` / `False`,
+//! quoted strings with escapes, `b'..'` bytes, shortest round-trip floats and
+//! `datetime.datetime(..., tzinfo=datetime.timezone.utc)` for dates.
 
 use std::fmt::Write as _;
 
+/// A value inside the `to_dict()` tree of a TL object.
 #[derive(Debug, Clone, PartialEq)]
 pub enum PrettyValue {
     /// `None`.
@@ -18,18 +24,21 @@ pub enum PrettyValue {
     Str(String),
     /// `bytes`.
     Bytes(Vec<u8>),
+    /// A TL `date` field: `None` when 0, else a UTC date-time.
     Date(i32),
     /// `list`.
     List(Vec<PrettyValue>),
     /// `dict` produced by `to_dict()`: `{'_': name, field: value, ...}`.
     Object {
+        /// Class name (`InputPeerUser`, `GetHistoryRequest`).
         name: &'static str,
+        /// Fields in reflection order (required first, then flagged ones and `random_id`).
         fields: Vec<(&'static str, PrettyValue)>,
     },
 }
 
 impl PrettyValue {
-    /// `str(obj)` / `pretty_format(obj)` (single line).
+    /// Single-line form, `Name(field=value, ...)`.
     #[must_use]
     pub fn pretty(&self) -> String {
         let mut out = String::new();
@@ -37,7 +46,7 @@ impl PrettyValue {
         out
     }
 
-    /// `obj.stringify()` / `pretty_format(obj, indent=0)`.
+    /// Multi-line form: one field per line, nested values indented with tabs.
     #[must_use]
     pub fn stringify(&self) -> String {
         let mut out = String::new();
@@ -45,6 +54,8 @@ impl PrettyValue {
         out
     }
 
+    /// Literal form of this value as it appears inside `to_dict()` output (objects as
+    /// `{'_': 'Name', 'field': value}`).
     #[must_use]
     pub fn repr(&self) -> String {
         let mut out = String::new();
@@ -91,7 +102,8 @@ fn pretty_indent(v: &PrettyValue, indent: usize, out: &mut String) {
         PrettyValue::Object { name, fields } => {
             out.push_str(name);
             out.push('(');
-            // gets the newline/indent block; it pops the trailing ",\n" only if it wrote one.
+            // An object always gets the newline/indent block, even without fields; the
+            // trailing ",\n" is removed only if a field wrote one.
             out.push('\n');
             let inner = indent.saturating_add(1);
             let mut wrote = false;
@@ -106,7 +118,7 @@ fn pretty_indent(v: &PrettyValue, indent: usize, out: &mut String) {
             if wrote {
                 out.truncate(out.len().saturating_sub(2));
             } else {
-                // result.pop() removed the '\n' appended after '('
+                // No fields: drop the '\n' written after '(' so the result is `Name(\n)`.
                 out.pop();
             }
             out.push('\n');
@@ -165,6 +177,7 @@ fn repr_into(v: &PrettyValue, out: &mut String) {
     }
 }
 
+/// Shortest round-trip text of a float: `1.0`, `0.0001`, `1e-05`, `1e+16`, `nan`, `inf`.
 #[must_use]
 pub fn float_repr(f: f64) -> String {
     if f.is_nan() {
@@ -180,7 +193,8 @@ pub fn float_repr(f: f64) -> String {
             "0.0".into()
         };
     }
-    // (repr uses 'r' format: scientific when exp < -4 or exp >= 16).
+    // Shortest round-trip digits from Rust's LowerExp, laid out in positional notation unless
+    // exp < -4 or exp >= 16, which use scientific notation with a two-digit exponent.
     let e = format!("{f:e}");
     let (mant, exp) = e.split_once('e').unwrap_or((&e, "0"));
     let exp: i32 = exp.parse().unwrap_or(0);
@@ -226,6 +240,7 @@ pub fn float_repr(f: f64) -> String {
     out
 }
 
+/// Whether a character is printed as is in a string literal (otherwise it is escaped).
 ///
 /// Exact for ASCII, Latin-1, the common format/separator characters and private-use areas.
 /// Unassigned code points (category `Cn`) are treated as printable; see CHANGELOG known gaps.
@@ -246,6 +261,9 @@ pub fn is_printable(c: char) -> bool {
         | 0xf_0000..=0xf_fffd | 0x10_0000..=0x10_fffd)
 }
 
+/// Quoted string literal: single quotes unless the text has `'` and no `"`; `\\`, `\n`, `\r`,
+/// `\t` and the quote are escaped, non-printable characters become `\xNN`, `\uNNNN` or
+/// `\UNNNNNNNN`.
 pub fn str_repr(s: &str, out: &mut String) {
     let quote = if s.contains('\'') && !s.contains('"') {
         '"'
@@ -279,6 +297,8 @@ pub fn str_repr(s: &str, out: &mut String) {
     out.push(quote);
 }
 
+/// Bytes literal `b'..'`: printable ASCII as is, `\\`, `\n`, `\r`, `\t` and the quote escaped,
+/// everything else as `\xNN`.
 pub fn bytes_repr(b: &[u8], out: &mut String) {
     let quote = if b.contains(&b'\'') && !b.contains(&b'"') {
         '"'
@@ -342,13 +362,15 @@ fn datetime_repr(ts: i32, out: &mut String) {
     out.push_str(", tzinfo=datetime.timezone.utc)");
 }
 
+/// ISO 8601 form of a TL date in UTC: `2024-05-06T07:08:09+00:00`.
 #[must_use]
 pub fn date_isoformat(ts: i32) -> String {
     let (y, mo, d, h, mi, s) = civil_from_unix(i64::from(ts));
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}+00:00")
 }
 
-/// them with `int.from_bytes(..., 'little', signed=True)`).
+/// Decimal rendering of a little-endian two's-complement integer (how int128/int256 values are
+/// shown).
 #[must_use]
 pub fn le_signed_to_decimal(bytes: &[u8]) -> String {
     let negative = bytes.last().is_some_and(|b| b & 0x80 != 0);
@@ -429,7 +451,10 @@ mod tests {
         );
         let v = PrettyValue::Object {
             name: "PeerUser",
-            fields: vec![("user_id", PrettyValue::Int(5)), ("d", PrettyValue::Date(0))],
+            fields: vec![
+                ("user_id", PrettyValue::Int(5)),
+                ("d", PrettyValue::Date(0)),
+            ],
         };
         assert_eq!(v.pretty(), "PeerUser(user_id=5, d=None)");
         assert_eq!(v.stringify(), "PeerUser(\n\tuser_id=5,\n\td=None\n)");

@@ -7,7 +7,9 @@
 //! * `dd` + 16 bytes: "secure" mode, the padded intermediate codec is mandatory.
 //! * `ee` + 16 bytes + domain: fake-TLS mode, traffic is disguised as TLS to `domain`.
 //!
-//! the forms it mangles (base64 `dd`/`ee` secrets, URL-safe base64, uppercase prefixes).
+//! [`MtProxySecret::parse`] is the strict parser and also accepts base64 `dd`/`ee` secrets,
+//! URL-safe base64 and uppercase prefixes. [`normalize_secret_compat`] is the lenient
+//! normalisation that keeps only the first 16 decoded bytes; tests compare the two.
 
 use base64::Engine as _;
 use base64::alphabet;
@@ -57,7 +59,7 @@ impl MtProxySecret {
             }
             Err(e) => e,
         };
-        // decoding, so such strings work there).
+        // A textual `dd`/`ee` prefix in front of a base64 body.
         let prefix = s.get(..2).map(str::to_ascii_lowercase);
         let body = s.get(2..).unwrap_or_default();
         let mode = match prefix.as_deref() {
@@ -132,6 +134,7 @@ impl MtProxySecret {
     ///
     /// `dd` and `ee` secrets require padded intermediate. A plain secret works with any codec
     /// that can be obfuscated, so the request is kept unless it is the full transport, which is
+    /// replaced by padded intermediate.
     #[must_use]
     pub fn transport_for(&self, requested: TransportKind) -> TransportKind {
         match (self, requested) {
@@ -163,12 +166,14 @@ impl Drop for MtProxySecret {
     }
 }
 
+/// Lenient secret normalisation, kept for compatibility checks.
 ///
 /// Strips a case-sensitive textual `ee`/`dd` prefix, decodes hex (falling back to lenient
 /// standard base64 that silently drops characters outside the alphabet) and keeps at most the
-/// it at connect time if it is exactly 16 bytes long.
+/// first 16 bytes. The result is only usable as a key if it is exactly 16 bytes long.
 ///
 /// # Errors
+/// [`SecretError::Encoding`] if the base64 body is not correctly padded after filtering.
 pub fn normalize_secret_compat(secret: &str) -> Result<Vec<u8>, SecretError> {
     let s = match secret.get(..2) {
         Some("ee" | "dd") => secret.get(2..).unwrap_or_default(),
@@ -346,6 +351,7 @@ mod tests {
             MtProxySecret::parse("not a secret!").unwrap_err(),
             SecretError::Encoding
         );
+        // 8 bytes: too short for a key.
         assert!(matches!(
             MtProxySecret::parse("ee0123456789abcdef").unwrap_err(),
             SecretError::Format { .. }
@@ -395,7 +401,7 @@ mod tests {
     }
 
     #[test]
-    fn reference_normalize_matches_reference() {
+    fn lenient_normalize_vectors() {
         let cases = [
             (
                 "000102030405060708090a0b0c0d0e0f",
@@ -435,7 +441,8 @@ mod tests {
                 "{input}"
             );
         }
-        // parser agrees on the key.
+        // Wherever the lenient normalisation yields a usable 16-byte key from a well-formed
+        // secret, the strict parser agrees on the key.
         for (input, want) in cases {
             if let Ok(parsed) = MtProxySecret::parse(input)
                 && want.len() == 32

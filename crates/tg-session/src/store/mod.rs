@@ -1,6 +1,6 @@
 //! The memory-first session store.
 //!
-//! All reads are served from in-memory tables. A persistent store mirrors them to one redb
+//! All reads are served from in-memory tables. A persistent store saves them to one redb
 //! file per account through a single writer task (see the `writer` module for the commit
 //! rules). A memory-only store ([`Store::memory`]) has the same API and no disk at all.
 //!
@@ -121,6 +121,7 @@ pub fn account_store_path(data_dir: &Path, label: &str) -> Result<PathBuf, Store
     Ok(data_dir.join(format!("{label}.redb")))
 }
 
+/// A lookup key for [`Store::resolve`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PeerKey<'a> {
     /// An integer as given by a user: a negative id is an exact marked id; a non-negative id is
@@ -412,8 +413,8 @@ impl Store {
             .and_then(PeerEntry::input_peer)
     }
 
-    /// `get_input_entity`: ids (exact or inexact), then for text a phone number, a username or
-    /// `t.me` link, an invite link, and finally an exact display name.
+    /// Resolves a key against the cache: ids (exact or inexact), then for text a phone number,
+    /// a username or `t.me` link, an invite link, and finally an exact display name.
     #[must_use]
     pub fn resolve(&self, key: PeerKey<'_>) -> Option<InputPeerRef> {
         let st = self.shared.state.read();
@@ -456,6 +457,7 @@ impl Store {
         self.shared.state.read().files.get(key).map(|&(f, _)| f)
     }
 
+    /// The home DC as a session string, or `None` without a home DC auth key.
     #[must_use]
     pub fn to_string_session(&self) -> Option<Zeroizing<String>> {
         let dc = self.home_dc_auth()?;
@@ -701,6 +703,7 @@ impl Store {
         self.persist().await
     }
 
+    /// Imports a session (from a session string or a `.session` file) and waits
     /// until it is durable. Existing values are overwritten field by field; peers are merged.
     ///
     /// Cancel safety: as for [`Self::set_home_dc`].

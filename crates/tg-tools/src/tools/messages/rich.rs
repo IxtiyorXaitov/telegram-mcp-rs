@@ -1,5 +1,7 @@
-//! `rich_message_media` and the rich custom emojis of `get_custom_emoji_metadata`.
+//! Reading rich (block-format) messages: their plain text, link targets, media blocks and
+//! custom emojis.
 //!
+//! Every node type is matched explicitly and its children are visited in TL field order.
 
 use tg_core::strconv;
 use tl_api::{enums, types};
@@ -105,8 +107,10 @@ fn blocks(v: &[enums::PageBlock]) -> impl Iterator<Item = Node<'_>> {
     v.iter().map(Node::Block)
 }
 
+/// Every child node, in TL field order.
 ///
-/// `ChatPhoto.photo_id` there as a rich photo, which is not part of the post.
+/// A `pageBlockChannel`'s chat is not entered: its avatar is not part of the post and must not
+/// be read as a rich photo.
 fn children(node: Node<'_>) -> Vec<Node<'_>> {
     use enums::PageBlock as B;
     use enums::RichText as R;
@@ -191,7 +195,8 @@ fn walk<'a>(msg: &'a types::Message, visit: &mut impl FnMut(Node<'a>)) {
     }
 }
 
-/// `text`, `alt`, `source` it has; custom emojis give their alt character).
+/// One rich-text node as plain text (the first of `texts`, `text`, `alt`, `source` it has;
+/// custom emojis give their alt character).
 fn rich_text_to_str(t: &enums::RichText, out: &mut String) {
     use enums::RichText as R;
     match t {
@@ -211,6 +216,7 @@ fn rich_text_to_str(t: &enums::RichText, out: &mut String) {
     }
 }
 
+/// A rich-text node as one stripped line.
 fn text_line(t: &enums::RichText, out: &mut Vec<String>) {
     let mut s = String::new();
     rich_text_to_str(t, &mut s);
@@ -220,8 +226,9 @@ fn text_line(t: &enums::RichText, out: &mut Vec<String>) {
     }
 }
 
-/// `subtitle`, `author`, `text`, `caption`, `credit`, `items`, `blocks`, `rows`,
-/// `articles` (in that order; string fields give nothing), a table row being one line.
+/// The lines a node carries, read from the fields named `title`, `subtitle`, `author`, `text`,
+/// `caption`, `credit`, `items`, `blocks`, `rows`, `articles` (in that order; string fields
+/// give nothing), a table row being one line.
 fn page_lines(node: Node<'_>, out: &mut Vec<String>) {
     use enums::PageBlock as B;
     let block_list = |v: &[enums::PageBlock], out: &mut Vec<String>| {
@@ -323,7 +330,8 @@ fn page_lines(node: Node<'_>, out: &mut Vec<String>) {
     }
 }
 
-/// block (lines of a block joined by `\n`, paragraphs by a blank line); `""` when none.
+/// The plain text of a block-format message, one paragraph per block (lines of a block joined
+/// by `\n`, paragraphs by a blank line); `""` when none.
 pub(crate) fn rich_message_text(msg: &types::Message) -> String {
     let Some(rich) = rich_of(msg) else {
         return String::new();
@@ -340,7 +348,8 @@ pub(crate) fn rich_message_text(msg: &types::Message) -> String {
     paragraphs.join("\n\n")
 }
 
-/// embed blocks, raw (not sanitized), deduplicated in first-seen order.
+/// The targets of rich-text links, e-mails and phones and of embed blocks, raw (not
+/// sanitized), deduplicated in first-seen order.
 pub(crate) fn rich_message_link_urls(msg: &types::Message) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     walk(msg, &mut |node| {
@@ -371,6 +380,7 @@ pub(crate) struct RichMedia {
     pub found: bool,
 }
 
+/// The media blocks in walk order (nested ones included).
 pub(crate) fn rich_message_media(msg: &types::Message) -> Vec<RichMedia> {
     let Some(rich) = rich_of(msg) else {
         return Vec::new();
@@ -415,7 +425,7 @@ pub(crate) fn rich_message_media(msg: &types::Message) -> Vec<RichMedia> {
     out
 }
 
-/// The custom emojis of a rich message as `(document_id, alt)`, in walk order (the rich part
+/// The custom emojis of a rich message as `(document_id, alt)`, in walk order.
 pub(crate) fn rich_custom_emojis(msg: &types::Message) -> Vec<(i64, String)> {
     let mut out = Vec::new();
     walk(msg, &mut |node| {

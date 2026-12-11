@@ -1,18 +1,26 @@
+//! Message text formatting: Markdown and HTML markup to plain text plus
+//! message entities, and back.
 //!
-//! * [`sanitize_parse_mode`] and [`parse_message_text`]: the parse-mode handling
-//!   of `TelegramClient` (`utils.sanitize_parse_mode` and
-//!   `MessageParseMethods._parse_message_text`).
+//! * [`markdown`]: `**bold**`, `__italic__`, `~~strike~~`, `` `code` ``,
+//!   ```` ```pre``` ```` and `[text](url)` links.
+//! * [`html`]: `<b>`, `<i>`, `<u>`, `<s>`, `<code>`, `<pre>`, `<a href>`,
+//!   `<blockquote>` and `<tg-emoji emoji-id>`, with a tolerant tokenizer that
+//!   never rejects malformed markup.
+//! * [`sanitize_parse_mode`] and [`parse_message_text`]: choosing a parse mode
+//!   by name and post-processing the entities before sending.
 //!
-//! All offsets and lengths are in UTF-16 code units, as Telegram expects. The
-//! `tests/fixtures/text/`), with two deliberate differences:
+//! All offsets and lengths are in UTF-16 code units, as Telegram expects.
+//! Golden fixtures under `tests/fixtures/text/` pin the exact output.
 //!
-//!   splits a surrogate pair (only possible with malformed entities given to
-//!   `unparse`), the Rust functions return the text with U+FFFD in place of
-//!   the unpaired halves;
+//! Edge cases:
+//!
+//! * an entity boundary that splits a surrogate pair (only possible with
+//!   malformed entities given to `unparse`) leaves U+FFFD in place of the
+//!   unpaired halves;
 //! * a `<tg-emoji emoji-id>` value outside the `i64` range is rejected while
-//!   fails when serialising the request.
+//!   parsing ([`HtmlError::EmojiIdOutOfRange`]).
 //!
-//! optional `delimiters` / `url_re` arguments are not supported.
+//! The Markdown delimiters and link syntax are fixed.
 //!
 //! Mentions need an `InputUser` that only the client can produce, so
 //! [`parse_message_text`] returns them as [`PendingMention`]s for the caller to
@@ -24,8 +32,8 @@ mod helpers;
 pub mod html;
 mod html_parser;
 pub mod markdown;
-mod unicode_tables;
 mod unescape;
+mod unicode_tables;
 
 #[cfg(test)]
 mod tests;
@@ -35,16 +43,19 @@ use tl_api::types;
 
 use helpers::{MAX_STR_DIGITS, decimal_value};
 
-/// raises for the same input.
+/// Errors from [`html::parse`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum HtmlError {
+    /// `<a href>` with no value.
     #[error("<a> tag has an href attribute without a value")]
     HrefWithoutValue,
+    /// `<code class>` with no value inside `<pre>`.
     #[error("<code> tag inside <pre> has a class attribute without a value")]
     CodeClassWithoutValue,
+    /// `<tg-emoji emoji-id>` with no value.
     #[error("<tg-emoji> tag has an emoji-id attribute without a value")]
     EmojiIdWithoutValue,
-    /// A decimal character reference with more than 4300 digits (`ValueError`
+    /// A decimal character reference with more than 4300 digits.
     #[error("numeric character reference has too many digits")]
     NumericReferenceTooLong,
     /// A custom emoji id that does not fit in an `i64`.
@@ -52,6 +63,7 @@ pub enum HtmlError {
     EmojiIdOutOfRange,
 }
 
+/// An unknown parse mode name.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 #[error("Unknown parse mode {0}")]
 pub struct UnknownParseMode(pub String);
@@ -63,9 +75,10 @@ pub enum TextError {
     #[error(transparent)]
     Html(#[from] HtmlError),
     /// A non-empty message parsed to empty text without entities, e.g. only
+    /// whitespace.
     #[error("Failed to parse message")]
     Empty,
-    /// A `tg://user?id=` link with more than 4300 digits (`ValueError` in
+    /// A `tg://user?id=` link with more than 4300 digits.
     #[error("mention user id has too many digits")]
     MentionIdTooLong,
 }
@@ -73,6 +86,7 @@ pub enum TextError {
 /// The built-in parse modes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ParseMode {
+    /// [`markdown`]; the default for a new client.
     #[default]
     Markdown,
     /// [`html`].
@@ -102,12 +116,14 @@ impl ParseMode {
     }
 }
 
-/// `utils.sanitize_parse_mode` for string arguments.
+/// Picks a parse mode by name.
 ///
 /// `None` and `""` mean "no formatting" and give `Ok(None)`. `md` and
 /// `markdown` select Markdown, `htm` and `html` select HTML, ignoring case.
 /// Anything else (including `plain`, which the MCP tools map to `None`
+/// themselves) is an error.
 ///
+/// To keep the client default, do not call this;
 /// use the client's configured mode, [`ParseMode::Markdown`] unless changed.
 ///
 /// # Errors
@@ -124,7 +140,7 @@ pub fn sanitize_parse_mode(mode: Option<&str>) -> Result<Option<ParseMode>, Unkn
     }
 }
 
-/// `get_input_entity`.
+/// Who a [`PendingMention`] refers to, in the form `get_input_entity` takes.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MentionTarget {
     /// From a `tg://user?id=N` link (or a `messageEntityMentionName`).
@@ -137,8 +153,8 @@ pub enum MentionTarget {
 /// A link that should become `inputMessageEntityMentionName` once the target
 /// user has been resolved to an `InputUser`.
 ///
-/// drops the entity when the user cannot be found; callers are expected to do
-/// the same: resolve [`target`](Self::target), then either call
+/// A mention whose user cannot be found is dropped silently. Callers resolve
+/// [`target`](Self::target), then either call
 /// [`into_entity`](Self::into_entity) or discard the mention.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PendingMention {
@@ -178,10 +194,11 @@ pub enum TextEntity {
 pub struct FormattedText {
     /// The message without markup.
     pub text: String,
+    /// Its entities, in the order the parser produced them.
     pub entities: Vec<TextEntity>,
 }
 
-/// `MessageParseMethods._parse_message_text`: parses `message` with `mode`
+/// Parses `message` with `mode`
 /// (`None` sends it verbatim) and post-processes the entities the way the
 /// client does before sending:
 ///
@@ -238,7 +255,7 @@ pub fn parse_message_text(
     })
 }
 
-/// How `_parse_message_text` treats a text URL.
+/// How [`parse_message_text`] treats a text URL.
 enum MentionLink {
     /// An ordinary link.
     NotMention,
@@ -248,7 +265,9 @@ enum MentionLink {
     Target(MentionTarget),
 }
 
-/// `re.match(r'^@|\+|tg://user\?id=(\d+)', url)`.
+/// Classifies a text URL: one starting with `@` or `+` is a reference, one
+/// starting with `tg://user?id=` and at least one decimal digit (any Unicode
+/// `Nd` digit) a user id; the digits end at the first non-digit.
 fn mention_target(url: &str) -> Result<MentionLink, TextError> {
     if url.starts_with('@') || url.starts_with('+') {
         return Ok(MentionLink::Target(MentionTarget::Reference(

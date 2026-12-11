@@ -1,3 +1,4 @@
+//! Media tools: sending, downloading and viewing files, photos and videos.
 
 mod caption;
 pub(crate) mod content;
@@ -19,8 +20,8 @@ use tg_client::{Entity, PeerRef, ResolveError};
 use tg_core::errors::{CodePrefix, ErrorCategory, Failure, format_error};
 use tg_core::json::{dumps, dumps_indent2};
 use tg_core::policy::{PolicyAction, topic_outside_message};
-use tg_core::strconv::WideInt;
 use tg_core::sanitize::sanitize_name;
+use tg_core::strconv::WideInt;
 use tg_core::time::{DateTime, ScheduleDate, parse_schedule_date};
 use tg_mcp::{Args, RegistryError, ToolContext, ToolError, ToolRegistry};
 use tl_api::runtime::TlReflect;
@@ -64,6 +65,7 @@ pub fn register(reg: &mut ToolRegistry<App>) -> Result<(), RegistryError> {
 // Shared helpers
 // ---------------------------------------------------------------------------------------------
 
+/// An error that is not an RPC failure.
 pub(crate) fn local(message: impl Into<String>) -> ResolveError {
     ResolveError::NotFound(message.into())
 }
@@ -78,7 +80,7 @@ fn now() -> DateTime {
     )
 }
 
-/// `parse_schedule_date(schedule_date)` for the raw argument; `Ok(None)` when it is absent.
+/// The `schedule_date` argument as a date; `Ok(None)` when it is absent.
 fn schedule_arg(args: &Args) -> Result<Option<DateTime>, String> {
     let shown;
     let value = match args.raw("schedule_date") {
@@ -100,7 +102,7 @@ fn unix_of(dt: &DateTime) -> i32 {
     i32::try_from(dt.msg_timestamp()).unwrap_or(i32::MAX)
 }
 
-/// `privacy_refusal(tool, chat_id, message)`.
+/// The privacy-category error reply of a tool that refuses a chat.
 fn privacy_reply(tool: &str, message: &str) -> String {
     format_error(
         tool,
@@ -129,7 +131,7 @@ fn peer_ref_of(entity: &Entity) -> Option<PeerRef<'static>> {
     entity.peer().map(|(k, id)| PeerRef::Peer(k, id))
 }
 
-/// `client.get_messages(entity, ids=message_id)`.
+/// Fetches one message by id; `Ok(None)` when it does not exist.
 async fn get_message(
     acc: &Account,
     entity: &Entity,
@@ -145,7 +147,7 @@ async fn get_message(
     Ok(found.into_iter().next().flatten().filter(|m| !m.is_empty()))
 }
 
-/// `message_topic_id(msg, forum=True)`.
+/// The forum topic of a message: the topic root it replies under, else 1 (General).
 fn message_topic_id(m: &types::Message) -> i64 {
     if let Some(enums::MessageReplyHeader::MessageReplyHeader(h)) = &m.reply_to
         && h.forum_topic
@@ -155,7 +157,7 @@ fn message_topic_id(m: &types::Message) -> i64 {
     1
 }
 
-/// `in_allowed_topics(msg, topics)`.
+/// Whether a message sits in one of the allowed topics (always true without a limit).
 fn in_allowed_topics(msg: &tg_client::Message, topics: Option<&BTreeSet<WideInt>>) -> bool {
     let Some(topics) = topics else {
         return true;
@@ -183,7 +185,7 @@ fn allowed_topics(app: &App, target: &Target, entity: &Entity) -> Option<BTreeSe
     app.policy.allowed_topics(Some(target.ident()), Some(&core))
 }
 
-/// `random_id`s mapped back to the sent message ids (`_get_response_message`).
+/// `random_id`s mapped back to the sent message ids.
 fn sent_ids(result: &enums::Updates, random_ids: &[i64]) -> Vec<Option<i32>> {
     let updates: &[enums::Update] = match result {
         enums::Updates::UpdateShort(u) => std::slice::from_ref(&u.update),
@@ -225,7 +227,7 @@ fn sent_ids(result: &enums::Updates, random_ids: &[i64]) -> Vec<Option<i32>> {
         .collect()
 }
 
-/// `_append_message_ids(result_text, sent)`.
+/// Adds a `MessageIDs: [...]` line to the reply when messages were sent.
 fn append_ids(text: String, ids: &[Option<i32>]) -> String {
     if ids.is_empty() {
         return text;
@@ -296,6 +298,8 @@ async fn send_media(
     Ok(sent_ids(&result, &[random_id]))
 }
 
+/// Whether the extension starts with `.png`, `.jpg` or `.jpeg` (any case): such files are sent
+/// as photos.
 fn is_image_name(name: &str) -> bool {
     let ext = splitext_ext(name).to_lowercase();
     ext.starts_with(".png") || ext.starts_with(".jpg") || ext.starts_with(".jpeg")
@@ -321,8 +325,8 @@ fn filename_attribute(name: &str) -> enums::DocumentAttribute {
     }))
 }
 
-/// `utils.get_attributes(name, attributes=..., force_document=..., voice_note=...)` without
-/// hachoir metadata: the attributes and the MIME type.
+/// The document attributes and MIME type of a file to upload, from its name and the extra
+/// attributes (no metadata is read from the file).
 fn get_attributes(
     name: &str,
     extra: &[enums::DocumentAttribute],
@@ -372,7 +376,7 @@ fn get_attributes(
     (attrs, mime.unwrap_or("application/octet-stream").to_owned())
 }
 
-/// How a local file becomes media (`_file_to_media` options).
+/// How a local file becomes media.
 #[derive(Default)]
 struct FileOpts {
     force_document: bool,
@@ -382,7 +386,7 @@ struct FileOpts {
     part_kb: Option<u64>,
 }
 
-/// `client._file_to_media(path, ...)`: uploads the file and builds the media.
+/// Uploads the file and builds the media.
 async fn file_to_media(
     client: &TgClient,
     path: &Path,
@@ -422,7 +426,7 @@ async fn file_to_media(
     Ok((media, uploaded))
 }
 
-/// `messages.uploadMedia` then `utils.get_input_media(result)` (album items).
+/// `messages.uploadMedia`, then the uploaded photo or document as input media (album items).
 async fn upload_media(
     client: &TgClient,
     peer: &enums::InputPeer,
@@ -601,7 +605,8 @@ async fn send_single(
     }
 }
 
-/// `_album_media_item(path, file_handle, video_attributes)`.
+/// The media of one album item: a video document when video attributes are given, a photo for
+/// an image MIME type, else a plain document.
 fn album_media_item(
     path: &Path,
     uploaded: &Uploaded,
@@ -924,7 +929,7 @@ impl Downloadable {
     }
 }
 
-/// `rich_message_media(msg)`: the media blocks of a rich post, resolved against its pools.
+/// The media blocks of a rich post, resolved against its pools.
 fn rich_message_media(m: &types::Message) -> Vec<(i64, Option<RichMedia>)> {
     let Some(enums::RichMessage::RichMessage(rich)) = &m.rich_message else {
         return Vec::new();
@@ -1147,7 +1152,8 @@ fn stripped_to_jpeg(stripped: &[u8]) -> Vec<u8> {
     out
 }
 
-/// give it; `Ok(None)` when there is nothing to download.
+/// Downloads the file into memory: its bytes and file extension; `Ok(None)` when there is
+/// nothing to download.
 async fn download_bytes(
     client: &TgClient,
     target: &Downloadable,
@@ -1376,6 +1382,7 @@ async fn download_media_inner(
     if size_bytes > limit {
         return Ok(too_large);
     }
+    // The output path has no extension yet: add the file's and check the path again.
     let mut final_path = out_path.clone();
     if !ext.is_empty() {
         let with_ext = with_suffix(&out_path, &ext);
@@ -1844,7 +1851,7 @@ async fn send_gif(ctx: ToolContext<App>, args: Args) -> Result<String, ToolError
 // Used by `preview_custom_emoji`
 // ---------------------------------------------------------------------------------------------
 
-/// `client.download_media(document, bytes, thumb=...)` for a custom emoji document: the largest
+/// Downloads a custom emoji document into memory: the largest
 /// thumbnail when `thumbnail` is set, else the file itself. `Ok(None)` when there is none.
 pub(crate) async fn download_document_bytes(
     client: &TgClient,

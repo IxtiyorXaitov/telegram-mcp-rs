@@ -1,8 +1,9 @@
 //! Error codes and the user-facing error texts of tool failures.
 //!
-//! a code `<PREFIX>-ERR-<crc32(tool) % 1000>` (the same code for the same tool across
-//! restarts), Telegram's constant error name where there is one, and never the exception text,
-//! which can embed the request. Persistent logs get one constant line and nothing else.
+//! A failure is turned into a short, stable reply: a code `<PREFIX>-ERR-<crc32(tool) % 1000>`
+//! (the same code for the same tool across restarts), Telegram's constant error name where
+//! there is one, and never the exception text, which can embed the request. Persistent logs
+//! get one constant line and nothing else.
 
 use std::fmt;
 
@@ -65,7 +66,8 @@ impl ErrorCategory {
         }
     }
 
-    /// prefix search does (`send_message` has no `msg`, so it gets none).
+    /// The first category whose lowercase name occurs in the function name
+    /// (`send_message` has no `msg`, so it gets none).
     #[must_use]
     pub fn for_function(function_name: &str) -> Option<Self> {
         let lowered = strconv::lower(function_name);
@@ -167,9 +169,11 @@ pub const FLOOD_WAIT_REPLY_PREFIX: &str = "Rate limit exceeded (FloodWait)";
 pub const ACCESS_DENIED_DEFAULT: &str =
     "Access to chat is restricted by privacy policy (TELEGRAM_BLOCKED_CHAT_IDS).";
 
+/// The reply text for a failed tool call, with its stable error code.
 ///
 /// `rate_limited_message` builds the flood-gate reply (it lives with the flood gate); it is
-/// only called for [`Failure::RateLimited`]. Logs one constant line at ERROR for real failures,
+/// only called for [`Failure::RateLimited`]. Logs one constant line at ERROR for real failures;
+/// nothing about the error itself is logged.
 pub fn format_error(
     function_name: &str,
     failure: &Failure,
@@ -229,9 +233,9 @@ pub fn format_error(
     }
     let text = match failure {
         Failure::SchemaDrift => format!(
-            "MTProto schema mismatch: the installed does not know an object the server \
-             sent. This is NOT a missing user or chat — the data arrived, parsing it failed. \
-             Upgrade the client; if it is already the latest release, its schema is behind the \
+            "MTProto schema mismatch: this build does not know an object the server sent. \
+             This is NOT a missing user or chat — the data arrived, parsing it failed. \
+             Update the server; if it is already the latest release, its schema is behind the \
              current layer (code: {code})."
         ),
         Failure::Rpc {
@@ -248,8 +252,10 @@ pub fn format_error(
     reply(text)
 }
 
+/// `NAME (ClassName)` for an RPC error, or just `ClassName` when there is no constant name
 /// to show for it.
 ///
+/// The class comes from the error table. Errors listed there without a number capture
 /// map back to their table name; base-class errors (`BadRequestError` and friends, and plain
 /// `RPCError` for unknown codes) report the raw message; numbered errors such as
 /// `FloodWaitError` report the class alone. A name is only shown if it matches `[A-Z0-9_]+`.
@@ -281,6 +287,7 @@ fn is_error_constant(name: &str) -> bool {
             .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'_')
 }
 
+/// Whether the error message mentions `PREMIUM` (case-insensitive).
 #[must_use]
 pub fn is_premium_rpc_error(message: &str) -> bool {
     strconv::upper(message).contains("PREMIUM")
@@ -302,6 +309,7 @@ pub fn is_peer_error(code: i32, message: &str) -> bool {
     )
 }
 
+/// The reply for a privacy refusal: the reason itself (logged under the
 /// privacy category), or the generic access-denied text when there is none.
 #[must_use]
 pub fn privacy_refusal(tool_name: &str, reason: Option<&str>) -> String {

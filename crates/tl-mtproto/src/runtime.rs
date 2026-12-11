@@ -223,7 +223,9 @@ pub trait RemoteCall: Serializable {
     type Return: Deserializable;
 }
 
+/// Reflection behind `to_dict()`, `str()` and `stringify()`.
 pub trait TlReflect {
+    /// Converts to a value tree.
     fn reflect(&self) -> PrettyValue;
 }
 
@@ -291,6 +293,7 @@ impl<const N: usize> Deserializable for [u8; N] {
 }
 impl<const N: usize> TlReflect for [u8; N] {
     fn reflect(&self) -> PrettyValue {
+        // int128/int256 are shown as little-endian signed integers.
         PrettyValue::BigInt(crate::pretty::le_signed_to_decimal(self))
     }
 }

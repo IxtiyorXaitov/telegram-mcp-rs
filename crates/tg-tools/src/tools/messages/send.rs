@@ -14,8 +14,8 @@ use tg_client::{Entity, PeerRef, ResolveError, SendOptions};
 use tg_core::errors::{is_premium_rpc_error, privacy_refusal};
 use tg_core::format::{RichSource, is_rich_parse_mode, premium_required_result, rich_source};
 use tg_core::policy::PolicyAction;
-use tg_core::strconv;
 use tg_core::sanitize::{format_tool_result, sanitize_name};
+use tg_core::strconv;
 use tg_core::time::{DateTime, ScheduleDate, parse_schedule_date};
 use tg_mcp::{Args, RegistryError, ToolContext, ToolError, ToolRegistry};
 use tl_api::{enums, functions, types};
@@ -39,17 +39,18 @@ pub(super) fn register(reg: &mut ToolRegistry<App>) -> Result<(), RegistryError>
 
 const SEND_AS_SELF_LABEL: &str = "your own account";
 
-/// The error the client gives when the answer to a send does not contain the new message
+/// The error the client gives when the answer to a send does not contain the new message.
 const SENT_NOT_FOUND: &str = "The sent message was not found in the answer";
 
 const CUSTOM_EMOJI_SHAPE: &str = r#"{"emoji": "<fallback emoji>", "id": "<document id>"}"#;
 
-/// `log_and_format_error` for an exception that is not a Telegram error (`ValueError`,
-/// `OverflowError`, `struct.error`, ...): the generic reply with the tool's code.
+/// The generic error reply with the tool's code, for a failure that is not a Telegram error
+/// (a bad value, a number out of range, ...).
 pub(crate) fn generic_error(tool: &str) -> String {
     error_reply(tool, &ResolveError::NotFound(String::new()))
 }
 
+/// A random `random_id` in `0..2^62`.
 pub(crate) fn random_id() -> i64 {
     tg_client::random_id() & (i64::MAX >> 1)
 }
@@ -80,7 +81,7 @@ fn peer_ref_of(entity: &Entity) -> PeerRef<'static> {
     }
 }
 
-/// `_peer_person_name`: the first and last name of a user joined, `""` for anything else.
+/// The first and last name of a user joined, `""` for anything else.
 pub(crate) fn peer_person_name(entity: Option<&Entity>) -> String {
     match entity {
         Some(Entity::User(u)) => [u.first_name.as_deref(), u.last_name.as_deref()]
@@ -93,7 +94,7 @@ pub(crate) fn peer_person_name(entity: Option<&Entity>) -> String {
     }
 }
 
-/// `account_is_premium(client)`.
+/// Whether the logged-in account has Telegram Premium.
 ///
 /// # Errors
 /// The `get_me` request failure.
@@ -101,7 +102,7 @@ pub(crate) async fn account_is_premium(acc: &Account) -> Result<bool, ResolveErr
     Ok(acc.client.get_me().await?.is_some_and(|me| me.premium))
 }
 
-/// `make_rich_input(parse_mode, text)`.
+/// The rich-message input for `text` in the given parse mode.
 pub(crate) fn rich_input(parse_mode: &str, text: &str) -> enums::InputRichMessage {
     match rich_source(parse_mode) {
         RichSource::Html => enums::InputRichMessage::HTML(Box::new(types::InputRichMessageHTML {
@@ -137,11 +138,12 @@ pub(crate) fn reply_to_message(id: i32) -> enums::InputReplyTo {
     }))
 }
 
-/// `struct.error` turns into.
+/// An integer argument sent as a TL `int`; `Err` is the generic error when it does not fit.
 fn tl_int(value: i64, tool: &str) -> Result<i32, String> {
     i32::try_from(value).map_err(|_| generic_error(tool))
 }
 
+/// A `messages.sendMessage` request with default flags (`random_id` filled in).
 pub(crate) fn send_request(peer: enums::InputPeer, text: &str) -> functions::messages::SendMessage {
     functions::messages::SendMessage {
         no_webpage: false,
@@ -187,7 +189,8 @@ fn edit_request(peer: enums::InputPeer, id: i32, text: &str) -> functions::messa
     }
 }
 
-/// resolves mention links, dropping the ones whose user cannot be found.
+/// Parses `message` with `mode` (`None` = verbatim) and resolves mention links, dropping the
+/// ones whose user cannot be found.
 ///
 /// # Errors
 /// Parse failures (as `NotFound`, which formats as the generic error) and request failures.
@@ -222,9 +225,10 @@ pub(crate) async fn parse_text(
     Ok((parsed.text, entities))
 }
 
-/// mean plain text).
+/// The parse mode of an explicit `parse_mode` argument (`None` and `""` mean plain text).
 ///
 /// # Errors
+/// An unknown mode.
 pub(crate) fn explicit_parse_mode(mode: Option<&str>) -> Result<Option<ParseMode>, ResolveError> {
     sanitize_parse_mode(mode).map_err(|e| ResolveError::NotFound(e.to_string()))
 }
@@ -250,8 +254,7 @@ fn update_message_id(u: &enums::Update) -> Option<i32> {
     }
 }
 
-/// `_first_sent_message_id`: the id of the message a raw send created, when the answer
-/// names it.
+/// The id of the message a raw send created, when the answer names it.
 pub(crate) fn first_sent_message_id(result: &enums::Updates) -> Option<i32> {
     let updates = match result {
         enums::Updates::UpdateShortSentMessage(s) => return Some(s.id),
@@ -279,7 +282,7 @@ pub(crate) fn append_first_sent_message_id(result_text: &str, result: &enums::Up
     format!("{result_text}\nMessageIDs: [{id}]")
 }
 
-/// `_sent_result`.
+/// The success reply of a send, with the new message id when known.
 pub(crate) fn sent_result(id: Option<i32>) -> String {
     match id {
         Some(id) => format!("Message sent successfully. message_id={id}"),
@@ -287,7 +290,7 @@ pub(crate) fn sent_result(id: Option<i32>) -> String {
     }
 }
 
-/// `_send_rich`: sends `text` as a server-parsed rich message; the JSON result.
+/// Sends `text` as a server-parsed rich message; the JSON result.
 ///
 /// # Errors
 /// Request failures other than a Premium refusal.
@@ -328,7 +331,7 @@ pub(crate) async fn send_rich(
     }
 }
 
-/// `_edit_rich`: edits a message with server-parsed rich content; the JSON result.
+/// Edits a message with server-parsed rich content; the JSON result.
 async fn edit_rich(
     acc: &Account,
     peer: enums::InputPeer,
@@ -379,6 +382,7 @@ async fn edit_rich(
 pub(crate) enum PlainError {
     /// The message returned to the caller.
     Reply(String),
+    /// An unexpected failure (the generic error reply).
     Generic,
 }
 
@@ -393,6 +397,7 @@ enum SpanKind {
     },
 }
 
+/// One entity with UTF-16 offsets and the label used in overlap errors.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Span {
     offset: i64,
@@ -401,14 +406,15 @@ struct Span {
     kind: SpanKind,
 }
 
-/// `_chip_conflict`.
+/// The error for `format_date` combined with a parse mode.
 pub(crate) fn chip_conflict(parse_mode: Option<&str>) -> Option<&'static str> {
     parse_mode
         .filter(|p| !p.is_empty())
         .map(|_| "format_date needs plain-text messages (leave parse_mode unset).")
 }
 
-/// `_plain_text_conflict` (`custom_emojis` is whether the list is non-empty).
+/// The error for `custom_emojis` or `format_date` combined with a parse mode (`custom_emojis`
+/// is whether the list is non-empty).
 pub(crate) fn plain_text_conflict(
     parse_mode: Option<&str>,
     format_date: Option<&str>,
@@ -431,7 +437,7 @@ fn utf16_len(chars: &[char]) -> i64 {
         .sum()
 }
 
-/// `str.find(needle, start)` over code points.
+/// The first index at or after `start` where `needle` occurs, over code points.
 fn find_chars(hay: &[char], needle: &[char], start: usize) -> Option<usize> {
     if needle.is_empty() {
         return (start <= hay.len()).then_some(start);
@@ -467,12 +473,12 @@ const fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {
     era * 146_097 + doe - 719_468
 }
 
-/// The current year in the server's local time zone (`datetime.now().year`).
+/// The current year in the server's local time zone.
 fn current_year() -> i64 {
     i64::from(jiff::ZonedDateTime::now().year())
 }
 
-/// `datetime(...).astimezone()` does.
+/// The date-chip entity for `format_date`. The date is read in the server's local time zone.
 fn date_span(message: &[char], format_date: &str, now_year: i64) -> Result<Span, PlainError> {
     let fd: Vec<char> = format_date.chars().collect();
     let Some(idx) = find_chars(message, &fd, 0) else {
@@ -507,7 +513,7 @@ fn date_span(message: &[char], format_date: &str, now_year: i64) -> Result<Span,
         return Err(bad());
     }
     let invalid = || PlainError::Reply(format!("format_date '{format_date}' is not a valid date."));
-    // int() of every component first (a non-decimal digit such as '²' is a ValueError).
+    // Parse every component first (a non-decimal digit such as '²' is invalid).
     let int = |s: &str| strconv::parse_int(s).ok_or_else(invalid);
     let day = int(parts.first().copied().unwrap_or(""))?;
     let month = int(parts.get(1).copied().unwrap_or(""))?;
@@ -522,7 +528,7 @@ fn date_span(message: &[char], format_date: &str, now_year: i64) -> Result<Span,
         ),
         None => (None, None),
     };
-    // datetime() takes C ints: anything larger is an OverflowError, not caught here.
+    // Components must fit in a 32-bit int; anything larger is the generic error.
     let c_int = |v: &strconv::WideInt| -> Result<i64, PlainError> {
         v.as_i64()
             .filter(|v| i32::try_from(*v).is_ok())
@@ -580,7 +586,8 @@ const fn is_skin_tone(c: char) -> bool {
     matches!(c as u32, 0x1F3FB..=0x1F3FF)
 }
 
-/// `_extends_emoji`.
+/// Whether the character continues the emoji before it (ZWJ, variation selector, keycap, skin
+/// tone or tag).
 fn extends_emoji(c: char) -> bool {
     matches!(c, '\u{200d}' | '\u{fe0e}' | '\u{fe0f}' | '\u{20e3}')
         || is_skin_tone(c)
@@ -591,7 +598,7 @@ const fn is_regional_indicator(c: char) -> bool {
     matches!(c as u32, 0x1F1E6..=0x1F1FF)
 }
 
-/// `_is_keycap_base`.
+/// Whether `text[i]` starts a keycap sequence (`#`, `*` or a digit before VS16 or U+20E3).
 fn is_keycap_base(text: &[char], i: usize) -> bool {
     text.get(i).is_some_and(|c| "#*0123456789".contains(*c))
         && text
@@ -599,7 +606,7 @@ fn is_keycap_base(text: &[char], i: usize) -> bool {
             .is_some_and(|c| matches!(c, '\u{fe0f}' | '\u{20e3}'))
 }
 
-/// `_is_emoji_char`.
+/// Whether the character falls in one of the emoji ranges.
 fn is_emoji_char(c: char) -> bool {
     "\u{200d}\u{fe0f}\u{2139}\u{2934}\u{2935}\u{3030}\u{303d}\u{3297}\u{3299}".contains(c)
         || matches!(
@@ -613,11 +620,13 @@ fn is_emoji_char(c: char) -> bool {
         )
 }
 
+/// Whether the character is a letter or digit.
 fn is_alnum(c: char) -> bool {
     c != '_' && tg_core::unicode::is_word(c)
 }
 
-/// `_looks_like_emoji`.
+/// Whether the text looks like a single emoji: emoji characters only, no spaces or letters,
+/// no dangling joiner and whole flag pairs.
 fn looks_like_emoji(text: &[char]) -> bool {
     let (Some(&first), Some(&last)) = (text.first(), text.last()) else {
         return false;
@@ -635,13 +644,13 @@ fn looks_like_emoji(text: &[char]) -> bool {
     {
         return false;
     }
-    !text
-        .iter()
-        .enumerate()
-        .any(|(i, &c)| strconv::is_space(c) || (is_alnum(c) && c != 'ℹ' && !is_keycap_base(text, i)))
+    !text.iter().enumerate().any(|(i, &c)| {
+        strconv::is_space(c) || (is_alnum(c) && c != 'ℹ' && !is_keycap_base(text, i))
+    })
 }
 
-/// `_inside_longer_emoji`.
+/// Whether `text[start..end]` is only part of a longer emoji (joined, modified or half of a
+/// flag pair).
 fn inside_longer_emoji(text: &[char], start: usize, end: usize) -> bool {
     if text.get(end).is_some_and(|c| extends_emoji(*c)) {
         return true;
@@ -662,7 +671,7 @@ fn inside_longer_emoji(text: &[char], start: usize, end: usize) -> bool {
     run % 2 == 1
 }
 
-/// `_standalone_occurrences`.
+/// The starts of the occurrences of `fallback` that are not part of a longer emoji.
 fn standalone_occurrences(text: &[char], fallback: &[char]) -> Vec<usize> {
     let mut out = Vec::new();
     let mut found = find_chars(text, fallback, 0);
@@ -678,7 +687,7 @@ fn standalone_occurrences(text: &[char], fallback: &[char]) -> Vec<usize> {
     out
 }
 
-/// `_custom_emoji_id`.
+/// A positive custom emoji id from a JSON number or a string of digits.
 fn custom_emoji_id(value: &Value) -> Option<i64> {
     match value {
         Value::String(s) => {
@@ -701,7 +710,7 @@ fn custom_emoji_id(value: &Value) -> Option<i64> {
     }
 }
 
-/// `_custom_emoji_item`.
+/// Validates one `custom_emojis` entry: its fallback emoji and id.
 fn custom_emoji_item(item: &Value) -> Result<(&str, i64), String> {
     let Some(obj) = item
         .as_object()
@@ -732,7 +741,7 @@ fn custom_emoji_item(item: &Value) -> Result<(&str, i64), String> {
     Ok((text, id))
 }
 
-/// `_custom_emoji_entities`.
+/// Custom emoji spans for every standalone occurrence of each entry's fallback emoji.
 fn custom_emoji_spans(text: &[char], items: &[Value]) -> Result<Vec<Span>, String> {
     let mut spans = Vec::new();
     for item in items {
@@ -758,10 +767,11 @@ fn custom_emoji_spans(text: &[char], items: &[Value]) -> Result<Vec<Span>, Strin
     Ok(spans)
 }
 
-/// `_plain_entities`: the date-chip and custom-emoji entities of a plain-text message,
-/// sorted by offset. `format_date` and `custom_emojis` are only used when non-empty.
+/// The date-chip and custom-emoji entities of a plain-text message, sorted by offset.
+/// `format_date` and `custom_emojis` are only used when non-empty.
 ///
 /// # Errors
+/// The error text for the caller, or [`PlainError::Generic`] for an unexpected failure.
 pub(crate) fn plain_entities(
     text: &str,
     format_date: Option<&str>,
@@ -843,7 +853,8 @@ fn custom_emojis_arg(args: &Args) -> Option<&[Value]> {
         .filter(|v| !v.is_empty())
 }
 
-/// schema-validated JSON).
+/// An optional integer argument (values beyond `i64` cannot come through the schema-validated
+/// JSON).
 fn opt_int(args: &Args, name: &str) -> Result<Option<i64>, ToolError> {
     args.get::<Option<i64>>(name)
 }
@@ -1136,7 +1147,7 @@ async fn edit_message_on(app: &App, acc: Arc<Account>, args: &Args) -> Result<St
     Ok(redact_blocked(app, &[&target], reply))
 }
 
-/// `MESSAGE_NOT_MODIFIED`.
+/// The reply when an edit would not change the message.
 fn not_modified(message_id: i64) -> String {
     format!("Message {message_id} not modified: the new text is the same as the current one.")
 }

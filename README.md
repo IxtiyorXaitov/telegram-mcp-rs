@@ -1,9 +1,9 @@
 # telegram-mcp-rs
 
-lets an MCP client read and act on a Telegram account.
+An MCP server for Telegram, written in Rust. It lets an MCP client read and act on a Telegram
+account. Notable changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
-fix is listed in [CHANGELOG.md](CHANGELOG.md).
-
+The Telegram side is the project's own MTProto client. It covers:
 
 - MTProto 2.0;
 - the TL layer 237 schema, generated from the `.tl` files;
@@ -22,13 +22,16 @@ Work in progress.
 
 **Working:**
 - the update engine;
+- import of existing session strings and `.session` files;
 - login: code, 2FA, bot, QR;
 - the MCP server layer, over stdio and streamable HTTP;
 - account discovery from the environment;
 - the policy layer: allow/block lists, aliases, forum-topic limits, flood gate;
+- the tool handlers: all 161 tools of the catalog (`view_video` needs `ffmpeg` and
   `ffprobe` on the PATH);
 - signed media links over HTTP (`prepare_upload`, and `download_url` from `download_media`);
-- voice transcription through Telegram, Groq or an OpenAI-compatible endpoint, sharing the
+- voice transcription through Telegram, Groq or an OpenAI-compatible endpoint, with a SQLite
+  transcript cache.
 
 The tool handlers are unit tested but have not yet been run against a real account.
 
@@ -42,10 +45,13 @@ The toolchain is pinned in `rust-toolchain.toml`. The binary is `target/release/
 
 ## Configuration
 
+All settings come from environment variables:
 
 | Variable | Meaning |
 |---|---|
 | `TELEGRAM_API_ID`, `TELEGRAM_API_HASH` | API credentials from https://my.telegram.org/apps |
+| `TELEGRAM_SESSION_STRING` / `TELEGRAM_SESSION_STRING_<LABEL>` | Session strings (one per account) |
+| `TELEGRAM_SESSION_NAME` / `TELEGRAM_SESSION_NAME_<LABEL>` | File sessions. `<name>.redb` is created next to `<name>.session`, and an existing `.session` file is imported on first start. |
 | `TELEGRAM_ALLOWED_CHAT_IDS`, `TELEGRAM_BLOCKED_CHAT_IDS` | Chat allow and block lists |
 | `TELEGRAM_PROXY_*` | Proxy settings, per account with a `_<LABEL>` suffix |
 | `TELEGRAM_FLOODGATE` | Local rate limiting, on by default |
@@ -56,6 +62,7 @@ The toolchain is pinned in `rust-toolchain.toml`. The binary is `target/release/
 | `TELEGRAM_MEDIA_BASE_URL` | Public base URL for signed media download and upload links (HTTP transport) |
 | `TELEGRAM_TRANSCRIBE`, `TELEGRAM_TRANSCRIBE_ENGINE` | Voice transcription mode (`off`, `on-demand`, `auto`) and engine |
 
+The table lists the common ones.
 
 ```sh
 telegram-mcp                                   # stdio
@@ -68,7 +75,8 @@ telegram-mcp --transport http --port 8000      # streamable HTTP on /mcp
 cargo run --release -p telegram-mcp-login
 ```
 
-It asks for the API credentials and a login method, prints a session string that works with both
+It asks for the API credentials and a login method, prints a session string, and can write it to
+`.env`.
 
 ## Layout
 
@@ -79,6 +87,7 @@ It asks for the API credentials and a login method, prints a session string that
 | `tg-mtproto` | MTProto state machine (sans-IO) |
 | `tg-net` | Transports, obfuscation, MTProxy, proxies |
 | `tg-mtsender` | Connection task: send, receive, ack, reconnect |
+| `tg-session` | redb session store, session string and `.session` import |
 | `tg-updates` | Update gap handling (pts/qts/seq) |
 | `tg-client` | High-level client: entities, messages, dialogs, formatting |
 | `tg-auth` | Login flows |
@@ -94,7 +103,8 @@ It asks for the API credentials and a login method, prints a session string that
 cargo test --workspace
 ```
 
-are `#[ignore]`d and use the test DCs only:
+Many tests compare against recorded golden output in `fixtures/` and in each crate's test data.
+Tests that talk to Telegram are `#[ignore]`d and use the test DCs only:
 
 ```sh
 cargo test -p tg-client --test live_test_dc -- --ignored

@@ -1,3 +1,5 @@
+//! `list_photos` and `open_photo`, with their two photo sources: profile photos (`avatars`) and
+//! photos sent in the chat (`messages`).
 
 use serde_json::{Map, Value, json};
 use tg_client::{Entity, ResolveError};
@@ -32,7 +34,7 @@ pub(super) struct PhotoRef {
     caption: String,
 }
 
-/// `validate_source(source)`.
+/// The normalized photo source (default `avatars`); `None` for an unknown one.
 pub(super) fn validate_source(source: Option<&str>) -> Option<&'static str> {
     let s = source.filter(|s| !s.is_empty()).unwrap_or(AVATARS);
     match tg_core::strconv::lower(tg_core::strconv::strip(s)).as_str() {
@@ -108,7 +110,7 @@ async fn search(
         .await
 }
 
-/// `list_photo_references(client, entity, source, limit)`.
+/// Up to `limit` photos of the source.
 pub(super) async fn list_refs(
     acc: &Account,
     entity: &Entity,
@@ -195,7 +197,8 @@ pub(super) async fn list_refs(
         .collect())
 }
 
-/// `find_photo_reference(client, entity, source, identifier, depth)`.
+/// One photo by id: a message photo directly, a profile photo among the latest `SEARCH_DEPTH`;
+/// without an id the current profile photo (else the first).
 async fn find_ref(
     acc: &Account,
     entity: &Entity,

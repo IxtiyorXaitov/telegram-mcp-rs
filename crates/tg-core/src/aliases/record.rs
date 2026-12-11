@@ -6,12 +6,13 @@ use indexmap::IndexMap;
 use serde_json::{Map, Number, Value};
 
 use super::key::alias_key;
-use crate::{strconv, sanitize, unicode};
+use crate::{sanitize, strconv, unicode};
 
 /// One saved alias: the JSON object stored under its key.
 ///
-/// keys this code does not know about, in any order. The record keeps the whole object, which
-/// makes a load/save cycle byte-for-byte faithful; the accessors read the known fields.
+/// Rows in an existing file may carry keys this code does not know about, in any order. The
+/// record keeps the whole object, so a load/save cycle preserves them byte for byte; the
+/// accessors read the known fields.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct AliasRecord {
     fields: Map<String, Value>,
@@ -86,6 +87,9 @@ impl AliasRecord {
     }
 }
 
+/// Integer form of a JSON value: booleans give 0/1, numbers are truncated toward zero and
+/// strings are parsed with [`strconv::parse_int`]. `None` for null, arrays, objects,
+/// unparsable strings and anything outside `i64` (no chat ID is that large).
 fn int_text(value: &Value) -> Option<i64> {
     match value {
         Value::Bool(b) => Some(i64::from(*b)),
@@ -110,6 +114,8 @@ fn number_to_int(n: &Number) -> Option<i64> {
     in_range.then_some(f as i64)
 }
 
+/// Whether a JSON value counts as set: false for null, `false`, zero, and empty strings,
+/// arrays and objects.
 fn truthy(value: &Value) -> bool {
     match value {
         Value::Null => false,
@@ -121,6 +127,7 @@ fn truthy(value: &Value) -> bool {
     }
 }
 
+/// Text form of a JSON value: a string as is, anything else as [`repr_form`] writes it.
 pub(super) fn str_form(value: &Value) -> String {
     match value {
         Value::String(s) => s.clone(),
@@ -128,6 +135,8 @@ pub(super) fn str_form(value: &Value) -> String {
     }
 }
 
+/// Debug-style text of a JSON value: `None`, `True`/`False`, numbers, quoted strings, and
+/// `[a, b]` / `{'k': v}` for containers.
 fn repr_form(value: &Value) -> String {
     match value {
         Value::Null => "None".to_owned(),
@@ -153,7 +162,10 @@ fn repr_form(value: &Value) -> String {
     }
 }
 
-/// control and format categories; names never reach this path in practice.
+/// A quoted string literal: single quotes unless the text contains `'` and no `"`; the
+/// backslash, the quote, `\n`, `\r` and `\t` are escaped, and control, format and non-space
+/// whitespace characters become `\xNN`, `\uNNNN` or `\UNNNNNNNN`. Names never reach this path
+/// in practice.
 fn repr_str(s: &str) -> String {
     let quote = if s.contains('\'') && !s.contains('"') {
         '"'
@@ -189,8 +201,10 @@ fn repr_str(s: &str) -> String {
     out
 }
 
+/// Turns the parsed aliases file into records.
 ///
 /// Legacy `{alias: id}` rows become `{"id": id, "name": null, "account": null}`; the id goes
+/// through `int_text` and a row whose id cannot be converted is skipped; a truthy
 /// name is sanitized as a display name, anything else becomes `null`; a missing `account` is
 /// added as `null`. Keys are normalised with [`alias_key`]; when two keys collide the later row
 /// wins but keeps the first position.

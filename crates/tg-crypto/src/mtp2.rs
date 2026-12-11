@@ -99,6 +99,7 @@ pub fn calc_msg_key(auth_key: &AuthKey, data: &[&[u8]], side: Side) -> [u8; 16] 
 }
 
 /// A padding length valid for a plaintext of `plaintext_len` bytes: the smallest value in
+/// `12..=27` that aligns the total to 16 bytes.
 #[must_use]
 pub const fn padding_len(plaintext_len: usize) -> usize {
     let rem = plaintext_len.wrapping_add(MIN_PADDING) % 16;
@@ -239,7 +240,7 @@ mod tests {
     use proptest::prelude::*;
 
     #[test]
-    fn reference_v2_calc_client_key() {
+    fn calc_client_key_vector() {
         let k = calc_key(&seq_key(), &seq::<16>(), Side::Client);
         assert_eq!(
             hex::encode(k.key),
@@ -252,7 +253,7 @@ mod tests {
     }
 
     #[test]
-    fn reference_v2_calc_server_key() {
+    fn calc_server_key_vector() {
         let k = calc_key(&seq_key(), &seq::<16>(), Side::Server);
         assert_eq!(
             hex::encode(k.key),
@@ -265,8 +266,9 @@ mod tests {
     }
 
     #[test]
-    fn reference_v2_encrypt_client_data() {
+    fn encrypt_client_data_vector() {
         let plaintext = b"Hello, world! This data should remain secure!";
+        // The vector pads with 16 + (16 - len % 16) = 19 zero bytes.
         let out = encrypt_data_v2(plaintext, &[0; 19], &seq_key(), Side::Client).unwrap();
         assert_eq!(
             hex::encode(out),
@@ -279,7 +281,7 @@ mod tests {
     const SERVER_PLAIN: &str = "fc826a02248b28fd60f2c4822443ad6801f0c1c2918b305e0200000058000000dcf8f1730200000001a8c1c2918b305e010000001c0000000809c29ec4fd33ad918b305e18a88ea607ee5816fc826a02248b28fd01ccc1c2918b305e0200000014000000c5737734c4fd33ad918b305e6408300000000000fce66704a3cd8ee9d0ae6fab672c60c04a3f1fd4490e51f6";
 
     #[test]
-    fn reference_v2_decrypt_server_data() {
+    fn decrypt_server_data_vector() {
         let key = AuthKey::from_slice(&unhex(SERVER_KEY)).unwrap();
         let plain = decrypt_data_v2(&unhex(SERVER_PACKET), &key, Side::Server).unwrap();
         assert_eq!(plain.len(), 144);

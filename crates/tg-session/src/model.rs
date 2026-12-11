@@ -101,6 +101,8 @@ pub struct DcOption {
 pub struct SelfUser {
     /// User id.
     pub id: i64,
+    /// Whether the account is a bot. `.session` files do not store this, so imported sessions
+    /// start with `false` until the client refreshes it with `users.getUsers`.
     pub bot: bool,
 }
 
@@ -249,11 +251,14 @@ impl PeerEntry {
 /// What a cached uploaded file is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum SentFileKind {
+    /// `InputDocument` (type 0 in `.session` files).
     Document,
+    /// `InputPhoto` (type 1 in `.session` files).
     Photo,
 }
 
 impl SentFileKind {
+    /// The numeric value used in `.session` files.
     #[must_use]
     pub fn to_legacy(self) -> i64 {
         match self {
@@ -262,6 +267,7 @@ impl SentFileKind {
         }
     }
 
+    /// Parses the numeric value used in `.session` files.
     #[must_use]
     pub fn from_legacy(v: i64) -> Option<Self> {
         match v {

@@ -1,7 +1,7 @@
 //! Bootstrap data center addresses and DC id encoding.
 //!
 //! The table is only used before `help.getConfig` has returned the authoritative `dc_options`.
-//! long-standing published addresses.
+//! DC2 is the session-less default. The addresses are the long-standing published ones.
 
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 
@@ -141,7 +141,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn default_dc_matches_reference() {
+    fn default_dc_bootstrap_addresses() {
         assert_eq!(
             bootstrap_addr(DEFAULT_DC, DcEnvironment::Production, false).unwrap(),
             "149.154.167.51:443".parse().unwrap()

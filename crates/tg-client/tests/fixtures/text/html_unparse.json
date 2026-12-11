@@ -1,8 +1,5 @@
 {
  "meta": {
-  "generator": "fixture generator",
-  "lib_version": "1.46.0",
-  "runtime_version": "3.12.13",
   "offsets": "UTF-16 code units"
  },
  "cases": [

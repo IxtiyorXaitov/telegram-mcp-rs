@@ -4,7 +4,8 @@
 //! Tools that read or write local files only touch paths inside the allowed roots: server
 //! roots from the command line and `TELEGRAM_ALLOWED_ROOTS`, or the client's MCP Roots, which
 //! replace them. The decision logic is pure; the few filesystem calls (strict resolution,
-//! same texts in the same order.
+//! `mkdir -p`, readability) run in a fixed order, so a path that fails several checks always
+//! gets the same refusal.
 
 mod exposure;
 mod extensions;
@@ -35,7 +36,8 @@ pub use roots::{
     server_roots_fallback_enabled, server_roots_only_enabled,
 };
 
-/// server passed to `SystemExit`.
+/// A configuration value that must stop start-up. The display text is the message printed
+/// before the process exits.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum ConfigError {
     /// `TELEGRAM_EXPOSED_TOOLS` is malformed or names unknown tools.
@@ -51,6 +53,7 @@ pub enum ConfigError {
 
 #[cfg(test)]
 mod golden {
+    //! Fixed golden tables used as test data.
 
     use serde_json::Value;
 

@@ -46,6 +46,7 @@ fn rust_name(name: &str) -> String {
     out
 }
 
+/// Class name shown in `to_dict()['_']`: snake case to camel case, `Request` appended to functions.
 fn class_label_of(name: &str, function: bool) -> String {
     let mut s = String::new();
     let mut chars = name.chars().peekable();
@@ -114,6 +115,7 @@ enum FTy {
     Int128,
     Int256,
     Str,
+    /// mtproto `string`: binary on the wire, text in `to_dict()`.
     TextBytes,
     Bytes,
     Bool,
@@ -177,6 +179,7 @@ impl Ctx {
     }
 }
 
+/// Auth key exchange definitions, whose `string` fields are shown as bytes rather than text.
 fn is_auth_def(def: &Definition) -> bool {
     matches!(
         def.ty.name.as_str(),
@@ -483,6 +486,7 @@ fn gen_struct(item: &Item<'_>, out: &mut String) {
         );
     }
 
+    // reflection order: required args first, then flagged ones and random_id.
     let mut ordered: Vec<&Field> = item.fields.iter().collect();
     ordered.sort_by_key(|f| f.flag.is_some() || f.name == "random_id");
     let _ = writeln!(
@@ -561,7 +565,8 @@ fn variant_names(type_rust: &str, ctors: &[&Item<'_>]) -> Vec<String> {
     names
 }
 
-/// `impl Entities` for an API enum: exposes top-level `users` / `chats` vectors, the same
+/// `impl Entities` for an API enum: exposes the top-level `users` / `chats` vectors that the
+/// entity cache reads.
 fn gen_entities(rust: &str, variants: &[String], ctors: &[&Item<'_>], out: &mut String) {
     let pick = |name: &str, elem: &str| -> Vec<String> {
         variants

@@ -91,10 +91,12 @@ impl Args {
     }
 }
 
-/// A chat, user or channel reference: the `Union[int, str]` parameters.
+/// A chat, user or channel reference: parameters that accept an integer or a
+/// string.
 ///
-/// Strings are kept as given; `"123"` stays a string here exactly as it does
-/// `t.me` links, topic suffixes) belong to the resolver, not to parsing.
+/// Strings are kept as given; `"123"` stays a string here, so resolution
+/// rules (numeric strings, `@username`, `t.me` links, topic suffixes) belong
+/// to the resolver, not to parsing.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum ChatRef {

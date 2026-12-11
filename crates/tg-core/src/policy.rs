@@ -43,6 +43,7 @@ type FoldSet<T> = HashSet<T, foldhash::fast::RandomState>;
 /// One allowlist or blocklist entry as it is matched.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum ChatKey {
+    /// A marked ID of any size; one outside `i64` matches nothing.
     Id(WideInt),
     /// A lowercased username without `@`.
     Name(String),
@@ -55,7 +56,8 @@ impl ChatKey {
         Self::Id(WideInt::Small(id))
     }
 
-    /// anything else is `token.lstrip("@").strip().lower()`, or `None` when that is empty.
+    /// A numeric token (`-?\d+`, any script's digits) is an ID; anything else is the token
+    /// with leading `@`s removed, then trimmed and lowercased, or `None` when that is empty.
     #[must_use]
     pub fn from_token(token: &str) -> Option<Self> {
         if strconv::is_signed_re_digits(token) {
@@ -66,7 +68,9 @@ impl ChatKey {
     }
 }
 
-/// digits with a `ValueError` that escaped as a crash; such a token now matches nothing.
+/// The ID key for a token already known to be `-?\d+`. A token longer than
+/// [`strconv::INT_MAX_STR_DIGITS`] digits does not parse and becomes a key that matches
+/// nothing.
 fn numeric_key(token: &str) -> ChatKey {
     match strconv::parse_int(token) {
         Some(v) => ChatKey::Id(v),
@@ -96,13 +100,15 @@ impl fmt::Display for ChatIdent<'_> {
 /// data) are refused for blocklisted chats; write tools run and get their response redacted.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum PolicyAction {
+    /// Read context. The default.
     #[default]
     Read,
     /// Write context.
     Write,
 }
 
-/// `(?P<chat>-?\d+|@?[A-Za-z0-9_]+)\s*:\s*(?P<topic>[1-9]\d*)` as a full match.
+/// Splits a `<chat>:<topic>` entry. The whole token must match
+/// `(?P<chat>-?\d+|@?[A-Za-z0-9_]+)\s*:\s*(?P<topic>[1-9]\d*)`.
 fn split_topic_entry(token: &str) -> Option<(&str, WideInt)> {
     let (left, right) = token.split_once(':')?;
     let chat = strconv::rstrip(left);
@@ -147,6 +153,9 @@ pub struct ParsedChatList {
     pub malformed_topic: bool,
 }
 
+/// Parses a comma-separated chat list. With `allow_topics`, a `<chat>:<topic>` entry counts
+/// as its chat, and any other entry containing `:` sets
+/// [`ParsedChatList::malformed_topic`].
 #[must_use]
 pub fn parse_chat_list(raw: Option<&str>, allow_topics: bool) -> ParsedChatList {
     let mut out = ParsedChatList::default();
@@ -186,6 +195,8 @@ pub struct TopicLimits {
 }
 
 impl TopicLimits {
+    /// Reads the `<chat>:<topic>` entries of an allowlist value; other entries list a chat
+    /// whole.
     #[must_use]
     pub fn parse(raw: Option<&str>) -> Self {
         let mut out = Self::default();
@@ -213,11 +224,13 @@ impl TopicLimits {
         out
     }
 
+    /// Whether any chat is limited to specific topics.
     #[must_use]
     pub fn enabled(&self) -> bool {
         !self.by_chat.is_empty()
     }
 
+    /// Whether some limited or whole entry names a username, so only
     /// the resolved entity can tell whether a numeric ID is limited.
     #[must_use]
     pub fn need_entity(&self) -> bool {
@@ -229,6 +242,7 @@ impl TopicLimits {
                 .any(|k| matches!(k, ChatKey::Name(_)))
     }
 
+    /// The topics a chat is limited to,
     /// `None` when it is not limited (listed whole, or not listed at all).
     #[must_use]
     pub fn allowed_topics(
@@ -268,7 +282,7 @@ impl TopicLimits {
     }
 }
 
-/// `", ".join(sorted(topics))`.
+/// The topics in ascending order, joined with `", "`.
 #[must_use]
 pub fn topic_ids_text(topics: &BTreeSet<WideInt>) -> String {
     topics
@@ -354,6 +368,7 @@ impl ReadStatusList {
         Self::Allowed(ids)
     }
 
+    /// The refusal text for `chat_id`, or `None` when read status is allowed for it.
     #[must_use]
     pub fn error_for(&self, chat_id: i64) -> Option<&'static str> {
         match self {
@@ -403,17 +418,19 @@ impl ChatPolicy {
         }
     }
 
+    /// Whether the allowlist is set and has entries.
     #[must_use]
     pub fn allowlist_enabled(&self) -> bool {
         self.allowed.is_some()
     }
 
+    /// Whether the blocklist has entries.
     #[must_use]
     pub fn blocklist_enabled(&self) -> bool {
         !self.blocked.is_empty()
     }
 
-    /// `any(isinstance(rule, str) for rule in get_blocked_chat_ids())`).
+    /// Whether the blocklist names any chat by username.
     #[must_use]
     pub fn blocklist_has_names(&self) -> bool {
         self.blocked.iter().any(|k| matches!(k, ChatKey::Name(_)))
@@ -437,11 +454,13 @@ impl ChatPolicy {
         &self.read_status
     }
 
+    /// See [`ReadStatusList::error_for`].
     #[must_use]
     pub fn read_status_error(&self, chat_id: i64) -> Option<&'static str> {
         self.read_status.error_for(chat_id)
     }
 
+    /// Whether the identifier, the entity's marked ID or its username is blocklisted.
     #[must_use]
     pub fn is_blocked(&self, ident: Option<ChatIdent<'_>>, entity: Option<&Entity>) -> bool {
         if self.blocked.is_empty() {
@@ -478,6 +497,8 @@ impl ChatPolicy {
         false
     }
 
+    /// Whether the chat may be used under the given policy action: reads of blocklisted chats
+    /// are refused, and with an allowlist the identifier, marked ID or username must be on it.
     #[must_use]
     pub fn is_allowed(
         &self,
@@ -516,6 +537,7 @@ impl ChatPolicy {
             if allowed.contains(&ChatKey::id(entity.marked_id())) {
                 return true;
             }
+            // The entity username is lowercased here without stripping `@`.
             if let Some(username) = entity.username.as_deref().filter(|u| !u.is_empty())
                 && allowed.contains(&ChatKey::Name(strconv::lower(username)))
             {
@@ -525,6 +547,7 @@ impl ChatPolicy {
         false
     }
 
+    /// The refusal text for a chat, or `None` when access is allowed.
     #[must_use]
     pub fn check_access(
         &self,
@@ -548,6 +571,7 @@ impl ChatPolicy {
         None
     }
 
+    /// See [`TopicLimits::allowed_topics`].
     #[must_use]
     pub fn allowed_topics(
         &self,
@@ -558,6 +582,7 @@ impl ChatPolicy {
     }
 }
 
+/// Shows a missing identifier as `None` in refusal texts.
 struct DisplayIdent<'a>(Option<ChatIdent<'a>>);
 
 impl fmt::Display for DisplayIdent<'_> {
@@ -601,6 +626,7 @@ mod tests {
             parse_chat_list(Some("+123"), false).keys,
             Some(set(&[name("+123")]))
         );
+        // Digits of other scripts are IDs.
         assert_eq!(
             parse_chat_list(Some("\u{661}\u{662}"), false).keys,
             Some(set(&[ChatKey::id(12)]))

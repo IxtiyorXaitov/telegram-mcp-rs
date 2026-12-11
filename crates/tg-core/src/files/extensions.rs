@@ -75,7 +75,7 @@ impl ExtensionAllowlists {
         self.lists.get(tool).filter(|set| !set.is_empty())
     }
 
-    /// lowercased, with the tool's allowlist.
+    /// Compares the last suffix of `candidate`, lowercased, with the tool's allowlist.
     ///
     /// # Errors
     /// The refusal text when the extension is not allowed.
@@ -96,7 +96,7 @@ impl ExtensionAllowlists {
 }
 
 fn token_is_valid(token: &str) -> bool {
-    // already stripped, so that case cannot occur.
+    // ^\.[A-Za-z0-9_-]+$ on a token that is already stripped.
     token.strip_prefix('.').is_some_and(|rest| {
         !rest.is_empty()
             && rest
@@ -105,10 +105,11 @@ fn token_is_valid(token: &str) -> bool {
     })
 }
 
-/// extensions are lowercased and a missing leading dot is added. Unset or blank gives no
-/// overrides.
+/// Parses `tool:.ext,.ext;tool2:ext`. Tool names and extensions are lowercased and a missing
+/// leading dot is added. Unset or blank gives no overrides.
 ///
 /// # Errors
+/// [`ConfigError::FileExtensions`] with the start-up message for a malformed entry, an
 /// empty or malformed extension, or a tool named twice.
 pub fn parse_file_extension_overrides(
     raw: Option<&str>,
@@ -163,8 +164,9 @@ pub fn parse_file_extension_overrides(
     Ok(overrides)
 }
 
-/// replaces its default. Validate against the full registry, before exposure pruning, so that
-/// narrowing a hidden tool's extensions is still accepted.
+/// Defaults plus overrides, where a named tool's set replaces its default. Validate against
+/// the full registry, before exposure pruning, so that narrowing a hidden tool's extensions
+/// is still accepted.
 ///
 /// # Errors
 /// [`ConfigError::FileExtensions`] when an override names a tool that is not registered.

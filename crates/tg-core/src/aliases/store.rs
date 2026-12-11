@@ -28,6 +28,7 @@ pub enum AliasStoreError {
     Serialize(#[from] serde_json::Error),
 }
 
+/// `TELEGRAM_ALIASES_FILE` when set and non-empty, else
 /// `$XDG_STATE_HOME/telegram-mcp/aliases.json`, with `~/.local/state` standing in for an unset
 /// or empty `XDG_STATE_HOME`.
 #[must_use]
@@ -68,7 +69,8 @@ enum ReadOutcome {
 
 impl AliasStore {
     /// A store at `path`. `legacy_path` is read instead when `path` does not exist; pass it
-    /// server did. The legacy file is never written.
+    /// only when no explicit `TELEGRAM_ALIASES_FILE` override is configured. The legacy file
+    /// is never written.
     #[must_use]
     pub fn new(path: PathBuf, legacy_path: Option<PathBuf>) -> Self {
         Self {
@@ -119,6 +121,7 @@ impl AliasStore {
         }
     }
 
+    /// Loads all aliases.
     ///
     /// A missing file is empty. A damaged one (unreadable, not JSON, not an object) is empty
     /// too, because this runs on every chat resolution and must not take tools down; with
@@ -152,6 +155,7 @@ impl AliasStore {
         self.load(false).unwrap_or_default()
     }
 
+    /// Writes all aliases atomically with owner-only permissions.
     ///
     /// The parent directory is created. An existing file that cannot be read as a JSON object
     /// is moved aside to `<stem>.corrupt-<unix seconds>` rather than overwritten. Keys are
@@ -180,6 +184,7 @@ impl AliasStore {
         Ok(())
     }
 
+    /// Load (strictly), apply `mutate`, save, all under an exclusive
     /// lock on `<path>.lock`, so two concurrent read-modify-write cycles cannot lose a write.
     ///
     /// # Errors
@@ -210,7 +215,8 @@ fn parent_dir(path: &Path) -> PathBuf {
     }
 }
 
-/// `0 < i < len(name) - 1`; otherwise the name has no suffix and the new one is appended.
+/// Replaces the last suffix of the file name: the suffix is `name[i..]` for the last dot `i`
+/// with `0 < i < len(name) - 1`; otherwise the name has no suffix and the new one is appended.
 fn with_suffix(path: &Path, suffix: &str) -> PathBuf {
     let name = path
         .file_name()

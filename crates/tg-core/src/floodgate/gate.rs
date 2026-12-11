@@ -1,7 +1,8 @@
 //! Proactive rate limiting per account, category and peer.
 //!
-//! guardrails calibrated against observed production behaviour: history is a high-volume read
-//! path, admin and channel-lifecycle calls are sparse writes.
+//! Telegram publishes no quotas; the category values are guardrails calibrated against
+//! observed production behaviour: history is a high-volume read path, admin and
+//! channel-lifecycle calls are sparse writes.
 
 use std::collections::VecDeque;
 
@@ -47,6 +48,7 @@ pub const SEND_PEER_CHANNEL_SPEC: RateLimitSpec = RateLimitSpec::new(16, 60.0);
 /// Sends into one basic group.
 pub const SEND_PEER_CHAT_SPEC: RateLimitSpec = RateLimitSpec::new(16, 60.0);
 
+/// Internal operation tags and their categories.
 const OPERATION_CATEGORIES: &[(&str, &str)] = &[
     ("telegram_warm_dialog_cache", "dialogs"),
     ("telegram_stream_dialogs", "dialog_sweep"),
@@ -149,6 +151,7 @@ pub struct GateSnapshot {
 type PeerKey = (String, String, String);
 
 /// Registry of independent sliding-window buckets keyed by account and category, plus
+/// per-peer buckets and an adaptive flood backoff.
 pub struct RateLimitGate {
     clock: Box<dyn Clock>,
     jitter: Box<dyn Jitter>,
@@ -264,6 +267,7 @@ impl RateLimitGate {
         })
     }
 
+    /// Category of an internal operation tag, including the decorated forms
     /// (`<caller>_warm_dialog_cache`, `<caller>_stream_dialogs`).
     #[must_use]
     pub fn category_for(operation: &str) -> &'static str {
@@ -390,7 +394,8 @@ impl RateLimitGate {
     }
 
     /// Seconds until `category` admits one call for `key`, reserving it when that is zero.
-    /// slices of at most [`RateLimitGate::ACQUIRE_SLEEP_CAP_SEC`]) and asks again.
+    /// To wait for a slot, the caller sleeps (in slices of at most
+    /// [`RateLimitGate::ACQUIRE_SLEEP_CAP_SEC`]) and asks again.
     ///
     /// # Errors
     /// Never for one slot; see [`RateLimitGate::try_acquire`].

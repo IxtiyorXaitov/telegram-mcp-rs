@@ -95,7 +95,7 @@ fn g_residue_ok(p_be: &[u8], g: i32) -> Result<bool, CryptoError> {
 }
 
 /// Checks that `p` is a safe prime and `g` generates the subgroup of order `(p-1)/2`, **without**
-/// cases be tested). Production code must use [`DhParams::validate`].
+/// the 2048-bit size requirement, so small textbook cases can be tested. Production code must use [`DhParams::validate`].
 ///
 /// # Errors
 /// [`CryptoError::BadG`] if `g ∉ 2..=7`; [`CryptoError::InvalidLength`] if `p` exceeds 2048 bits.
@@ -274,7 +274,7 @@ mod tests {
     }
 
     #[test]
-    fn reference_v2_subgroup_tables() {
+    fn subgroup_tables() {
         for (p, g) in [
             (23, 2),
             (47, 3),

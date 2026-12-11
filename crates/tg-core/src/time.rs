@@ -1,5 +1,10 @@
+//! Printing and parsing ISO 8601 dates.
 //!
-//! `schedule_date` must still be accepted.
+//! [`DateTime::isoformat`] drops the fraction when the microseconds are zero and writes UTC as
+//! `+00:00`, never `Z`. [`parse_isoformat`] accepts a wide set of ISO 8601 forms (basic and
+//! extended dates, ISO week dates, any single separator character, fractions after `.` or
+//! `,`, and offsets with seconds and microseconds), so loosely written `schedule_date` values
+//! are still accepted.
 
 use std::fmt::Write as _;
 
@@ -68,6 +73,7 @@ impl DateTime {
         }
     }
 
+    /// The UTC date of a Unix timestamp; `None` outside years 1..=9999.
     #[must_use]
     pub fn from_timestamp(ts: i128) -> Option<Self> {
         let ts = i64::try_from(ts).ok()?;
@@ -82,7 +88,7 @@ impl DateTime {
         i128::from(self.unix) * 1_000_000 + i128::from(self.micros)
     }
 
-    /// toward zero.
+    /// The TL `int` date for this instant: whole seconds, truncated toward zero.
     #[must_use]
     pub fn msg_timestamp(&self) -> i64 {
         if self.unix < 0 && self.micros > 0 {
@@ -92,6 +98,8 @@ impl DateTime {
         }
     }
 
+    /// `YYYY-MM-DDTHH:MM:SS`, then `.ffffff` when the microseconds are non-zero, then the
+    /// offset as `+HH:MM` (with seconds and microseconds when non-zero).
     #[must_use]
     pub fn isoformat(&self) -> String {
         let local = self.unix_micros() + i128::from(self.offset_micros);
@@ -114,6 +122,7 @@ impl DateTime {
     }
 }
 
+/// Renders a UTC offset: `+HH:MM`, plus `:SS` and `.ffffff` when non-zero.
 fn format_offset(offset_micros: i64) -> String {
     let sign = if offset_micros < 0 { '-' } else { '+' };
     let total = offset_micros.unsigned_abs();
@@ -129,6 +138,7 @@ fn format_offset(offset_micros: i64) -> String {
     out
 }
 
+/// [`DateTime::isoformat`] of a UTC timestamp, as for Telegram dates.
 #[must_use]
 pub fn isoformat_utc(unix: i64) -> String {
     DateTime::utc(unix, 0).isoformat()
@@ -147,6 +157,8 @@ fn digits(s: &[u8], pos: usize, n: usize) -> Option<i64> {
     Some(v)
 }
 
+/// Index of the date/time separator in an ISO 8601 string (ASCII bytes): after `YYYY-MM-DD`
+/// or `YYYY-Www[-D]` in extended form, after `YYYYMMDD` or `YYYYWww[D]` in basic form.
 fn separator_location(s: &[u8]) -> Option<usize> {
     let len = s.len();
     if len == 7 {
@@ -197,6 +209,7 @@ fn iso_to_days(year: i64, week: i64, day: i64) -> Option<i64> {
     }
     if !(1..53).contains(&week) {
         let jan1 = days_from_civil(year, 1, 1);
+        // Weekday of January 1st: 0 = Sunday ... 4 = Thursday.
         let first_weekday = (jan1 + 4).rem_euclid(7);
         let long_year = first_weekday == 4 || (first_weekday == 3 && is_leap(year));
         if week != 53 || !long_year {
@@ -252,6 +265,9 @@ fn parse_date(s: &[u8]) -> Option<i64> {
     Some(days_from_civil(year, month, day))
 }
 
+/// Parses `HH[:MM[:SS[.ffffff]]]` (or the same without colons) in `s[start..end]`. Returns
+/// `(h, m, s, us, rest_is_end)`; `rest_is_end` is false when characters remain after the
+/// parsed part.
 fn parse_hms(s: &[u8], start: usize, end: usize) -> Option<([i64; 4], bool)> {
     let mut vals = [0i64; 4];
     let mut pos = start;
@@ -278,7 +294,8 @@ fn parse_hms(s: &[u8], start: usize, end: usize) -> Option<([i64; 4], bool)> {
             pos -= 1;
         }
     }
-    // whatever digits follow as the fraction.
+    // A time that did not stop at `.`/`,` also falls through to here and reads whatever
+    // digits follow as the fraction.
     let remaining = end.saturating_sub(pos);
     let to_parse = remaining.min(6);
     if to_parse == 0 {
@@ -333,7 +350,8 @@ fn parse_time(s: &[u8]) -> Option<(i64, i64, Option<i64>)> {
     Some((h * 3600 + m * 60 + sec, us, offset))
 }
 
-/// and `unix` computed as if they were UTC.
+/// Parses an ISO 8601 date or date-time. The bool is whether the text carried an offset;
+/// naive results get offset zero and `unix` computed as if they were UTC.
 #[must_use]
 pub fn parse_isoformat(input: &str) -> Option<(DateTime, bool)> {
     let chars: Vec<char> = input.chars().collect();
@@ -379,12 +397,17 @@ pub fn parse_isoformat(input: &str) -> Option<(DateTime, bool)> {
 /// A `schedule_date` argument.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ScheduleDate<'a> {
+    /// A Unix timestamp (JSON integer; `true`/`false` count as 1/0).
     Timestamp(i128),
+    /// Any other value, converted to text by the caller.
     Text(&'a str),
 }
 
+/// Parses a `schedule_date` argument and checks it is later than `now`. Every `Z` in text is
+/// replaced by `+00:00` before parsing.
 ///
 /// # Errors
+/// The message clients see for unparseable input, or for a date that is not in the future.
 pub fn parse_schedule_date(value: &ScheduleDate<'_>, now: DateTime) -> Result<DateTime, String> {
     let parsed = match value {
         ScheduleDate::Timestamp(ts) => DateTime::from_timestamp(*ts),

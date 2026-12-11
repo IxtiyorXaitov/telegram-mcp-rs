@@ -1,8 +1,10 @@
 //! The published tool catalog.
 //!
-//! It is embedded verbatim and served as is, so names, descriptions, input
-//! without being restated in Rust. Each input schema is also compiled once
-//! into the validation types used for `tools/call`.
+//! `crates/tg-mcp/data/tools.json` holds the `tools/list` output. It is
+//! embedded verbatim and served as is, so names, descriptions, input and
+//! output schemas, annotations and ordering live in one place instead of
+//! being restated in Rust. Each input schema is also compiled once into the
+//! validation types used for `tools/call`.
 
 use std::sync::{Arc, OnceLock};
 

@@ -1,7 +1,8 @@
 //! Metadata-only audit log for destructive message operations.
 //!
 //! Each event is one JSON line appended to `TELEGRAM_AUDIT_LOG` (or `telegram_audit.log` in
-//! to write the log never fails the tool.
+//! the install directory). Message text is never written. A failure to write the log never
+//! fails the tool.
 
 use std::fs::{self, OpenOptions};
 use std::io::Write as _;
@@ -17,6 +18,7 @@ use crate::time::DateTime;
 /// Default file name next to the installation.
 pub const DEFAULT_AUDIT_FILE: &str = "telegram_audit.log";
 
+/// The stripped `TELEGRAM_AUDIT_LOG` made absolute, or
 /// `<default_dir>/telegram_audit.log`.
 #[must_use]
 pub fn audit_log_path(env_value: Option<&str>, default_dir: &Path) -> PathBuf {
@@ -25,7 +27,7 @@ pub fn audit_log_path(env_value: Option<&str>, default_dir: &Path) -> PathBuf {
         return default_dir.join(DEFAULT_AUDIT_FILE);
     }
     let path = PathBuf::from(configured);
-    // `Path.resolve()` is not strict: a missing file still gives an absolute path.
+    // Resolution is not strict: a missing file still gives an absolute path.
     let absolute = if path.is_absolute() {
         path
     } else {
@@ -54,7 +56,8 @@ pub struct AuditEvent<'a> {
 }
 
 impl AuditEvent<'_> {
-    /// key order and separators.
+    /// The JSON line (with its trailing newline) for this event at time `now`, in
+    /// [`json::dumps`] layout.
     #[must_use]
     pub fn to_line(&self, now: DateTime) -> String {
         let mut record = Map::new();

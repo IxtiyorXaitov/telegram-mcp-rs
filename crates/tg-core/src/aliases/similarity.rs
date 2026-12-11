@@ -1,10 +1,16 @@
+//! Character similarity ratio used by the alias matcher.
 //!
-//! Only `SequenceMatcher(None, a, b).ratio()` over characters is needed. The matching-block
-//! popular characters from the index when `b` has 200 or more elements, because that heuristic
-//! changes the result for long strings.
+//! The ratio is `2 * M / (len(a) + len(b))`, where `M` is the number of characters in the
+//! matching blocks: take the longest common substring (leftmost in `a`, then in `b`, on ties),
+//! then recurse on the parts to its left and to its right. When `b` has 200 or more
+//! characters, characters that occur more than `len(b) / 100 + 1` times in `b` are left out of
+//! the index and only count when they extend a match found through other characters. That
+//! rule changes the result for long strings, so it is kept.
 
 use hashbrown::HashMap;
 
+/// Similarity of `a` and `b` in `0.0..=1.0`, with characters as elements; two empty strings
+/// give `1.0`.
 #[must_use]
 pub fn ratio(a: &str, b: &str) -> f64 {
     let a: Vec<char> = a.chars().collect();
@@ -48,7 +54,7 @@ impl<'a> Matcher<'a> {
         self.b.get(j).copied()
     }
 
-    /// `find_longest_match(alo, ahi, blo, bhi)` returning `(i, j, size)`.
+    /// The longest common block of `a[alo..ahi]` and `b[blo..bhi]` as `(i, j, size)`.
     fn find_longest_match(
         &self,
         alo: usize,
@@ -84,8 +90,7 @@ impl<'a> Matcher<'a> {
             }
             j2len = newj2len;
         }
-        // Extend over elements the index left out (the popular ones). Without an `isjunk`
-        // runs and is omitted.
+        // Extend over elements the index left out (the popular ones).
         while best_i > alo
             && best_j > blo
             && self.a_at(best_i - 1).is_some()
@@ -105,7 +110,7 @@ impl<'a> Matcher<'a> {
         (best_i, best_j, best_size)
     }
 
-    /// Sum of the sizes of `get_matching_blocks()`.
+    /// Sum of the sizes of all matching blocks.
     fn matching_characters(&self) -> usize {
         let mut total = 0;
         let mut queue = vec![(0, self.a.len(), 0, self.b.len())];
@@ -139,7 +144,7 @@ mod tests {
     }
 
     #[test]
-    fn autojunk_changes_long_inputs() {
+    fn popular_characters_change_long_inputs() {
         // With 200+ characters of `b`, characters seen more than n/100+1 times leave the
         // index and only count when adjacent to a real match.
         let a = "a".repeat(10);

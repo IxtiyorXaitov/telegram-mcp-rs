@@ -1,6 +1,8 @@
-//!
+//! Fixed tables of Unicode 15.0 data used by the text parsers: HTML5 named
+//! character references, decimal digits and whitespace.
 
-/// `html.entities.html5`: named character references, sorted by name.
+/// HTML5 named character references (names with and without the trailing `;`),
+/// sorted by name.
 #[rustfmt::skip]
 pub(super) static HTML5_ENTITIES: &[(&str, &str)] = &[
     ("AElig", "\u{c6}"),
@@ -2237,6 +2239,7 @@ pub(super) static HTML5_ENTITIES: &[(&str, &str)] = &[
 ];
 
 /// Code points of every Unicode decimal digit zero (category `Nd`); each starts a run
+/// of ten consecutive digits 0-9.
 #[rustfmt::skip]
 pub(super) static DECIMAL_ZEROS: &[u32] = &[
     0x30,
@@ -2309,7 +2312,8 @@ pub(super) static DECIMAL_ZEROS: &[u32] = &[
     0x1fbf0,
 ];
 
-/// Code points for which `str.isspace()` is true.
+/// Whitespace code points: Unicode `White_Space` plus the separators U+001C..=U+001F,
+/// sorted.
 #[rustfmt::skip]
 pub(super) static WHITESPACE: &[u32] = &[
     0x9,

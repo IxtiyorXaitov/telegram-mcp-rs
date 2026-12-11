@@ -56,6 +56,7 @@ impl CodeDelivery {
         }
     }
 
+    /// The hint shown to the user after "The code was sent …".
     #[must_use]
     pub const fn hint(self) -> &'static str {
         match self {
@@ -336,6 +337,7 @@ pub struct QrToken {
 }
 
 impl QrToken {
+    /// `tg://login?token=<urlsafe base64>`, the link shown as a QR code.
     #[must_use]
     pub fn url(&self) -> String {
         use base64::Engine as _;

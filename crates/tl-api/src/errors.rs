@@ -1,4 +1,6 @@
+//! RPC error classification: maps an `rpc_error` code and message to an error class.
 //!
+//! Lookup order:
 //! 1. exact match of `message.to_uppercase()` against names without captures (last row wins);
 //! 2. the first capture row whose pattern `PREFIX(\d+)SUFFIX` matches at the start of the message;
 //! 3. a base class from `abs(code)`.
@@ -10,6 +12,7 @@ pub struct Capture {
     pub prefix: &'static str,
     /// Text after the number (`_MISSING`, `MIN` or empty).
     pub suffix: &'static str,
+    /// Attribute name for the number (`seconds`, `new_dc`, ...).
     pub field: &'static str,
 }
 
@@ -18,6 +21,7 @@ pub struct Capture {
 pub struct ErrorSpec {
     /// Name as in the csv (`FLOOD_WAIT_X`).
     pub name: &'static str,
+    /// Error class name (`FloodWaitError`).
     pub class_name: &'static str,
     /// Known codes; the first decides the base class.
     pub codes: &'static [i32],
@@ -34,13 +38,16 @@ include!("errors_generated.rs");
 pub struct Classified {
     /// Matched row, if any.
     pub spec: Option<&'static ErrorSpec>,
+    /// Error class name (row class or base class such as `BadRequestError`).
     pub class_name: &'static str,
     /// Captured number.
     pub value: Option<u32>,
 }
 
 impl Classified {
-    /// renders it (`InvokeWithLayerRequest(GetConfigRequest)`).
+    /// Error text: the description with the captured number filled in (or
+    /// `RPCError {code}: {message}`), followed by ` (caused by {caused_by})`. `caused_by` is the
+    /// request chain with wrappers outside (`InvokeWithLayerRequest(GetConfigRequest)`).
     #[must_use]
     pub fn display(&self, code: i32, message: &str, caused_by: &str) -> String {
         let head = match (self.spec, self.value) {
@@ -57,6 +64,7 @@ impl Classified {
     }
 }
 
+/// Base class for a code, by absolute value.
 #[must_use]
 pub fn base_class_name(code: i32) -> Option<&'static str> {
     Some(match code.unsigned_abs() {
@@ -83,10 +91,11 @@ fn match_capture(cap: &Capture, message: &str) -> Option<u32> {
     if !tail.starts_with(cap.suffix) {
         return None;
     }
+    // The number may exceed u32; saturate instead of failing.
     Some(num.parse::<u32>().unwrap_or(u32::MAX))
 }
 
-/// end up referring to the class defined last in the module.
+/// Rows sharing a class name (`TIMEOUT`, `Timeout`) all resolve to the last row with that name.
 fn last_definition(spec: &'static ErrorSpec) -> &'static ErrorSpec {
     ERRORS
         .iter()
@@ -95,6 +104,7 @@ fn last_definition(spec: &'static ErrorSpec) -> &'static ErrorSpec {
         .unwrap_or(spec)
 }
 
+/// Classifies an error (see the module docs for the lookup order).
 #[must_use]
 pub fn classify(code: i32, message: &str) -> Classified {
     let upper = message.to_uppercase();

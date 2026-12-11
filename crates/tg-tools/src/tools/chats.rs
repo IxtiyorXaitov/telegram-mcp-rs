@@ -1,3 +1,5 @@
+//! Chat tools: listing and inspecting chats, usernames, muting, archiving, forum topics and
+//! message links.
 
 use std::collections::{BTreeSet, HashMap};
 use std::fmt::Write as _;
@@ -17,11 +19,11 @@ use tg_core::json as jsonfmt;
 use tg_core::policy::{
     BLOCKLIST_REDACTED_RESPONSE, ChatIdent, PolicyAction, is_chat_param, topic_allowed,
 };
-use tg_core::strconv::{self, WideInt};
 use tg_core::sanitize::{
     DEFAULT_MAX_LENGTH, MESSAGE_BODY_MAX_LENGTH, format_tool_result, sanitize_name,
     sanitize_name_with, sanitize_user_content,
 };
+use tg_core::strconv::{self, WideInt};
 use tg_core::time::isoformat_utc;
 use tg_mcp::{Args, RegistryError, ToolContext, ToolError, ToolRegistry};
 use tl_api::runtime::TlReflect as _;
@@ -78,8 +80,10 @@ const NOT_FORUM_USE_ENABLE: &str = "The specified supergroup does not have forum
      Use enable_forum_topics first.";
 
 // ---------------------------------------------------------------------------------------------
+// Entity facts (marked ids, type names, attribute checks)
 // ---------------------------------------------------------------------------------------------
 
+/// The marked id of a chat object: channels `-1000000000000 - id`, basic groups
 /// `-id`, anything else (communities, empty chats) the bare id.
 pub(crate) fn chat_marked_id(c: &enums::Chat) -> i64 {
     match c {
@@ -94,6 +98,7 @@ pub(crate) fn chat_marked_id(c: &enums::Chat) -> i64 {
     }
 }
 
+/// The marked id of an entity: users keep their id, chats are marked by kind.
 pub(crate) fn marked_id(e: &Entity) -> i64 {
     match e {
         Entity::User(u) => u.id,
@@ -120,6 +125,7 @@ pub(crate) fn policy_entity(e: &Entity) -> CoreEntity {
     }
 }
 
+/// The display type of a chat object (`Group (Basic)`, `Supergroup`, `Channel`, ...).
 fn chat_type_name(c: &enums::Chat) -> &'static str {
     match c {
         enums::Chat::Chat(_) => "Group (Basic)",
@@ -141,6 +147,7 @@ fn chat_type_name(c: &enums::Chat) -> &'static str {
     }
 }
 
+/// The display type of an entity: `User` or the chat's type.
 fn entity_type(e: &Entity) -> &'static str {
     match e {
         Entity::User(_) => "User",
@@ -148,6 +155,7 @@ fn entity_type(e: &Entity) -> &'static str {
     }
 }
 
+/// The `user` / `group` / `channel` filter kind of an entity, `None` for anything else.
 fn filter_type(e: &Entity) -> Option<&'static str> {
     match entity_type(e) {
         "User" => Some("user"),
@@ -157,6 +165,7 @@ fn filter_type(e: &Entity) -> Option<&'static str> {
     }
 }
 
+/// The TL constructor name of an entity (`User`, `Chat`, `ChannelForbidden`, ...).
 fn class_name(e: &Entity) -> &'static str {
     match e {
         Entity::User(_) => "User",
@@ -173,7 +182,7 @@ fn class_name(e: &Entity) -> &'static str {
     }
 }
 
-/// `getattr(entity, "title", None)` for objects that have the attribute.
+/// The title of a chat object, for the kinds that have one.
 pub(crate) fn chat_title(c: &enums::Chat) -> Option<&str> {
     match c {
         enums::Chat::Chat(c) => Some(&c.title),
@@ -186,7 +195,7 @@ pub(crate) fn chat_title(c: &enums::Chat) -> Option<&str> {
     }
 }
 
-/// `getattr(entity, "title", None)`.
+/// The title of an entity; `None` for users.
 fn title_of(e: &Entity) -> Option<&str> {
     match e {
         Entity::User(_) => None,
@@ -211,22 +220,22 @@ fn as_channel(e: &Entity) -> Option<&types::Channel> {
     }
 }
 
-/// `getattr(entity, "forum", False)`.
+/// Whether the entity is a forum supergroup.
 fn is_forum(e: &Entity) -> bool {
     as_channel(e).is_some_and(|c| c.forum)
 }
 
-/// `utils.get_input_channel(entity)`.
+/// The input channel of an entity, `None` when it is not a channel.
 fn input_channel(e: &Entity) -> Option<enums::InputChannel> {
     e.input_peer().and_then(|p| input_channel_of(&p))
 }
 
-/// `person_name(entity)` for a user.
+/// The display name of a user.
 fn user_person_name(u: &types::User) -> String {
     person_name(u.first_name.as_deref(), u.last_name.as_deref(), u.deleted)
 }
 
-/// `person_name(entity) or "Unknown"` with the title of chats, as `get_chats` names a dialog.
+/// The sanitized name of a dialog: the chat title, else the user's name, else `Unknown`.
 fn dialog_title(e: &Entity) -> String {
     if let Some(t) = title_of(e).filter(|t| !t.is_empty()) {
         return sanitize_name(t);
@@ -238,19 +247,22 @@ fn dialog_title(e: &Entity) -> String {
     sanitize_name(if name.is_empty() { "Unknown" } else { &name })
 }
 
+/// Converts an integer argument to a 32-bit TL field; `None` when it does not fit.
 fn to_i32(v: i64) -> Option<i32> {
     i32::try_from(v).ok()
 }
 
+/// A TL date, with zero read as no date.
 fn tl_date(date: i32) -> Option<i64> {
     (date != 0).then_some(i64::from(date))
 }
 
-/// `datetime.isoformat()` of a Telegram date, or `null`.
+/// A Telegram date in ISO 8601 (UTC), or `null` for no date.
 fn date_value(date: i32) -> Value {
     tl_date(date).map_or(Value::Null, |d| Value::String(isoformat_utc(d)))
 }
 
+/// Whether a client error is the Telegram RPC error of the given name.
 fn rpc_is(e: &ResolveError, class: &str) -> bool {
     matches!(e, ResolveError::Rpc(tg_client::Error::Rpc(r)) if r.is(class))
 }
@@ -260,8 +272,8 @@ fn is_flood(e: &ResolveError) -> bool {
     matches!(failure_of(e), Failure::FloodWait { .. })
 }
 
-/// `log_and_format_error(tool, error)` for an exception that is not a Telegram error
-/// (`TypeError`, `struct.error`, ...).
+/// The generic error reply for a failure that is not a Telegram error (a bad argument type, a
+/// value that does not fit its TL field, ...).
 pub(crate) fn generic_error(tool: &str) -> String {
     format_error(tool, &Failure::Other, CodePrefix::Auto, None, |_, _| {
         String::new()
@@ -269,7 +281,7 @@ pub(crate) fn generic_error(tool: &str) -> String {
     .text
 }
 
-/// A 63-bit random number (`secrets.randbits(63)`).
+/// A non-negative random 63-bit number.
 fn random_63() -> i64 {
     let mut h = std::collections::hash_map::RandomState::new().build_hasher();
     if let Ok(d) = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH) {
@@ -280,18 +292,18 @@ fn random_63() -> i64 {
 }
 
 // ---------------------------------------------------------------------------------------------
-// One tool call: validate_id, resolve_entity and the write redaction of `with_account`
+// One tool call: argument validation, resolution and the write redaction
 // ---------------------------------------------------------------------------------------------
 
 /// Why resolving or calling failed.
 pub(crate) enum Fail {
-    /// A client error, reported by `log_and_format_error`.
+    /// A client error, logged and reported as an error reply.
     Client(ResolveError),
-    /// `ChatAccessDeniedError(..., public_message=...)`.
+    /// The policy denied access; the optional public message is shown.
     Denied(Option<String>),
-    /// `AliasNeedsUser`: the payload is returned as is.
+    /// The reference needs the user's help; the payload is returned as is.
     Ask(String),
-    /// A local exception without a Telegram error.
+    /// A local failure without a Telegram error.
     Generic,
 }
 
@@ -307,7 +319,7 @@ impl From<tg_client::Error> for Fail {
     }
 }
 
-/// `log_and_format_error(tool, error)` for a [`Fail`].
+/// The logged error reply for a [`Fail`].
 pub(crate) fn fail_reply(tool: &str, f: &Fail) -> String {
     match f {
         Fail::Client(e) => error_reply(tool, e),
@@ -338,6 +350,7 @@ pub(crate) struct Call<'a> {
 }
 
 impl Call<'_> {
+    /// Validates one chat or user argument and checks it against the policy.
     async fn validate(&self, param: &str, value: &Value) -> Result<Target, String> {
         let target = validate_target(
             self.app,
@@ -360,7 +373,8 @@ impl Call<'_> {
         Ok(target)
     }
 
-    /// the argument went through the chat checks of `validate_id`.
+    /// Resolves a validated argument; `chat_param` tells whether the argument went through the
+    /// chat policy checks.
     async fn resolve(&self, target: &Target, chat_param: bool) -> Result<Entity, Fail> {
         let policy = &self.app.policy;
         let checked = chat_param && policy.has_chat_policy();
@@ -437,6 +451,7 @@ impl Call<'_> {
         }
     }
 
+    /// Whether the policy lets this call reach the chat.
     fn allowed(&self, ident: Option<ChatIdent<'_>>, e: Option<&CoreEntity>) -> bool {
         self.app.policy.is_allowed(ident, e, self.action)
     }
@@ -461,6 +476,7 @@ async fn resolve_plain(acc: &Account, target: &Target) -> Result<Entity, Resolve
     }
 }
 
+/// Runs a tool body with the selected account, applying the blocklist redaction of write
 /// tools.
 pub(crate) async fn run<'a, F, Fut>(
     app: &'a App,
@@ -509,6 +525,8 @@ fn raw_arg(args: &Args, name: &str) -> Value {
 // Messages and forum topics
 // ---------------------------------------------------------------------------------------------
 
+/// The forum topic a message sits in: its own id for a topic-creation message, else the
+/// topic of its reply header.
 fn message_topic_id(m: &enums::Message) -> Option<i64> {
     if let enums::Message::Service(s) = m
         && matches!(s.action, enums::MessageAction::TopicCreate(_))
@@ -531,6 +549,7 @@ fn message_topic_id(m: &enums::Message) -> Option<i64> {
     Some(GENERAL_TOPIC_ID)
 }
 
+/// Whether a message is in one of the allowed topics (always, when no topics are set).
 fn in_allowed_topics(m: &enums::Message, topics: Option<&BTreeSet<WideInt>>) -> bool {
     match topics {
         None => true,
@@ -547,6 +566,7 @@ fn id_date(m: &enums::Message) -> Option<(i32, i32)> {
     }
 }
 
+/// A short message snapshot: id, UTC date with `Z` and `out`.
 fn message_snapshot(m: Option<&enums::Message>) -> Option<Value> {
     let m = m?;
     let (id, date) = id_date(m)?;
@@ -564,6 +584,7 @@ fn topic_list(topics: &BTreeSet<WideInt>) -> Option<Vec<i32>> {
     topics.iter().map(|t| t.as_i64().and_then(to_i32)).collect()
 }
 
+/// The newest top message among the allowed topics. Only a flood wait is an
 /// error; any other failure gives `None`.
 async fn allowed_topic_top(
     acc: &Account,
@@ -623,6 +644,8 @@ async fn allowed_topic_top(
     Ok(best.map(|(m, _)| m.clone()))
 }
 
+/// The last-message snapshot of a dialog; for a chat limited to some topics, the newest
+/// message of those topics (`None` when the chat is not a forum).
 async fn dialog_last_message(
     app: &App,
     acc: &Account,
@@ -647,7 +670,7 @@ async fn dialog_last_message(
     Ok(message_snapshot(cache.get(&key).and_then(Option::as_ref)))
 }
 
-/// walk does.
+/// The plain text of a rich message, one paragraph per block, read from the reflected blocks.
 fn rich_message_text(m: &types::Message) -> String {
     let Some(enums::RichMessage::RichMessage(rm)) = &m.rich_message else {
         return String::new();
@@ -661,7 +684,7 @@ fn rich_message_text(m: &types::Message) -> String {
     paragraphs.join("\n\n")
 }
 
-/// `getattr(node, name, None)`, with `None` for a missing attribute.
+/// A field of a reflected object, `None` when it is missing.
 fn field_str<'v>(v: &'v PrettyValue, name: &str) -> Option<&'v PrettyValue> {
     match v {
         PrettyValue::Object { fields, .. } => fields
@@ -678,6 +701,8 @@ fn is_rich_text(v: &PrettyValue) -> bool {
     matches!(v, PrettyValue::Object { name, .. } if name.starts_with("Text") && *name != "TextWithEntities")
 }
 
+/// The plain text of a rich text value: strings as is, lists joined, objects through their
+/// `texts`, `text`, `alt` or `source` field.
 fn rich_text_to_str(v: &PrettyValue) -> String {
     match v {
         PrettyValue::Str(s) => s.clone(),
@@ -690,6 +715,7 @@ fn rich_text_to_str(v: &PrettyValue) -> String {
     }
 }
 
+/// The text lines of a rich page value, walked through its text-bearing fields.
 fn page_lines(v: &PrettyValue) -> Vec<String> {
     const FIELDS: [&str; 10] = [
         "title", "subtitle", "author", "text", "caption", "credit", "items", "blocks", "rows",
@@ -766,6 +792,8 @@ fn link_entities(m: &types::Message) -> Vec<LinkEntity<'_>> {
 // get_chats / list_chats
 // ---------------------------------------------------------------------------------------------
 
+/// The index range of `seq[start:end]`: negative indices count from the end and both ends are
+/// clamped to the length.
 fn char_slice(len: usize, start: i128, end: i128) -> std::ops::Range<usize> {
     let n = i128::try_from(len).unwrap_or(i128::MAX);
     let clamp = |i: i128| -> usize {
@@ -956,7 +984,7 @@ fn full_about(f: &enums::ChatFull) -> String {
     }
 }
 
-/// Unix time now, as a float like `time.time()`.
+/// Unix time now, in fractional seconds.
 fn now_secs() -> f64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -1108,6 +1136,8 @@ async fn get_chat(ctx: ToolContext<App>, args: Args) -> Result<String, ToolError
     .await
 }
 
+/// The member count of a chat: from the full channel for channels, from the participant list
+/// for basic groups (`None` when a participant is missing from the returned users), 1 for users.
 async fn participants_total(acc: &Account, e: &Entity) -> Option<Value> {
     let input = e.input_peer()?;
     if let Some(channel) = input_channel_of(&input) {
@@ -1150,6 +1180,7 @@ async fn participants_total(acc: &Account, e: &Entity) -> Option<Value> {
                 _ => false,
             })
         };
+        // Count only when every participant is among the returned users.
         let all_known = p.participants.iter().all(|x| {
             known(match x {
                 enums::ChatParticipant::ChatParticipant(x) => x.user_id,
@@ -1184,7 +1215,8 @@ fn chat_photo_id(p: &enums::ChatPhoto) -> Option<i64> {
     }
 }
 
-/// `person_name(sender) or getattr(sender, "title", "Unknown")`, stripped and sanitized.
+/// The name of the last sender: a user's name or a chat's title, else `Unknown`; stripped and
+/// sanitized.
 fn last_sender_name(sender: Option<&Entity>) -> String {
     let name = match sender {
         None => "Unknown".to_owned(),
@@ -1578,7 +1610,8 @@ fn link_tail_ok(t: &str) -> bool {
     end_ok(after)
 }
 
-/// `_USERNAME_LINK_RE.fullmatch(clean)`: `(preview, name)`.
+/// Matches a whole `t.me` / `telegram.me` link: `(preview, name)`, the `s/<name>` preview form
+/// or the plain name.
 fn match_username_link(clean: &str) -> Option<(Option<&str>, Option<&str>)> {
     let mut rest = clean;
     if let Some(r) = strip_prefix_ci(rest, "https://") {
@@ -1600,6 +1633,8 @@ fn match_username_link(clean: &str) -> Option<(Option<&str>, Option<&str>)> {
     link_tail_ok(tail).then_some((None, Some(name)))
 }
 
+/// A username from `@name`, a `t.me` link or a bare name, without the prefix, query and
+/// trailing slash.
 #[must_use]
 pub fn normalize_username(username: &str) -> String {
     if username.is_empty() {
@@ -1936,7 +1971,7 @@ async fn unarchive_chat(ctx: ToolContext<App>, args: Args) -> Result<String, Too
 // Forum topics
 // ---------------------------------------------------------------------------------------------
 
-/// `_forum_supergroup_error`.
+/// The refusal for a chat that is not a forum supergroup, `None` when it is one.
 fn forum_supergroup_error(e: &Entity) -> Option<&'static str> {
     match as_channel(e) {
         Some(ch) if ch.megagroup => (!ch.forum).then_some(NOT_FORUM_USE_ENABLE),
@@ -2260,7 +2295,7 @@ async fn enable_forum_topics(ctx: ToolContext<App>, args: Args) -> Result<String
     .await
 }
 
-/// `_extract_created_topic_id`: the first message id (or update id) found in the updates.
+/// The id of a newly created topic: the first message id (or update id) found in the updates.
 fn created_topic_id(result: &enums::Updates) -> Option<i64> {
     let v = result.reflect();
     let int_of = |v: Option<&PrettyValue>| match v {

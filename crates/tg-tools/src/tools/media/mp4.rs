@@ -1,4 +1,4 @@
-//! Duration and display size of an MP4/MOV file (`_mp4_video_attributes`), so videos are not
+//! Duration and display size of an MP4/MOV file, so videos are not
 //! sent as 1x1 and 0:00.
 
 use std::fs::File;
@@ -162,7 +162,7 @@ fn parse_moov(f: &mut File, start: u64, end: u64) -> Option<types::DocumentAttri
     })
 }
 
-/// `_video_send_attributes(path)`: the real video attribute of an MP4/MOV video, or `None`.
+/// The real video attribute of an MP4/MOV video, or `None`.
 pub(crate) fn video_send_attributes(path: &Path) -> Option<enums::DocumentAttribute> {
     let name = path.to_string_lossy();
     if !guess_type(&name).unwrap_or("").starts_with("video/") {

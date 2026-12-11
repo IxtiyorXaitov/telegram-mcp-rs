@@ -19,7 +19,7 @@ pub const HEADER_LEN: usize = 64;
 
 /// First words the header must not start with, because servers (or middleboxes) would mistake
 /// the stream for another protocol: HTTP verbs, a TLS handshake record, the plain intermediate
-/// the protocol documentation.
+/// tags and Telegram's own `PVrG` marker, as listed in the protocol documentation.
 const FORBIDDEN_FIRST_WORDS: [[u8; 4]; 8] = [
     *b"HEAD",
     *b"POST",
@@ -59,6 +59,7 @@ impl Obfuscator {
     ///
     /// `tag` is the codec's [`obfuscation_tag`](crate::TransportKind::obfuscation_tag). `dc_id`
     /// is written to bytes 60..62 when given (MTProxy needs it; see [`crate::dc::header_dc_id`]),
+    /// otherwise those bytes stay random (direct obfuscated connections).
     ///
     /// # Errors
     /// [`ObfuscationError::ForbiddenRandom`] if `random` matches a forbidden pattern; the caller
@@ -126,7 +127,7 @@ pub struct AcceptedHeader {
     pub tag: [u8; 4],
     /// Signed DC id from bytes 60..62.
     pub dc_id: i16,
-    /// Server-to-client stream (mirrors the client's decryptor).
+    /// Server-to-client stream (the counterpart of the client's decryptor).
     pub encryptor: AesCtr,
     /// Client-to-server stream, already advanced past the header.
     pub decryptor: AesCtr,
@@ -210,12 +211,12 @@ mod tests {
         hex::encode(z)
     }
 
-    // `MTProxyIO.init_header` with `os.urandom` patched to return the same bytes.
+    // Expected headers for the fixed random bytes 01..40.
     const PREFIX: &str = "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\
                           202122232425262728292a2b2c2d2e2f303132333435363738";
 
     #[test]
-    fn reference_obfuscated_headers() {
+    fn obfuscated_header_vectors() {
         let cases = [
             (TransportKind::Abridged, "32bc9585cec54e3a"),
             (TransportKind::Intermediate, "33bd9484cec54e3a"),
@@ -238,7 +239,7 @@ mod tests {
     }
 
     #[test]
-    fn reference_mtproxy_headers() {
+    fn mtproxy_header_vectors() {
         let secret: [u8; 16] = core::array::from_fn(|i| u8::try_from(i).unwrap());
         let cases = [
             (2, "800e374acb902755"),
@@ -262,7 +263,7 @@ mod tests {
     }
 
     #[test]
-    fn reference_mtproxy_second_vector() {
+    fn mtproxy_second_vector() {
         let r: [u8; 64] = core::array::from_fn(|i| u8::try_from((i * 37 + 11) & 0xff).unwrap());
         let secret: [u8; 16] = core::array::from_fn(|i| u8::try_from(100 + i).unwrap());
         let o = Obfuscator::from_random(&r, [0xdd; 4], Some(4), Some(&secret)).unwrap();
@@ -315,6 +316,7 @@ mod tests {
 
     #[test]
     fn generate_skips_forbidden_candidates() {
+        // First candidate starts with 0xef (the abridged tag), the second is usable.
         let mut calls = 0;
         let mut fill = |buf: &mut [u8]| {
             calls += 1;

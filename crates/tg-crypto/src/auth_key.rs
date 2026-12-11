@@ -115,14 +115,14 @@ mod tests {
     }
 
     #[test]
-    fn reference_v2_aux_hash_and_key_id() {
+    fn aux_hash_and_key_id_vector() {
         let k = seq_key();
         assert_eq!(hex::encode(k.aux_hash()), "4916d6bdb7f78e68");
         assert_eq!(hex::encode(k.key_id()), "32d1586ea457dfc8");
     }
 
     #[test]
-    fn reference_v2_new_nonce_hashes() {
+    fn new_nonce_hashes_vector() {
         let k = seq_key();
         let n = seq_nonce();
         let expect = [
@@ -131,6 +131,7 @@ mod tests {
             (3, 100_989_356_540_453_064_705_070_297_823_778_556_733),
         ];
         for (number, value) in expect {
+            // The expected values are the 16 bytes read as a big-endian integer.
             assert_eq!(k.calc_new_nonce_hash(&n, number), value.to_be_bytes());
         }
         assert_eq!(

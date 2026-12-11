@@ -41,6 +41,7 @@ pub(crate) fn env_var_name(label: &str) -> String {
     }
 }
 
+/// Where the login code went, as shown in the code prompt.
 pub(crate) const fn delivery_hint(delivery: CodeDelivery) -> &'static str {
     match delivery {
         CodeDelivery::App => "inside the Telegram app (chat with 'Telegram')",
@@ -54,11 +55,12 @@ pub(crate) const fn delivery_hint(delivery: CodeDelivery) -> &'static str {
     }
 }
 
-/// `start()` uses.
+/// Whether the answer to the phone prompt is a bot token (`123456:ABC...`): it contains a `:`.
 pub(crate) fn is_bot_token(input: &str) -> bool {
     input.contains(':')
 }
 
+/// Normalizes a phone number: drops `+`, brackets, spaces and dashes. Input that is not all
 /// digits afterwards is passed on unchanged so Telegram reports it as invalid.
 pub(crate) fn normalize_phone(input: &str) -> String {
     let digits: String = input
@@ -116,6 +118,7 @@ pub(crate) fn qr_text(url: &str, expires: i64) -> String {
     )
 }
 
+/// Parses simple `.env` text: `KEY=VALUE` lines, optional
 /// `export `, `#` comments, single or double quotes around the value.
 pub(crate) fn parse_dotenv(text: &str) -> HashMap<String, String> {
     let mut out = HashMap::new();

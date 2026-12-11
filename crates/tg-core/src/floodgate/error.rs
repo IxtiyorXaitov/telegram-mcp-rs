@@ -4,6 +4,7 @@ use std::fmt;
 
 use crate::strconv::format_fixed;
 
+/// Invalid limiter, gate or reservation parameters.
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]
 pub enum FloodgateError {
     /// The burst window is zero, negative or not finite.
@@ -69,10 +70,11 @@ pub enum RateLimitKind {
 
 /// An operation deferred before any Telegram call was made.
 ///
-/// One type covers the gate deferral, the per-peer deferral and the breaker suspension,
-/// every handler of the first absorbs them too.
+/// One type covers the gate deferral, the per-peer deferral and the breaker suspension, so
+/// every handler of a rate-limit deferral handles all three.
 #[derive(Debug, Clone, PartialEq)]
 pub struct RateLimited {
+    /// The account the call was charged to.
     pub key: String,
     /// Category, `send_peer` for a peer bucket, or the operation for a suspension.
     pub category: String,

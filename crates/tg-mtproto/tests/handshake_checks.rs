@@ -621,6 +621,7 @@ fn step3_dh_params_fail() {
         server.step3_with(&fail(NONCE, [0; 16])).unwrap_err(),
         HandshakeError::BadDhParamsFailHash
     );
+    // A hash over only the last 16 bytes of new_nonce must not be accepted.
     let short_hash: [u8; 16] = sha1(&[&server.new_nonce[16..]])[4..].try_into().unwrap();
     assert_eq!(
         server.step3_with(&fail(NONCE, short_hash)).unwrap_err(),

@@ -37,6 +37,7 @@ fn sniff_image_format(data: &[u8]) -> Option<&'static str> {
     None
 }
 
+/// The web page of a link preview.
 fn web_preview(media: &enums::MessageMedia) -> Option<&types::WebPage> {
     match media {
         enums::MessageMedia::WebPage(w) => match &w.webpage {
@@ -47,7 +48,8 @@ fn web_preview(media: &enums::MessageMedia) -> Option<&types::WebPage> {
     }
 }
 
-/// `msg.photo or msg.document`; there is no file (both empty) for other media.
+/// The file name and MIME type of the message's photo or document (also inside a link
+/// preview); both empty for other media.
 fn file_name_and_mime(media: &enums::MessageMedia) -> (String, String) {
     let photo = match media {
         enums::MessageMedia::Photo(p) => matches!(p.photo, Some(enums::Photo::Photo(_))),
@@ -86,7 +88,7 @@ fn lower_suffix(filename: &str) -> String {
     tg_core::strconv::lower(tg_core::files::path_suffix(name))
 }
 
-/// `data.decode("utf-8")`, falling back to `data.decode("latin-1")`.
+/// The bytes as UTF-8, falling back to Latin-1.
 fn decode_text(data: Vec<u8>) -> String {
     match String::from_utf8(data) {
         Ok(s) => s,
@@ -94,7 +96,7 @@ fn decode_text(data: Vec<u8>) -> String {
     }
 }
 
-/// The text of each page of a PDF, `pypdf`'s `page.extract_text()` in spirit.
+/// The text of each page of a PDF.
 ///
 /// A page whose content cannot be interpreted yields no text; a document that cannot be
 /// loaded or decrypted with the empty password is an error.
@@ -120,7 +122,7 @@ fn pdf_page_texts(data: &[u8]) -> Result<Vec<String>, String> {
 }
 
 /// Runs of line breaks collapsed into one: the extractor marks wide vertical gaps with a blank
-/// line, which `pypdf` does not.
+/// line, which is not wanted in the page text.
 fn single_line_breaks(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for c in text.chars() {
@@ -241,8 +243,8 @@ pub(super) async fn inspect_document(
                     // reject the image: name the format from the bytes.
                     let Some(format) = sniff_image_format(&data) else {
                         return Ok(Reply::Text(format!(
-                            "Image '{filename}' ({mime_type}) is not in a format the client can \
-                             view; supported formats are JPEG, PNG, GIF and WebP."
+                            "Image '{filename}' ({mime_type}) is not in a viewable image format; \
+                             supported formats are JPEG, PNG, GIF and WebP."
                         )));
                     };
                     return Ok(Reply::Blocks(vec![image_block(&data, format)]));

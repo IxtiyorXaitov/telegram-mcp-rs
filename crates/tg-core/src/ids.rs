@@ -35,6 +35,7 @@ pub enum EntityKind {
 }
 
 impl EntityKind {
+    /// The TL constructor name.
     #[must_use]
     pub fn class_name(&self) -> &'static str {
         match self {
@@ -60,7 +61,8 @@ impl EntityKind {
 
 /// The parts of a user, chat or channel that formatting and access checks read.
 ///
-/// Tools build this from the TL object. `username` is the primary (editable) username, which
+/// Tools build this from the TL object. `username` is the primary (editable) username from the
+/// object's `username` field: it is `None` when the peer only has collectible usernames,
 /// and always `None` for basic groups, which have no username field.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Entity {
@@ -127,22 +129,26 @@ impl Entity {
         self
     }
 
+    /// The marked ID, see [`marked_id`].
     #[must_use]
     pub fn marked_id(&self) -> i64 {
         marked_id(&self.kind, self.id)
     }
 
+    /// The display type, see [`entity_type`].
     #[must_use]
     pub fn entity_type(&self) -> &'static str {
         entity_type(&self.kind)
     }
 
+    /// The filter type, see [`filter_type`].
     #[must_use]
     pub fn filter_type(&self) -> Option<&'static str> {
         filter_type(self.entity_type())
     }
 }
 
+/// The marked ID: channels (also forbidden) `-1000000000000 - id`, basic groups (also
 /// forbidden) `-id`, anything else `id`.
 #[must_use]
 pub fn marked_id(kind: &EntityKind, id: i64) -> i64 {
@@ -155,6 +161,8 @@ pub fn marked_id(kind: &EntityKind, id: i64) -> i64 {
     }
 }
 
+/// The display type: `User`, `Group (Basic)`, `Supergroup`, `Channel`, `Group`, or the
+/// constructor name for anything else.
 #[must_use]
 pub fn entity_type(kind: &EntityKind) -> &'static str {
     match kind {
@@ -171,6 +179,7 @@ pub fn entity_type(kind: &EntityKind) -> &'static str {
     }
 }
 
+/// The `user`/`group`/`channel` filter for a display type from [`entity_type`].
 #[must_use]
 pub fn filter_type(entity_type: &str) -> Option<&'static str> {
     match entity_type {
@@ -181,6 +190,7 @@ pub fn filter_type(entity_type: &str) -> Option<&'static str> {
     }
 }
 
+/// For a bare positive ID, the channel and basic-group forms to
 /// try after the plain lookup failed (channel first).
 #[must_use]
 pub fn marked_id_candidates(id: i64) -> Vec<i64> {
@@ -190,7 +200,7 @@ pub fn marked_id_candidates(id: i64) -> Vec<i64> {
     vec![(-CHANNEL_MARK).saturating_sub(id), -id]
 }
 
-/// `resolve_id`).
+/// Which namespace a marked ID belongs to, the inverse of [`marked_id`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PeerId {
     /// A user ID.
@@ -208,6 +218,7 @@ impl PeerId {
         if marked >= 0 {
             Self::User(marked)
         } else if marked >= -CHANNEL_MARK {
+            // Only magnitudes above 1e12 are channels.
             Self::Chat(marked.saturating_neg())
         } else {
             Self::Channel(marked.saturating_neg().saturating_sub(CHANNEL_MARK))

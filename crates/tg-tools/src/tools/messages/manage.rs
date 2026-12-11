@@ -59,11 +59,11 @@ pub(super) fn register(reg: &mut ToolRegistry<App>) -> Result<(), RegistryError>
 
 /// A failure inside a tool body: a formatted reply, or an exception escaping as a tool error.
 enum Fail {
-    /// `raise ToolError(text)`.
+    /// A tool error with this text.
     Tool(String),
-    /// A client error, formatted by `log_and_format_error`.
+    /// A client error, formatted by [`error_reply`](crate::app::error_reply).
     Client(ResolveError),
-    /// Any other exception (`An error occurred (code: X).`); the text is its class name.
+    /// Any other failure (`An error occurred (code: X).`); the text is its class name.
     Other(&'static str),
 }
 
@@ -89,6 +89,7 @@ impl Fail {
         }
     }
 
+    /// The error class name reported in audit outcomes.
     fn class_name(&self) -> String {
         match self {
             Self::Tool(_) => "ToolError".into(),
@@ -97,6 +98,7 @@ impl Fail {
         }
     }
 
+    /// The RPC error class, if this is an RPC error.
     fn rpc_class(&self) -> Option<&'static str> {
         match self {
             Self::Client(ResolveError::Rpc(tg_client::Error::Rpc(r))) => {
@@ -107,7 +109,7 @@ impl Fail {
     }
 }
 
-/// `log_and_format_error` for an exception that is neither an RPC error nor a known kind.
+/// The generic error reply for a failure that is neither an RPC error nor a known kind.
 fn other_error(tool: &str) -> String {
     format_error(tool, &Failure::Other, CodePrefix::Auto, None, |_, _| {
         String::new()
@@ -115,6 +117,7 @@ fn other_error(tool: &str) -> String {
     .text
 }
 
+/// The error class name of a client error (for audit outcomes).
 pub(crate) fn exception_class(e: &ResolveError) -> String {
     match e {
         ResolveError::Rpc(tg_client::Error::Rpc(r)) => tl_api::errors::classify(r.code, &r.message)
@@ -131,12 +134,13 @@ pub(crate) fn exception_class(e: &ResolveError) -> String {
     }
 }
 
+/// A list of ids as `[1, 2]`.
 pub(crate) fn list_str(ids: &[i64]) -> String {
     let parts: Vec<String> = ids.iter().map(ToString::to_string).collect();
     format!("[{}]", parts.join(", "))
 }
 
-/// `f"{ids or 'not returned by Telegram'}"`.
+/// The ids as a list, or `not returned by Telegram` when there are none.
 fn ids_or_not_returned(ids: &[i64]) -> String {
     if ids.is_empty() {
         "not returned by Telegram".into()
@@ -145,6 +149,7 @@ fn ids_or_not_returned(ids: &[i64]) -> String {
     }
 }
 
+/// A message id as the TL `int` it is sent as; ids out of range are the generic error.
 fn tl_id(id: i64) -> Result<i32, Fail> {
     i32::try_from(id).map_err(|_| Fail::Other("error"))
 }
@@ -159,7 +164,7 @@ fn peer_of(e: &Entity) -> PeerRef<'static> {
         .map_or(PeerRef::Id(0), |(kind, id)| PeerRef::Peer(kind, id))
 }
 
-/// `utils.get_input_peer(entity)`.
+/// The input peer of an entity.
 fn input_of(e: &Entity) -> Result<enums::InputPeer, Fail> {
     e.input_peer().ok_or_else(|| {
         Fail::Client(ResolveError::NotFound(
@@ -172,6 +177,7 @@ fn is_channel(e: &Entity) -> bool {
     matches!(e, Entity::Chat(enums::Chat::Channel(_)))
 }
 
+/// The chat argument as given (int, or the string as written).
 fn target_value(t: &Target) -> Value {
     match t {
         Target::Id(id) | Target::Alias { id, .. } => Value::from(*id),
@@ -254,7 +260,7 @@ fn topic_arg(args: &Args) -> Result<Option<i32>, ()> {
     }
 }
 
-/// `validate_id` for one chat argument of a write tool that is not topic-aware.
+/// Checks one chat argument of a write tool that is not topic-aware.
 async fn write_chat(app: &App, acc: &Account, tool: &str, args: &Args) -> Result<Target, String> {
     chat_arg(
         app,
@@ -317,6 +323,7 @@ async fn delete_scheduled_body(acc: &Account, chat: &Target, ids: &[i64]) -> Res
 // forward_message / forward_messages
 // ---------------------------------------------------------------------------------------------
 
+/// The `from_chat_id` / `to_chat_id` pair of a forward tool, validated source first.
 async fn forward_chats(
     app: &App,
     acc: &Account,
@@ -365,7 +372,7 @@ async fn forward_entities(
     Ok((from_entity, to_entity))
 }
 
-/// `resolve_input_entity(send_as)` for the unvalidated `send_as` argument.
+/// Resolves the unvalidated `send_as` argument (an id or a handle) to an input peer.
 async fn send_as_peer(acc: &Account, value: &Value) -> Result<Option<enums::InputPeer>, Fail> {
     let target = match value {
         Value::Null => return Ok(None),
@@ -388,8 +395,7 @@ struct RouteOpts {
     drop_author: bool,
 }
 
-/// `_forward_with_options`: one request; the new IDs Telegram returned for its random IDs,
-/// in request order.
+/// One forward request; the new IDs Telegram returned for its random IDs, in request order.
 async fn forward_with_options(
     acc: &Account,
     from: &Entity,
@@ -563,8 +569,8 @@ async fn forward_message_body(
     Ok(summary + &destination_note)
 }
 
-/// `_forward_batches`: requests of at most 100 IDs that never split the selected messages of
-/// one album.
+/// Splits the IDs into requests of at most 100 that never split the selected messages of one
+/// album.
 async fn forward_batches(
     acc: &Account,
     source: &Entity,
@@ -596,7 +602,7 @@ async fn forward_batches(
     plan_forward_batches(ids, |id| by_id.get(&id).copied().flatten())
 }
 
-/// The packing step of `_forward_batches`, given each message's album id.
+/// The packing step of [`forward_batches`], given each message's album id.
 fn plan_forward_batches(
     ids: &[i64],
     album_of: impl Fn(i64) -> Option<i64>,
@@ -772,8 +778,8 @@ async fn forward_messages_body(
 // Deleting
 // ---------------------------------------------------------------------------------------------
 
-/// `_ids_outside_chat`: the IDs that are not messages of this chat (always none for channels,
-/// where Telegram scopes deletes itself).
+/// The IDs that are not messages of this chat (always none for channels, where Telegram
+/// scopes deletes itself).
 pub(crate) async fn ids_outside_chat(
     acc: &Account,
     entity: &Entity,
@@ -967,7 +973,7 @@ async fn delete_history_body(
     Ok((a.pts_count, a.offset))
 }
 
-/// `_delete_message_batch`: one delete request; its `pts_count`.
+/// One delete request; its `pts_count`.
 async fn delete_message_batch(
     acc: &Account,
     entity: &Entity,
@@ -1167,6 +1173,7 @@ async fn pin_tool(ctx: ToolContext<App>, args: Args, tool: &str) -> Result<Strin
     .await
 }
 
+/// Pins or unpins one message (an unpin of id 0 unpins everything).
 async fn pin_body(
     acc: &Account,
     chat: &Target,
@@ -1177,6 +1184,8 @@ async fn pin_body(
     let entity = resolve_entity(acc, chat).await?;
     let id = tl_id(message_id)?;
     if unpin && id < 0 {
+        // Send a negative id as is; the client would unpin everything.
+
         let result = acc
             .client
             .invoke(&functions::messages::UpdatePinnedMessage {

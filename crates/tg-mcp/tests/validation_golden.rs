@@ -1,6 +1,9 @@
+//! Argument validation against recorded expectations.
 //!
-//! battery of awkward values for one parameter of each schema shape. Each
-//! case records either the validated arguments or the exact error text.
+//! `fixtures/validation_golden.json` covers every tool called with no
+//! arguments and a battery of awkward values for one parameter of each schema
+//! shape. Each case records either the validated arguments or the exact error
+//! text.
 //!
 //! The cases go through the full `tools/call` pipeline: an echo handler is
 //! registered for every tool and returns the validated arguments as JSON.
@@ -39,7 +42,7 @@ fn text_of(result: &CallToolResult) -> &str {
 }
 
 #[tokio::test]
-async fn validation_matches_reference() {
+async fn validation_matches_golden_cases() {
     let fixture: Value = serde_json::from_str(FIXTURE).unwrap();
     let cases = fixture["cases"].as_array().unwrap();
     assert!(cases.len() > 1000, "fixture looks truncated");
@@ -62,6 +65,7 @@ async fn validation_matches_reference() {
         let is_error = result.is_error == Some(true);
 
         if case.get("deviation").is_some() {
+            // Non-finite floats are rejected with `finite_number`.
             if !is_error || !text.contains("[type=finite_number") {
                 failures.push(format!(
                     "{tool} {arguments:?}: expected a finite_number error, got {text}"

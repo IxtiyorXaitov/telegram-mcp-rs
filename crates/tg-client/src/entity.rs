@@ -1,4 +1,5 @@
-//! (`get_input_entity`, `get_entity`, `get_me`), including its error messages.
+//! Turning ids, usernames, phone numbers and links into peers (`get_input_entity`,
+//! `get_entity`, `get_me`), with the error messages clients see when that fails.
 
 use tg_session::peer::{ParsedUsername, parse_phone, parse_username, resolve_id};
 use tg_session::{InputPeerRef, PeerKey, PeerKind};
@@ -45,14 +46,14 @@ impl Entity {
         }
     }
 
-    /// Bot API style id (`utils.get_peer_id`).
+    /// Bot API style marked id.
     #[must_use]
     pub fn marked_id(&self) -> Option<i64> {
         self.peer()
             .map(|(k, id)| tg_session::peer::marked_id(k, id))
     }
 
-    /// `utils.get_input_peer(entity)` (with `allow_self`).
+    /// Input peer for this entity; the logged-in user becomes `inputPeerSelf`.
     #[must_use]
     pub fn input_peer(&self) -> Option<enums::InputPeer> {
         match self {
@@ -113,7 +114,7 @@ pub fn input_peer_of(r: InputPeerRef) -> enums::InputPeer {
     }
 }
 
-/// `utils.get_input_user` for the peers it accepts.
+/// `InputUser` for a user peer (`inputPeerSelf` or `inputPeerUser`), `None` otherwise.
 #[must_use]
 pub fn input_user_of(p: &enums::InputPeer) -> Option<enums::InputUser> {
     match p {
@@ -128,7 +129,7 @@ pub fn input_user_of(p: &enums::InputPeer) -> Option<enums::InputUser> {
     }
 }
 
-/// `utils.get_input_channel` for the peers it accepts.
+/// `InputChannel` for a channel peer, `None` otherwise.
 #[must_use]
 pub fn input_channel_of(p: &enums::InputPeer) -> Option<enums::InputChannel> {
     match p {
@@ -145,21 +146,24 @@ pub fn input_channel_of(p: &enums::InputPeer) -> Option<enums::InputChannel> {
 /// Why a peer could not be resolved.
 #[derive(Debug, thiserror::Error)]
 pub enum ResolveError {
+    /// The peer was not found or the input is invalid; the message is shown to the caller.
     #[error("{0}")]
     NotFound(String),
     /// The request failed.
     #[error(transparent)]
     Rpc(#[from] Error),
-    /// message, if any, is safe to show.
+    /// A chat access policy refused the resolved peer; the message, if any, is safe to show.
     #[error("{}", .0.as_deref().unwrap_or("access denied"))]
     Denied(Option<String>),
     /// A saved nickname or free-text reference did not resolve: the instruction to ask the user,
+    /// returned to the caller as is.
     #[error("{0}")]
     AskUser(String),
 }
 
-const ENTITIES_DOC: &str = "Please read https://docs.tl.dev/en/stable/concepts/entities.html to find out more details.";
+const ENTITIES_DOC: &str = "The account has not seen this peer yet: open the chat, resolve its username or list dialogs first.";
 
+/// `PeerX(field=id)` and the class name, as they appear in the not-found message.
 fn peer_repr(kind: PeerKind, id: i64) -> (String, &'static str) {
     match kind {
         PeerKind::User => (format!("PeerUser(user_id={id})"), "PeerUser"),
@@ -207,9 +211,12 @@ impl<N: Network> Client<N, SessionStore> {
         Ok(Some(me))
     }
 
-    /// use it.
+    /// Input peer for `peer`: `me` / `self`, then the session cache, then the network. Text is
+    /// resolved as a phone number, username or link; an uncached user or channel id is asked
+    /// for with access hash 0; a basic chat id needs no lookup.
     ///
     /// # Errors
+    /// [`ResolveError::NotFound`] with the not-found message, or a request failure.
     pub async fn get_input_entity(
         &self,
         peer: PeerRef<'_>,
@@ -296,8 +303,10 @@ impl<N: Network> Client<N, SessionStore> {
         )))
     }
 
+    /// Full object for one peer: always asks the server.
     ///
     /// # Errors
+    /// [`ResolveError::NotFound`] with the not-found message, or a request failure.
     pub async fn get_entity(&self, peer: PeerRef<'_>) -> Result<Entity, ResolveError> {
         if let PeerRef::Text(s) = peer {
             return self.entity_from_string(s).await;
@@ -349,7 +358,7 @@ impl<N: Network> Client<N, SessionStore> {
         Err(missing())
     }
 
-    /// `_get_entity_from_string`.
+    /// Resolves a phone number, username, `t.me` link or invite link over the network.
     async fn entity_from_string(&self, s: &str) -> Result<Entity, ResolveError> {
         let not_found =
             || ResolveError::NotFound(format!("Cannot find any entity corresponding to \"{s}\""));
@@ -456,7 +465,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn messages_match_reference() {
+    fn peer_repr_formats_class_and_id() {
         assert_eq!(peer_repr(PeerKind::User, 5).0, "PeerUser(user_id=5)");
         assert_eq!(
             peer_repr(PeerKind::Channel, 7),

@@ -1,8 +1,5 @@
 {
  "meta": {
-  "generator": "fixture generator",
-  "lib_version": "1.46.0",
-  "runtime_version": "3.12.13",
   "offsets": "UTF-16 code units"
  },
  "cases": [
@@ -711,7 +708,7 @@
    "roundtrip_output": "<pre>\n    <code class='language-rust'>\n        x{}\n    </code>\n</pre>"
   },
   {
-   "input": "<pre><code class=\"text\">x</code></pre>",
+   "input": "<pre><code class=\"kotlin\">x</code></pre>",
    "text": "x",
    "entities": [
     {

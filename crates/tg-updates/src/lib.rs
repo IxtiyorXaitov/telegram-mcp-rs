@@ -1,8 +1,9 @@
 //! Update ordering: pts/qts/seq tracking, gap detection and difference handling.
 //!
-//! `CHANGELOG` entries): deadlines are reset for every entry that received updates, and updates
-//! of the entry being diffed are passed through instead of silently dropped. It is pure logic:
-//! time comes in as `Instant`s and requests go out as values for the caller to send.
+//! [`MessageBox`] tracks pts/qts/seq per entry and fetches differences on gaps. Deadlines are
+//! reset for every entry that received updates, and updates of the entry being diffed are passed
+//! through instead of dropped. It is pure logic: time comes in as `Instant`s and requests go out
+//! as values for the caller to send.
 
 mod adapt;
 mod pts;

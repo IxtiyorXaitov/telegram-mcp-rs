@@ -1,6 +1,9 @@
+//! Read-only importer for SQLite `.session` files (schema version 8 and older).
 //!
 //! The file is opened with `SQLITE_OPEN_READ_ONLY` and is never modified: no upgrade, no
-//! wrong) and sent files below version 3.
+//! journal-mode change, no username clean-up. Older files are read as they would look after a
+//! schema upgrade: entities are dropped below version 5 (hashes written by those versions may
+//! be wrong) and sent files below version 3.
 //!
 //! Columns are read by name and accept the type variations SQLite affinity produces:
 //! `entities.phone` may be INTEGER or TEXT, `update_state.date` INTEGER or REAL.
@@ -20,8 +23,10 @@ use crate::model::{
 use crate::peer::{PeerKind, resolve_id};
 use crate::string_session::StringSession;
 
+/// The newest known schema version.
 pub(crate) const CURRENT_VERSION: i64 = 8;
 
+/// Session file name rule: append `.session` unless the name already ends with it.
 #[must_use]
 pub fn session_file_path(name: &str) -> PathBuf {
     if name.ends_with(".session") {
@@ -34,6 +39,7 @@ pub fn session_file_path(name: &str) -> PathBuf {
 /// One row of the `entities` table.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EntityRow {
+    /// Marked peer id; `0` is the row that stores the self user id.
     pub id: i64,
     /// Access hash (`0` for basic chats, the self user id for row `0`).
     pub hash: i64,
@@ -77,6 +83,7 @@ pub struct UpdateStateRow {
     pub seq: i64,
 }
 
+/// Everything read from a `.session` file.
 #[derive(Debug, Clone)]
 pub struct SqliteSessionFile {
     /// Value of the `version` table.
@@ -91,6 +98,7 @@ pub struct SqliteSessionFile {
     pub auth_key: Option<AuthKey>,
     /// Takeout session id.
     pub takeout_id: Option<i64>,
+    /// Temporary auth key, if one was stored.
     pub tmp_auth_key: Option<AuthKey>,
     /// Entity rows in id order.
     pub entities: Vec<EntityRow>,
@@ -212,6 +220,7 @@ impl SqliteSessionFile {
     /// Blocking: call it from `spawn_blocking` inside async code.
     ///
     /// # Errors
+    /// [`ImportError`] if the file is missing, is not a session file, or holds values that
     /// cannot be interpreted (for example an auth key that is not 256 bytes).
     pub fn read(path: &Path) -> Result<Self, ImportError> {
         if !path.is_file() {
@@ -275,6 +284,7 @@ impl SqliteSessionFile {
             Ok(())
         })?;
 
+        // The upgrade from version 4 deletes every entity.
         if version >= 5 && table_exists(&conn, &ctx, "entities")? {
             for_each_row(&conn, &ctx, "select * from entities order by id", |c| {
                 let id = c.int("id").ok_or_else(|| ctx.bad("entities", "id"))?;
@@ -291,6 +301,7 @@ impl SqliteSessionFile {
             })?;
         }
 
+        // The upgrade from version 2 recreates the sent_files table empty.
         if version >= 3 && table_exists(&conn, &ctx, "sent_files")? {
             for_each_row(&conn, &ctx, "select * from sent_files", |c| {
                 let (Some(md5), Some(size), Some(kind), Some(id), Some(hash)) = (
@@ -332,6 +343,7 @@ impl SqliteSessionFile {
 
     /// Converts to the store's data model.
     ///
+    /// Reading rules: row `0` of `entities` carries the self user id in its
     /// hash column; when several rows share a username, only the most recently written one
     /// keeps it; `update_state` row `0` is the account state, other rows are channel pts.
     ///
@@ -372,6 +384,7 @@ impl SqliteSessionFile {
             }
         }
 
+        // Newest row per username keeps it; on equal dates the later row wins.
         let mut username_owner: HashMap<&str, (i64, usize)> = HashMap::new();
         for (idx, row) in self.entities.iter().enumerate() {
             if let Some(username) = row.username.as_deref() {
@@ -506,6 +519,7 @@ mod tests {
         .unwrap();
         drop(conn);
         let s = SqliteSessionFile::read(&path).unwrap();
+        // An all-zero blob is still 256 bytes, so it is kept as a key.
         assert!(s.auth_key.is_some());
         assert_eq!(s.entities[3].phone.as_deref(), Some("+44 (text)"));
         let data = s.to_session_data(&path).unwrap();

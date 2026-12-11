@@ -1,5 +1,6 @@
 //! The MCP server: identity, `tools/list` and the `tools/call` pipeline.
 //!
+//! `tools/call` runs these steps:
 //!
 //! 1. unknown (or hidden) tool: `Unknown tool: <name>`;
 //! 2. argument validation (see [`crate::validate`]);
@@ -7,7 +8,7 @@
 //! 4. text and image blocks get `annotations.audience = ["user"]`;
 //! 5. tools with an `outputSchema` also return `structuredContent.result`.
 //!
-//! Errors at any step become `isError: true` results, never JSON-RPC errors,
+//! Errors at any step become `isError: true` results, never JSON-RPC errors.
 
 use std::collections::HashSet;
 use std::panic::AssertUnwindSafe;
@@ -31,12 +32,14 @@ use crate::reprfmt;
 use crate::tool::{ToolContext, ToolError, ToolOutput, ToolRegistry};
 use crate::validate::validate_arguments;
 
+/// `serverInfo.name` reported in `initialize`.
 pub const SERVER_NAME: &str = "telegram";
 
-/// package instead (1.30.0 in the reference build); clients that log or
-/// compare it see the same value here.
+/// `serverInfo.version` reported in `initialize`. It is kept fixed so that
+/// clients that log or compare it see a stable value.
 pub const SERVER_VERSION: &str = "1.30.0";
 
+/// Extension key advertised for events support.
 pub const EVENTS_EXTENSION: &str = "io.modelcontextprotocol/events";
 
 /// Default ceiling for one tool call, `TELEGRAM_TOOL_TIMEOUT_SECONDS`.
@@ -48,7 +51,8 @@ pub struct ServerOptions {
     /// Ceiling for one `tools/call`; `None` means unbounded.
     pub tool_timeout: Option<Duration>,
     /// Advertise `capabilities.extensions["io.modelcontextprotocol/events"]`.
-    /// methods exist, so clients are not told about methods that fail.
+    /// Off by default until the `events/*` methods exist, so clients are not
+    /// told about methods that fail.
     pub events_extension: bool,
     /// When set, only these tools are listed and callable; the rest behave
     /// as unknown tools (`TELEGRAM_EXPOSED_TOOLS`).
@@ -326,7 +330,8 @@ fn success_result(tool: &CatalogTool, output: ToolOutput) -> CallToolResult {
         }
         ToolOutput::Content(blocks) => {
             if tool.has_output_schema() {
-                // tool that declares an output schema.
+                // A tool that declares an output schema must return structured
+                // output; rich content blocks cannot provide it.
                 error_result(
                     "Output validation error: outputSchema defined but no structured output returned"
                         .to_owned(),
@@ -338,7 +343,8 @@ fn success_result(tool: &CatalogTool, output: ToolOutput) -> CallToolResult {
     }
 }
 
-/// annotations as intended for the user.
+/// Marks every text and image block that has no annotations as intended for
+/// the user.
 fn with_user_audience(mut result: CallToolResult) -> CallToolResult {
     let audience = || Annotations::default().with_audience(vec![Role::User]);
     for block in &mut result.content {

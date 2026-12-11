@@ -25,6 +25,7 @@ pub mod errors;
 pub use generated::{LAYER, decode_any, enums, functions, types};
 
 /// The users and chats an object carries at the top level (`users` / `chats` fields, or a
+/// vector of users). These are what a client caches from every answer.
 pub trait Entities {
     /// Users carried by the object.
     fn users(&self) -> &[enums::User] {

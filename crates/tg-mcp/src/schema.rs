@@ -1,8 +1,11 @@
 //! Compiles tool input schemas into validation types.
 //!
-//! appears in practice (`integer`, `string`, `boolean`, `number`, string
-//! enums, arrays, free-form objects, one `TypedDict` behind `$ref`, and
-//! each shape came from, which is what decides coercion rules and error text.
+//! Every tool parameter is described by a JSON Schema in the tool catalog.
+//! Only a small vocabulary appears in practice (`integer`, `string`,
+//! `boolean`, `number`, string enums, arrays, free-form objects, one nested
+//! object type behind `$ref`, and `anyOf` for unions and nullable values).
+//! [`ParamType`] names the type each shape stands for, which decides coercion
+//! rules and error text.
 
 use std::sync::Arc;
 
@@ -18,34 +21,36 @@ pub struct SchemaError {
     pub reason: String,
 }
 
+/// The parameter type a schema describes.
 #[derive(Debug, Clone, PartialEq)]
 pub enum ParamType {
-    /// `int`
+    /// `integer`
     Int,
-    /// `str`
+    /// `string`
     Str,
-    /// `bool`
+    /// `boolean`
     Bool,
-    /// `float`
+    /// `number`
     Float,
-    /// `Any` (an empty schema)
+    /// Any value (an empty schema).
     Any,
-    /// `dict[str, Any]`
+    /// Free-form `object`.
     Dict,
-    /// `Literal["a", "b"]`
+    /// String `enum`.
     Literal(Vec<String>),
-    /// `list[T]`
+    /// `array` of one item type.
     List(Box<ParamType>),
-    /// A `TypedDict` referenced through `$defs`.
+    /// A nested object type referenced through `$defs`.
     TypedDict(Arc<ObjectSchema>),
-    /// `Union[A, B, ...]` without `None`.
+    /// `anyOf` over several types, without `null`.
     Union(Vec<ParamType>),
-    /// `Optional[T]`
+    /// `anyOf` of one type and `null`.
     Nullable(Box<ParamType>),
 }
 
 impl ParamType {
-    /// member of a union failed, e.g. `list[union[int,str]]`.
+    /// Label used in error locations to say which member of a union failed,
+    /// e.g. `list[union[int,str]]`.
     #[must_use]
     pub fn label(&self) -> String {
         match self {
@@ -79,11 +84,12 @@ pub struct FieldSchema {
     pub ty: ParamType,
     /// Default applied when the argument is absent; `None` means required.
     pub default: Option<Value>,
-    /// step for these fields.
+    /// The type is exactly `string`. JSON pre-parsing is skipped for these
+    /// fields.
     pub plain_str: bool,
 }
 
-/// An object schema: the arguments of a tool, or a `TypedDict`.
+/// An object schema: the arguments of a tool, or a nested object type.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ObjectSchema {
     /// The schema `title` (`<tool>Arguments` for tool arguments).
@@ -222,6 +228,7 @@ fn compile_type(
 
     match schema.get("type").and_then(Value::as_str) {
         None => {
+            // `{}` (possibly with a title) accepts any value.
             if schema.keys().all(|k| k == "title" || k == "description") {
                 Ok(ParamType::Any)
             } else {

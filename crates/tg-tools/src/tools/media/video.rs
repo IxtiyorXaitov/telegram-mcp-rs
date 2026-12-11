@@ -1,3 +1,4 @@
+//! `view_video` and its frame sampling: still frames taken where the picture
 //! changes and, between those, at even spacing, with near-identical frames dropped, and a
 //! timestamped transcript of the sound on the same timeline.
 //!
@@ -96,7 +97,7 @@ impl RunError {
     }
 }
 
-/// `shutil.which(name)`: the first executable file of that name on PATH.
+/// The first executable file of that name on PATH.
 fn which(name: &str) -> Option<PathBuf> {
     let path = std::env::var_os("PATH")?;
     std::env::split_paths(&path)
@@ -149,7 +150,7 @@ async fn read_capped<R: AsyncRead + Unpin>(
     }
 }
 
-/// `_run(args, timeout, max_stdout, max_stderr)`: one binary without a shell, its exit code and
+/// Runs one binary without a shell, its exit code and
 /// output. One deadline covers the pipes and the exit; on timeout or overflow the process is
 /// killed and reaped before the error is returned.
 async fn run(
@@ -216,7 +217,7 @@ struct VideoInfo {
     has_audio: bool,
 }
 
-/// `float(value)` for a JSON number or string.
+/// A JSON number, numeric string or bool as a float.
 fn number(value: Option<&Value>) -> Option<f64> {
     match value? {
         Value::Number(n) => n.as_f64(),
@@ -226,12 +227,13 @@ fn number(value: Option<&Value>) -> Option<f64> {
     }
 }
 
-/// A positive `float(value)`.
+/// A positive number from a JSON value.
 fn positive(value: Option<&Value>) -> Option<f64> {
     number(value).filter(|n| *n > 0.0)
 }
 
-/// `parse_probe(payload)`.
+/// Duration, video size and stream kinds from ffprobe's JSON. The duration is the container's,
+/// else the longest stream's.
 fn parse_probe(payload: &Value) -> VideoInfo {
     let empty = Vec::new();
     let streams = payload
@@ -255,7 +257,7 @@ fn parse_probe(payload: &Value) -> VideoInfo {
     }
 }
 
-/// `probe(path, timeout)`: duration, size and streams; a file that states no duration is
+/// Probes a file: duration, size and streams; a file that states no duration is
 /// measured from its video packets.
 async fn probe(bins: &Binaries, path: &Path, timeout: f64) -> Result<VideoInfo, ResolveError> {
     let args = [
@@ -296,7 +298,7 @@ async fn probe(bins: &Binaries, path: &Path, timeout: f64) -> Result<VideoInfo, 
     Ok(info)
 }
 
-/// `_probe_packet_duration`: duration measured from video packets, within part of the probe
+/// Duration measured from video packets, within part of the probe
 /// budget. A scan that fails, runs out of time or writes too much leaves it unknown.
 async fn packet_duration(
     bins: &Binaries,
@@ -328,7 +330,7 @@ async fn packet_duration(
     }
 }
 
-/// `packet_span(csv)`: the length covered by `pts_time,duration_time` lines, from the first
+/// The length covered by `pts_time,duration_time` lines, from the first
 /// packet's start to the end of the last one.
 fn packet_span(csv: &str) -> Option<f64> {
     let mut first: Option<f64> = None;
@@ -351,11 +353,12 @@ fn packet_span(csv: &str) -> Option<f64> {
     (span > 0.0).then_some(span)
 }
 
+/// Rounds to two decimals.
 fn round2(x: f64) -> f64 {
     parse_float(&format!("{x:.2}")).unwrap_or(x)
 }
 
-/// `parse_scene_times(stderr, offset)`: showinfo prints `pts_time` relative to the seek point;
+/// Scene-cut times from ffmpeg's showinfo output. showinfo prints `pts_time` relative to the seek point;
 /// shifted back to file time, rounded, sorted and without repeats.
 fn parse_scene_times(stderr: &str, offset: f64) -> Vec<f64> {
     const KEY: &str = "pts_time:";
@@ -388,7 +391,7 @@ fn parse_scene_times(stderr: &str, offset: f64) -> Vec<f64> {
     times
 }
 
-/// `_window_args(start, end)`: a seek time and a duration, in seconds.
+/// ffmpeg arguments for a seek time and a duration, in seconds.
 fn window_args(start: f64, end: f64) -> [String; 4] {
     [
         "-ss".to_owned(),
@@ -398,7 +401,7 @@ fn window_args(start: f64, end: f64) -> [String; 4] {
     ]
 }
 
-/// `scene_times(path, start, end, timeout)`: times of picture cuts inside the window. Decodes
+/// Times of picture cuts inside the window. Decodes
 /// the whole window but scores only a few small frames per second.
 async fn scene_times(
     bins: &Binaries,
@@ -445,7 +448,7 @@ fn too_big(info: &VideoInfo) -> bool {
     }
 }
 
-/// `pick_times(start, end, cuts, max_frames)`: the opening, then cuts, then even spacing, each
+/// The frame times: the opening, then cuts, then even spacing, each
 /// time taking the candidate farthest from everything already picked, never two closer than
 /// half an even step.
 fn pick_times(start: f64, end: f64, cuts: &[f64], max_frames: u32) -> Vec<f64> {
@@ -492,7 +495,7 @@ fn pick_times(start: f64, end: f64, cuts: &[f64], max_frames: u32) -> Vec<f64> {
     picks
 }
 
-/// `grab_frame(path, at, timeout, not_before)`: the time actually shown and a JPEG no larger
+/// Grabs one frame: the time actually shown and a JPEG no larger
 /// than 768 px on its long side. The last instant of a file can hold no frame: then half a
 /// second earlier, but never before `not_before`.
 async fn grab_frame(
@@ -553,7 +556,7 @@ async fn grab_frame(
     Ok(None)
 }
 
-/// `extract_audio(path, start, end, timeout, max_bytes)`: the window's sound as 16 kHz mono
+/// The window's sound as 16 kHz mono
 /// FLAC, for a transcription engine.
 async fn extract_audio(
     bins: &Binaries,
@@ -594,7 +597,7 @@ async fn extract_audio(
     Ok(Ok(out))
 }
 
-/// Pillow's `convert("L")` then `resize((16, 16))` (bicubic).
+/// A frame's fingerprint: greyscale, resized to 16x16 (bicubic).
 fn fingerprint(jpeg: &[u8]) -> Option<Vec<u8>> {
     let rgb = image::load_from_memory(jpeg).ok()?.to_rgb8();
     let grey = GrayImage::from_fn(rgb.width(), rgb.height(), |x, y| {
@@ -605,7 +608,7 @@ fn fingerprint(jpeg: &[u8]) -> Option<Vec<u8>> {
     Some(imageops::resize(&grey, 16, 16, FilterType::CatmullRom).into_raw())
 }
 
-/// `drop_duplicates(frames)`: frames that look like an earlier kept one are dropped.
+/// Frames that look like an earlier kept one are dropped.
 fn drop_duplicates(frames: Vec<(f64, Vec<u8>)>) -> Vec<(f64, Vec<u8>)> {
     let mut kept = Vec::new();
     let mut prints: Vec<Vec<u8>> = Vec::new();
@@ -632,7 +635,7 @@ fn drop_duplicates(frames: Vec<(f64, Vec<u8>)>) -> Vec<(f64, Vec<u8>)> {
     kept
 }
 
-/// `clock(seconds)`: `m:ss`, or `h:mm:ss` from an hour on.
+/// A time as `m:ss`, or `h:mm:ss` from an hour on.
 fn clock(seconds: f64) -> String {
     // Saturating float-to-int conversion; whole seconds only.
     #[expect(clippy::cast_possible_truncation)]
@@ -646,7 +649,7 @@ fn clock(seconds: f64) -> String {
     }
 }
 
-/// `timeline(frame_times, segments)`: frames and speech on one clock, in time order, a frame
+/// Frames and speech on one clock, in time order, a frame
 /// before speech at the same time.
 fn timeline(frame_times: &[f64], segments: &[Segment]) -> Vec<String> {
     let mut rows: Vec<(f64, u8, String)> = (1..)
@@ -693,7 +696,7 @@ impl Clock {
             .map(|d| d.saturating_duration_since(Instant::now()).as_secs_f64())
     }
 
-    /// `left(cap)`: the remaining budget, at most `cap`.
+    /// The remaining budget, at most one step's timeout.
     fn left(&self) -> f64 {
         self.remaining()
             .map_or(STEP_TIMEOUT_SECONDS, |r| r.min(STEP_TIMEOUT_SECONDS))
@@ -704,6 +707,7 @@ impl Clock {
     }
 }
 
+/// The message's document, or its link preview's.
 fn message_document(m: &types::Message) -> Option<&types::Document> {
     let doc = match m.media.as_ref()? {
         enums::MessageMedia::Document(d) => d.document.as_ref()?,
@@ -719,6 +723,7 @@ fn message_document(m: &types::Message) -> Option<&types::Document> {
     }
 }
 
+/// The value picked from the first matching attribute of the document.
 fn first_attr<'a, T>(
     doc: &'a types::Document,
     pick: impl Fn(&'a enums::DocumentAttribute) -> Option<T>,
@@ -747,13 +752,13 @@ fn is_video_note(doc: &types::Document) -> bool {
     }) == Some(true)
 }
 
-/// `_video_document(message)`: a video, video note, animation, or a file of a video type.
+/// The message's video document: a video, video note, animation, or a file of a video type.
 fn video_document(m: &types::Message) -> Option<&types::Document> {
     let doc = message_document(m)?;
     (has_video_attr(doc) || is_animation(doc) || doc.mime_type.starts_with("video/")).then_some(doc)
 }
 
-/// `_video_kind(message)`.
+/// `video note`, `animation` or `video`.
 fn video_kind(doc: &types::Document) -> &'static str {
     if is_video_note(doc) {
         "video note"
@@ -764,6 +769,7 @@ fn video_kind(doc: &types::Document) -> &'static str {
     }
 }
 
+/// The duration from the first audio or video attribute, else 0.
 fn file_duration(doc: &types::Document) -> f64 {
     first_attr(doc, |a| match a {
         enums::DocumentAttribute::Audio(a) => Some(f64::from(a.duration)),
@@ -773,6 +779,7 @@ fn file_duration(doc: &types::Document) -> f64 {
     .unwrap_or(0.0)
 }
 
+/// The file extension from the MIME type, else the file name's; `.mp4` when there is none.
 fn file_ext(doc: &types::Document) -> String {
     if let Some(ext) = guess_extension(&doc.mime_type) {
         return ext.to_owned();
@@ -790,7 +797,7 @@ fn file_ext(doc: &types::Document) -> String {
     }
 }
 
-/// `_video_max_bytes()`: `TELEGRAM_VIDEO_MAX_MB` in bytes.
+/// `TELEGRAM_VIDEO_MAX_MB` in bytes.
 fn video_max_bytes() -> f64 {
     let megabytes = std::env::var("TELEGRAM_VIDEO_MAX_MB")
         .ok()
@@ -844,7 +851,7 @@ impl Speech {
     }
 }
 
-/// What `_video_transcript` needs to transcribe a window's speech.
+/// What `video_transcript` needs to transcribe a window's speech.
 struct SpeechJob<'a> {
     acc: &'a Account,
     entity: &'a Entity,
@@ -858,7 +865,7 @@ struct SpeechJob<'a> {
     chat_id: i64,
 }
 
-/// `_speech_too_large(engine)`.
+/// The note for a sound track above the engine's upload limit.
 fn speech_too_large(engine: Engine) -> Speech {
     Speech::note(format!(
         "the sound is above the {} upload limit; call again with start/end for a shorter part",
@@ -866,12 +873,12 @@ fn speech_too_large(engine: Engine) -> Speech {
     ))
 }
 
-/// `f"transcription failed: {log_and_format_error('view_video', error)}"`.
+/// The note for a failed transcription: `transcription failed: ` and the error reply.
 fn speech_failed(e: &ResolveError) -> Speech {
     Speech::note(format!("transcription failed: {}", error_reply(TOOL, e)))
 }
 
-/// `_video_transcript(...)`: the window's speech; failures become the note.
+/// The window's speech; failures become the note.
 async fn video_transcript(job: SpeechJob<'_>) -> Speech {
     if !job.has_audio {
         return Speech::note("no sound track");
@@ -1324,7 +1331,7 @@ mod tests {
     }
 
     #[test]
-    fn pick_times_follow_reference() {
+    fn pick_times_spacing_and_cuts() {
         assert_eq!(pick_times(0.0, 10.0, &[], 4), vec![0.5, 3.75, 6.25, 8.75]);
         let picked = pick_times(0.0, 10.0, &[2.0, 2.2, 7.0], 4);
         assert_eq!(picked, vec![0.5, 2.2, 7.0, 8.75]);

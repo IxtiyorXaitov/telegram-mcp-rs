@@ -41,6 +41,7 @@ pub enum RootsStatus {
 }
 
 impl RootsStatus {
+    /// The status as a lowercase string.
     #[must_use]
     pub fn as_str(self) -> &'static str {
         match self {
@@ -106,7 +107,8 @@ impl RootsConfig {
     }
 }
 
-/// `on` (stripped, case-insensitive).
+/// `None` gives `default`; otherwise true for `1`, `true`, `yes`, `on` (stripped,
+/// case-insensitive).
 #[must_use]
 pub fn parse_bool_env(value: Option<&str>, default: bool) -> bool {
     match value {
@@ -130,7 +132,8 @@ pub fn server_roots_only_enabled(raw: Option<&str>) -> bool {
     parse_bool_env(raw, false)
 }
 
-/// negative or NaN means wait forever (`None`).
+/// Unset, blank or unparsable gives 10 seconds; zero, negative or NaN means wait forever
+/// (`None`).
 #[must_use]
 pub fn roots_request_timeout(raw: Option<&str>) -> Option<f64> {
     let Some(raw) = raw.filter(|r| !strconv::strip(r).is_empty()) else {
@@ -143,7 +146,9 @@ pub fn roots_request_timeout(raw: Option<&str>) -> Option<f64> {
     }
 }
 
-/// missing `list_roots` attribute; the MCP layer maps those to `unsupported = true` itself.)
+/// Whether an MCP error means the client does not support Roots: code -32601, or a message
+/// saying "method not found" or "not implemented". Other ways a client can lack Roots are
+/// mapped to `unsupported = true` by the MCP layer itself.
 #[must_use]
 pub fn is_roots_unsupported_error(code: Option<i64>, message: &str) -> bool {
     if code == Some(ROOTS_UNSUPPORTED_ERROR_CODE) {
@@ -165,8 +170,9 @@ pub fn dedupe_paths(paths: Vec<PathBuf>) -> Vec<PathBuf> {
     out
 }
 
-/// clients (Cursor) send plain absolute paths instead of `file://` URIs. Keeps the values that
-/// look like a POSIX absolute path or a Windows drive path, resolved leniently and deduplicated.
+/// Some clients (Cursor) send plain absolute paths instead of `file://` URIs in a roots
+/// listing. Keeps the values that look like a POSIX absolute path or a Windows drive path,
+/// resolved leniently and deduplicated.
 #[must_use]
 pub fn recover_bare_root_paths(values: &[String]) -> Vec<PathBuf> {
     let recovered = values
@@ -192,7 +198,8 @@ pub enum RootUriError {
     Missing,
 }
 
-/// `urllib.parse.urlsplit` scheme rule: a letter, then letters, digits, `+`, `-`, `.`.
+/// Splits off a lowercased URL scheme: a letter, then letters, digits, `+`, `-`, `.`, before
+/// the first `:`. Anything else has no scheme.
 fn split_scheme(url: &str) -> (String, &str) {
     if let Some((scheme, rest)) = url.split_once(':') {
         let mut chars = scheme.chars();
@@ -205,7 +212,7 @@ fn split_scheme(url: &str) -> (String, &str) {
     (String::new(), url)
 }
 
-/// `urllib.parse.unquote`: `%XX` runs are decoded as UTF-8 with replacement characters;
+/// Percent-decoding: `%XX` runs are decoded as UTF-8 with replacement characters;
 /// malformed escapes stay as written.
 fn unquote(s: &str) -> String {
     let bytes = s.as_bytes();
@@ -236,13 +243,14 @@ fn unquote(s: &str) -> String {
     out
 }
 
-/// `unquote`, with `file://host/x` (other than `localhost`) becoming the UNC path `//host/x`.
+/// The filesystem path a root URI names, before resolution: the URI path with `%XX` escapes
+/// decoded, with `file://host/x` (other than `localhost`) becoming the UNC path `//host/x`.
 ///
 /// # Errors
 /// [`RootUriError::UnsupportedScheme`] for anything but `file:`, [`RootUriError::Invalid`]
 /// for a malformed authority.
 pub fn root_uri_path(uri: &str) -> Result<String, RootUriError> {
-    // urlsplit drops leading C0 controls and spaces, and tab/CR/LF anywhere.
+    // Leading C0 controls and spaces are dropped, and tab/CR/LF anywhere.
     let cleaned: String = uri
         .trim_start_matches(|c: char| c <= ' ')
         .chars()
@@ -274,7 +282,8 @@ pub fn root_uri_path(uri: &str) -> Result<String, RootUriError> {
     }
 }
 
-/// exist. On Windows `file:///C:/tmp` becomes `C:/tmp`.
+/// The resolved path of a client root URI. The path must exist. On Windows `file:///C:/tmp`
+/// becomes `C:/tmp`.
 ///
 /// # Errors
 /// See [`root_uri_path`]; [`RootUriError::Missing`] when the path cannot be resolved.
@@ -291,6 +300,7 @@ pub fn coerce_root_uri_to_path(uri: &str) -> Result<PathBuf, RootUriError> {
     fs::canonicalize(&path).map_err(|_| RootUriError::Missing)
 }
 
+/// The effective allowed roots and their status, given the outcome of the client request.
 ///
 /// Client roots replace server roots. An empty client list means deny-all unless the server
 /// fallback is enabled; a client that does not support Roots falls back to server roots; any
@@ -395,6 +405,7 @@ pub fn roots_error_message(tool: &str, status: RootsStatus) -> String {
     }
 }
 
+/// The roots, or the refusal when there are none.
 ///
 /// # Errors
 /// [`roots_error_message`] when `roots` is empty.
@@ -422,7 +433,8 @@ fn is_drive_colon(chars: &[char], index: usize) -> bool {
             .is_some_and(|c| matches!(c, ';' | ',' | ' ' | '\t' | '\r' | '\n' | '"' | '\''))
 }
 
-/// (except a drive colon), strips quotes and whitespace from each part and drops empty parts.
+/// Splits `TELEGRAM_ALLOWED_ROOTS` on `;`, `,` and `:` (except a drive colon), strips quotes
+/// and whitespace from each part and drops empty parts.
 #[must_use]
 pub fn parse_allowed_roots_env(value: Option<&str>) -> Vec<String> {
     let Some(value) = value else {
@@ -456,7 +468,8 @@ pub fn parse_allowed_roots_env(value: Option<&str>) -> Vec<String> {
         .collect()
 }
 
-/// `Path.expanduser()` for `~` and `~/...`; other spellings (`~user`) are returned unchanged.
+/// Expands `~` and `~/...` to the home directory; other spellings (`~user`) are returned
+/// unchanged.
 fn expand_user(raw: &str, home: Option<&Path>) -> PathBuf {
     match (raw.strip_prefix('~'), home) {
         (Some(""), Some(home)) => home.to_path_buf(),
@@ -467,8 +480,8 @@ fn expand_user(raw: &str, home: Option<&Path>) -> PathBuf {
     }
 }
 
-/// first, then `TELEGRAM_ALLOWED_ROOTS`. Each is `~`-expanded, created when missing, resolved
-/// and deduplicated.
+/// Command-line roots first, then `TELEGRAM_ALLOWED_ROOTS`. Each is `~`-expanded, created
+/// when missing, resolved and deduplicated.
 ///
 /// # Errors
 /// [`ConfigError::AllowedRootMissing`] when a root cannot be created or resolved.

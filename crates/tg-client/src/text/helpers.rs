@@ -1,27 +1,32 @@
 //! String plumbing shared by the Markdown and HTML parsers.
 //!
-//! character is split into its two UTF-16 surrogates (`add_surrogate`), so that
-//! `len()` and indices count UTF-16 code units, which is what Telegram's entity
-//! offsets use. Some code paths then append real astral characters again (HTML
+//! Both parsers work on a "surrogated" string: every astral character is split
+//! into its two UTF-16 surrogates ([`add_surrogate`]), so that lengths and
+//! indices count UTF-16 code units, which is what Telegram's entity offsets
+//! use. Some code paths then append real astral characters again (HTML
 //! character references, URLs), and those count as a single unit.
 //!
-//! To reproduce that exactly the ports work on `Vec<u32>`, one element per
-//! surrogate halves, values above `0xFFFF` are real astral characters.
+//! The string is a `Vec<u32>` with one element per unit. Values
+//! `0xD800..=0xDFFF` are surrogate halves, values above `0xFFFF` are real
+//! astral characters.
 
 use tl_api::enums::MessageEntity;
 use tl_api::types;
 
 use super::unicode_tables::{DECIMAL_ZEROS, WHITESPACE};
 
+/// Splits `s` into UTF-16 code units, one element each.
 pub(super) fn add_surrogate(s: &str) -> Vec<u32> {
     s.encode_utf16().map(u32::from).collect()
 }
 
+/// Appends a plain (not surrogated) string: one element per character.
 pub(super) fn push_chars(out: &mut Vec<u32>, s: &str) {
     out.extend(s.chars().map(u32::from));
 }
 
-/// U+FFFD instead of raising `UnicodeDecodeError`.
+/// Joins surrogate pairs back into a string; unpaired surrogates turn into
+/// U+FFFD.
 pub(super) fn del_surrogate(units: &[u32]) -> String {
     let mut utf16: Vec<u16> = Vec::with_capacity(units.len());
     for &u in units {
@@ -44,6 +49,8 @@ const fn is_surrogate(u: u32) -> bool {
     matches!(u, 0xD800..=0xDFFF)
 }
 
+/// Whether `index` falls between the two halves of a surrogate pair. Note the
+/// `1 < index` lower bound: an index of 1 is never reported.
 pub(super) fn within_surrogate(text: &[u32], index: i64) -> bool {
     if index <= 1 || index >= to_i64(text.len()) {
         return false;
@@ -56,10 +63,12 @@ pub(super) fn within_surrogate(text: &[u32], index: i64) -> bool {
     matches!((prev, cur), (Some(p), Some(c)) if is_high_surrogate(p) && is_surrogate(c))
 }
 
+/// Whether a code point is whitespace (see [`WHITESPACE`]).
 pub(super) fn is_space_char(u: u32) -> bool {
     WHITESPACE.binary_search(&u).is_ok()
 }
 
+/// Strips whitespace (see [`is_space_char`]) from both ends.
 pub(super) fn strip_chars(s: &[u32]) -> &[u32] {
     let start = s.iter().position(|&u| !is_space_char(u)).unwrap_or(s.len());
     let end = s
@@ -69,6 +78,8 @@ pub(super) fn strip_chars(s: &[u32]) -> &[u32] {
     s.get(start..end).unwrap_or_default()
 }
 
+/// Normalises a slice bound against a sequence of length `len`: a negative
+/// bound counts from the end, and the result is clamped to `0..=len`.
 pub(super) fn char_index(at: i64, len: usize) -> usize {
     let len_i = to_i64(len);
     let at = if at < 0 { at.saturating_add(len_i) } else { at };
@@ -81,6 +92,8 @@ pub(super) fn char_index(at: i64, len: usize) -> usize {
     }
 }
 
+/// `seq[start..end]` with bounds normalised by [`char_index`]; empty when
+/// `start >= end`.
 pub(super) fn char_slice(seq: &[u32], start: i64, end: i64) -> &[u32] {
     let a = char_index(start, seq.len());
     let b = char_index(end, seq.len());
@@ -115,6 +128,7 @@ pub(super) fn starts_with_ascii(units: &[u32], at: usize, lit: &str) -> bool {
     })
 }
 
+/// Unicode lowercase applied per code point. Surrogate halves are kept.
 pub(super) fn lower_str(units: &[u32]) -> Vec<u32> {
     let mut out = Vec::with_capacity(units.len());
     for &u in units {
@@ -126,7 +140,7 @@ pub(super) fn lower_str(units: &[u32]) -> Vec<u32> {
     out
 }
 
-/// Value of a Unicode decimal digit (category `Nd`), as `int()` and `\d` see it.
+/// Value of a Unicode decimal digit (category `Nd`).
 pub(super) fn decimal_value(u: u32) -> Option<u32> {
     let idx = DECIMAL_ZEROS.partition_point(|&z| z <= u);
     let zero = *DECIMAL_ZEROS.get(idx.checked_sub(1)?)?;
@@ -134,22 +148,26 @@ pub(super) fn decimal_value(u: u32) -> Option<u32> {
     (d < 10).then_some(d)
 }
 
+/// Outcome of [`parse_int_text`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum WideInt {
     Value(i64),
     /// A valid integer literal outside the `i64` range.
     OutOfRange,
-    /// `int()` would raise `ValueError`.
+    /// Not an integer literal, or more than [`MAX_STR_DIGITS`] digits.
     Invalid,
 }
 
-/// (`sys.int_info.default_max_str_digits`).
+/// Longest decimal number, in digits, that is converted; longer ones are
+/// rejected.
 pub(super) const MAX_STR_DIGITS: usize = 4300;
 
-/// underscores, surrounding whitespace and the 4300-digit limit.
+/// Parses a base-10 integer: surrounding whitespace, a sign, single `_`
+/// between digits and Unicode decimal digits are accepted; anything else, or
+/// more than [`MAX_STR_DIGITS`] digits, is [`WideInt::Invalid`].
 pub(super) fn parse_int_text(s: &[u32]) -> WideInt {
-    // _PyUnicode_TransformDecimalAndSpaceToASCII: ASCII stays as is, other
-    // whitespace becomes ' ', other decimal digits become their ASCII digit.
+    // Normalise to ASCII first: ASCII stays as is, other whitespace becomes
+    // ' ', other decimal digits become their ASCII digit.
     let mut ascii = Vec::with_capacity(s.len());
     for &u in s {
         if u < 127 {
@@ -162,7 +180,7 @@ pub(super) fn parse_int_text(s: &[u32]) -> WideInt {
             return WideInt::Invalid;
         }
     }
-    // PyLong_FromString with base 10. Only ASCII whitespace is skipped here.
+    // Parse the ASCII form. Only ASCII whitespace is skipped here.
     let is_space = |b: u8| matches!(b, b' ' | b'\t' | b'\n' | 0x0b | 0x0c | b'\r');
     let mut i = 0;
     while ascii.get(i).copied().is_some_and(is_space) {
@@ -221,6 +239,7 @@ pub(super) fn parse_int_text(s: &[u32]) -> WideInt {
 }
 
 /// An entity while a parser is still moving it around. Offsets and lengths are
+/// kept wide so intermediate arithmetic cannot overflow.
 #[derive(Debug, Clone, PartialEq)]
 pub(super) struct Ent {
     pub(super) kind: Kind,
@@ -306,6 +325,7 @@ impl Ent {
     }
 }
 
+/// Strips whitespace from both ends of `text`,
 /// shifting, shrinking or dropping entities to match, and drops empty ones.
 pub(super) fn strip_text(text: &mut Vec<u32>, entities: &mut Vec<Ent>) {
     let lead = text
@@ -356,6 +376,7 @@ pub(super) fn strip_text(text: &mut Vec<u32>, entities: &mut Vec<Ent>) {
     }
 }
 
+/// Finds `needle` in `hay` starting at `from`; an empty needle matches at `from`.
 pub(super) fn find_seq(hay: &[u32], needle: &[u32], from: usize) -> Option<usize> {
     if needle.is_empty() {
         return (from <= hay.len()).then_some(from);

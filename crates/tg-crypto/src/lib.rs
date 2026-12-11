@@ -53,6 +53,7 @@ mod test_util {
         core::array::from_fn(|i| u8::try_from(i % 256).unwrap())
     }
 
+    /// The auth key `00 01 .. ff` used by most test vectors.
     pub(crate) fn seq_key() -> crate::AuthKey {
         crate::AuthKey::from_bytes(seq::<256>())
     }

@@ -1,3 +1,4 @@
+//! Byte and `str()` checks against recorded objects (`fixtures/tl/objects.json`).
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -17,7 +18,7 @@ fn fixtures() -> Vec<Value> {
 }
 
 #[test]
-fn types_roundtrip_and_match_reference_str() {
+fn types_roundtrip_and_match_recorded_str() {
     let mut checked = 0;
     let mut failures = Vec::new();
     for o in fixtures() {
@@ -41,7 +42,8 @@ fn types_roundtrip_and_match_reference_str() {
         if reser != bytes {
             failures.push(format!("{name}: re-serialised bytes differ"));
         }
-        // Built objects show `true` flags as None; parsed ones as False. Compare parsed form only
+        // Built objects show `true` flags as None; parsed ones as False. Compare the parsed form
+        // only when the recorded round trip kept to_dict equal.
         if o["roundtrip"]["to_dict_equal"] == true {
             let want = o["str_form"].as_str().unwrap();
             if value.pretty() != want {

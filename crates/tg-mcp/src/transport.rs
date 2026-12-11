@@ -2,10 +2,12 @@
 //!
 //! - stdio: newline-delimited JSON-RPC on stdin/stdout. Nothing else may
 //!   write to stdout; logs go to stderr.
-//!   (`stateless_http=True`): no `Mcp-Session-Id`, every POST is served on
-//!   its own, and responses use SSE framing (`json_response=False`). The
-//!   request checks in [`crate::http_security`] (Origin, protocol
-//!   negotiation, bearer token, Host) run in front of rmcp, whose own Host and
+//! - HTTP: stateless Streamable HTTP on `/mcp`: no `Mcp-Session-Id`, every
+//!   POST is served on its own, and responses use SSE framing. The request
+//!   checks in [`crate::http_security`] (Origin, protocol negotiation, bearer
+//!   token, Host) run in front of rmcp, whose own Host and Origin checks are
+//!   turned off so that every rejection comes from one place with one
+//!   wording.
 
 use std::sync::Arc;
 
@@ -115,6 +117,7 @@ pub fn http_router<S: Send + Sync + 'static>(
 
 /// [`http_router`] with extra routes (for example the signed media download
 /// and upload routes) next to `/mcp`. The extra routes get the Origin check
+/// but neither bearer authentication nor the Host check.
 pub fn http_router_with_routes<S: Send + Sync + 'static>(
     server: TelegramMcpServer<S>,
     options: &HttpOptions,

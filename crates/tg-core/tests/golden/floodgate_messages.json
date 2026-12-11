@@ -1,5 +1,4 @@
 {
- "generator": "tools/gen_floodgate_goldens.py",
  "cases": [
   {
    "tool": "send_message",

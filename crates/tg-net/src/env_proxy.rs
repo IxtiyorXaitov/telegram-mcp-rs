@@ -1,9 +1,11 @@
+//! `TELEGRAM_PROXY_*` environment configuration.
 //!
 //! Variables: `TYPE` (`socks5`, `socks4`, `http`, `mtproxy`; trimmed, case-insensitive), `HOST`,
 //! `PORT`, `USERNAME`, `PASSWORD`, `RDNS` (default true) and `SECRET` (mtproxy). Each is read as
 //! `TELEGRAM_PROXY_<NAME>_<LABEL>` first (label uppercased) and then as `TELEGRAM_PROXY_<NAME>`.
+//! Empty values count as unset.
 //!
-//! One deliberate difference: the MTProxy secret is parsed here, so a malformed secret is
+//! The MTProxy secret is parsed here too, so a malformed secret is
 //! reported at startup instead of on the first connection attempt.
 
 use thiserror::Error;
@@ -121,7 +123,8 @@ pub fn proxy_from_lookup(
     }))
 }
 
-/// underscores between digits are allowed), then range-checks it.
+/// Parses a base-10 port (surrounding whitespace, an optional sign and single underscores between
+/// digits are accepted), then range-checks it.
 fn parse_port(raw: &str) -> Result<u16, EnvProxyError> {
     let invalid = || EnvProxyError::InvalidPort(raw.to_owned());
     let s = raw.trim();
@@ -261,7 +264,7 @@ mod tests {
     }
 
     #[test]
-    fn validation_errors_match_reference_messages() {
+    fn validation_error_messages() {
         let base = [("TELEGRAM_PROXY_HOST", "h"), ("TELEGRAM_PROXY_PORT", "1")];
         let with = |extra: &[(&'static str, &'static str)]| {
             let mut v: Vec<(&str, &str)> = base.to_vec();
@@ -310,7 +313,7 @@ mod tests {
     }
 
     #[test]
-    fn ports_like_reference_int() {
+    fn port_parsing() {
         assert_eq!(parse_port(" 1080 ").unwrap(), 1080);
         assert_eq!(parse_port("+443").unwrap(), 443);
         assert_eq!(parse_port("1_080").unwrap(), 1080);

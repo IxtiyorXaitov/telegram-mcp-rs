@@ -1,6 +1,6 @@
-//! End-to-end JSON-RPC over a byte stream, the same path stdio uses.
+//! End-to-end JSON-RPC over a byte stream, the path stdio uses.
 //!
-//! for the same requests.
+//! Each test pins the exact responses clients see for its requests.
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
@@ -154,8 +154,8 @@ fn server(options: ServerOptions) -> TelegramMcpServer<()> {
 }
 
 #[tokio::test]
-async fn initialize_matches_reference() {
-    let text = json!({
+async fn initialize_reports_identity_and_capabilities() {
+    let full = json!({
         "protocolVersion": "2025-06-18",
         "capabilities": {
             "experimental": {},
@@ -171,10 +171,10 @@ async fn initialize_matches_reference() {
         events_extension: true,
         ..ServerOptions::default()
     }));
-    assert_eq!(client.initialize().await, text);
+    assert_eq!(client.initialize().await, full);
 
     // By default the events extension is not advertised until it exists.
-    let mut expected = text.clone();
+    let mut expected = full.clone();
     expected["capabilities"]
         .as_object_mut()
         .unwrap()
@@ -184,7 +184,7 @@ async fn initialize_matches_reference() {
 }
 
 #[tokio::test]
-async fn listing_methods_match_reference() {
+async fn listing_methods_return_expected_results() {
     let mut client = Client::start(server(ServerOptions::default()));
     client.initialize().await;
 
@@ -221,7 +221,7 @@ async fn listing_methods_match_reference() {
 }
 
 #[tokio::test]
-async fn tool_results_match_reference() {
+async fn tool_results_have_expected_shape() {
     let mut client = Client::start(server(ServerOptions::default()));
     client.initialize().await;
 
@@ -247,7 +247,7 @@ async fn tool_results_match_reference() {
         json!({
             "content": [{
                 "type": "text",
-                "text": "Error executing tool send_message: 1 validation error for send_messageArguments\nchat_id\n  Field required [type=missing, input_value={'message': 'hi'}, input_type=dict]\n    For further information visit https://errors.validation.dev/2.13/v/missing",
+                "text": "Error executing tool send_message: 1 validation error for send_messageArguments\nchat_id\n  Field required [type=missing, input_value={'message': 'hi'}, input_type=dict]",
                 "annotations": {"audience": ["user"]}
             }],
             "isError": true
@@ -318,7 +318,7 @@ async fn content_tools_return_blocks_without_structured_output() {
 }
 
 #[tokio::test]
-async fn slow_tools_time_out_with_the_reference_message() {
+async fn slow_tools_time_out_with_an_error_result() {
     let mut client = Client::start(server(ServerOptions {
         tool_timeout: Some(Duration::from_millis(50)),
         ..ServerOptions::default()

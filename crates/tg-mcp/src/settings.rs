@@ -1,11 +1,13 @@
 //! Server-shell configuration from the command line and the environment.
 //!
+//! Command line:
 //!
 //! ```text
 //! telegram-mcp [ALLOWED_ROOT ...] [--transport stdio|http|sse] [--host H] [--port N]
 //! ```
 //!
-//!   may be abbreviated and written as `--opt value` or `--opt=value`.
+//! - Unknown flags are ignored; long options may be abbreviated to any
+//!   unambiguous prefix and written as `--opt value` or `--opt=value`.
 //! - A CLI `--transport` other than `stdio`, `--host` and `--port` override
 //!   `MCP_TRANSPORT`, `MCP_HOST` and `MCP_PORT`. `--transport stdio` does not
 //!   override an `MCP_TRANSPORT` set in the environment.
@@ -78,8 +80,10 @@ pub enum LogFormat {
     Json,
 }
 
+/// Configuration errors, each with its process exit status.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum SettingsError {
+    /// Bad command line (exit status 2).
     #[error("telegram-mcp: error: {0}")]
     Usage(String),
     /// Bad environment value (exit status 1).
@@ -139,7 +143,7 @@ fn resolve_option(flag: &str) -> Option<&'static str> {
     if let Some(exact) = OPTIONS.iter().find(|o| **o == flag) {
         return Some(exact);
     }
-    // argparse accepts unambiguous prefixes of long options.
+    // Unambiguous prefixes of long options are accepted.
     let mut matches = OPTIONS
         .iter()
         .filter(|o| flag.len() > 2 && o.starts_with(flag));
@@ -413,7 +417,7 @@ mod tests {
     }
 
     #[test]
-    fn errors_match_reference_wording() {
+    fn invalid_values_are_reported() {
         assert_eq!(
             settings(&[], &[("MCP_TRANSPORT", "Grpc")]).unwrap_err(),
             SettingsError::Invalid(
@@ -474,6 +478,7 @@ mod tests {
     #[test]
     fn http_token_validation() {
         let good = "a".repeat(32);
+        // Ignored on stdio: the token is only read for HTTP transports.
         let s = settings(&[], &[("TELEGRAM_MCP_HTTP_TOKEN", "short")]).unwrap();
         assert_eq!(s.http_token, None);
         let s = settings(

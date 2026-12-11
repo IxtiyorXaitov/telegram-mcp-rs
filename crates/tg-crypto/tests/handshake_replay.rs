@@ -1,3 +1,4 @@
+//! Replays a recorded auth-key handshake (vectors in
 //! `crates/tg-crypto/tests/data/m2_test_vectors.txt`) using only `tg-crypto` primitives and a
 //! minimal TL reader/writer local to this test.
 

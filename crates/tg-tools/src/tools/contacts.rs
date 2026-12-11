@@ -1,3 +1,5 @@
+//! Contact tools: listing, searching, adding and deleting contacts, blocking, phone lookups
+//! and contact aliases.
 
 use std::fs::{self, File, OpenOptions};
 use std::hash::BuildHasher as _;
@@ -57,18 +59,18 @@ pub fn register(reg: &mut ToolRegistry<App>) -> Result<(), RegistryError> {
 // ---------------------------------------------------------------------------------------------
 // Shared helpers
 
-/// `log_and_format_error(tool, error)` for a client request failure.
+/// The logged error reply for a client request failure.
 fn rpc_reply(tool: &str, e: tg_client::Error) -> String {
     error_reply(tool, &ResolveError::Rpc(e))
 }
 
-/// `log_and_format_error(tool, error, prefix=...)` for a client request failure.
+/// The logged error reply for a client request failure, with a category code prefix.
 fn rpc_reply_prefixed(tool: &str, e: &ResolveError, prefix: ErrorCategory) -> String {
     crate::app::error_reply_full(tool, e, CodePrefix::Category(prefix), None)
 }
 
-/// `log_and_format_error(tool, error)` for an exception that is not a Telegram error
-/// (`AttributeError`, `TypeError`, an I/O error).
+/// The generic error reply for a failure that is not a Telegram error (a bad value, an I/O
+/// error).
 fn other_reply(tool: &str) -> String {
     format_error(tool, &Failure::Other, CodePrefix::Auto, None, |_, _| {
         String::new()
@@ -89,7 +91,7 @@ fn user_core(u: &types::User) -> CoreEntity {
     }
 }
 
-/// `person_name(user)`.
+/// The display name of a user.
 fn user_person_name(u: &types::User) -> String {
     person_name(u.first_name.as_deref(), u.last_name.as_deref(), u.deleted)
 }
@@ -102,12 +104,12 @@ fn full_users(users: &[enums::User]) -> impl Iterator<Item = &types::User> {
     })
 }
 
-/// `is_chat_allowed(chat_identifier, entity)` in a read context.
+/// Whether the policy lets a read reach the chat.
 fn allowed(app: &App, ident: Option<ChatIdent<'_>>, entity: Option<&CoreEntity>) -> bool {
     app.policy.is_allowed(ident, entity, PolicyAction::Read)
 }
 
-/// `_contact_records(users)`.
+/// The records of the contacts the policy allows: id, name, username and phone.
 fn contact_records(app: &App, users: &[enums::User]) -> Vec<Value> {
     let mut records = Vec::new();
     for user in full_users(users) {
@@ -129,7 +131,7 @@ fn contact_records(app: &App, users: &[enums::User]) -> Vec<Value> {
     records
 }
 
-/// `any(isinstance(item, str) for item in get_blocked_chat_ids())`, read from the environment on
+/// Whether the blocklist names any chat by username; read from the environment on every call.
 fn blocklist_has_usernames() -> bool {
     let raw = std::env::var("TELEGRAM_BLOCKED_CHAT_IDS").ok();
     parse_chat_list(raw.as_deref(), false)
@@ -137,7 +139,7 @@ fn blocklist_has_usernames() -> bool {
         .is_some_and(|keys| keys.iter().any(|k| matches!(k, ChatKey::Name(_))))
 }
 
-/// `_contact_id_is_visible(contact_id, cl, resolve_usernames)`.
+/// Whether the policy lets a contact id be shown; resolves the user first when usernames matter.
 async fn contact_id_is_visible(app: &App, acc: &Account, id: i64, resolve: bool) -> bool {
     let mut entity = None;
     if resolve && let Ok(e) = resolve_entity(acc, &Target::Id(id)).await {
@@ -146,7 +148,7 @@ async fn contact_id_is_visible(app: &App, acc: &Account, id: i64, resolve: bool)
     allowed(app, Some(ChatIdent::Int(id)), entity.as_ref())
 }
 
-/// `cl.get_contacts` (`contacts.getContacts(hash=0)`): the users, or `None` for
+/// The users of `contacts.getContacts(hash=0)`, or `None` for `contactsNotModified`.
 async fn get_contacts(acc: &Account) -> Result<Option<Vec<enums::User>>, tg_client::Error> {
     let result = acc
         .client
@@ -158,7 +160,7 @@ async fn get_contacts(acc: &Account) -> Result<Option<Vec<enums::User>>, tg_clie
     })
 }
 
-/// `cl.get_dialogs()`: every dialog, or none for a bot (`BotMethodInvalidError`).
+/// Every dialog, or none for a bot (`BOT_METHOD_INVALID`).
 async fn all_dialogs(acc: &Account) -> Result<Vec<tg_client::Dialog>, ResolveError> {
     let dialogs = match acc.client.iter_dialogs(DialogParams::default()).await {
         Ok(it) => it.collect().await,
@@ -188,13 +190,14 @@ fn target_json(target: &Target) -> Value {
     }
 }
 
-/// `{"results": value}` for a `format_tool_result` call that passes one object, not a list.
+/// `{"results": value}` for a reply that carries one object, not a list.
 fn object_result(value: Value) -> String {
     let mut payload = Map::new();
     payload.insert("results".into(), value);
     jsonfmt::dumps_value(&Value::Object(payload))
 }
 
+/// Whether a JSON value counts as set: not null, false, zero, or empty.
 fn truthy(v: &Value) -> bool {
     match v {
         Value::Null => false,
@@ -206,13 +209,14 @@ fn truthy(v: &Value) -> bool {
     }
 }
 
-/// The input user of a resolved entity (`utils.get_input_user`), `None` for a chat.
+/// The input user of a resolved entity, `None` for a chat.
 fn input_user(e: &Entity) -> Option<enums::InputUser> {
     e.input_peer()
         .as_ref()
         .and_then(tg_client::entity::input_user_of)
 }
 
+/// A non-negative random 63-bit id for sends.
 fn send_random_id() -> i64 {
     let nanos = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -231,6 +235,7 @@ fn message_id(m: &enums::Message) -> Option<i32> {
     }
 }
 
+/// The id of the first message a send returned in its updates, if any.
 fn first_sent_message_id(result: &enums::Updates) -> Option<i32> {
     let updates = match result {
         enums::Updates::UpdateShortSentMessage(u) => return Some(u.id),
@@ -260,6 +265,7 @@ fn first_sent_message_id(result: &enums::Updates) -> Option<i32> {
     None
 }
 
+/// Appends a `MessageIDs: [id]` line (`[null]` when unknown) to a reply text.
 fn append_first_sent_message_id(text: &str, result: &enums::Updates) -> String {
     let ids = json!([first_sent_message_id(result)]);
     format!("{text}\nMessageIDs: {}", jsonfmt::dumps_value(&ids))
@@ -625,6 +631,7 @@ async fn get_last_interaction(ctx: ToolContext<App>, args: Args) -> Result<Strin
 }
 
 // ---------------------------------------------------------------------------------------------
+// resolve_phone and its local limiter
 
 const PHONE_MIN_DIGITS: usize = 7;
 const PHONE_MAX_DIGITS: usize = 15;
@@ -635,7 +642,7 @@ const MAX_PER_DAY_ENV: &str = "TELEGRAM_RESOLVE_PHONE_MAX_PER_DAY";
 const MIN_INTERVAL_ENV: &str = "TELEGRAM_RESOLVE_PHONE_MIN_INTERVAL_SECONDS";
 const STATE_FILE_ENV: &str = "TELEGRAM_RESOLVE_PHONE_STATE_FILE";
 
-/// `normalize_phone(phone)`: the digits of an E.164 number, or `None`.
+/// The digits of an E.164 number, or `None`.
 fn normalize_phone(phone: &str) -> Option<String> {
     let cleaned: String = strconv::strip(phone)
         .chars()
@@ -649,7 +656,7 @@ fn normalize_phone(phone: &str) -> Option<String> {
     ok.then(|| digits.to_owned())
 }
 
-/// `ResolvePhoneLimits`.
+/// The local limits on `resolve_phone` lookups.
 #[derive(Debug, Clone, PartialEq)]
 struct PhoneLimits {
     max_per_day: usize,
@@ -663,7 +670,8 @@ impl PhoneLimits {
     }
 }
 
-/// `limits_from_env()` over the raw values; `Err` is the `LimitConfigError` text.
+/// The phone lookup limits from the raw environment values; `Err` is the configuration error
+/// text.
 fn phone_limits(
     raw_max: Option<&str>,
     raw_interval: Option<&str>,
@@ -702,9 +710,9 @@ fn phone_limits(
     })
 }
 
-/// `_refusal(reason, wait_seconds)`.
+/// The reply when the local limiter refuses a lookup.
 fn phone_refusal(reason: &str, wait: f64) -> String {
-    // `max(1, math.ceil(wait_seconds))`; a wait is at most one window long.
+    // Whole seconds, rounded up, at least one; a wait is at most one window long.
     #[allow(clippy::cast_possible_truncation)]
     let secs = (wait.ceil() as i64).max(1);
     format!(
@@ -713,7 +721,7 @@ fn phone_refusal(reason: &str, wait: f64) -> String {
     )
 }
 
-/// `_admit(attempts, limits, now)`: the refusal, and the attempts to keep.
+/// Checks a lookup against the limits: the refusal, and the attempts to keep.
 fn admit(attempts: &[f64], limits: &PhoneLimits, now: f64) -> (Option<String>, Vec<f64>) {
     let mut recent: Vec<f64> = attempts
         .iter()
@@ -767,7 +775,7 @@ impl From<io::Error> for StateError {
     }
 }
 
-/// `_load_attempts(path)`.
+/// The recorded lookup times from the state file (none when it does not exist).
 fn load_attempts(path: &Path) -> Result<Vec<f64>, StateError> {
     let bytes = match fs::read(path) {
         Ok(b) => b,
@@ -792,7 +800,7 @@ fn load_attempts(path: &Path) -> Result<Vec<f64>, StateError> {
         .ok_or(StateError::Unreadable)
 }
 
-/// `_save_attempts(path, attempts)`: a fresh 0600 file in the same directory, then a rename.
+/// Saves the lookup times: a fresh 0600 file in the same directory, then a rename.
 fn save_attempts(path: &Path, attempts: &[f64]) -> io::Result<()> {
     let parent = match path.parent() {
         Some(p) if !p.as_os_str().is_empty() => p.to_path_buf(),
@@ -840,7 +848,7 @@ fn now_seconds() -> f64 {
         .map_or(0.0, |d| d.as_secs_f64())
 }
 
-/// `ResolvePhoneLimiter.reserve()`: `None` admits the lookup (and records it).
+/// Asks the local limiter for a lookup: `None` admits it (and records it).
 fn reserve_phone_lookup() -> Option<String> {
     let env = |k: &str| std::env::var(k).ok();
     let limits = match phone_limits(
@@ -880,7 +888,7 @@ fn reserve_phone_lookup() -> Option<String> {
     }
 }
 
-/// `_reserve_in_file(path, limits)`, under an exclusive lock on `<path>.lock`.
+/// Admits and records a lookup in the state file, under an exclusive lock on `<path>.lock`.
 fn reserve_in_file(path: &Path, limits: &PhoneLimits) -> Result<Option<String>, StateError> {
     if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
         fs::create_dir_all(parent)?;
@@ -1190,6 +1198,7 @@ async fn import_contacts(ctx: ToolContext<App>, args: Args) -> Result<String, To
                 Some(v) if truthy(v) => v.as_str(),
                 _ => Some(""),
             };
+            // A value that is not a string cannot be serialized.
             let (Some(phone), Some(first), Some(last)) =
                 (field("phone"), field("first_name"), last)
             else {
@@ -1210,7 +1219,7 @@ async fn import_contacts(ctx: ToolContext<App>, args: Args) -> Result<String, To
     .await
 }
 
-/// `json.dumps([format_entity(u) for u in users], indent=2, ensure_ascii=False)`.
+/// The formatted users as an indented JSON list, non-ASCII kept as is.
 fn entity_list_json(users: &[enums::User]) -> String {
     let list: Vec<Value> = users
         .iter()
@@ -1278,7 +1287,8 @@ async fn send_contact(ctx: ToolContext<App>, args: Args) -> Result<String, ToolE
                 Ok(t) => t,
                 Err(reply) => return Ok(reply),
             };
-        // `with_account(readonly=False)` does.
+        // A blocklisted target is still acted on, but the reply is withheld, as for every write
+        // tool.
         let policy = &app.policy;
         let mut redacted =
             policy.has_chat_policy() && policy.is_blocked(Some(target.ident()), None);
@@ -1296,6 +1306,7 @@ async fn send_contact(ctx: ToolContext<App>, args: Args) -> Result<String, ToolE
         let reply_to = match topic_id.filter(|&t| t != 0) {
             None => None,
             Some(t) => {
+                // An id outside int32 cannot be serialized.
                 let Ok(reply_to_msg_id) = i32::try_from(t) else {
                     return Ok(redact(redacted, other_reply(TOOL)));
                 };
@@ -1367,17 +1378,16 @@ fn redact(redacted: bool, reply: String) -> String {
 // ---------------------------------------------------------------------------------------------
 // Aliases
 
-/// What `_resolve_alias_target` gave.
+/// What resolving an alias target found.
 enum AliasTarget {
     Found(Entity),
     /// The number names different peers as an id and as a phone.
     Ambiguous,
-    /// `ValueError` / `AliasNeedsUser`: nothing found.
+    /// Nothing found.
     NotFound,
 }
 
-/// Whether a resolution error is one `_resolve_alias_target` skips over (`ValueError` and the
-/// peer errors).
+/// Whether alias resolution skips over a resolution error (not found and the peer errors).
 fn is_skippable(e: &ResolveError) -> bool {
     match e {
         ResolveError::NotFound(_) => true,
@@ -1388,7 +1398,7 @@ fn is_skippable(e: &ResolveError) -> bool {
     }
 }
 
-/// `_resolve_alias_target(target, client)`.
+/// Resolves an alias target; a digit string is tried both as an id and as a phone number.
 async fn resolve_alias_target(acc: &Account, target: &Target) -> Result<AliasTarget, ResolveError> {
     if let Target::Handle(text) = target {
         let value = strconv::strip(text);
@@ -1580,6 +1590,8 @@ async fn set_contact_alias(ctx: ToolContext<App>, args: Args) -> Result<String, 
     .await
 }
 
+/// A JSON scalar as plain text: strings as is, `None`, `True` / `False`, numbers in their
+/// shortest form.
 fn plain_str(v: &Value) -> String {
     match v {
         Value::String(s) => s.clone(),

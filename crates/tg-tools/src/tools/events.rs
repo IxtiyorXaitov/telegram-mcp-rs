@@ -1,3 +1,4 @@
+//! Event tools: incoming-message tracking with a settle window,
 //! and the incoming feed file.
 
 use std::io::Write as _;
@@ -56,6 +57,7 @@ struct Feed {
     autostart_done: bool,
 }
 
+/// Process-wide event state.
 struct State {
     pending: Mutex<IndexMap<i64, Pending>>,
     activity: Notify,
@@ -111,6 +113,7 @@ pub fn start_dispatch(app: &Arc<App>) {
     }
 }
 
+/// The parts of a new message the event handlers need.
 struct NewMessage {
     id: i32,
     out: bool,
@@ -178,7 +181,7 @@ async fn on_batch(app: &Arc<App>, acc: &Arc<Account>, batch: Batch) {
     }
 }
 
-/// `_on_new_incoming`: records incoming private messages from people (not bots, not self).
+/// Records incoming private messages from people (not bots, not self).
 fn on_new_incoming(app: &App, chat_id: i64, msg_id: i32, sender: Option<&Entity>) {
     let Some(sender) = sender else { return };
     let Entity::User(user) = sender else { return };
@@ -220,7 +223,7 @@ fn on_new_incoming(app: &App, chat_id: i64, msg_id: i32, sender: Option<&Entity>
     state().activity.notify_waiters();
 }
 
-/// `_scan_settled`: a chat quiet for `settle`, or how long until the soonest one will be.
+/// Finds a chat quiet for `settle`, or how long until the soonest one will be.
 fn scan_settled(
     app: &App,
     pending: &IndexMap<i64, Pending>,
@@ -252,7 +255,7 @@ fn round2(x: f64) -> f64 {
     (x * 100.0).round() / 100.0
 }
 
-/// `_burst_summary`.
+/// The event record of a settled chat: message count, first and last ids, burst length.
 fn burst_summary(chat_id: i64, rec: &Pending) -> Map<String, Value> {
     let mut m = Map::new();
     m.insert("event".into(), Value::Bool(true));
@@ -277,7 +280,7 @@ fn timeout_reply(target: Option<i64>) -> String {
     dumps_value(&json!({"event": false, "reason": "timeout", "waiting_for": target}))
 }
 
-/// `_wait_target`: the marked chat id to wait for, or `None` for any chat.
+/// The marked chat id to wait for, or `None` for any chat.
 async fn wait_target(
     app: &App,
     tool: &str,
@@ -594,7 +597,8 @@ fn facts_of<'a>(item: &'a Item, self_id: Option<i64>) -> Option<Facts<'a>> {
     }
 }
 
-/// `_on_message_event` for every new message of a batch.
+/// Appends the private, group and supergroup messages of a batch that pass the chat policy
+/// to the event log, when the log is enabled.
 async fn log_message_events(
     app: &Arc<App>,
     acc: &Arc<Account>,
@@ -681,7 +685,8 @@ async fn log_message_events(
     }
 }
 
-/// `_select_events`.
+/// The logged events after `after_seq` for the chat and account asked for, up to `limit`, and
+/// whether older events were dropped from the log in between.
 fn select_events(
     app: &App,
     log: &EventLog,
@@ -849,7 +854,7 @@ async fn wait_for_events(ctx: ToolContext<App>, args: Args) -> Result<String, To
 
 const HISTORY_BATCH_MAX: i64 = 100;
 
-/// `_chat_kind`: private / group / supergroup, `None` for broadcast channels.
+/// The chat type: private / group / supergroup, `None` for broadcast channels.
 fn chat_kind(entity: &Entity) -> Option<&'static str> {
     match entity {
         Entity::User(_) => Some("private"),
@@ -867,7 +872,7 @@ fn mentioned(msg: &tg_client::Message) -> bool {
     }
 }
 
-/// `_fetch_history_result` after the access check.
+/// The messages of one chat after a checkpoint, once access is checked.
 struct History {
     chat_id: i64,
     chat_type: &'static str,
@@ -1024,7 +1029,7 @@ async fn get_messages_after(ctx: ToolContext<App>, args: Args) -> Result<String,
     .await
 }
 
-/// `_batch_history_validation_error`.
+/// Why the `get_messages_after_batch` arguments are invalid, if they are.
 fn batch_validation_error(checkpoints: &Value, limit_per_chat: &Value) -> Option<&'static str> {
     let Some(items) = checkpoints.as_array().filter(|a| a.len() <= 20) else {
         return Some("checkpoints must contain at most 20 peers.");
@@ -1137,7 +1142,7 @@ async fn get_messages_after_batch(ctx: ToolContext<App>, args: Args) -> Result<S
                         PolicyAction::Read,
                     )
                 {
-                    // so the generic refusal text is shown.
+                    // No public message here: the generic refusal text is shown.
                     let reply = tg_core::errors::format_error(
                         TOOL,
                         &tg_core::errors::Failure::AccessDenied { public_message: None },
@@ -1224,7 +1229,7 @@ fn feed_enabled(feed: &Feed) -> bool {
     feed.task.as_ref().is_some_and(|t| !t.is_finished())
 }
 
-/// `_open_feed_append`: append-open with mode 0600 (the file holds contact metadata).
+/// Opens the feed file for appending with mode 0600 (the file holds contact metadata).
 fn open_feed_append() -> std::io::Result<std::fs::File> {
     let path = feed_file_path();
     if env(FEED_FILE_ENV).is_none_or(|v| v.is_empty())
@@ -1318,7 +1323,7 @@ fn autostart_wanted() -> bool {
     tg_core::validate::parse_bool_env(env("TELEGRAM_EVENT_FEED").as_deref(), false)
 }
 
-/// `_maybe_autostart_feed`.
+/// Starts the incoming feed when `TELEGRAM_EVENT_FEED` asks for it and it is not running yet.
 fn maybe_autostart_feed(app: &App) {
     let mut feed = lock(&state().feed);
     if feed.autostart_done || feed_enabled(&feed) || !autostart_wanted() {

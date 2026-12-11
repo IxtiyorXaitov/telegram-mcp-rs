@@ -1,3 +1,4 @@
+//! Tests against recorded session strings and `.session` files (`fixtures/sessions`).
 
 #![allow(
     clippy::unwrap_used,
@@ -14,8 +15,8 @@ use std::path::{Path, PathBuf};
 use base64::Engine as _;
 use serde_json::Value;
 use tg_session::{
-    AuthKey, InputPeerRef, PeerKey, SentFileKey, SentFileKind, SessionData, Store, StringSession,
-    StringSessionError, SqliteSessionFile,
+    AuthKey, InputPeerRef, PeerKey, SentFileKey, SentFileKind, SessionData, SqliteSessionFile,
+    Store, StringSession, StringSessionError,
 };
 
 fn fixtures_dir() -> PathBuf {
@@ -59,7 +60,7 @@ fn aux_hash(key: &AuthKey) -> u64 {
 }
 
 #[test]
-fn string_sessions_match_reference() {
+fn string_sessions_match_fixtures() {
     let fixture = load_json("string_sessions.json");
     let sessions = fixture["sessions"].as_array().unwrap();
     assert_eq!(sessions.len(), 9);
@@ -98,6 +99,7 @@ fn string_sessions_match_reference() {
             "{name}"
         );
 
+        // The packed payload has the documented layout.
         let raw = base64::engine::general_purpose::URL_SAFE
             .decode(&string[1..])
             .unwrap();
@@ -179,7 +181,7 @@ fn read_fixture_session(file: &str) -> (SqliteSessionFile, PathBuf, tempfile::Te
 }
 
 #[test]
-fn sqlite_sessions_match_reference() {
+fn sqlite_sessions_match_fixtures() {
     let fixture = load_json("sqlite_sessions.json");
     assert_eq!(fixture["schema_version"].as_i64(), Some(8));
     let sessions = fixture["sessions"].as_array().unwrap();
@@ -258,6 +260,7 @@ fn sqlite_sessions_match_reference() {
     }
 }
 
+/// Imports into a memory store and replays the recorded lookups.
 fn check_store_view(s: &SqliteSessionFile, path: &Path, view: &Value, tables: &Value) {
     let data: SessionData = s.to_session_data(path).unwrap();
     let rt = tokio::runtime::Builder::new_current_thread()
@@ -320,6 +323,7 @@ fn check_lookups(store: &Store, view: &Value, tables: &Value) {
         assert_eq!(got, want, "lookup {key}");
     }
 
+    // Sent files: lookups recorded with an `error_class` are the ones whose row exists.
     for lookup in view["get_file"].as_array().unwrap() {
         let md5: [u8; 16] = hex::decode(lookup["md5"].as_str().unwrap())
             .unwrap()
@@ -338,6 +342,7 @@ fn check_lookups(store: &Store, view: &Value, tables: &Value) {
         assert_eq!(store.sent_file(&key).is_some(), found, "get_file {lookup}");
     }
 
+    // After the duplicate-username clean-up, each remaining username belongs to
     // the same peer in the store, and the peers that lost it have none.
     let after = view["entities_after_lookups"]["rows"].as_array().unwrap();
     let before = tables["entities"]["rows"].as_array().unwrap();

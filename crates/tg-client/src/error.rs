@@ -5,12 +5,14 @@ use tg_mtsender::{Closed, InvokeError};
 use tl_api::errors::classify;
 use tl_api::runtime::DeserializeError;
 
+/// An error answered by Telegram, classified with [`tl_api::errors::classify`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RpcError {
     /// Error code (400, 420, -503, ...).
     pub code: i32,
     /// Raw message (`FLOOD_WAIT_17`).
     pub message: String,
+    /// Error class name (`FloodWaitError`, or a base class such as `BadRequestError`).
     pub class_name: &'static str,
     /// Number captured from the message (seconds, DC id, ...).
     pub value: Option<u32>,
@@ -32,6 +34,7 @@ impl RpcError {
         }
     }
 
+    /// Whether this is the given error class (`"FloodWaitError"`).
     #[must_use]
     pub fn is(&self, class_name: &str) -> bool {
         self.class_name == class_name
@@ -81,6 +84,7 @@ impl RpcError {
             )
     }
 
+    /// Error text with the request chain appended (`... (caused by GetConfigRequest)`).
     #[must_use]
     pub fn display(&self, caused_by: &str) -> String {
         classify(self.code, &self.message).display(self.code, &self.message, caused_by)

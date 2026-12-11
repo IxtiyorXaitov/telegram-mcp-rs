@@ -1,4 +1,6 @@
+//! Formatting helpers that turn entities and messages into the records tools return.
 //!
+//! Keys appear in the order they are inserted (`serde_json` preserves insertion order in this
 //! workspace), and every user-controlled string goes through [`crate::sanitize`].
 
 use std::fmt::Write as _;
@@ -10,6 +12,7 @@ use crate::sanitize::{MESSAGE_BODY_MAX_LENGTH, sanitize_name, sanitize_user_cont
 use crate::time::isoformat_utc;
 use crate::{json as jsonfmt, peer_text};
 
+/// The record for a chat or user: `{"id": marked}`, then for chats and channels `name`,
 /// `type` (`group` for a basic group, `channel` for everything else with a title) and
 /// `username`; for users `name` (`"[empty]"` without names), `type: "user"`, `username` and
 /// `phone`.
@@ -22,7 +25,8 @@ pub fn format_entity(entity: &Entity) -> Map<String, Value> {
             "name".into(),
             json!(sanitize_name(entity.title.as_deref().unwrap_or(""))),
         );
-        // channel here.
+        // Only a regular basic group is a "group"; a forbidden basic group reads as a
+        // channel.
         let kind = if entity.kind == EntityKind::Chat {
             "group"
         } else {
@@ -53,6 +57,7 @@ fn non_empty(s: Option<&str>) -> Option<&str> {
     s.filter(|s| !s.is_empty())
 }
 
+/// First and last name joined with a space, skipping missing parts;
 /// `"Deleted Account"` for a deleted user without names.
 #[must_use]
 pub fn person_name(first_name: Option<&str>, last_name: Option<&str>, deleted: bool) -> String {
@@ -68,6 +73,8 @@ pub fn person_name(first_name: Option<&str>, last_name: Option<&str>, deleted: b
     }
 }
 
+/// Display name of a message sender (`None` = no sender): the sanitized title or full name,
+/// or `"Unknown"`.
 #[must_use]
 pub fn sender_name(sender: Option<&Entity>) -> String {
     let Some(sender) = sender else {
@@ -93,6 +100,7 @@ pub fn sender_name(sender: Option<&Entity>) -> String {
     "Unknown".to_owned()
 }
 
+/// The sender's sanitized username, when it has a non-empty one.
 #[must_use]
 pub fn sender_username(sender: Option<&Entity>) -> Option<String> {
     sender
@@ -100,7 +108,7 @@ pub fn sender_username(sender: Option<&Entity>) -> Option<String> {
         .map(sanitize_name)
 }
 
-/// a zero id.
+/// `name (@username) [id=N]`, leaving out missing parts and a zero id.
 #[must_use]
 pub fn sender_info(sender: Option<&Entity>, sender_id: Option<i64>) -> String {
     let mut out = sender_name(sender);
@@ -125,6 +133,7 @@ pub struct Engagement<'a> {
     pub reactions: Option<&'a [Option<i64>]>,
 }
 
+/// Engagement counters as an object: `views`, `forwards`, `reactions` (each only when
 /// present; 0 is kept), or `None` when there are none.
 #[must_use]
 pub fn engagement_dict(e: &Engagement<'_>) -> Option<Map<String, Value>> {
@@ -142,6 +151,7 @@ pub fn engagement_dict(e: &Engagement<'_>) -> Option<Map<String, Value>> {
     (!out.is_empty()).then_some(out)
 }
 
+/// Engagement as a suffix: `" | views:10, forwards:2, reactions:3"` or `""`.
 #[must_use]
 pub fn engagement_info(e: &Engagement<'_>) -> String {
     let Some(map) = engagement_dict(e) else {
@@ -162,9 +172,12 @@ pub struct MessageFacts<'a> {
     pub text: Option<&'a str>,
     /// Marked id of `from_id`, when the message has one.
     pub from_id: Option<i64>,
+    /// TL constructor name of the media (`MessageMediaPhoto`, ...), when there is media.
     pub media_type: Option<&'a str>,
 }
 
+/// The record for a message: `id`, `date`, sanitized `text`, then `from_id` and
+/// `has_media`/`media_type` when present.
 #[must_use]
 pub fn format_message(m: &MessageFacts<'_>) -> Map<String, Value> {
     let mut out = Map::new();
@@ -211,6 +224,7 @@ pub struct LinkEntity<'a> {
     pub kind: LinkKind<'a>,
 }
 
+/// Links in a message: `[{text, url}]` for links and `[{text, user_id}]` for
 /// mentions, deduplicated in order. Empty when the message has no text or no link entities.
 ///
 /// The text is cut from the original message first (offsets are UTF-16) and then sanitized.
@@ -247,7 +261,7 @@ pub fn link_metadata(text: Option<&str>, entities: &[LinkEntity<'_>]) -> Vec<Val
     links
 }
 
-/// `getattr(entity, "url", None) or inner`.
+/// The entity's own URL when it has a non-empty one, else the covered text.
 fn url_or<'a>(kind: LinkKind<'a>, inner: &'a str) -> &'a str {
     match kind {
         LinkKind::TextUrl(url) if !url.is_empty() => url,
@@ -255,6 +269,7 @@ fn url_or<'a>(kind: LinkKind<'a>, inner: &'a str) -> &'a str {
     }
 }
 
+/// [`link_metadata`] as an object to merge into a result: `{"links": [...]}` or `{}`.
 #[must_use]
 pub fn link_metadata_dict(text: Option<&str>, entities: &[LinkEntity<'_>]) -> Map<String, Value> {
     let links = link_metadata(text, entities);
@@ -274,7 +289,7 @@ pub fn is_rich_parse_mode(mode: &str) -> bool {
     RICH_PARSE_MODES.contains(&mode)
 }
 
-/// The source format of a rich message input (`make_rich_input`).
+/// The source format of a rich message input.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RichSource {
     /// `InputRichMessageHTML` (only for `rich_html`).
@@ -283,6 +298,7 @@ pub enum RichSource {
     Markdown,
 }
 
+/// Which rich input object to build for a parse mode.
 #[must_use]
 pub fn rich_source(parse_mode: &str) -> RichSource {
     if parse_mode == "rich_html" {
@@ -292,6 +308,7 @@ pub fn rich_source(parse_mode: &str) -> RichSource {
     }
 }
 
+/// The structured refusal for rich sends without
 /// Premium.
 #[must_use]
 pub fn premium_required_result(action: &str) -> String {

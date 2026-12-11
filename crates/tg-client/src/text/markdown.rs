@@ -1,4 +1,4 @@
-//! delimiters and link syntax.
+//! Markdown message formatting.
 //!
 //! | syntax         | entity                          |
 //! |----------------|---------------------------------|
@@ -9,14 +9,16 @@
 //! | ```` ```text``` ```` | `messageEntityPre` (empty language) |
 //! | `[text](url)`  | `messageEntityTextUrl`          |
 //!
-//! There is no escaping and no real nesting: this is a direct port, quirks
-//! included (for example `****` stays literal, and a link URL ends at the
-//! first `)`).
+//! There is no escaping and no real nesting. Delimiters are matched left to
+//! right, longest first; the closing delimiter is searched from one unit after
+//! the opening one, so `****` stays literal. Nothing inside `` ` `` or ```` ``` ````
+//! is parsed further. A link text ends at the first `]` and its URL at the
+//! first `)`. Leading and trailing whitespace is stripped.
 
 use tl_api::enums::MessageEntity;
 
 use super::helpers::{
-    Ent, Kind, add_surrogate, del_surrogate, find_seq, find_unit, push_chars, char_index,
+    Ent, Kind, add_surrogate, char_index, del_surrogate, find_seq, find_unit, push_chars,
     starts_with_ascii, strip_text, to_i64, within_surrogate,
 };
 
@@ -30,6 +32,7 @@ enum Delim {
 }
 
 impl Delim {
+    /// Longest first, so ```` ``` ```` wins over `` ` ``.
     const ALL: [Self; 5] = [
         Self::Pre,
         Self::Bold,
@@ -70,7 +73,7 @@ fn match_delim(msg: &[u32], i: usize) -> Option<(Delim, Vec<u32>)> {
         .map(|d| (d, d.units()))
 }
 
-/// `DEFAULT_URL_RE` (`\[([^]]*?)\]\(([\s\S]*?)\)`) matched at `i`: returns the
+/// Link syntax (`\[([^]]*?)\]\(([\s\S]*?)\)`) matched at `i`: returns the
 /// end of the text group, the URL range and the end of the match.
 fn match_url(msg: &[u32], i: usize) -> Option<(usize, (usize, usize), usize)> {
     if msg.get(i) != Some(&u32::from(b'[')) {
@@ -84,6 +87,8 @@ fn match_url(msg: &[u32], i: usize) -> Option<(usize, (usize, usize), usize)> {
     Some((close, (close + 2, paren), paren + 1))
 }
 
+/// Parses Markdown into plain text plus entities. Offsets and lengths are
+/// UTF-16 code units.
 ///
 /// Links to `tg://user?id=N` come back as `messageEntityTextUrl`; turning them
 /// into mentions is done by [`super::parse_message_text`]. Leading and
@@ -146,12 +151,13 @@ pub fn parse(message: &str) -> (String, Vec<MessageEntity>) {
     (del_surrogate(&msg), entities)
 }
 
-/// `markdown.unparse`. Nothing is escaped.
+/// Turns text plus entities back into Markdown. Nothing is escaped.
 ///
 /// Bold, italic, strike, code and pre use their delimiters; text URLs and
 /// `messageEntityMentionName` become `[text](url)` links (the latter with a
 /// `tg://user?id=N` URL). Other entity types are ignored. When an entity
-/// returns the text with U+FFFD in place of the broken halves instead.
+/// boundary splits a surrogate pair, the text comes back with U+FFFD in place
+/// of the broken halves.
 #[must_use]
 pub fn unparse(text: &str, entities: &[MessageEntity]) -> String {
     if text.is_empty() || entities.is_empty() {

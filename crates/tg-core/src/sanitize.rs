@@ -1,8 +1,8 @@
 //! Sanitizing user-controlled text before it goes into a tool result.
 //!
-//! labels) can try to steer the model that reads tool results, so every such string loses
-//! control and invisible characters, gets its blank-line runs collapsed and is truncated by
-//! code points. Tool results are JSON, which keeps user text inside string values; this is the
+//! Telegram content (message text, names, titles, button labels) can try to steer the model
+//! that reads tool results, so every such string loses control and invisible characters, gets
+//! its blank-line runs collapsed and is truncated by code points. Tool results are JSON, which keeps user text inside string values; this is the
 //! second line of defence inside those values.
 
 use serde_json::{Map, Value};
@@ -63,6 +63,7 @@ fn joiner_glues(chars: &[char], index: usize) -> bool {
     unicode::is_zwnj_script_letter(before) && unicode::is_zwnj_script_letter(after)
 }
 
+/// Cleans one user-controlled string.
 ///
 /// - `None` or empty input gives `"[empty]"`;
 /// - drops `Cc`/`Cf` characters except `\n` and `\t`, and the invisible characters
@@ -135,8 +136,10 @@ pub fn sanitize(text: &str) -> String {
     sanitize_user_content(Some(text), DEFAULT_MAX_LENGTH, false)
 }
 
+/// [`sanitize_user_content`], then made single-line
 /// (newlines and tabs become spaces, space runs collapse) and stripped.
 ///
+/// The truncation marker can make the result longer than `max_length`.
 #[must_use]
 pub fn sanitize_name_with(text: Option<&str>, max_length: usize) -> String {
     let content = sanitize_user_content(text, max_length, false);
@@ -173,6 +176,7 @@ pub fn sanitize_bytes(data: &[u8]) -> String {
     sanitize(&String::from_utf8_lossy(data))
 }
 
+/// Every string anywhere in the value is sanitized (4096 limit); keys
 /// and other scalars are left alone.
 #[must_use]
 pub fn sanitize_value(value: Value) -> Value {
@@ -188,7 +192,8 @@ pub fn sanitize_value(value: Value) -> Value {
     }
 }
 
-/// the records but stays first, like `dict.update`.
+/// `{"results": records}` followed by the metadata keys in their order, as [`json::dumps`]
+/// text. A `results` key in the metadata replaces the records but stays first.
 #[must_use]
 pub fn format_tool_result(records: Vec<Value>, metadata: Option<Map<String, Value>>) -> String {
     let mut payload = Map::new();

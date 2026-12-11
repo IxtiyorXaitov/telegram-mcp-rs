@@ -1,3 +1,5 @@
+# M2 test vectors (hex). Sources: [T2]=vectors captured from real servers (authoritative);
+# [T1]=older published vectors; [DERIVED]=computed by an independent implementation (validated against the T2 IGE/handshake/CRC vectors and FIPS-197). Cross-check DERIVED with a second implementation if they disagree.
 
 ## [T2] AES-256-IGE (key=iv=00..1f)
 test_calc_client_key expected ['704ed09c8b41668ae8f99d244738f71dbddc44469b6bbd4aa8573dd042bd059e', '4d266000a550edabbf4c7ce40fd0043cc92230184cd317a5cc9c2482fd3b9318']
@@ -22,8 +24,9 @@ test_verify_ige_decryption expected 32 e5777afacd7b2c16f7ac40cae61ef603fee6098fb
 
 ## [T2] RSA fingerprints: production(my.telegram.org)=-3414540481677951611 (0xd09d1d85de64fd85); test=-5595554452916591101 (0xb25898df208d2603)
 
-## [T2] RSA_PAD encrypt_hashed (rsa_test.pretty::test_rsa_encryption): n,e, data, random_bytes(>=224, layout: [0..192-len(data)) padding, [192..224) temp_key attempt0, [224..256) attempt1 ...) -> expected values from
+## [T2] RSA_PAD encrypt_hashed: n,e, data, random_bytes(>=224, layout: [0..192-len(data)) padding, [192..224) temp_key attempt0, [224..256) attempt1 ...) -> expected values below
 
+## [T2] Full auth-key handshake. random layout: step1=16B nonce; step2=288B: [0..32) new_nonce, [32..) = RSA_PAD randomness (as above);
 ##   step3=272B: [0..256) b (BE), [256..272) IGE padding source; now=1693436740. Uses p_q_inner_data#83c95aec (NOT _dc) and TEST key 0xb25898df208d2603.
 step1_random = 4e44b426241e8b839153122d44585ac6
 step1_request = f18e7ebe4e44b426241e8b839153122d44585ac6
@@ -37,7 +40,8 @@ step3_response = 34f7cb3b4e44b426241e8b839153122d44585ac665ba0b393e1094329eda2c4
 expected_auth_key = 7582e48ad36cd6eef7944ac9bd7027de9ee3202543b68850ac01e1221350f7174e6c3771c9d86b3075f777539c23d053e9da9a1510d49e8fa0ad76a016ce28bfe3543dde69959bc682dab762b95a36629a8438e65baa53cc79b551c23d555c7675a36f4ece90882ece497d28a903409b780a8a80516cb0f8534fee3a67530beb2b1929626e07c2a052c4870b18b0a626606ca05cb13668a65aee3fa32cbebf1b3a56532138cb22c017cac44a292021902eea9b9f906c6be19c9203c7bb3ebc5f1b2044d0a90cb008f7248c3ae4449e0895b6090abb04c24131c2948bd27d879ecb934e50a46671f987653385ab388e4fa1ddd4c95743111e08bf11fef1f8f739
 expected: time_offset=0 first_salt=4459407212920268508 (i64 LE of new_nonce[0..8]^server_nonce[0..8]); dh_gen_ok; server g=3; dh_prime == known prime; encrypted_answer 592B, inner padding 8B; client_DH_inner_data+sha1 = 324B -> padded 336B
 
-## test_calculations_1
+## [T2] SRP - values verified with the SPEC formula t=(B-k*v) mod p (both vectors)
+## vector 1
 expected_m1 = 9d83c46700b874e807c455e711241ede9eea62583b3847d7b77b7a32132036ce
 expected_g_a = 00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000018
 salt1 = 01
@@ -47,7 +51,7 @@ p = 0000000000000000000000000000000000000000000000000000000000000000000000000000
 g_b = 05
 a = 06
 password = 07
-## test_calculations_2
+## vector 2
 expected_m1 = 4d7af412c5a2e7b15467376bd118b853604e687b31f51c4980c4d7c1876613e3
 expected_g_a = 0fa12bc655b1187a28296a69ae565d682782e0ceb05a089c0c41c1dce983dc7f4a53434ea78e065d9e1cb60e427b4468a4780609feba2f55654ee2efe0aeb72edafde2652e26ed5b4d4baad9d2a381806af63416bf6263df45a43d85be5401bc223ebfac09421caddd7e260bd6b86542133c048d6cd54b38d8e2ccdf6b550e875b1353a4acfe3292ffb56a0f58b2a39027c9bfdd91fd4c531d23c77d6e8f7d583eaeea316dedded69935296ce7ea34e9be6ef2fbd829eac4c9bd646dc1563e47f77b91431ca002cf79fc149d968272835c15ca1c6b2c5e03712a2e1b5d52f5e4faa1c16cb177fafd96a6aa5b4b3f4c649915644b63855cfb38561ff17fedfb8a
 salt1 = 5f483c38bd0986e7cdc95ae138ef4f49b951c1f81c713fecdef3af692cec4b4716ac9b770a195ebe

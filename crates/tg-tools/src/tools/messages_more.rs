@@ -1,3 +1,4 @@
+//! Message tools from `mark_as_read` on: read state, drafts, calls, search, export and more.
 
 use std::collections::{BTreeSet, HashMap};
 use std::hash::{BuildHasher as _, Hasher as _};
@@ -8,12 +9,12 @@ use tg_core::errors::{ACCESS_DENIED_DEFAULT, CodePrefix, Failure, format_error};
 use tg_core::files;
 use tg_core::format::{LinkEntity, LinkKind, link_metadata_dict};
 use tg_core::json as jsonfmt;
+use tg_core::peer_text::inner_text;
 use tg_core::policy::{
     BLOCKLIST_REDACTED_RESPONSE, ChatIdent, PolicyAction, topic_allowed, topic_limited_tool_message,
 };
-use tg_core::strconv;
 use tg_core::sanitize::{MESSAGE_BODY_MAX_LENGTH, sanitize_name, sanitize_user_content};
-use tg_core::peer_text::inner_text;
+use tg_core::strconv;
 use tg_core::time::isoformat_utc;
 use tg_mcp::{Args, RegistryError, ToolContext, ToolError, ToolRegistry};
 use tl_api::{enums, functions, types};
@@ -56,7 +57,7 @@ pub fn register(reg: &mut ToolRegistry<App>) -> Result<(), RegistryError> {
 // Shared helpers
 // ---------------------------------------------------------------------------------------------
 
-/// `log_and_format_error(tool, error)` for an exception that is not a Telegram error.
+/// The generic error reply for a failure that is not a Telegram error.
 fn other_error(tool: &str) -> String {
     format_error(tool, &Failure::Other, CodePrefix::Auto, None, |_, _| {
         String::new()
@@ -64,6 +65,7 @@ fn other_error(tool: &str) -> String {
     .text
 }
 
+/// A non-negative random 63-bit number.
 fn random_i64() -> i64 {
     let mut h = std::collections::hash_map::RandomState::new().build_hasher();
     if let Ok(d) = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH) {
@@ -83,6 +85,7 @@ fn int_arg(args: &Args, name: &str) -> Option<i64> {
     args.raw(name).and_then(Value::as_i64)
 }
 
+/// A message id for a TL `int` field; `None` when it does not fit in 32 bits.
 fn msg_id(value: i64) -> Option<i32> {
     i32::try_from(value).ok()
 }
@@ -97,14 +100,15 @@ fn is_forum(e: &Entity) -> bool {
     matches!(e, Entity::Chat(enums::Chat::Channel(c)) if c.forum)
 }
 
-/// that went through `@validate_id`.
+/// A validated chat argument resolved and checked against the chat policy.
 struct Resolved {
     entity: Entity,
     /// The write must answer with the blocklist redaction.
     redact: bool,
 }
 
-/// `_resolve` and the redaction of write tools. `Err` is the reply text.
+/// Resolves a validated target, applies the chat policy and, for write tools, decides whether
+/// the reply is redacted. `Err` is the reply text.
 async fn resolve_checked(
     app: &App,
     acc: &Account,
@@ -199,7 +203,7 @@ fn input_of(tool: &str, e: &Entity) -> Result<enums::InputPeer, String> {
     e.input_peer().ok_or_else(|| other_error(tool))
 }
 
-/// `utils.get_inner_text` for every entity that has an offset and a length.
+/// The `(offset, length)` span of an entity, in UTF-16 units.
 fn entity_span(e: &enums::MessageEntity) -> (i32, i32) {
     use enums::MessageEntity as M;
     match e {
@@ -233,6 +237,7 @@ fn entity_span(e: &enums::MessageEntity) -> (i32, i32) {
     }
 }
 
+/// The `links` metadata (sanitized entity URLs) of a text and its entities.
 fn link_meta(text: &str, entities: &[enums::MessageEntity]) -> Map<String, Value> {
     let links: Vec<LinkEntity<'_>> = entities
         .iter()
@@ -261,6 +266,7 @@ fn link_meta(text: &str, entities: &[enums::MessageEntity]) -> Map<String, Value
     link_metadata_dict(Some(text), &links)
 }
 
+/// The `custom_emojis` metadata of a text and its entities (no rich blocks).
 fn custom_emoji_meta(text: &str, entities: &[enums::MessageEntity]) -> Map<String, Value> {
     let mut out = Map::new();
     if text.is_empty() {
@@ -289,6 +295,7 @@ fn custom_emoji_meta(text: &str, entities: &[enums::MessageEntity]) -> Map<Strin
     out
 }
 
+/// The id of the first message a send returned in its updates, if any.
 fn first_sent_message_id(result: &enums::Updates) -> Option<i32> {
     let updates = match result {
         enums::Updates::UpdateShortSentMessage(s) => return Some(s.id),
@@ -317,6 +324,7 @@ fn first_sent_message_id(result: &enums::Updates) -> Option<i32> {
     None
 }
 
+/// Appends a `MessageIDs: [id]` line (`[null]` when unknown) to a reply text.
 fn append_first_sent_message_id(text: &str, result: &enums::Updates) -> String {
     let id = first_sent_message_id(result).map_or(Value::Null, Value::from);
     format!(
@@ -325,6 +333,7 @@ fn append_first_sent_message_id(text: &str, result: &enums::Updates) -> String {
     )
 }
 
+/// A JSON string as is; any other value in its repr form.
 fn plain_str(v: &Value) -> String {
     match v {
         Value::String(s) => s.clone(),
@@ -332,8 +341,8 @@ fn plain_str(v: &Value) -> String {
     }
 }
 
-/// `@validate_id("chat_id")` of a tool that is not topic aware: the id checks, the chat
-/// policy, and the refusal for a chat limited to forum topics.
+/// Validates `chat_id` for a tool that is not topic aware: the id checks, the chat policy,
+/// and the refusal for a chat limited to forum topics.
 async fn validate_chat(
     app: &App,
     acc: &Account,
@@ -347,6 +356,7 @@ async fn validate_chat(
 /// The General topic of a forum.
 const GENERAL_TOPIC_ID: i32 = 1;
 
+/// `{"topics": ...}` metadata, or `None` when there are no topics.
 fn topics_metadata(topics: Map<String, Value>) -> Option<Map<String, Value>> {
     if topics.is_empty() {
         return None;
@@ -863,6 +873,7 @@ fn poll_options(options: &Value) -> Result<Vec<String>, &'static str> {
     Ok(out)
 }
 
+/// A TL date: seconds since the epoch (naive = UTC), wrapped to a 32-bit `int`.
 #[allow(
     clippy::cast_possible_truncation,
     clippy::cast_possible_wrap,
@@ -1051,7 +1062,8 @@ async fn create_poll(ctx: ToolContext<App>, args: Args) -> Result<String, ToolEr
 // Drafts
 // ---------------------------------------------------------------------------------------------
 
-/// not parse, `i64::MAX` for a number past `i64`.
+/// A topic argument (integer, string or null) as an integer: `Some(0)` when it does not parse,
+/// `i64::MAX` for a number past `i64`.
 fn topic_arg(v: &Value) -> Option<i64> {
     match v {
         Value::Null => None,
@@ -1071,6 +1083,7 @@ fn topic_arg(v: &Value) -> Option<i64> {
     }
 }
 
+/// The forum topic of the message a draft replies to.
 async fn draft_reply_topic(
     acc: &Account,
     entity: &Entity,
@@ -1192,6 +1205,8 @@ async fn save_draft(ctx: ToolContext<App>, args: Args) -> Result<String, ToolErr
     .await
 }
 
+/// The JSON record of a draft; `None` for a draft that replies to something other than a
+/// message, or of an unknown kind.
 fn draft_record(draft: &enums::DraftMessage, peer_id: Option<i64>) -> Option<Value> {
     let mut d = Map::new();
     d.insert("peer_id".into(), json!(peer_id));
@@ -1328,6 +1343,7 @@ fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {
     era * 146_097 + doe - 719_468
 }
 
+/// A `YYYY-MM-DD` date as the unix time of that UTC midnight.
 fn utc_day(value: &str) -> Option<i64> {
     let mut parts = value.split('-');
     let (y, m, d) = (parts.next()?, parts.next()?, parts.next()?);
@@ -1341,7 +1357,7 @@ fn utc_day(value: &str) -> Option<i64> {
     if m.is_empty() || m.len() > 2 || !digits(m) || m == "00" || m == "0" {
         return None;
     }
-    // `%d` also takes a space-padded day (" 5").
+    // The day may also be space-padded (" 5").
     let d_trim = d.strip_prefix(' ').filter(|r| r.len() == 1).unwrap_or(d);
     if d_trim.is_empty() || d_trim.len() > 2 || !digits(d_trim) {
         return None;
@@ -1363,6 +1379,7 @@ fn utc_day(value: &str) -> Option<i64> {
     Some(days_from_civil(y, m, d) * 86_400)
 }
 
+/// The `peer` of a call record: id, sanitized name, and username and phone when known.
 fn call_peer(user_id: i64, users: &HashMap<i64, &types::User>) -> Value {
     let mut peer = Map::new();
     peer.insert("id".into(), json!(user_id));
@@ -1386,6 +1403,8 @@ fn call_peer(user_id: i64, users: &HashMap<i64, &types::User>) -> Value {
     Value::Object(peer)
 }
 
+/// The record of a phone call service message, or `None` when it is not a call, falls outside
+/// the date range or is hidden by the chat policy.
 fn visible_call_record(
     app: &App,
     msg: &enums::Message,
@@ -1556,6 +1575,7 @@ async fn list_calls(ctx: ToolContext<App>, args: Args) -> Result<String, ToolErr
 // mark_messages_read
 // ---------------------------------------------------------------------------------------------
 
+/// The dialog of one chat, fetched to read its unread counters.
 async fn read_dialog(
     acc: &Account,
     peer: &enums::InputPeer,
@@ -1586,6 +1606,7 @@ async fn read_dialog(
     )))
 }
 
+/// The reply of `mark_messages_read`: status, ids and unread counts before and after.
 fn read_status_result(
     status: &str,
     chat_id: i64,
@@ -1789,7 +1810,7 @@ async fn mark_messages_read_body(
 // get_pinned_messages
 // ---------------------------------------------------------------------------------------------
 
-/// `get_sender_info(msg)`.
+/// A short description of a message's sender.
 fn sender_info(msg: &tg_client::Message) -> String {
     let sender = msg.sender.as_ref().map(core_entity);
     tg_core::format::sender_info(sender.as_ref(), msg.sender_id())
@@ -1967,6 +1988,7 @@ async fn reply_body(
     };
     match acc.client.send_message(peer, &body, opts).await {
         Ok(_) => Ok(None),
+        // The request went through; an answer without the message still counts as sent.
         Err(ResolveError::NotFound(m)) if m == "The sent message was not found in the answer" => {
             Ok(None)
         }
@@ -1978,6 +2000,7 @@ async fn reply_body(
 // search_messages / get_history
 // ---------------------------------------------------------------------------------------------
 
+/// The JSON records of messages, forward origins included.
 async fn records_of(
     acc: &Account,
     messages: &[tg_client::Message],
@@ -2061,7 +2084,7 @@ async fn search_messages(ctx: ToolContext<App>, args: Args) -> Result<String, To
     .await
 }
 
-/// shown under, or `None` when the policy hides it.
+/// The chat a history row may be shown under, or `None` when the policy hides it.
 fn history_message_source(app: &App, msg: &tg_client::Message, requested: &Entity) -> Option<i64> {
     let requested_id = requested.marked_id().unwrap_or(0);
     let policy = &app.policy;
@@ -2245,7 +2268,7 @@ impl SearchOffset {
 
 const B64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
-/// `base64.urlsafe_b64encode`.
+/// URL-safe base64 encoding, with `=` padding.
 fn b64_encode(data: &[u8]) -> String {
     let mut out = String::with_capacity(data.len().div_ceil(3) * 4);
     for chunk in data.chunks(3) {
@@ -2267,6 +2290,7 @@ fn b64_encode(data: &[u8]) -> String {
     out
 }
 
+/// URL-safe base64 decoding; characters outside the alphabet are skipped.
 fn b64_decode(text: &str) -> Option<Vec<u8>> {
     let mut vals: Vec<u8> = Vec::new();
     let mut pad = 0usize;
@@ -2303,6 +2327,7 @@ fn b64_decode(text: &str) -> Option<Vec<u8>> {
     Some(out)
 }
 
+/// Encodes a search offset, bound to the query and account, as a URL-safe base64 cursor.
 fn encode_search_cursor(offset: &SearchOffset, query: &str, account: Option<&str>) -> String {
     let parts = match &offset.peer {
         enums::InputPeer::User(u) => json!(["user", u.user_id, u.access_hash]),
@@ -2321,6 +2346,8 @@ fn encode_search_cursor(offset: &SearchOffset, query: &str, account: Option<&str
     b64_encode(raw.as_bytes())
 }
 
+/// Decodes a search cursor; `None` when it is malformed or was made for another query or
+/// account.
 fn decode_search_cursor(cursor: &str, query: &str, account: Option<&str>) -> Option<SearchOffset> {
     if !cursor.is_ascii() {
         return None;
@@ -2365,7 +2392,7 @@ fn decode_search_cursor(cursor: &str, query: &str, account: Option<&str>) -> Opt
     Some(SearchOffset { rate, peer, msg_id })
 }
 
-/// `utils.get_input_peer(chat)`; a peer without an access hash gives an empty peer.
+/// The input peer of a search chat; a peer without an access hash gives an empty peer.
 fn search_input_peer(chat: Option<&Entity>) -> enums::InputPeer {
     let usable = match chat {
         Some(Entity::User(u)) => u.is_self || u.access_hash.is_some(),
@@ -2637,6 +2664,7 @@ async fn search_global_body(
     tg_core::sanitize::format_tool_result(records, Some(meta))
 }
 
+/// The search quota of a `SearchPostsFlood` answer.
 fn search_posts_quota(flood: &enums::SearchPostsFlood) -> Map<String, Value> {
     let mut q = Map::new();
     if let enums::SearchPostsFlood::SearchPostsFlood(f) = flood {
@@ -2874,6 +2902,8 @@ async fn public_posts_body(
 // Exports
 // ---------------------------------------------------------------------------------------------
 
+/// The export state to start from: the earlier file when resuming, else empty. `None` when
+/// the earlier file is not an object with an object under `chats`.
 fn load_export_state(out: &std::path::Path, resume: bool) -> Option<Map<String, Value>> {
     let mut result = Map::new();
     if resume
@@ -2896,6 +2926,7 @@ fn load_export_state(out: &std::path::Path, resume: bool) -> Option<Map<String, 
     Some(result)
 }
 
+/// An exported chat id as a target: a number, a numeric string, or a handle.
 fn export_target(raw: &Value) -> Option<Target> {
     match raw {
         Value::Number(n) => n.as_i64().map(Target::Id),
@@ -2907,6 +2938,7 @@ fn export_target(raw: &Value) -> Option<Target> {
     }
 }
 
+/// The `{"error": ...}` record of a chat the policy does not let an export read.
 fn export_access_error(app: &App, target: &Target, entity: &Entity, tool: &str) -> Option<Value> {
     let core = core_entity(entity);
     let policy = &app.policy;
@@ -2922,6 +2954,7 @@ fn export_access_error(app: &App, target: &Target, entity: &Entity, tool: &str) 
     None
 }
 
+/// Writes the export file and returns the JSON summary.
 fn write_export(
     out: &std::path::Path,
     result: &Map<String, Value>,
@@ -2961,7 +2994,8 @@ async fn dialog_unread_count(acc: &Account, chat_id: i64) -> i64 {
     }
 }
 
-/// already in every record that has one.
+/// The export records of a batch of messages; the media label is already in every record
+/// that has one.
 async fn export_records(acc: &Account, batch: &[tg_client::Message], chat_id: i64) -> Vec<Value> {
     records_of(acc, batch, Some(chat_id), false).await
 }

@@ -1,3 +1,5 @@
+//! Golden tests against the fixtures in `tests/fixtures/text/`, plus property
+//! tests.
 
 use std::fmt::Write as _;
 use std::path::PathBuf;
@@ -44,6 +46,7 @@ fn string(v: &Value, key: &str) -> String {
         .to_owned()
 }
 
+/// Builds a TL entity from its `to_dict()` form in the fixtures.
 fn entity(v: &Value) -> MessageEntity {
     let offset = int32(v, "offset");
     let length = int32(v, "length");
@@ -142,6 +145,7 @@ fn entities(v: &Value) -> Vec<MessageEntity> {
     v.as_array().unwrap().iter().map(entity).collect()
 }
 
+/// Error label the fixtures use for each HTML error.
 fn raises(e: HtmlError) -> &'static str {
     match e {
         HtmlError::HrefWithoutValue => "AttributeError",
@@ -216,7 +220,7 @@ fn check_unparse(file: &str, unparse: impl Fn(&str, &[MessageEntity]) -> String)
 }
 
 #[test]
-fn markdown_parse_matches_reference() {
+fn markdown_parse_matches_fixtures() {
     check_parse(
         "markdown_parse.json",
         |s| Ok(markdown::parse(s)),
@@ -225,17 +229,17 @@ fn markdown_parse_matches_reference() {
 }
 
 #[test]
-fn markdown_unparse_matches_reference() {
+fn markdown_unparse_matches_fixtures() {
     check_unparse("markdown_unparse.json", markdown::unparse);
 }
 
 #[test]
-fn html_parse_matches_reference() {
+fn html_parse_matches_fixtures() {
     check_parse("html_parse.json", html::parse, html::unparse);
 }
 
 #[test]
-fn html_unparse_matches_reference() {
+fn html_unparse_matches_fixtures() {
     check_unparse("html_unparse.json", html::unparse);
 }
 
@@ -243,7 +247,7 @@ fn expected_text_entity(v: &Value) -> TextEntity {
     if v["_"] != "InputMessageEntityMentionName" {
         return TextEntity::Entity(entity(v));
     }
-    // The generator's stub get_input_entity records what it was asked for.
+    // The fixture records which user the mention should be resolved to.
     let pending = &v["user_id"];
     let target = match pending["pending"].as_str().unwrap() {
         "user_id" => MentionTarget::UserId(pending["value"].as_i64().unwrap()),
@@ -257,7 +261,7 @@ fn expected_text_entity(v: &Value) -> TextEntity {
 }
 
 #[test]
-fn parse_message_text_matches_reference() {
+fn parse_message_text_matches_fixtures() {
     let cases = load("parse_message_text.json");
     let mut failures = String::new();
     for case in &cases {

@@ -1,4 +1,5 @@
 //! `telegram-mcp-login`: logs in to Telegram interactively (QR code, phone code with two-step
+//! password, or bot token) and prints the session string to put in `.env`.
 
 // This program is a terminal dialogue: printing to stdout and stderr is how it works.
 #![allow(clippy::print_stdout, clippy::print_stderr)]
@@ -42,8 +43,8 @@ impl From<term::Eof> for Stop {
     }
 }
 
-/// Process environment first, then `.env` in the working directory (`load_dotenv` does not
-/// override variables that are already set).
+/// Process environment first, then `.env` in the working directory (variables that are
+/// already set are not overridden).
 struct Env {
     dotenv: HashMap<String, String>,
 }
@@ -92,6 +93,7 @@ fn init_params(api_id: i32, env: &Env) -> InitParams {
     p
 }
 
+/// The RPC error explained, naming the request that caused it; the plain message otherwise.
 fn describe(e: &tg_client::Error, request: &str) -> String {
     match e {
         tg_client::Error::Rpc(r) => r.display(request),
@@ -381,6 +383,7 @@ fn main() -> ExitCode {
 
     println!("{}", text::INTRO);
 
+    // Closed stdin falls back to the default label.
     let label =
         term::input("Account label (optional, e.g. 'work', 'personal'; leave empty for default): ")
             .map_or_default(|l| text::canonical_label(&l));

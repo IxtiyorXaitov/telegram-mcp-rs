@@ -1,5 +1,5 @@
-//! `delete_messages`, `forward_messages`, `pin_message` / `unpin_message` and
-//! `send_read_acknowledge`.
+//! Sending and changing messages: `send_message`, `edit_message`, `delete_messages`,
+//! `forward_messages`, `pin_message` / `unpin_message` and `send_read_acknowledge`.
 
 use std::collections::HashMap;
 
@@ -32,6 +32,7 @@ pub struct SendOptions {
     pub silent: bool,
     /// `schedule` (unix seconds).
     pub schedule: Option<i32>,
+    /// `link_preview` (default: true).
     pub link_preview: bool,
 }
 
@@ -82,12 +83,13 @@ fn input_peer_to_peer(p: &enums::InputPeer, self_id: Option<i64>) -> Option<enum
     })
 }
 
-/// What `_get_response_message` should look for.
+/// What [`response_messages`] should look for.
 enum Wanted<'a> {
     Random(&'a [i64]),
     Edited(i32),
 }
 
+/// Maps the answer back to the sent or edited messages.
 fn response_messages(
     result: &enums::Updates,
     input_chat: &enums::InputPeer,
@@ -180,10 +182,11 @@ impl<N: Network> Client<N, SessionStore> {
         self.store().session().self_user().map(|u| u.id)
     }
 
+    /// Sends a text message with already parsed entities.
     ///
     /// # Errors
-    /// `ValueError("The message cannot be empty unless a file is provided")` for empty text,
-    /// resolution and request failures.
+    /// [`ResolveError::NotFound`] ("The message cannot be empty unless a file is provided") for
+    /// empty text, resolution and request failures.
     pub async fn send_message(
         &self,
         peer: PeerRef<'_>,
@@ -236,6 +239,7 @@ impl<N: Network> Client<N, SessionStore> {
             })
     }
 
+    /// Edits the text of a message (with already parsed entities).
     ///
     /// # Errors
     /// Resolution and request failures (`MESSAGE_NOT_MODIFIED` included).
@@ -270,6 +274,7 @@ impl<N: Network> Client<N, SessionStore> {
             .flatten())
     }
 
+    /// Deletes messages in chunks of 100; `revoke` deletes them for everyone.
     ///
     /// # Errors
     /// Resolution and request failures.
@@ -315,6 +320,7 @@ impl<N: Network> Client<N, SessionStore> {
         Ok(out)
     }
 
+    /// Forwards `ids` from `from` to `to`: the forwarded copies in order.
     ///
     /// # Errors
     /// Resolution and request failures.
@@ -361,6 +367,7 @@ impl<N: Network> Client<N, SessionStore> {
         ))
     }
 
+    /// Pins or unpins a message (`id <= 0` with unpin = unpin all).
     ///
     /// # Errors
     /// Resolution and request failures.
@@ -403,6 +410,7 @@ impl<N: Network> Client<N, SessionStore> {
         Ok(())
     }
 
+    /// Marks messages up to `max_id` as read (`max_id = 0` reads everything).
     ///
     /// # Errors
     /// Resolution and request failures.
@@ -431,6 +439,7 @@ impl<N: Network> Client<N, SessionStore> {
     }
 }
 
+/// The message rebuilt from `updateShortSentMessage` and the request that produced it.
 fn sent_message(
     s: &types::UpdateShortSentMessage,
     req: &functions::messages::SendMessage,

@@ -1,15 +1,12 @@
 {
  "meta": {
-  "generator": "fixture generator",
-  "lib_version": "1.46.0",
-  "tl_layer": 237,
-  "runtime_version": "3.12"
+  "tl_layer": 237
  },
  "count": 6,
  "frames": [
   {
    "name": "rpc_result_object",
-   "note": "rpc_result with plain object body; keeps body as raw remaining bytes",
+   "note": "rpc_result with plain object body; the body is kept as raw remaining bytes",
    "bytes_hex": "016d5cf301304d138383fb64c573773401304d138383fb642a00000000000000",
    "consumed": 32,
    "parsed_type": "RpcResult",

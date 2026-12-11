@@ -3055,7 +3055,10 @@ pub mod types {
                 fields: vec![
                     ("file", crate::runtime::TlReflect::reflect(&self.file)),
                     ("spoiler", crate::pretty::PrettyValue::Bool(self.spoiler)),
-                    ("live_photo", crate::pretty::PrettyValue::Bool(self.live_photo)),
+                    (
+                        "live_photo",
+                        crate::pretty::PrettyValue::Bool(self.live_photo),
+                    ),
                     (
                         "stickers",
                         self.stickers.as_ref().map_or(
@@ -3168,7 +3171,10 @@ pub mod types {
                 fields: vec![
                     ("id", crate::runtime::TlReflect::reflect(&self.id)),
                     ("spoiler", crate::pretty::PrettyValue::Bool(self.spoiler)),
-                    ("live_photo", crate::pretty::PrettyValue::Bool(self.live_photo)),
+                    (
+                        "live_photo",
+                        crate::pretty::PrettyValue::Bool(self.live_photo),
+                    ),
                     (
                         "ttl_seconds",
                         crate::runtime::TlReflect::reflect(&self.ttl_seconds),
@@ -3497,9 +3503,15 @@ pub mod types {
                         "nosound_video",
                         crate::pretty::PrettyValue::Bool(self.nosound_video),
                     ),
-                    ("force_file", crate::pretty::PrettyValue::Bool(self.force_file)),
+                    (
+                        "force_file",
+                        crate::pretty::PrettyValue::Bool(self.force_file),
+                    ),
                     ("spoiler", crate::pretty::PrettyValue::Bool(self.spoiler)),
-                    ("live_photo", crate::pretty::PrettyValue::Bool(self.live_photo)),
+                    (
+                        "live_photo",
+                        crate::pretty::PrettyValue::Bool(self.live_photo),
+                    ),
                     ("thumb", crate::runtime::TlReflect::reflect(&self.thumb)),
                     (
                         "stickers",
@@ -7223,9 +7235,15 @@ pub mod types {
                         "bot_chat_history",
                         crate::pretty::PrettyValue::Bool(self.bot_chat_history),
                     ),
-                    ("bot_nochats", crate::pretty::PrettyValue::Bool(self.bot_nochats)),
+                    (
+                        "bot_nochats",
+                        crate::pretty::PrettyValue::Bool(self.bot_nochats),
+                    ),
                     ("verified", crate::pretty::PrettyValue::Bool(self.verified)),
-                    ("restricted", crate::pretty::PrettyValue::Bool(self.restricted)),
+                    (
+                        "restricted",
+                        crate::pretty::PrettyValue::Bool(self.restricted),
+                    ),
                     ("min", crate::pretty::PrettyValue::Bool(self.min)),
                     (
                         "bot_inline_geo",
@@ -7247,8 +7265,14 @@ pub mod types {
                         "attach_menu_enabled",
                         crate::pretty::PrettyValue::Bool(self.attach_menu_enabled),
                     ),
-                    ("bot_can_edit", crate::pretty::PrettyValue::Bool(self.bot_can_edit)),
-                    ("close_friend", crate::pretty::PrettyValue::Bool(self.close_friend)),
+                    (
+                        "bot_can_edit",
+                        crate::pretty::PrettyValue::Bool(self.bot_can_edit),
+                    ),
+                    (
+                        "close_friend",
+                        crate::pretty::PrettyValue::Bool(self.close_friend),
+                    ),
                     (
                         "stories_hidden",
                         crate::pretty::PrettyValue::Bool(self.stories_hidden),
@@ -7261,7 +7285,10 @@ pub mod types {
                         "contact_require_premium",
                         crate::pretty::PrettyValue::Bool(self.contact_require_premium),
                     ),
-                    ("bot_business", crate::pretty::PrettyValue::Bool(self.bot_business)),
+                    (
+                        "bot_business",
+                        crate::pretty::PrettyValue::Bool(self.bot_business),
+                    ),
                     (
                         "bot_has_main_app",
                         crate::pretty::PrettyValue::Bool(self.bot_has_main_app),
@@ -7282,7 +7309,10 @@ pub mod types {
                         "bot_guestchat",
                         crate::pretty::PrettyValue::Bool(self.bot_guestchat),
                     ),
-                    ("bot_guard", crate::pretty::PrettyValue::Bool(self.bot_guard)),
+                    (
+                        "bot_guard",
+                        crate::pretty::PrettyValue::Bool(self.bot_guard),
+                    ),
                     (
                         "bot_forum_sidebar",
                         crate::pretty::PrettyValue::Bool(self.bot_forum_sidebar),
@@ -7512,7 +7542,10 @@ pub mod types {
                         crate::runtime::TlReflect::reflect(&self.photo_id),
                     ),
                     ("dc_id", crate::runtime::TlReflect::reflect(&self.dc_id)),
-                    ("has_video", crate::pretty::PrettyValue::Bool(self.has_video)),
+                    (
+                        "has_video",
+                        crate::pretty::PrettyValue::Bool(self.has_video),
+                    ),
                     ("personal", crate::pretty::PrettyValue::Bool(self.personal)),
                     (
                         "stripped_thumb",
@@ -7693,7 +7726,10 @@ pub mod types {
         fn reflect(&self) -> crate::pretty::PrettyValue {
             crate::pretty::PrettyValue::Object {
                 name: "UserStatusOffline",
-                fields: vec![("was_online", crate::pretty::PrettyValue::Date(self.was_online))],
+                fields: vec![(
+                    "was_online",
+                    crate::pretty::PrettyValue::Date(self.was_online),
+                )],
             }
         }
     }
@@ -8159,13 +8195,22 @@ pub mod types {
                     ("creator", crate::pretty::PrettyValue::Bool(self.creator)),
                     ("kicked", crate::pretty::PrettyValue::Bool(self.kicked)),
                     ("left", crate::pretty::PrettyValue::Bool(self.left)),
-                    ("deactivated", crate::pretty::PrettyValue::Bool(self.deactivated)),
-                    ("call_active", crate::pretty::PrettyValue::Bool(self.call_active)),
+                    (
+                        "deactivated",
+                        crate::pretty::PrettyValue::Bool(self.deactivated),
+                    ),
+                    (
+                        "call_active",
+                        crate::pretty::PrettyValue::Bool(self.call_active),
+                    ),
                     (
                         "call_not_empty",
                         crate::pretty::PrettyValue::Bool(self.call_not_empty),
                     ),
-                    ("noforwards", crate::pretty::PrettyValue::Bool(self.noforwards)),
+                    (
+                        "noforwards",
+                        crate::pretty::PrettyValue::Bool(self.noforwards),
+                    ),
                     (
                         "migrated_to",
                         crate::runtime::TlReflect::reflect(&self.migrated_to),
@@ -8743,11 +8788,23 @@ pub mod types {
                     ("date", crate::pretty::PrettyValue::Date(self.date)),
                     ("creator", crate::pretty::PrettyValue::Bool(self.creator)),
                     ("left", crate::pretty::PrettyValue::Bool(self.left)),
-                    ("broadcast", crate::pretty::PrettyValue::Bool(self.broadcast)),
+                    (
+                        "broadcast",
+                        crate::pretty::PrettyValue::Bool(self.broadcast),
+                    ),
                     ("verified", crate::pretty::PrettyValue::Bool(self.verified)),
-                    ("megagroup", crate::pretty::PrettyValue::Bool(self.megagroup)),
-                    ("restricted", crate::pretty::PrettyValue::Bool(self.restricted)),
-                    ("signatures", crate::pretty::PrettyValue::Bool(self.signatures)),
+                    (
+                        "megagroup",
+                        crate::pretty::PrettyValue::Bool(self.megagroup),
+                    ),
+                    (
+                        "restricted",
+                        crate::pretty::PrettyValue::Bool(self.restricted),
+                    ),
+                    (
+                        "signatures",
+                        crate::pretty::PrettyValue::Bool(self.signatures),
+                    ),
                     ("min", crate::pretty::PrettyValue::Bool(self.min)),
                     ("scam", crate::pretty::PrettyValue::Bool(self.scam)),
                     ("has_link", crate::pretty::PrettyValue::Bool(self.has_link)),
@@ -8756,16 +8813,31 @@ pub mod types {
                         "slowmode_enabled",
                         crate::pretty::PrettyValue::Bool(self.slowmode_enabled),
                     ),
-                    ("call_active", crate::pretty::PrettyValue::Bool(self.call_active)),
+                    (
+                        "call_active",
+                        crate::pretty::PrettyValue::Bool(self.call_active),
+                    ),
                     (
                         "call_not_empty",
                         crate::pretty::PrettyValue::Bool(self.call_not_empty),
                     ),
                     ("fake", crate::pretty::PrettyValue::Bool(self.fake)),
-                    ("gigagroup", crate::pretty::PrettyValue::Bool(self.gigagroup)),
-                    ("noforwards", crate::pretty::PrettyValue::Bool(self.noforwards)),
-                    ("join_to_send", crate::pretty::PrettyValue::Bool(self.join_to_send)),
-                    ("join_request", crate::pretty::PrettyValue::Bool(self.join_request)),
+                    (
+                        "gigagroup",
+                        crate::pretty::PrettyValue::Bool(self.gigagroup),
+                    ),
+                    (
+                        "noforwards",
+                        crate::pretty::PrettyValue::Bool(self.noforwards),
+                    ),
+                    (
+                        "join_to_send",
+                        crate::pretty::PrettyValue::Bool(self.join_to_send),
+                    ),
+                    (
+                        "join_request",
+                        crate::pretty::PrettyValue::Bool(self.join_request),
+                    ),
                     ("forum", crate::pretty::PrettyValue::Bool(self.forum)),
                     (
                         "stories_hidden",
@@ -8791,8 +8863,14 @@ pub mod types {
                         "broadcast_messages_allowed",
                         crate::pretty::PrettyValue::Bool(self.broadcast_messages_allowed),
                     ),
-                    ("monoforum", crate::pretty::PrettyValue::Bool(self.monoforum)),
-                    ("forum_tabs", crate::pretty::PrettyValue::Bool(self.forum_tabs)),
+                    (
+                        "monoforum",
+                        crate::pretty::PrettyValue::Bool(self.monoforum),
+                    ),
+                    (
+                        "forum_tabs",
+                        crate::pretty::PrettyValue::Bool(self.forum_tabs),
+                    ),
                     ("in_news", crate::pretty::PrettyValue::Bool(self.in_news)),
                     (
                         "forum_sidebar",
@@ -8852,8 +8930,10 @@ pub mod types {
                     ("level", crate::runtime::TlReflect::reflect(&self.level)),
                     (
                         "subscription_until_date",
-                        self.subscription_until_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.subscription_until_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     (
                         "bot_verification_icon",
@@ -8980,13 +9060,24 @@ pub mod types {
                         crate::runtime::TlReflect::reflect(&self.access_hash),
                     ),
                     ("title", crate::runtime::TlReflect::reflect(&self.title)),
-                    ("broadcast", crate::pretty::PrettyValue::Bool(self.broadcast)),
-                    ("megagroup", crate::pretty::PrettyValue::Bool(self.megagroup)),
-                    ("monoforum", crate::pretty::PrettyValue::Bool(self.monoforum)),
+                    (
+                        "broadcast",
+                        crate::pretty::PrettyValue::Bool(self.broadcast),
+                    ),
+                    (
+                        "megagroup",
+                        crate::pretty::PrettyValue::Bool(self.megagroup),
+                    ),
+                    (
+                        "monoforum",
+                        crate::pretty::PrettyValue::Bool(self.monoforum),
+                    ),
                     (
                         "until_date",
-                        self.until_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.until_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                 ],
             }
@@ -10588,8 +10679,10 @@ pub mod types {
                     ),
                     (
                         "slowmode_next_send_date",
-                        self.slowmode_next_send_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.slowmode_next_send_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     (
                         "stats_dc",
@@ -11402,7 +11495,10 @@ pub mod types {
                         crate::runtime::TlReflect::reflect(&self.photo_id),
                     ),
                     ("dc_id", crate::runtime::TlReflect::reflect(&self.dc_id)),
-                    ("has_video", crate::pretty::PrettyValue::Bool(self.has_video)),
+                    (
+                        "has_video",
+                        crate::pretty::PrettyValue::Bool(self.has_video),
+                    ),
                     (
                         "stripped_thumb",
                         crate::runtime::TlReflect::reflect(&self.stripped_thumb),
@@ -12073,8 +12169,14 @@ pub mod types {
                     ("date", crate::pretty::PrettyValue::Date(self.date)),
                     ("message", crate::runtime::TlReflect::reflect(&self.message)),
                     ("out", crate::pretty::PrettyValue::Bool(self.out)),
-                    ("mentioned", crate::pretty::PrettyValue::Bool(self.mentioned)),
-                    ("media_unread", crate::pretty::PrettyValue::Bool(self.media_unread)),
+                    (
+                        "mentioned",
+                        crate::pretty::PrettyValue::Bool(self.mentioned),
+                    ),
+                    (
+                        "media_unread",
+                        crate::pretty::PrettyValue::Bool(self.media_unread),
+                    ),
                     ("silent", crate::pretty::PrettyValue::Bool(self.silent)),
                     ("post", crate::pretty::PrettyValue::Bool(self.post)),
                     (
@@ -12082,10 +12184,19 @@ pub mod types {
                         crate::pretty::PrettyValue::Bool(self.from_scheduled),
                     ),
                     ("legacy", crate::pretty::PrettyValue::Bool(self.legacy)),
-                    ("edit_hide", crate::pretty::PrettyValue::Bool(self.edit_hide)),
+                    (
+                        "edit_hide",
+                        crate::pretty::PrettyValue::Bool(self.edit_hide),
+                    ),
                     ("pinned", crate::pretty::PrettyValue::Bool(self.pinned)),
-                    ("noforwards", crate::pretty::PrettyValue::Bool(self.noforwards)),
-                    ("invert_media", crate::pretty::PrettyValue::Bool(self.invert_media)),
+                    (
+                        "noforwards",
+                        crate::pretty::PrettyValue::Bool(self.noforwards),
+                    ),
+                    (
+                        "invert_media",
+                        crate::pretty::PrettyValue::Bool(self.invert_media),
+                    ),
                     ("offline", crate::pretty::PrettyValue::Bool(self.offline)),
                     (
                         "video_processing_pending",
@@ -12152,8 +12263,10 @@ pub mod types {
                     ("replies", crate::runtime::TlReflect::reflect(&self.replies)),
                     (
                         "edit_date",
-                        self.edit_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.edit_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     (
                         "post_author",
@@ -12189,8 +12302,10 @@ pub mod types {
                     ),
                     (
                         "report_delivery_until_date",
-                        self.report_delivery_until_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.report_delivery_until_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     (
                         "paid_message_stars",
@@ -12396,8 +12511,14 @@ pub mod types {
                     ("date", crate::pretty::PrettyValue::Date(self.date)),
                     ("action", crate::runtime::TlReflect::reflect(&self.action)),
                     ("out", crate::pretty::PrettyValue::Bool(self.out)),
-                    ("mentioned", crate::pretty::PrettyValue::Bool(self.mentioned)),
-                    ("media_unread", crate::pretty::PrettyValue::Bool(self.media_unread)),
+                    (
+                        "mentioned",
+                        crate::pretty::PrettyValue::Bool(self.mentioned),
+                    ),
+                    (
+                        "media_unread",
+                        crate::pretty::PrettyValue::Bool(self.media_unread),
+                    ),
                     (
                         "reactions_are_possible",
                         crate::pretty::PrettyValue::Bool(self.reactions_are_possible),
@@ -12583,7 +12704,10 @@ pub mod types {
                 name: "MessageMediaPhoto",
                 fields: vec![
                     ("spoiler", crate::pretty::PrettyValue::Bool(self.spoiler)),
-                    ("live_photo", crate::pretty::PrettyValue::Bool(self.live_photo)),
+                    (
+                        "live_photo",
+                        crate::pretty::PrettyValue::Bool(self.live_photo),
+                    ),
                     ("photo", crate::runtime::TlReflect::reflect(&self.photo)),
                     (
                         "ttl_seconds",
@@ -12955,12 +13079,18 @@ pub mod types {
             crate::pretty::PrettyValue::Object {
                 name: "MessageMediaDocument",
                 fields: vec![
-                    ("nopremium", crate::pretty::PrettyValue::Bool(self.nopremium)),
+                    (
+                        "nopremium",
+                        crate::pretty::PrettyValue::Bool(self.nopremium),
+                    ),
                     ("spoiler", crate::pretty::PrettyValue::Bool(self.spoiler)),
                     ("video", crate::pretty::PrettyValue::Bool(self.video)),
                     ("round", crate::pretty::PrettyValue::Bool(self.round)),
                     ("voice", crate::pretty::PrettyValue::Bool(self.voice)),
-                    ("live_photo", crate::pretty::PrettyValue::Bool(self.live_photo)),
+                    (
+                        "live_photo",
+                        crate::pretty::PrettyValue::Bool(self.live_photo),
+                    ),
                     (
                         "document",
                         crate::runtime::TlReflect::reflect(&self.document),
@@ -13761,7 +13891,10 @@ pub mod types {
                 fields: vec![
                     ("peer", crate::runtime::TlReflect::reflect(&self.peer)),
                     ("id", crate::runtime::TlReflect::reflect(&self.id)),
-                    ("via_mention", crate::pretty::PrettyValue::Bool(self.via_mention)),
+                    (
+                        "via_mention",
+                        crate::pretty::PrettyValue::Bool(self.via_mention),
+                    ),
                     ("story", crate::runtime::TlReflect::reflect(&self.story)),
                 ],
             }
@@ -13907,7 +14040,10 @@ pub mod types {
                         "quantity",
                         crate::runtime::TlReflect::reflect(&self.quantity),
                     ),
-                    ("until_date", crate::pretty::PrettyValue::Date(self.until_date)),
+                    (
+                        "until_date",
+                        crate::pretty::PrettyValue::Date(self.until_date),
+                    ),
                     (
                         "only_new_subscribers",
                         crate::pretty::PrettyValue::Bool(self.only_new_subscribers),
@@ -14093,7 +14229,10 @@ pub mod types {
                         crate::runtime::TlReflect::reflect(&self.unclaimed_count),
                     ),
                     ("winners", crate::runtime::TlReflect::reflect(&self.winners)),
-                    ("until_date", crate::pretty::PrettyValue::Date(self.until_date)),
+                    (
+                        "until_date",
+                        crate::pretty::PrettyValue::Date(self.until_date),
+                    ),
                     (
                         "only_new_subscribers",
                         crate::pretty::PrettyValue::Bool(self.only_new_subscribers),
@@ -14339,7 +14478,10 @@ pub mod types {
                 name: "MessageMediaVideoStream",
                 fields: vec![
                     ("call", crate::runtime::TlReflect::reflect(&self.call)),
-                    ("rtmp_stream", crate::pretty::PrettyValue::Bool(self.rtmp_stream)),
+                    (
+                        "rtmp_stream",
+                        crate::pretty::PrettyValue::Bool(self.rtmp_stream),
+                    ),
                 ],
             }
         }
@@ -14488,7 +14630,10 @@ pub mod types {
                     ("height", crate::runtime::TlReflect::reflect(&self.height)),
                     ("payload", crate::runtime::TlReflect::reflect(&self.payload)),
                     ("is_copy", crate::pretty::PrettyValue::Bool(self.is_copy)),
-                    ("can_query", crate::pretty::PrettyValue::Bool(self.can_query)),
+                    (
+                        "can_query",
+                        crate::pretty::PrettyValue::Bool(self.can_query),
+                    ),
                     (
                         "background_query",
                         crate::pretty::PrettyValue::Bool(self.background_query),
@@ -15506,8 +15651,10 @@ pub mod types {
                     ),
                     (
                         "subscription_until_date",
-                        self.subscription_until_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.subscription_until_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                 ],
             }
@@ -15637,8 +15784,10 @@ pub mod types {
                     ),
                     (
                         "subscription_until_date",
-                        self.subscription_until_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.subscription_until_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                 ],
             }
@@ -15945,8 +16094,14 @@ pub mod types {
             crate::pretty::PrettyValue::Object {
                 name: "MessageActionBotAllowed",
                 fields: vec![
-                    ("attach_menu", crate::pretty::PrettyValue::Bool(self.attach_menu)),
-                    ("from_request", crate::pretty::PrettyValue::Bool(self.from_request)),
+                    (
+                        "attach_menu",
+                        crate::pretty::PrettyValue::Bool(self.attach_menu),
+                    ),
+                    (
+                        "from_request",
+                        crate::pretty::PrettyValue::Bool(self.from_request),
+                    ),
                     ("domain", crate::runtime::TlReflect::reflect(&self.domain)),
                     ("app", crate::runtime::TlReflect::reflect(&self.app)),
                 ],
@@ -17467,8 +17622,14 @@ pub mod types {
                 fields: vec![
                     ("days", crate::runtime::TlReflect::reflect(&self.days)),
                     ("slug", crate::runtime::TlReflect::reflect(&self.slug)),
-                    ("via_giveaway", crate::pretty::PrettyValue::Bool(self.via_giveaway)),
-                    ("unclaimed", crate::pretty::PrettyValue::Bool(self.unclaimed)),
+                    (
+                        "via_giveaway",
+                        crate::pretty::PrettyValue::Bool(self.via_giveaway),
+                    ),
+                    (
+                        "unclaimed",
+                        crate::pretty::PrettyValue::Bool(self.unclaimed),
+                    ),
                     (
                         "boost_peer",
                         crate::runtime::TlReflect::reflect(&self.boost_peer),
@@ -18090,7 +18251,10 @@ pub mod types {
                         "giveaway_msg_id",
                         crate::runtime::TlReflect::reflect(&self.giveaway_msg_id),
                     ),
-                    ("unclaimed", crate::pretty::PrettyValue::Bool(self.unclaimed)),
+                    (
+                        "unclaimed",
+                        crate::pretty::PrettyValue::Bool(self.unclaimed),
+                    ),
                 ],
             }
         }
@@ -18349,13 +18513,25 @@ pub mod types {
                 name: "MessageActionStarGift",
                 fields: vec![
                     ("gift", crate::runtime::TlReflect::reflect(&self.gift)),
-                    ("name_hidden", crate::pretty::PrettyValue::Bool(self.name_hidden)),
+                    (
+                        "name_hidden",
+                        crate::pretty::PrettyValue::Bool(self.name_hidden),
+                    ),
                     ("saved", crate::pretty::PrettyValue::Bool(self.saved)),
-                    ("converted", crate::pretty::PrettyValue::Bool(self.converted)),
+                    (
+                        "converted",
+                        crate::pretty::PrettyValue::Bool(self.converted),
+                    ),
                     ("upgraded", crate::pretty::PrettyValue::Bool(self.upgraded)),
-                    ("transferred", crate::pretty::PrettyValue::Bool(self.transferred)),
+                    (
+                        "transferred",
+                        crate::pretty::PrettyValue::Bool(self.transferred),
+                    ),
                     ("refunded", crate::pretty::PrettyValue::Bool(self.refunded)),
-                    ("can_upgrade", crate::pretty::PrettyValue::Bool(self.can_upgrade)),
+                    (
+                        "can_upgrade",
+                        crate::pretty::PrettyValue::Bool(self.can_upgrade),
+                    ),
                     (
                         "prepaid_upgrade",
                         crate::pretty::PrettyValue::Bool(self.prepaid_upgrade),
@@ -18659,7 +18835,10 @@ pub mod types {
                 fields: vec![
                     ("gift", crate::runtime::TlReflect::reflect(&self.gift)),
                     ("upgrade", crate::pretty::PrettyValue::Bool(self.upgrade)),
-                    ("transferred", crate::pretty::PrettyValue::Bool(self.transferred)),
+                    (
+                        "transferred",
+                        crate::pretty::PrettyValue::Bool(self.transferred),
+                    ),
                     ("saved", crate::pretty::PrettyValue::Bool(self.saved)),
                     ("refunded", crate::pretty::PrettyValue::Bool(self.refunded)),
                     (
@@ -18667,9 +18846,15 @@ pub mod types {
                         crate::pretty::PrettyValue::Bool(self.prepaid_upgrade),
                     ),
                     ("assigned", crate::pretty::PrettyValue::Bool(self.assigned)),
-                    ("from_offer", crate::pretty::PrettyValue::Bool(self.from_offer)),
+                    (
+                        "from_offer",
+                        crate::pretty::PrettyValue::Bool(self.from_offer),
+                    ),
                     ("craft", crate::pretty::PrettyValue::Bool(self.craft)),
-                    ("name_hidden", crate::pretty::PrettyValue::Bool(self.name_hidden)),
+                    (
+                        "name_hidden",
+                        crate::pretty::PrettyValue::Bool(self.name_hidden),
+                    ),
                     (
                         "can_export_at",
                         crate::runtime::TlReflect::reflect(&self.can_export_at),
@@ -19224,8 +19409,10 @@ pub mod types {
                     ),
                     (
                         "schedule_date",
-                        self.schedule_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.schedule_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     ("price", crate::runtime::TlReflect::reflect(&self.price)),
                 ],
@@ -19607,7 +19794,10 @@ pub mod types {
                 fields: vec![
                     ("gift", crate::runtime::TlReflect::reflect(&self.gift)),
                     ("price", crate::runtime::TlReflect::reflect(&self.price)),
-                    ("expires_at", crate::pretty::PrettyValue::Date(self.expires_at)),
+                    (
+                        "expires_at",
+                        crate::pretty::PrettyValue::Date(self.expires_at),
+                    ),
                     ("accepted", crate::pretty::PrettyValue::Bool(self.accepted)),
                     ("declined", crate::pretty::PrettyValue::Bool(self.declined)),
                 ],
@@ -20739,18 +20929,27 @@ pub mod types {
                     ("gift", crate::runtime::TlReflect::reflect(&self.gift)),
                     ("amount", crate::runtime::TlReflect::reflect(&self.amount)),
                     ("fee_bps", crate::runtime::TlReflect::reflect(&self.fee_bps)),
-                    ("expires_at", crate::pretty::PrettyValue::Date(self.expires_at)),
+                    (
+                        "expires_at",
+                        crate::pretty::PrettyValue::Date(self.expires_at),
+                    ),
                     (
                         "offer_address",
                         crate::runtime::TlReflect::reflect(&self.offer_address),
                     ),
                     ("accepted", crate::pretty::PrettyValue::Bool(self.accepted)),
                     ("declined", crate::pretty::PrettyValue::Bool(self.declined)),
-                    ("cancelled", crate::pretty::PrettyValue::Bool(self.cancelled)),
+                    (
+                        "cancelled",
+                        crate::pretty::PrettyValue::Bool(self.cancelled),
+                    ),
                     ("expired", crate::pretty::PrettyValue::Bool(self.expired)),
                     ("settled", crate::pretty::PrettyValue::Bool(self.settled)),
                     ("buyer", crate::pretty::PrettyValue::Bool(self.buyer)),
-                    ("cancelling", crate::pretty::PrettyValue::Bool(self.cancelling)),
+                    (
+                        "cancelling",
+                        crate::pretty::PrettyValue::Bool(self.cancelling),
+                    ),
                     (
                         "buyer_refund",
                         crate::runtime::TlReflect::reflect(&self.buyer_refund),
@@ -21077,7 +21276,10 @@ pub mod types {
                         crate::runtime::TlReflect::reflect(&self.notify_settings),
                     ),
                     ("pinned", crate::pretty::PrettyValue::Bool(self.pinned)),
-                    ("unread_mark", crate::pretty::PrettyValue::Bool(self.unread_mark)),
+                    (
+                        "unread_mark",
+                        crate::pretty::PrettyValue::Bool(self.unread_mark),
+                    ),
                     (
                         "view_forum_as_messages",
                         crate::pretty::PrettyValue::Bool(self.view_forum_as_messages),
@@ -21463,7 +21665,10 @@ pub mod types {
                     ("date", crate::pretty::PrettyValue::Date(self.date)),
                     ("sizes", crate::runtime::TlReflect::reflect(&self.sizes)),
                     ("dc_id", crate::runtime::TlReflect::reflect(&self.dc_id)),
-                    ("has_stickers", crate::pretty::PrettyValue::Bool(self.has_stickers)),
+                    (
+                        "has_stickers",
+                        crate::pretty::PrettyValue::Bool(self.has_stickers),
+                    ),
                     (
                         "video_sizes",
                         self.video_sizes.as_ref().map_or(
@@ -22574,8 +22779,10 @@ pub mod types {
                     ("silent", crate::runtime::TlReflect::reflect(&self.silent)),
                     (
                         "mute_until",
-                        self.mute_until
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.mute_until.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     ("sound", crate::runtime::TlReflect::reflect(&self.sound)),
                     (
@@ -22817,8 +23024,10 @@ pub mod types {
                     ("silent", crate::runtime::TlReflect::reflect(&self.silent)),
                     (
                         "mute_until",
-                        self.mute_until
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.mute_until.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     (
                         "ios_sound",
@@ -23156,8 +23365,14 @@ pub mod types {
             crate::pretty::PrettyValue::Object {
                 name: "PeerSettings",
                 fields: vec![
-                    ("report_spam", crate::pretty::PrettyValue::Bool(self.report_spam)),
-                    ("add_contact", crate::pretty::PrettyValue::Bool(self.add_contact)),
+                    (
+                        "report_spam",
+                        crate::pretty::PrettyValue::Bool(self.report_spam),
+                    ),
+                    (
+                        "add_contact",
+                        crate::pretty::PrettyValue::Bool(self.add_contact),
+                    ),
                     (
                         "block_contact",
                         crate::pretty::PrettyValue::Bool(self.block_contact),
@@ -23170,8 +23385,14 @@ pub mod types {
                         "need_contacts_exception",
                         crate::pretty::PrettyValue::Bool(self.need_contacts_exception),
                     ),
-                    ("report_geo", crate::pretty::PrettyValue::Bool(self.report_geo)),
-                    ("autoarchived", crate::pretty::PrettyValue::Bool(self.autoarchived)),
+                    (
+                        "report_geo",
+                        crate::pretty::PrettyValue::Bool(self.report_geo),
+                    ),
+                    (
+                        "autoarchived",
+                        crate::pretty::PrettyValue::Bool(self.autoarchived),
+                    ),
                     (
                         "invite_members",
                         crate::pretty::PrettyValue::Bool(self.invite_members),
@@ -23199,8 +23420,10 @@ pub mod types {
                     ),
                     (
                         "request_chat_date",
-                        self.request_chat_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.request_chat_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     (
                         "business_bot_id",
@@ -23224,13 +23447,17 @@ pub mod types {
                     ),
                     (
                         "name_change_date",
-                        self.name_change_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.name_change_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     (
                         "photo_change_date",
-                        self.photo_change_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.photo_change_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     (
                         "bot_inviter_id",
@@ -24969,8 +25196,10 @@ pub mod types {
                     ),
                     (
                         "stars_my_pending_rating_date",
-                        self.stars_my_pending_rating_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.stars_my_pending_rating_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     (
                         "main_tab",
@@ -26968,11 +27197,16 @@ pub mod types {
                 name: "UpdateNewAuthorization",
                 fields: vec![
                     ("hash", crate::runtime::TlReflect::reflect(&self.hash)),
-                    ("unconfirmed", crate::pretty::PrettyValue::Bool(self.unconfirmed)),
+                    (
+                        "unconfirmed",
+                        crate::pretty::PrettyValue::Bool(self.unconfirmed),
+                    ),
                     (
                         "date",
-                        self.date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     ("device", crate::runtime::TlReflect::reflect(&self.device)),
                     (
@@ -27648,11 +27882,16 @@ pub mod types {
                         crate::runtime::TlReflect::reflect(&self.entities),
                     ),
                     ("popup", crate::pretty::PrettyValue::Bool(self.popup)),
-                    ("invert_media", crate::pretty::PrettyValue::Bool(self.invert_media)),
+                    (
+                        "invert_media",
+                        crate::pretty::PrettyValue::Bool(self.invert_media),
+                    ),
                     (
                         "inbox_date",
-                        self.inbox_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.inbox_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                 ],
             }
@@ -28169,8 +28408,10 @@ pub mod types {
                     ),
                     (
                         "date",
-                        self.date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                 ],
             }
@@ -28288,8 +28529,10 @@ pub mod types {
                     ),
                     (
                         "last_msg_date",
-                        self.last_msg_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.last_msg_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                 ],
             }
@@ -33192,7 +33435,10 @@ pub mod types {
                 name: "UpdateGroupCall",
                 fields: vec![
                     ("call", crate::runtime::TlReflect::reflect(&self.call)),
-                    ("live_story", crate::pretty::PrettyValue::Bool(self.live_story)),
+                    (
+                        "live_story",
+                        crate::pretty::PrettyValue::Bool(self.live_story),
+                    ),
                     ("peer", crate::runtime::TlReflect::reflect(&self.peer)),
                 ],
             }
@@ -33550,7 +33796,10 @@ pub mod types {
                     ),
                     ("user_id", crate::runtime::TlReflect::reflect(&self.user_id)),
                     ("qts", crate::runtime::TlReflect::reflect(&self.qts)),
-                    ("via_chatlist", crate::pretty::PrettyValue::Bool(self.via_chatlist)),
+                    (
+                        "via_chatlist",
+                        crate::pretty::PrettyValue::Bool(self.via_chatlist),
+                    ),
                     (
                         "prev_participant",
                         crate::runtime::TlReflect::reflect(&self.prev_participant),
@@ -33707,7 +33956,10 @@ pub mod types {
                 name: "UpdateGroupCallConnection",
                 fields: vec![
                     ("params", crate::runtime::TlReflect::reflect(&self.params)),
-                    ("presentation", crate::pretty::PrettyValue::Bool(self.presentation)),
+                    (
+                        "presentation",
+                        crate::pretty::PrettyValue::Bool(self.presentation),
+                    ),
                 ],
             }
         }
@@ -37481,7 +37733,10 @@ pub mod types {
                         "saved_peer_id",
                         crate::runtime::TlReflect::reflect(&self.saved_peer_id),
                     ),
-                    ("exception", crate::pretty::PrettyValue::Bool(self.exception)),
+                    (
+                        "exception",
+                        crate::pretty::PrettyValue::Bool(self.exception),
+                    ),
                 ],
             }
         }
@@ -38599,11 +38854,16 @@ pub mod types {
                 name: "UpdateNewBotConnection",
                 fields: vec![
                     ("bot_id", crate::runtime::TlReflect::reflect(&self.bot_id)),
-                    ("confirmed", crate::pretty::PrettyValue::Bool(self.confirmed)),
+                    (
+                        "confirmed",
+                        crate::pretty::PrettyValue::Bool(self.confirmed),
+                    ),
                     (
                         "date",
-                        self.date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     ("device", crate::runtime::TlReflect::reflect(&self.device)),
                     (
@@ -39427,7 +39687,10 @@ pub mod types {
                         "relayer_address",
                         crate::runtime::TlReflect::reflect(&self.relayer_address),
                     ),
-                    ("available", crate::pretty::PrettyValue::Bool(self.available)),
+                    (
+                        "available",
+                        crate::pretty::PrettyValue::Bool(self.available),
+                    ),
                 ],
             }
         }
@@ -40771,7 +41034,10 @@ pub mod types {
                 fields: vec![
                     ("user_id", crate::runtime::TlReflect::reflect(&self.user_id)),
                     ("payload", crate::runtime::TlReflect::reflect(&self.payload)),
-                    ("until_date", crate::pretty::PrettyValue::Date(self.until_date)),
+                    (
+                        "until_date",
+                        crate::pretty::PrettyValue::Date(self.until_date),
+                    ),
                     ("qts", crate::runtime::TlReflect::reflect(&self.qts)),
                 ],
             }
@@ -41189,8 +41455,14 @@ pub mod types {
                     ),
                     ("date", crate::pretty::PrettyValue::Date(self.date)),
                     ("out", crate::pretty::PrettyValue::Bool(self.out)),
-                    ("mentioned", crate::pretty::PrettyValue::Bool(self.mentioned)),
-                    ("media_unread", crate::pretty::PrettyValue::Bool(self.media_unread)),
+                    (
+                        "mentioned",
+                        crate::pretty::PrettyValue::Bool(self.mentioned),
+                    ),
+                    (
+                        "media_unread",
+                        crate::pretty::PrettyValue::Bool(self.media_unread),
+                    ),
                     ("silent", crate::pretty::PrettyValue::Bool(self.silent)),
                     (
                         "fwd_from",
@@ -41405,8 +41677,14 @@ pub mod types {
                     ),
                     ("date", crate::pretty::PrettyValue::Date(self.date)),
                     ("out", crate::pretty::PrettyValue::Bool(self.out)),
-                    ("mentioned", crate::pretty::PrettyValue::Bool(self.mentioned)),
-                    ("media_unread", crate::pretty::PrettyValue::Bool(self.media_unread)),
+                    (
+                        "mentioned",
+                        crate::pretty::PrettyValue::Bool(self.mentioned),
+                    ),
+                    (
+                        "media_unread",
+                        crate::pretty::PrettyValue::Bool(self.media_unread),
+                    ),
                     ("silent", crate::pretty::PrettyValue::Bool(self.silent)),
                     (
                         "fwd_from",
@@ -41928,8 +42206,14 @@ pub mod types {
                     ),
                     ("port", crate::runtime::TlReflect::reflect(&self.port)),
                     ("ipv6", crate::pretty::PrettyValue::Bool(self.ipv6)),
-                    ("media_only", crate::pretty::PrettyValue::Bool(self.media_only)),
-                    ("tcpo_only", crate::pretty::PrettyValue::Bool(self.tcpo_only)),
+                    (
+                        "media_only",
+                        crate::pretty::PrettyValue::Bool(self.media_only),
+                    ),
+                    (
+                        "tcpo_only",
+                        crate::pretty::PrettyValue::Bool(self.tcpo_only),
+                    ),
                     ("cdn", crate::pretty::PrettyValue::Bool(self.cdn)),
                     ("static", crate::pretty::PrettyValue::Bool(self.r#static)),
                     (
@@ -42443,12 +42727,18 @@ pub mod types {
                         "revoke_pm_inbox",
                         crate::pretty::PrettyValue::Bool(self.revoke_pm_inbox),
                     ),
-                    ("blocked_mode", crate::pretty::PrettyValue::Bool(self.blocked_mode)),
+                    (
+                        "blocked_mode",
+                        crate::pretty::PrettyValue::Bool(self.blocked_mode),
+                    ),
                     (
                         "force_try_ipv6",
                         crate::pretty::PrettyValue::Bool(self.force_try_ipv6),
                     ),
-                    ("fpnv_allowed", crate::pretty::PrettyValue::Bool(self.fpnv_allowed)),
+                    (
+                        "fpnv_allowed",
+                        crate::pretty::PrettyValue::Bool(self.fpnv_allowed),
+                    ),
                     (
                         "tmp_sessions",
                         crate::runtime::TlReflect::reflect(&self.tmp_sessions),
@@ -45546,7 +45836,10 @@ pub mod types {
                 fields: vec![
                     ("text", crate::runtime::TlReflect::reflect(&self.text)),
                     ("can_stop", crate::pretty::PrettyValue::Bool(self.can_stop)),
-                    ("keep_on_stop", crate::pretty::PrettyValue::Bool(self.keep_on_stop)),
+                    (
+                        "keep_on_stop",
+                        crate::pretty::PrettyValue::Bool(self.keep_on_stop),
+                    ),
                     (
                         "random_id",
                         crate::runtime::TlReflect::reflect(&self.random_id),
@@ -45632,7 +45925,10 @@ pub mod types {
                         crate::runtime::TlReflect::reflect(&self.rich_message),
                     ),
                     ("can_stop", crate::pretty::PrettyValue::Bool(self.can_stop)),
-                    ("keep_on_stop", crate::pretty::PrettyValue::Bool(self.keep_on_stop)),
+                    (
+                        "keep_on_stop",
+                        crate::pretty::PrettyValue::Bool(self.keep_on_stop),
+                    ),
                     (
                         "random_id",
                         crate::runtime::TlReflect::reflect(&self.random_id),
@@ -45718,7 +46014,10 @@ pub mod types {
                         crate::runtime::TlReflect::reflect(&self.rich_message),
                     ),
                     ("can_stop", crate::pretty::PrettyValue::Bool(self.can_stop)),
-                    ("keep_on_stop", crate::pretty::PrettyValue::Bool(self.keep_on_stop)),
+                    (
+                        "keep_on_stop",
+                        crate::pretty::PrettyValue::Bool(self.keep_on_stop),
+                    ),
                     (
                         "random_id",
                         crate::runtime::TlReflect::reflect(&self.random_id),
@@ -49439,7 +49738,10 @@ pub mod types {
                         crate::runtime::TlReflect::reflect(&self.stickerset),
                     ),
                     ("free", crate::pretty::PrettyValue::Bool(self.free)),
-                    ("text_color", crate::pretty::PrettyValue::Bool(self.text_color)),
+                    (
+                        "text_color",
+                        crate::pretty::PrettyValue::Bool(self.text_color),
+                    ),
                 ],
             }
         }
@@ -50319,13 +50621,22 @@ pub mod types {
                         "app_version",
                         crate::runtime::TlReflect::reflect(&self.app_version),
                     ),
-                    ("date_created", crate::pretty::PrettyValue::Date(self.date_created)),
-                    ("date_active", crate::pretty::PrettyValue::Date(self.date_active)),
+                    (
+                        "date_created",
+                        crate::pretty::PrettyValue::Date(self.date_created),
+                    ),
+                    (
+                        "date_active",
+                        crate::pretty::PrettyValue::Date(self.date_active),
+                    ),
                     ("ip", crate::runtime::TlReflect::reflect(&self.ip)),
                     ("country", crate::runtime::TlReflect::reflect(&self.country)),
                     ("region", crate::runtime::TlReflect::reflect(&self.region)),
                     ("current", crate::pretty::PrettyValue::Bool(self.current)),
-                    ("official_app", crate::pretty::PrettyValue::Bool(self.official_app)),
+                    (
+                        "official_app",
+                        crate::pretty::PrettyValue::Bool(self.official_app),
+                    ),
                     (
                         "password_pending",
                         crate::pretty::PrettyValue::Bool(self.password_pending),
@@ -50338,7 +50649,10 @@ pub mod types {
                         "call_requests_disabled",
                         crate::pretty::PrettyValue::Bool(self.call_requests_disabled),
                     ),
-                    ("unconfirmed", crate::pretty::PrettyValue::Bool(self.unconfirmed)),
+                    (
+                        "unconfirmed",
+                        crate::pretty::PrettyValue::Bool(self.unconfirmed),
+                    ),
                     (
                         "sim_bind_primary",
                         crate::pretty::PrettyValue::Bool(self.sim_bind_primary),
@@ -50614,20 +50928,27 @@ pub mod types {
                     ),
                     ("date", crate::pretty::PrettyValue::Date(self.date)),
                     ("revoked", crate::pretty::PrettyValue::Bool(self.revoked)),
-                    ("permanent", crate::pretty::PrettyValue::Bool(self.permanent)),
+                    (
+                        "permanent",
+                        crate::pretty::PrettyValue::Bool(self.permanent),
+                    ),
                     (
                         "request_needed",
                         crate::pretty::PrettyValue::Bool(self.request_needed),
                     ),
                     (
                         "start_date",
-                        self.start_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.start_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     (
                         "expire_date",
-                        self.expire_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.expire_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     (
                         "usage_limit",
@@ -50956,9 +51277,15 @@ pub mod types {
                     ),
                     ("color", crate::runtime::TlReflect::reflect(&self.color)),
                     ("channel", crate::pretty::PrettyValue::Bool(self.channel)),
-                    ("broadcast", crate::pretty::PrettyValue::Bool(self.broadcast)),
+                    (
+                        "broadcast",
+                        crate::pretty::PrettyValue::Bool(self.broadcast),
+                    ),
                     ("public", crate::pretty::PrettyValue::Bool(self.public)),
-                    ("megagroup", crate::pretty::PrettyValue::Bool(self.megagroup)),
+                    (
+                        "megagroup",
+                        crate::pretty::PrettyValue::Bool(self.megagroup),
+                    ),
                     (
                         "request_needed",
                         crate::pretty::PrettyValue::Bool(self.request_needed),
@@ -51955,7 +52282,10 @@ pub mod types {
                     ("official", crate::pretty::PrettyValue::Bool(self.official)),
                     ("masks", crate::pretty::PrettyValue::Bool(self.masks)),
                     ("emojis", crate::pretty::PrettyValue::Bool(self.emojis)),
-                    ("text_color", crate::pretty::PrettyValue::Bool(self.text_color)),
+                    (
+                        "text_color",
+                        crate::pretty::PrettyValue::Bool(self.text_color),
+                    ),
                     (
                         "channel_emoji_status",
                         crate::pretty::PrettyValue::Bool(self.channel_emoji_status),
@@ -51963,8 +52293,10 @@ pub mod types {
                     ("creator", crate::pretty::PrettyValue::Bool(self.creator)),
                     (
                         "installed_date",
-                        self.installed_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.installed_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     (
                         "thumbs",
@@ -52062,7 +52394,10 @@ pub mod types {
                         "description",
                         crate::runtime::TlReflect::reflect(&self.description),
                     ),
-                    ("ephemeral", crate::pretty::PrettyValue::Bool(self.ephemeral)),
+                    (
+                        "ephemeral",
+                        crate::pretty::PrettyValue::Bool(self.ephemeral),
+                    ),
                 ],
             }
         }
@@ -52505,7 +52840,10 @@ pub mod types {
         fn reflect(&self) -> crate::pretty::PrettyValue {
             crate::pretty::PrettyValue::Object {
                 name: "ReplyKeyboardHide",
-                fields: vec![("selective", crate::pretty::PrettyValue::Bool(self.selective))],
+                fields: vec![(
+                    "selective",
+                    crate::pretty::PrettyValue::Bool(self.selective),
+                )],
             }
         }
     }
@@ -52588,8 +52926,14 @@ pub mod types {
             crate::pretty::PrettyValue::Object {
                 name: "ReplyKeyboardForceReply",
                 fields: vec![
-                    ("single_use", crate::pretty::PrettyValue::Bool(self.single_use)),
-                    ("selective", crate::pretty::PrettyValue::Bool(self.selective)),
+                    (
+                        "single_use",
+                        crate::pretty::PrettyValue::Bool(self.single_use),
+                    ),
+                    (
+                        "selective",
+                        crate::pretty::PrettyValue::Bool(self.selective),
+                    ),
                     (
                         "placeholder",
                         crate::runtime::TlReflect::reflect(&self.placeholder),
@@ -52695,10 +53039,22 @@ pub mod types {
                 fields: vec![
                     ("rows", crate::runtime::TlReflect::reflect(&self.rows)),
                     ("resize", crate::pretty::PrettyValue::Bool(self.resize)),
-                    ("single_use", crate::pretty::PrettyValue::Bool(self.single_use)),
-                    ("selective", crate::pretty::PrettyValue::Bool(self.selective)),
-                    ("persistent", crate::pretty::PrettyValue::Bool(self.persistent)),
-                    ("force_reply", crate::pretty::PrettyValue::Bool(self.force_reply)),
+                    (
+                        "single_use",
+                        crate::pretty::PrettyValue::Bool(self.single_use),
+                    ),
+                    (
+                        "selective",
+                        crate::pretty::PrettyValue::Bool(self.selective),
+                    ),
+                    (
+                        "persistent",
+                        crate::pretty::PrettyValue::Bool(self.persistent),
+                    ),
+                    (
+                        "force_reply",
+                        crate::pretty::PrettyValue::Bool(self.force_reply),
+                    ),
                     (
                         "placeholder",
                         crate::runtime::TlReflect::reflect(&self.placeholder),
@@ -52772,7 +53128,10 @@ pub mod types {
                 name: "ReplyInlineMarkup",
                 fields: vec![
                     ("rows", crate::runtime::TlReflect::reflect(&self.rows)),
-                    ("force_reply", crate::pretty::PrettyValue::Bool(self.force_reply)),
+                    (
+                        "force_reply",
+                        crate::pretty::PrettyValue::Bool(self.force_reply),
+                    ),
                 ],
             }
         }
@@ -54238,7 +54597,10 @@ pub mod types {
                 fields: vec![
                     ("offset", crate::runtime::TlReflect::reflect(&self.offset)),
                     ("length", crate::runtime::TlReflect::reflect(&self.length)),
-                    ("collapsed", crate::pretty::PrettyValue::Bool(self.collapsed)),
+                    (
+                        "collapsed",
+                        crate::pretty::PrettyValue::Bool(self.collapsed),
+                    ),
                 ],
             }
         }
@@ -54339,11 +54701,26 @@ pub mod types {
                     ("length", crate::runtime::TlReflect::reflect(&self.length)),
                     ("date", crate::pretty::PrettyValue::Date(self.date)),
                     ("relative", crate::pretty::PrettyValue::Bool(self.relative)),
-                    ("short_time", crate::pretty::PrettyValue::Bool(self.short_time)),
-                    ("long_time", crate::pretty::PrettyValue::Bool(self.long_time)),
-                    ("short_date", crate::pretty::PrettyValue::Bool(self.short_date)),
-                    ("long_date", crate::pretty::PrettyValue::Bool(self.long_date)),
-                    ("day_of_week", crate::pretty::PrettyValue::Bool(self.day_of_week)),
+                    (
+                        "short_time",
+                        crate::pretty::PrettyValue::Bool(self.short_time),
+                    ),
+                    (
+                        "long_time",
+                        crate::pretty::PrettyValue::Bool(self.long_time),
+                    ),
+                    (
+                        "short_date",
+                        crate::pretty::PrettyValue::Bool(self.short_date),
+                    ),
+                    (
+                        "long_date",
+                        crate::pretty::PrettyValue::Bool(self.long_date),
+                    ),
+                    (
+                        "day_of_week",
+                        crate::pretty::PrettyValue::Bool(self.day_of_week),
+                    ),
                 ],
             }
         }
@@ -55126,8 +55503,10 @@ pub mod types {
                     ("date", crate::pretty::PrettyValue::Date(self.date)),
                     (
                         "subscription_until_date",
-                        self.subscription_until_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.subscription_until_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     ("rank", crate::runtime::TlReflect::reflect(&self.rank)),
                 ],
@@ -55238,11 +55617,16 @@ pub mod types {
                         crate::runtime::TlReflect::reflect(&self.inviter_id),
                     ),
                     ("date", crate::pretty::PrettyValue::Date(self.date)),
-                    ("via_request", crate::pretty::PrettyValue::Bool(self.via_request)),
+                    (
+                        "via_request",
+                        crate::pretty::PrettyValue::Bool(self.via_request),
+                    ),
                     (
                         "subscription_until_date",
-                        self.subscription_until_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.subscription_until_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     ("rank", crate::runtime::TlReflect::reflect(&self.rank)),
                 ],
@@ -56210,7 +56594,10 @@ pub mod types {
                 name: "InputBotInlineMessageMediaAuto",
                 fields: vec![
                     ("message", crate::runtime::TlReflect::reflect(&self.message)),
-                    ("invert_media", crate::pretty::PrettyValue::Bool(self.invert_media)),
+                    (
+                        "invert_media",
+                        crate::pretty::PrettyValue::Bool(self.invert_media),
+                    ),
                     (
                         "entities",
                         self.entities.as_ref().map_or(
@@ -56325,8 +56712,14 @@ pub mod types {
                 name: "InputBotInlineMessageText",
                 fields: vec![
                     ("message", crate::runtime::TlReflect::reflect(&self.message)),
-                    ("no_webpage", crate::pretty::PrettyValue::Bool(self.no_webpage)),
-                    ("invert_media", crate::pretty::PrettyValue::Bool(self.invert_media)),
+                    (
+                        "no_webpage",
+                        crate::pretty::PrettyValue::Bool(self.no_webpage),
+                    ),
+                    (
+                        "invert_media",
+                        crate::pretty::PrettyValue::Bool(self.invert_media),
+                    ),
                     (
                         "entities",
                         self.entities.as_ref().map_or(
@@ -57020,7 +57413,10 @@ pub mod types {
                 fields: vec![
                     ("message", crate::runtime::TlReflect::reflect(&self.message)),
                     ("url", crate::runtime::TlReflect::reflect(&self.url)),
-                    ("invert_media", crate::pretty::PrettyValue::Bool(self.invert_media)),
+                    (
+                        "invert_media",
+                        crate::pretty::PrettyValue::Bool(self.invert_media),
+                    ),
                     (
                         "force_large_media",
                         crate::pretty::PrettyValue::Bool(self.force_large_media),
@@ -57288,7 +57684,10 @@ pub mod types {
                         "shared_widget",
                         crate::pretty::PrettyValue::Bool(self.shared_widget),
                     ),
-                    ("invert_media", crate::pretty::PrettyValue::Bool(self.invert_media)),
+                    (
+                        "invert_media",
+                        crate::pretty::PrettyValue::Bool(self.invert_media),
+                    ),
                     (
                         "public_data",
                         crate::runtime::TlReflect::reflect(&self.public_data),
@@ -57430,7 +57829,10 @@ pub mod types {
                         crate::runtime::TlReflect::reflect(&self.widget_id),
                     ),
                     ("message", crate::runtime::TlReflect::reflect(&self.message)),
-                    ("invert_media", crate::pretty::PrettyValue::Bool(self.invert_media)),
+                    (
+                        "invert_media",
+                        crate::pretty::PrettyValue::Bool(self.invert_media),
+                    ),
                     (
                         "chat_data",
                         crate::runtime::TlReflect::reflect(&self.chat_data),
@@ -57967,7 +58369,10 @@ pub mod types {
                 name: "BotInlineMessageMediaAuto",
                 fields: vec![
                     ("message", crate::runtime::TlReflect::reflect(&self.message)),
-                    ("invert_media", crate::pretty::PrettyValue::Bool(self.invert_media)),
+                    (
+                        "invert_media",
+                        crate::pretty::PrettyValue::Bool(self.invert_media),
+                    ),
                     (
                         "entities",
                         self.entities.as_ref().map_or(
@@ -58082,8 +58487,14 @@ pub mod types {
                 name: "BotInlineMessageText",
                 fields: vec![
                     ("message", crate::runtime::TlReflect::reflect(&self.message)),
-                    ("no_webpage", crate::pretty::PrettyValue::Bool(self.no_webpage)),
-                    ("invert_media", crate::pretty::PrettyValue::Bool(self.invert_media)),
+                    (
+                        "no_webpage",
+                        crate::pretty::PrettyValue::Bool(self.no_webpage),
+                    ),
+                    (
+                        "invert_media",
+                        crate::pretty::PrettyValue::Bool(self.invert_media),
+                    ),
                     (
                         "entities",
                         self.entities.as_ref().map_or(
@@ -58704,7 +59115,10 @@ pub mod types {
                 fields: vec![
                     ("message", crate::runtime::TlReflect::reflect(&self.message)),
                     ("url", crate::runtime::TlReflect::reflect(&self.url)),
-                    ("invert_media", crate::pretty::PrettyValue::Bool(self.invert_media)),
+                    (
+                        "invert_media",
+                        crate::pretty::PrettyValue::Bool(self.invert_media),
+                    ),
                     (
                         "force_large_media",
                         crate::pretty::PrettyValue::Bool(self.force_large_media),
@@ -58987,7 +59401,10 @@ pub mod types {
                     ("height", crate::runtime::TlReflect::reflect(&self.height)),
                     ("payload", crate::runtime::TlReflect::reflect(&self.payload)),
                     ("message", crate::runtime::TlReflect::reflect(&self.message)),
-                    ("invert_media", crate::pretty::PrettyValue::Bool(self.invert_media)),
+                    (
+                        "invert_media",
+                        crate::pretty::PrettyValue::Bool(self.invert_media),
+                    ),
                     (
                         "public_data",
                         crate::runtime::TlReflect::reflect(&self.public_data),
@@ -59588,7 +60005,10 @@ pub mod types {
                 fields: vec![
                     ("date", crate::pretty::PrettyValue::Date(self.date)),
                     ("imported", crate::pretty::PrettyValue::Bool(self.imported)),
-                    ("saved_out", crate::pretty::PrettyValue::Bool(self.saved_out)),
+                    (
+                        "saved_out",
+                        crate::pretty::PrettyValue::Bool(self.saved_out),
+                    ),
                     ("from_id", crate::runtime::TlReflect::reflect(&self.from_id)),
                     (
                         "from_name",
@@ -59620,8 +60040,10 @@ pub mod types {
                     ),
                     (
                         "saved_date",
-                        self.saved_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.saved_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     (
                         "psa_type",
@@ -60640,8 +61062,10 @@ pub mod types {
                 fields: vec![
                     (
                         "date",
-                        self.date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     (
                         "ai_style",
@@ -60822,8 +61246,14 @@ pub mod types {
                 fields: vec![
                     ("message", crate::runtime::TlReflect::reflect(&self.message)),
                     ("date", crate::pretty::PrettyValue::Date(self.date)),
-                    ("no_webpage", crate::pretty::PrettyValue::Bool(self.no_webpage)),
-                    ("invert_media", crate::pretty::PrettyValue::Bool(self.invert_media)),
+                    (
+                        "no_webpage",
+                        crate::pretty::PrettyValue::Bool(self.no_webpage),
+                    ),
+                    (
+                        "invert_media",
+                        crate::pretty::PrettyValue::Bool(self.invert_media),
+                    ),
                     (
                         "reply_to",
                         crate::runtime::TlReflect::reflect(&self.reply_to),
@@ -63482,11 +63912,26 @@ pub mod types {
                     ("text", crate::runtime::TlReflect::reflect(&self.text)),
                     ("date", crate::pretty::PrettyValue::Date(self.date)),
                     ("relative", crate::pretty::PrettyValue::Bool(self.relative)),
-                    ("short_time", crate::pretty::PrettyValue::Bool(self.short_time)),
-                    ("long_time", crate::pretty::PrettyValue::Bool(self.long_time)),
-                    ("short_date", crate::pretty::PrettyValue::Bool(self.short_date)),
-                    ("long_date", crate::pretty::PrettyValue::Bool(self.long_date)),
-                    ("day_of_week", crate::pretty::PrettyValue::Bool(self.day_of_week)),
+                    (
+                        "short_time",
+                        crate::pretty::PrettyValue::Bool(self.short_time),
+                    ),
+                    (
+                        "long_time",
+                        crate::pretty::PrettyValue::Bool(self.long_time),
+                    ),
+                    (
+                        "short_date",
+                        crate::pretty::PrettyValue::Bool(self.short_date),
+                    ),
+                    (
+                        "long_date",
+                        crate::pretty::PrettyValue::Bool(self.long_date),
+                    ),
+                    (
+                        "day_of_week",
+                        crate::pretty::PrettyValue::Bool(self.day_of_week),
+                    ),
                 ],
             }
         }
@@ -64497,7 +64942,10 @@ pub mod types {
                 fields: vec![
                     ("text", crate::runtime::TlReflect::reflect(&self.text)),
                     ("caption", crate::runtime::TlReflect::reflect(&self.caption)),
-                    ("collapsed", crate::pretty::PrettyValue::Bool(self.collapsed)),
+                    (
+                        "collapsed",
+                        crate::pretty::PrettyValue::Bool(self.collapsed),
+                    ),
                 ],
             }
         }
@@ -64954,7 +65402,10 @@ pub mod types {
                 name: "PageBlockEmbed",
                 fields: vec![
                     ("caption", crate::runtime::TlReflect::reflect(&self.caption)),
-                    ("full_width", crate::pretty::PrettyValue::Bool(self.full_width)),
+                    (
+                        "full_width",
+                        crate::pretty::PrettyValue::Bool(self.full_width),
+                    ),
                     (
                         "allow_scrolling",
                         crate::pretty::PrettyValue::Bool(self.allow_scrolling),
@@ -66428,7 +66879,10 @@ pub mod types {
                 fields: vec![
                     ("blocks", crate::runtime::TlReflect::reflect(&self.blocks)),
                     ("caption", crate::runtime::TlReflect::reflect(&self.caption)),
-                    ("collapsed", crate::pretty::PrettyValue::Bool(self.collapsed)),
+                    (
+                        "collapsed",
+                        crate::pretty::PrettyValue::Bool(self.collapsed),
+                    ),
                 ],
             }
         }
@@ -66506,9 +66960,18 @@ pub mod types {
                 name: "PageBlockButtonRow",
                 fields: vec![
                     ("buttons", crate::runtime::TlReflect::reflect(&self.buttons)),
-                    ("align_left", crate::pretty::PrettyValue::Bool(self.align_left)),
-                    ("align_center", crate::pretty::PrettyValue::Bool(self.align_center)),
-                    ("align_right", crate::pretty::PrettyValue::Bool(self.align_right)),
+                    (
+                        "align_left",
+                        crate::pretty::PrettyValue::Bool(self.align_left),
+                    ),
+                    (
+                        "align_center",
+                        crate::pretty::PrettyValue::Bool(self.align_center),
+                    ),
+                    (
+                        "align_right",
+                        crate::pretty::PrettyValue::Bool(self.align_right),
+                    ),
                 ],
             }
         }
@@ -66660,7 +67123,10 @@ pub mod types {
                 name: "PageBlockGroup",
                 fields: vec![
                     ("blocks", crate::runtime::TlReflect::reflect(&self.blocks)),
-                    ("no_animate", crate::pretty::PrettyValue::Bool(self.no_animate)),
+                    (
+                        "no_animate",
+                        crate::pretty::PrettyValue::Bool(self.no_animate),
+                    ),
                     ("id", crate::runtime::TlReflect::reflect(&self.id)),
                 ],
             }
@@ -67267,7 +67733,10 @@ pub mod types {
                         "email_to_provider",
                         crate::pretty::PrettyValue::Bool(self.email_to_provider),
                     ),
-                    ("recurring", crate::pretty::PrettyValue::Bool(self.recurring)),
+                    (
+                        "recurring",
+                        crate::pretty::PrettyValue::Bool(self.recurring),
+                    ),
                     (
                         "max_tip_amount",
                         crate::runtime::TlReflect::reflect(&self.max_tip_amount),
@@ -68887,8 +69356,10 @@ pub mod types {
                     ("video", crate::pretty::PrettyValue::Bool(self.video)),
                     (
                         "receive_date",
-                        self.receive_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.receive_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                 ],
             }
@@ -69278,8 +69749,14 @@ pub mod types {
                         "connections",
                         crate::runtime::TlReflect::reflect(&self.connections),
                     ),
-                    ("start_date", crate::pretty::PrettyValue::Date(self.start_date)),
-                    ("p2p_allowed", crate::pretty::PrettyValue::Bool(self.p2p_allowed)),
+                    (
+                        "start_date",
+                        crate::pretty::PrettyValue::Date(self.start_date),
+                    ),
+                    (
+                        "p2p_allowed",
+                        crate::pretty::PrettyValue::Bool(self.p2p_allowed),
+                    ),
                     ("video", crate::pretty::PrettyValue::Bool(self.video)),
                     (
                         "conference_supported",
@@ -69392,8 +69869,14 @@ pub mod types {
                 name: "PhoneCallDiscarded",
                 fields: vec![
                     ("id", crate::runtime::TlReflect::reflect(&self.id)),
-                    ("need_rating", crate::pretty::PrettyValue::Bool(self.need_rating)),
-                    ("need_debug", crate::pretty::PrettyValue::Bool(self.need_debug)),
+                    (
+                        "need_rating",
+                        crate::pretty::PrettyValue::Bool(self.need_rating),
+                    ),
+                    (
+                        "need_debug",
+                        crate::pretty::PrettyValue::Bool(self.need_debug),
+                    ),
                     ("video", crate::pretty::PrettyValue::Bool(self.video)),
                     ("reason", crate::runtime::TlReflect::reflect(&self.reason)),
                     (
@@ -72163,7 +72646,10 @@ pub mod types {
                 name: "ChannelAdminLogEventActionParticipantJoinByInvite",
                 fields: vec![
                     ("invite", crate::runtime::TlReflect::reflect(&self.invite)),
-                    ("via_chatlist", crate::pretty::PrettyValue::Bool(self.via_chatlist)),
+                    (
+                        "via_chatlist",
+                        crate::pretty::PrettyValue::Bool(self.via_chatlist),
+                    ),
                 ],
             }
         }
@@ -74210,12 +74696,21 @@ pub mod types {
                     ("pinned", crate::pretty::PrettyValue::Bool(self.pinned)),
                     ("edit", crate::pretty::PrettyValue::Bool(self.edit)),
                     ("delete", crate::pretty::PrettyValue::Bool(self.delete)),
-                    ("group_call", crate::pretty::PrettyValue::Bool(self.group_call)),
+                    (
+                        "group_call",
+                        crate::pretty::PrettyValue::Bool(self.group_call),
+                    ),
                     ("invites", crate::pretty::PrettyValue::Bool(self.invites)),
                     ("send", crate::pretty::PrettyValue::Bool(self.send)),
                     ("forums", crate::pretty::PrettyValue::Bool(self.forums)),
-                    ("sub_extend", crate::pretty::PrettyValue::Bool(self.sub_extend)),
-                    ("edit_rank", crate::pretty::PrettyValue::Bool(self.edit_rank)),
+                    (
+                        "sub_extend",
+                        crate::pretty::PrettyValue::Bool(self.sub_extend),
+                    ),
+                    (
+                        "edit_rank",
+                        crate::pretty::PrettyValue::Bool(self.edit_rank),
+                    ),
                 ],
             }
         }
@@ -74826,8 +75321,14 @@ pub mod types {
                         "platform",
                         crate::runtime::TlReflect::reflect(&self.platform),
                     ),
-                    ("date_created", crate::pretty::PrettyValue::Date(self.date_created)),
-                    ("date_active", crate::pretty::PrettyValue::Date(self.date_active)),
+                    (
+                        "date_created",
+                        crate::pretty::PrettyValue::Date(self.date_created),
+                    ),
+                    (
+                        "date_active",
+                        crate::pretty::PrettyValue::Date(self.date_active),
+                    ),
                     ("ip", crate::runtime::TlReflect::reflect(&self.ip)),
                     ("region", crate::runtime::TlReflect::reflect(&self.region)),
                 ],
@@ -78705,7 +79206,10 @@ pub mod types {
                 name: "SecureRequiredType",
                 fields: vec![
                     ("type", crate::runtime::TlReflect::reflect(&self.r#type)),
-                    ("native_names", crate::pretty::PrettyValue::Bool(self.native_names)),
+                    (
+                        "native_names",
+                        crate::pretty::PrettyValue::Bool(self.native_names),
+                    ),
                     (
                         "selfie_required",
                         crate::pretty::PrettyValue::Bool(self.selfie_required),
@@ -79383,8 +79887,14 @@ pub mod types {
                 name: "PageTableCell",
                 fields: vec![
                     ("header", crate::pretty::PrettyValue::Bool(self.header)),
-                    ("align_center", crate::pretty::PrettyValue::Bool(self.align_center)),
-                    ("align_right", crate::pretty::PrettyValue::Bool(self.align_right)),
+                    (
+                        "align_center",
+                        crate::pretty::PrettyValue::Bool(self.align_center),
+                    ),
+                    (
+                        "align_right",
+                        crate::pretty::PrettyValue::Bool(self.align_right),
+                    ),
                     (
                         "valign_middle",
                         crate::pretty::PrettyValue::Bool(self.valign_middle),
@@ -80047,8 +80557,10 @@ pub mod types {
                     ("author", crate::runtime::TlReflect::reflect(&self.author)),
                     (
                         "published_date",
-                        self.published_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.published_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                 ],
             }
@@ -80274,8 +80786,10 @@ pub mod types {
                     ),
                     (
                         "date",
-                        self.date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                 ],
             }
@@ -80536,7 +81050,10 @@ pub mod types {
                         crate::pretty::PrettyValue::Bool(self.multiple_choice),
                     ),
                     ("quiz", crate::pretty::PrettyValue::Bool(self.quiz)),
-                    ("open_answers", crate::pretty::PrettyValue::Bool(self.open_answers)),
+                    (
+                        "open_answers",
+                        crate::pretty::PrettyValue::Bool(self.open_answers),
+                    ),
                     (
                         "revoting_disabled",
                         crate::pretty::PrettyValue::Bool(self.revoting_disabled),
@@ -80560,8 +81077,10 @@ pub mod types {
                     ),
                     (
                         "close_date",
-                        self.close_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.close_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     (
                         "countries_iso2",
@@ -81145,7 +81664,10 @@ pub mod types {
             crate::pretty::PrettyValue::Object {
                 name: "ChatAdminRights",
                 fields: vec![
-                    ("change_info", crate::pretty::PrettyValue::Bool(self.change_info)),
+                    (
+                        "change_info",
+                        crate::pretty::PrettyValue::Bool(self.change_info),
+                    ),
                     (
                         "post_messages",
                         crate::pretty::PrettyValue::Bool(self.post_messages),
@@ -81158,19 +81680,43 @@ pub mod types {
                         "delete_messages",
                         crate::pretty::PrettyValue::Bool(self.delete_messages),
                     ),
-                    ("ban_users", crate::pretty::PrettyValue::Bool(self.ban_users)),
-                    ("invite_users", crate::pretty::PrettyValue::Bool(self.invite_users)),
-                    ("pin_messages", crate::pretty::PrettyValue::Bool(self.pin_messages)),
-                    ("add_admins", crate::pretty::PrettyValue::Bool(self.add_admins)),
-                    ("anonymous", crate::pretty::PrettyValue::Bool(self.anonymous)),
-                    ("manage_call", crate::pretty::PrettyValue::Bool(self.manage_call)),
+                    (
+                        "ban_users",
+                        crate::pretty::PrettyValue::Bool(self.ban_users),
+                    ),
+                    (
+                        "invite_users",
+                        crate::pretty::PrettyValue::Bool(self.invite_users),
+                    ),
+                    (
+                        "pin_messages",
+                        crate::pretty::PrettyValue::Bool(self.pin_messages),
+                    ),
+                    (
+                        "add_admins",
+                        crate::pretty::PrettyValue::Bool(self.add_admins),
+                    ),
+                    (
+                        "anonymous",
+                        crate::pretty::PrettyValue::Bool(self.anonymous),
+                    ),
+                    (
+                        "manage_call",
+                        crate::pretty::PrettyValue::Bool(self.manage_call),
+                    ),
                     ("other", crate::pretty::PrettyValue::Bool(self.other)),
                     (
                         "manage_topics",
                         crate::pretty::PrettyValue::Bool(self.manage_topics),
                     ),
-                    ("post_stories", crate::pretty::PrettyValue::Bool(self.post_stories)),
-                    ("edit_stories", crate::pretty::PrettyValue::Bool(self.edit_stories)),
+                    (
+                        "post_stories",
+                        crate::pretty::PrettyValue::Bool(self.post_stories),
+                    ),
+                    (
+                        "edit_stories",
+                        crate::pretty::PrettyValue::Bool(self.edit_stories),
+                    ),
                     (
                         "delete_stories",
                         crate::pretty::PrettyValue::Bool(self.delete_stories),
@@ -81179,7 +81725,10 @@ pub mod types {
                         "manage_direct_messages",
                         crate::pretty::PrettyValue::Bool(self.manage_direct_messages),
                     ),
-                    ("manage_ranks", crate::pretty::PrettyValue::Bool(self.manage_ranks)),
+                    (
+                        "manage_ranks",
+                        crate::pretty::PrettyValue::Bool(self.manage_ranks),
+                    ),
                     (
                         "manage_linked_peers",
                         crate::pretty::PrettyValue::Bool(self.manage_linked_peers),
@@ -81348,7 +81897,10 @@ pub mod types {
             crate::pretty::PrettyValue::Object {
                 name: "ChatBannedRights",
                 fields: vec![
-                    ("until_date", crate::pretty::PrettyValue::Date(self.until_date)),
+                    (
+                        "until_date",
+                        crate::pretty::PrettyValue::Date(self.until_date),
+                    ),
                     (
                         "view_messages",
                         crate::pretty::PrettyValue::Bool(self.view_messages),
@@ -81357,34 +81909,82 @@ pub mod types {
                         "send_messages",
                         crate::pretty::PrettyValue::Bool(self.send_messages),
                     ),
-                    ("send_media", crate::pretty::PrettyValue::Bool(self.send_media)),
+                    (
+                        "send_media",
+                        crate::pretty::PrettyValue::Bool(self.send_media),
+                    ),
                     (
                         "send_stickers",
                         crate::pretty::PrettyValue::Bool(self.send_stickers),
                     ),
-                    ("send_gifs", crate::pretty::PrettyValue::Bool(self.send_gifs)),
-                    ("send_games", crate::pretty::PrettyValue::Bool(self.send_games)),
-                    ("send_inline", crate::pretty::PrettyValue::Bool(self.send_inline)),
-                    ("embed_links", crate::pretty::PrettyValue::Bool(self.embed_links)),
-                    ("send_polls", crate::pretty::PrettyValue::Bool(self.send_polls)),
-                    ("change_info", crate::pretty::PrettyValue::Bool(self.change_info)),
-                    ("invite_users", crate::pretty::PrettyValue::Bool(self.invite_users)),
-                    ("pin_messages", crate::pretty::PrettyValue::Bool(self.pin_messages)),
+                    (
+                        "send_gifs",
+                        crate::pretty::PrettyValue::Bool(self.send_gifs),
+                    ),
+                    (
+                        "send_games",
+                        crate::pretty::PrettyValue::Bool(self.send_games),
+                    ),
+                    (
+                        "send_inline",
+                        crate::pretty::PrettyValue::Bool(self.send_inline),
+                    ),
+                    (
+                        "embed_links",
+                        crate::pretty::PrettyValue::Bool(self.embed_links),
+                    ),
+                    (
+                        "send_polls",
+                        crate::pretty::PrettyValue::Bool(self.send_polls),
+                    ),
+                    (
+                        "change_info",
+                        crate::pretty::PrettyValue::Bool(self.change_info),
+                    ),
+                    (
+                        "invite_users",
+                        crate::pretty::PrettyValue::Bool(self.invite_users),
+                    ),
+                    (
+                        "pin_messages",
+                        crate::pretty::PrettyValue::Bool(self.pin_messages),
+                    ),
                     (
                         "manage_topics",
                         crate::pretty::PrettyValue::Bool(self.manage_topics),
                     ),
-                    ("send_photos", crate::pretty::PrettyValue::Bool(self.send_photos)),
-                    ("send_videos", crate::pretty::PrettyValue::Bool(self.send_videos)),
+                    (
+                        "send_photos",
+                        crate::pretty::PrettyValue::Bool(self.send_photos),
+                    ),
+                    (
+                        "send_videos",
+                        crate::pretty::PrettyValue::Bool(self.send_videos),
+                    ),
                     (
                         "send_roundvideos",
                         crate::pretty::PrettyValue::Bool(self.send_roundvideos),
                     ),
-                    ("send_audios", crate::pretty::PrettyValue::Bool(self.send_audios)),
-                    ("send_voices", crate::pretty::PrettyValue::Bool(self.send_voices)),
-                    ("send_docs", crate::pretty::PrettyValue::Bool(self.send_docs)),
-                    ("send_plain", crate::pretty::PrettyValue::Bool(self.send_plain)),
-                    ("edit_rank", crate::pretty::PrettyValue::Bool(self.edit_rank)),
+                    (
+                        "send_audios",
+                        crate::pretty::PrettyValue::Bool(self.send_audios),
+                    ),
+                    (
+                        "send_voices",
+                        crate::pretty::PrettyValue::Bool(self.send_voices),
+                    ),
+                    (
+                        "send_docs",
+                        crate::pretty::PrettyValue::Bool(self.send_docs),
+                    ),
+                    (
+                        "send_plain",
+                        crate::pretty::PrettyValue::Bool(self.send_plain),
+                    ),
+                    (
+                        "edit_rank",
+                        crate::pretty::PrettyValue::Bool(self.edit_rank),
+                    ),
                     (
                         "send_reactions",
                         crate::pretty::PrettyValue::Bool(self.send_reactions),
@@ -84587,7 +85187,10 @@ pub mod types {
                         crate::runtime::TlReflect::reflect(&self.stickers),
                     ),
                     ("emojis", crate::pretty::PrettyValue::Bool(self.emojis)),
-                    ("text_color", crate::pretty::PrettyValue::Bool(self.text_color)),
+                    (
+                        "text_color",
+                        crate::pretty::PrettyValue::Bool(self.text_color),
+                    ),
                 ],
             }
         }
@@ -85063,15 +85666,24 @@ pub mod types {
                         crate::runtime::TlReflect::reflect(&self.exclude_peers),
                     ),
                     ("contacts", crate::pretty::PrettyValue::Bool(self.contacts)),
-                    ("non_contacts", crate::pretty::PrettyValue::Bool(self.non_contacts)),
+                    (
+                        "non_contacts",
+                        crate::pretty::PrettyValue::Bool(self.non_contacts),
+                    ),
                     ("groups", crate::pretty::PrettyValue::Bool(self.groups)),
-                    ("broadcasts", crate::pretty::PrettyValue::Bool(self.broadcasts)),
+                    (
+                        "broadcasts",
+                        crate::pretty::PrettyValue::Bool(self.broadcasts),
+                    ),
                     ("bots", crate::pretty::PrettyValue::Bool(self.bots)),
                     (
                         "exclude_muted",
                         crate::pretty::PrettyValue::Bool(self.exclude_muted),
                     ),
-                    ("exclude_read", crate::pretty::PrettyValue::Bool(self.exclude_read)),
+                    (
+                        "exclude_read",
+                        crate::pretty::PrettyValue::Bool(self.exclude_read),
+                    ),
                     (
                         "exclude_archived",
                         crate::pretty::PrettyValue::Bool(self.exclude_archived),
@@ -86369,7 +86981,9 @@ pub mod types {
                 fields: vec![
                     (
                         "archive_and_mute_new_noncontact_peers",
-                        crate::pretty::PrettyValue::Bool(self.archive_and_mute_new_noncontact_peers),
+                        crate::pretty::PrettyValue::Bool(
+                            self.archive_and_mute_new_noncontact_peers,
+                        ),
                     ),
                     (
                         "keep_archived_unmuted",
@@ -86754,7 +87368,10 @@ pub mod types {
                         "reply_to_scheduled",
                         crate::pretty::PrettyValue::Bool(self.reply_to_scheduled),
                     ),
-                    ("forum_topic", crate::pretty::PrettyValue::Bool(self.forum_topic)),
+                    (
+                        "forum_topic",
+                        crate::pretty::PrettyValue::Bool(self.forum_topic),
+                    ),
                     ("quote", crate::pretty::PrettyValue::Bool(self.quote)),
                     (
                         "reply_to_ephemeral",
@@ -87456,7 +88073,10 @@ pub mod types {
                         crate::runtime::TlReflect::reflect(&self.unmuted_video_limit),
                     ),
                     ("version", crate::runtime::TlReflect::reflect(&self.version)),
-                    ("join_muted", crate::pretty::PrettyValue::Bool(self.join_muted)),
+                    (
+                        "join_muted",
+                        crate::pretty::PrettyValue::Bool(self.join_muted),
+                    ),
                     (
                         "can_change_join_muted",
                         crate::pretty::PrettyValue::Bool(self.can_change_join_muted),
@@ -87477,12 +88097,18 @@ pub mod types {
                         "record_video_active",
                         crate::pretty::PrettyValue::Bool(self.record_video_active),
                     ),
-                    ("rtmp_stream", crate::pretty::PrettyValue::Bool(self.rtmp_stream)),
+                    (
+                        "rtmp_stream",
+                        crate::pretty::PrettyValue::Bool(self.rtmp_stream),
+                    ),
                     (
                         "listeners_hidden",
                         crate::pretty::PrettyValue::Bool(self.listeners_hidden),
                     ),
-                    ("conference", crate::pretty::PrettyValue::Bool(self.conference)),
+                    (
+                        "conference",
+                        crate::pretty::PrettyValue::Bool(self.conference),
+                    ),
                     ("creator", crate::pretty::PrettyValue::Bool(self.creator)),
                     (
                         "messages_enabled",
@@ -87500,13 +88126,17 @@ pub mod types {
                     ),
                     (
                         "record_start_date",
-                        self.record_start_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.record_start_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     (
                         "schedule_date",
-                        self.schedule_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.schedule_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     (
                         "unmuted_video_count",
@@ -87927,20 +88557,34 @@ pub mod types {
                         "can_self_unmute",
                         crate::pretty::PrettyValue::Bool(self.can_self_unmute),
                     ),
-                    ("just_joined", crate::pretty::PrettyValue::Bool(self.just_joined)),
-                    ("versioned", crate::pretty::PrettyValue::Bool(self.versioned)),
+                    (
+                        "just_joined",
+                        crate::pretty::PrettyValue::Bool(self.just_joined),
+                    ),
+                    (
+                        "versioned",
+                        crate::pretty::PrettyValue::Bool(self.versioned),
+                    ),
                     ("min", crate::pretty::PrettyValue::Bool(self.min)),
-                    ("muted_by_you", crate::pretty::PrettyValue::Bool(self.muted_by_you)),
+                    (
+                        "muted_by_you",
+                        crate::pretty::PrettyValue::Bool(self.muted_by_you),
+                    ),
                     (
                         "volume_by_admin",
                         crate::pretty::PrettyValue::Bool(self.volume_by_admin),
                     ),
                     ("is_self", crate::pretty::PrettyValue::Bool(self.is_self)),
-                    ("video_joined", crate::pretty::PrettyValue::Bool(self.video_joined)),
+                    (
+                        "video_joined",
+                        crate::pretty::PrettyValue::Bool(self.video_joined),
+                    ),
                     (
                         "active_date",
-                        self.active_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.active_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     ("volume", crate::runtime::TlReflect::reflect(&self.volume)),
                     ("about", crate::runtime::TlReflect::reflect(&self.about)),
@@ -88391,8 +89035,14 @@ pub mod types {
                 fields: vec![
                     ("user_id", crate::runtime::TlReflect::reflect(&self.user_id)),
                     ("date", crate::pretty::PrettyValue::Date(self.date)),
-                    ("requested", crate::pretty::PrettyValue::Bool(self.requested)),
-                    ("via_chatlist", crate::pretty::PrettyValue::Bool(self.via_chatlist)),
+                    (
+                        "requested",
+                        crate::pretty::PrettyValue::Bool(self.requested),
+                    ),
+                    (
+                        "via_chatlist",
+                        crate::pretty::PrettyValue::Bool(self.via_chatlist),
+                    ),
                     ("about", crate::runtime::TlReflect::reflect(&self.about)),
                     (
                         "approved_by",
@@ -89396,8 +90046,14 @@ pub mod types {
                         "button_text",
                         crate::runtime::TlReflect::reflect(&self.button_text),
                     ),
-                    ("recommended", crate::pretty::PrettyValue::Bool(self.recommended)),
-                    ("can_report", crate::pretty::PrettyValue::Bool(self.can_report)),
+                    (
+                        "recommended",
+                        crate::pretty::PrettyValue::Bool(self.recommended),
+                    ),
+                    (
+                        "can_report",
+                        crate::pretty::PrettyValue::Bool(self.can_report),
+                    ),
                     (
                         "random_id",
                         crate::runtime::TlReflect::reflect(&self.random_id),
@@ -89785,7 +90441,10 @@ pub mod types {
                 fields: vec![
                     ("results", crate::runtime::TlReflect::reflect(&self.results)),
                     ("min", crate::pretty::PrettyValue::Bool(self.min)),
-                    ("can_see_list", crate::pretty::PrettyValue::Bool(self.can_see_list)),
+                    (
+                        "can_see_list",
+                        crate::pretty::PrettyValue::Bool(self.can_see_list),
+                    ),
                     (
                         "reactions_as_tags",
                         crate::pretty::PrettyValue::Bool(self.reactions_as_tags),
@@ -90420,7 +91079,10 @@ pub mod types {
                     ),
                     ("icons", crate::runtime::TlReflect::reflect(&self.icons)),
                     ("inactive", crate::pretty::PrettyValue::Bool(self.inactive)),
-                    ("has_settings", crate::pretty::PrettyValue::Bool(self.has_settings)),
+                    (
+                        "has_settings",
+                        crate::pretty::PrettyValue::Bool(self.has_settings),
+                    ),
                     (
                         "request_write_access",
                         crate::pretty::PrettyValue::Bool(self.request_write_access),
@@ -90733,8 +91395,14 @@ pub mod types {
                 fields: vec![
                     ("url", crate::runtime::TlReflect::reflect(&self.url)),
                     ("fullsize", crate::pretty::PrettyValue::Bool(self.fullsize)),
-                    ("fullscreen", crate::pretty::PrettyValue::Bool(self.fullscreen)),
-                    ("same_origin", crate::pretty::PrettyValue::Bool(self.same_origin)),
+                    (
+                        "fullscreen",
+                        crate::pretty::PrettyValue::Bool(self.fullscreen),
+                    ),
+                    (
+                        "same_origin",
+                        crate::pretty::PrettyValue::Bool(self.same_origin),
+                    ),
                     (
                         "query_id",
                         crate::runtime::TlReflect::reflect(&self.query_id),
@@ -91899,7 +92567,10 @@ pub mod types {
                 fields: vec![
                     ("peer", crate::runtime::TlReflect::reflect(&self.peer)),
                     ("gift_id", crate::runtime::TlReflect::reflect(&self.gift_id)),
-                    ("hide_name", crate::pretty::PrettyValue::Bool(self.hide_name)),
+                    (
+                        "hide_name",
+                        crate::pretty::PrettyValue::Bool(self.hide_name),
+                    ),
                     (
                         "include_upgrade",
                         crate::pretty::PrettyValue::Bool(self.include_upgrade),
@@ -92296,7 +92967,10 @@ pub mod types {
                     ("slug", crate::runtime::TlReflect::reflect(&self.slug)),
                     ("to_id", crate::runtime::TlReflect::reflect(&self.to_id)),
                     ("ton", crate::pretty::PrettyValue::Bool(self.ton)),
-                    ("show_name", crate::pretty::PrettyValue::Bool(self.show_name)),
+                    (
+                        "show_name",
+                        crate::pretty::PrettyValue::Bool(self.show_name),
+                    ),
                     ("message", crate::runtime::TlReflect::reflect(&self.message)),
                 ],
             }
@@ -92592,8 +93266,14 @@ pub mod types {
                         "bid_amount",
                         crate::runtime::TlReflect::reflect(&self.bid_amount),
                     ),
-                    ("hide_name", crate::pretty::PrettyValue::Bool(self.hide_name)),
-                    ("update_bid", crate::pretty::PrettyValue::Bool(self.update_bid)),
+                    (
+                        "hide_name",
+                        crate::pretty::PrettyValue::Bool(self.hide_name),
+                    ),
+                    (
+                        "update_bid",
+                        crate::pretty::PrettyValue::Bool(self.update_bid),
+                    ),
                     ("peer", crate::runtime::TlReflect::reflect(&self.peer)),
                     ("message", crate::runtime::TlReflect::reflect(&self.message)),
                 ],
@@ -92991,7 +93671,10 @@ pub mod types {
                         "boost_peer",
                         crate::runtime::TlReflect::reflect(&self.boost_peer),
                     ),
-                    ("until_date", crate::pretty::PrettyValue::Date(self.until_date)),
+                    (
+                        "until_date",
+                        crate::pretty::PrettyValue::Date(self.until_date),
+                    ),
                     (
                         "currency",
                         crate::runtime::TlReflect::reflect(&self.currency),
@@ -93355,7 +94038,10 @@ pub mod types {
                         "boost_peer",
                         crate::runtime::TlReflect::reflect(&self.boost_peer),
                     ),
-                    ("until_date", crate::pretty::PrettyValue::Date(self.until_date)),
+                    (
+                        "until_date",
+                        crate::pretty::PrettyValue::Date(self.until_date),
+                    ),
                     (
                         "currency",
                         crate::runtime::TlReflect::reflect(&self.currency),
@@ -93698,8 +94384,10 @@ pub mod types {
                     ),
                     (
                         "until",
-                        self.until
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.until.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                 ],
             }
@@ -93840,8 +94528,10 @@ pub mod types {
                     ),
                     (
                         "until",
-                        self.until
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.until.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                 ],
             }
@@ -93924,8 +94614,10 @@ pub mod types {
                     ),
                     (
                         "until",
-                        self.until
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.until.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                 ],
             }
@@ -94283,7 +94975,10 @@ pub mod types {
         fn reflect(&self) -> crate::pretty::PrettyValue {
             crate::pretty::PrettyValue::Object {
                 name: "ChatReactionsAll",
-                fields: vec![("allow_custom", crate::pretty::PrettyValue::Bool(self.allow_custom))],
+                fields: vec![(
+                    "allow_custom",
+                    crate::pretty::PrettyValue::Bool(self.allow_custom),
+                )],
             }
         }
     }
@@ -95250,7 +95945,10 @@ pub mod types {
                     ),
                     ("editable", crate::pretty::PrettyValue::Bool(self.editable)),
                     ("active", crate::pretty::PrettyValue::Bool(self.active)),
-                    ("deletable", crate::pretty::PrettyValue::Bool(self.deletable)),
+                    (
+                        "deletable",
+                        crate::pretty::PrettyValue::Bool(self.deletable),
+                    ),
                     ("expired", crate::pretty::PrettyValue::Bool(self.expired)),
                 ],
             }
@@ -96101,7 +96799,10 @@ pub mod types {
             crate::pretty::PrettyValue::Object {
                 name: "RequestPeerTypeCreateBot",
                 fields: vec![
-                    ("bot_managed", crate::pretty::PrettyValue::Bool(self.bot_managed)),
+                    (
+                        "bot_managed",
+                        crate::pretty::PrettyValue::Bool(self.bot_managed),
+                    ),
                     (
                         "suggested_name",
                         crate::runtime::TlReflect::reflect(&self.suggested_name),
@@ -97642,7 +98343,10 @@ pub mod types {
                         "views_count",
                         crate::runtime::TlReflect::reflect(&self.views_count),
                     ),
-                    ("has_viewers", crate::pretty::PrettyValue::Bool(self.has_viewers)),
+                    (
+                        "has_viewers",
+                        crate::pretty::PrettyValue::Bool(self.has_viewers),
+                    ),
                     (
                         "forwards_count",
                         crate::runtime::TlReflect::reflect(&self.forwards_count),
@@ -97806,7 +98510,10 @@ pub mod types {
                 fields: vec![
                     ("id", crate::runtime::TlReflect::reflect(&self.id)),
                     ("date", crate::pretty::PrettyValue::Date(self.date)),
-                    ("expire_date", crate::pretty::PrettyValue::Date(self.expire_date)),
+                    (
+                        "expire_date",
+                        crate::pretty::PrettyValue::Date(self.expire_date),
+                    ),
                     (
                         "close_friends",
                         crate::pretty::PrettyValue::Bool(self.close_friends),
@@ -98060,7 +98767,10 @@ pub mod types {
                 fields: vec![
                     ("id", crate::runtime::TlReflect::reflect(&self.id)),
                     ("date", crate::pretty::PrettyValue::Date(self.date)),
-                    ("expire_date", crate::pretty::PrettyValue::Date(self.expire_date)),
+                    (
+                        "expire_date",
+                        crate::pretty::PrettyValue::Date(self.expire_date),
+                    ),
                     ("media", crate::runtime::TlReflect::reflect(&self.media)),
                     ("pinned", crate::pretty::PrettyValue::Bool(self.pinned)),
                     ("public", crate::pretty::PrettyValue::Bool(self.public)),
@@ -98069,7 +98779,10 @@ pub mod types {
                         crate::pretty::PrettyValue::Bool(self.close_friends),
                     ),
                     ("min", crate::pretty::PrettyValue::Bool(self.min)),
-                    ("noforwards", crate::pretty::PrettyValue::Bool(self.noforwards)),
+                    (
+                        "noforwards",
+                        crate::pretty::PrettyValue::Bool(self.noforwards),
+                    ),
                     ("edited", crate::pretty::PrettyValue::Bool(self.edited)),
                     ("contacts", crate::pretty::PrettyValue::Bool(self.contacts)),
                     (
@@ -98973,13 +99686,17 @@ pub mod types {
                 fields: vec![
                     (
                         "active_until_date",
-                        self.active_until_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.active_until_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     (
                         "cooldown_until_date",
-                        self.cooldown_until_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.cooldown_until_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                 ],
             }
@@ -100352,7 +101069,10 @@ pub mod types {
                     ("expires", crate::pretty::PrettyValue::Date(self.expires)),
                     ("gift", crate::pretty::PrettyValue::Bool(self.gift)),
                     ("giveaway", crate::pretty::PrettyValue::Bool(self.giveaway)),
-                    ("unclaimed", crate::pretty::PrettyValue::Bool(self.unclaimed)),
+                    (
+                        "unclaimed",
+                        crate::pretty::PrettyValue::Bool(self.unclaimed),
+                    ),
                     ("user_id", crate::runtime::TlReflect::reflect(&self.user_id)),
                     (
                         "giveaway_msg_id",
@@ -100471,8 +101191,10 @@ pub mod types {
                     ("peer", crate::runtime::TlReflect::reflect(&self.peer)),
                     (
                         "cooldown_until_date",
-                        self.cooldown_until_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.cooldown_until_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                 ],
             }
@@ -101588,7 +102310,10 @@ pub mod types {
                         "unread_reactions_count",
                         crate::runtime::TlReflect::reflect(&self.unread_reactions_count),
                     ),
-                    ("unread_mark", crate::pretty::PrettyValue::Bool(self.unread_mark)),
+                    (
+                        "unread_mark",
+                        crate::pretty::PrettyValue::Bool(self.unread_mark),
+                    ),
                     (
                         "nopaid_messages_exception",
                         crate::pretty::PrettyValue::Bool(self.nopaid_messages_exception),
@@ -102148,9 +102873,15 @@ pub mod types {
                         "existing_chats",
                         crate::pretty::PrettyValue::Bool(self.existing_chats),
                     ),
-                    ("new_chats", crate::pretty::PrettyValue::Bool(self.new_chats)),
+                    (
+                        "new_chats",
+                        crate::pretty::PrettyValue::Bool(self.new_chats),
+                    ),
                     ("contacts", crate::pretty::PrettyValue::Bool(self.contacts)),
-                    ("non_contacts", crate::pretty::PrettyValue::Bool(self.non_contacts)),
+                    (
+                        "non_contacts",
+                        crate::pretty::PrettyValue::Bool(self.non_contacts),
+                    ),
                     (
                         "exclude_selected",
                         crate::pretty::PrettyValue::Bool(self.exclude_selected),
@@ -102257,9 +102988,15 @@ pub mod types {
                         "existing_chats",
                         crate::pretty::PrettyValue::Bool(self.existing_chats),
                     ),
-                    ("new_chats", crate::pretty::PrettyValue::Bool(self.new_chats)),
+                    (
+                        "new_chats",
+                        crate::pretty::PrettyValue::Bool(self.new_chats),
+                    ),
                     ("contacts", crate::pretty::PrettyValue::Bool(self.contacts)),
-                    ("non_contacts", crate::pretty::PrettyValue::Bool(self.non_contacts)),
+                    (
+                        "non_contacts",
+                        crate::pretty::PrettyValue::Bool(self.non_contacts),
+                    ),
                     (
                         "exclude_selected",
                         crate::pretty::PrettyValue::Bool(self.exclude_selected),
@@ -102447,7 +103184,10 @@ pub mod types {
             crate::pretty::PrettyValue::Object {
                 name: "BusinessAwayMessageScheduleCustom",
                 fields: vec![
-                    ("start_date", crate::pretty::PrettyValue::Date(self.start_date)),
+                    (
+                        "start_date",
+                        crate::pretty::PrettyValue::Date(self.start_date),
+                    ),
                     ("end_date", crate::pretty::PrettyValue::Date(self.end_date)),
                 ],
             }
@@ -102701,7 +103441,10 @@ pub mod types {
                         "recipients",
                         crate::runtime::TlReflect::reflect(&self.recipients),
                     ),
-                    ("offline_only", crate::pretty::PrettyValue::Bool(self.offline_only)),
+                    (
+                        "offline_only",
+                        crate::pretty::PrettyValue::Bool(self.offline_only),
+                    ),
                 ],
             }
         }
@@ -102790,7 +103533,10 @@ pub mod types {
                         "recipients",
                         crate::runtime::TlReflect::reflect(&self.recipients),
                     ),
-                    ("offline_only", crate::pretty::PrettyValue::Bool(self.offline_only)),
+                    (
+                        "offline_only",
+                        crate::pretty::PrettyValue::Bool(self.offline_only),
+                    ),
                 ],
             }
         }
@@ -103200,8 +103946,10 @@ pub mod types {
                     ("device", crate::runtime::TlReflect::reflect(&self.device)),
                     (
                         "date",
-                        self.date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     (
                         "location",
@@ -103792,9 +104540,15 @@ pub mod types {
                         "existing_chats",
                         crate::pretty::PrettyValue::Bool(self.existing_chats),
                     ),
-                    ("new_chats", crate::pretty::PrettyValue::Bool(self.new_chats)),
+                    (
+                        "new_chats",
+                        crate::pretty::PrettyValue::Bool(self.new_chats),
+                    ),
                     ("contacts", crate::pretty::PrettyValue::Bool(self.contacts)),
-                    ("non_contacts", crate::pretty::PrettyValue::Bool(self.non_contacts)),
+                    (
+                        "non_contacts",
+                        crate::pretty::PrettyValue::Bool(self.non_contacts),
+                    ),
                     (
                         "exclude_selected",
                         crate::pretty::PrettyValue::Bool(self.exclude_selected),
@@ -103923,9 +104677,15 @@ pub mod types {
                         "existing_chats",
                         crate::pretty::PrettyValue::Bool(self.existing_chats),
                     ),
-                    ("new_chats", crate::pretty::PrettyValue::Bool(self.new_chats)),
+                    (
+                        "new_chats",
+                        crate::pretty::PrettyValue::Bool(self.new_chats),
+                    ),
                     ("contacts", crate::pretty::PrettyValue::Bool(self.contacts)),
-                    ("non_contacts", crate::pretty::PrettyValue::Bool(self.non_contacts)),
+                    (
+                        "non_contacts",
+                        crate::pretty::PrettyValue::Bool(self.non_contacts),
+                    ),
                     (
                         "exclude_selected",
                         crate::pretty::PrettyValue::Bool(self.exclude_selected),
@@ -105167,7 +105927,10 @@ pub mod types {
                 name: "FactCheck",
                 fields: vec![
                     ("hash", crate::runtime::TlReflect::reflect(&self.hash)),
-                    ("need_check", crate::pretty::PrettyValue::Bool(self.need_check)),
+                    (
+                        "need_check",
+                        crate::pretty::PrettyValue::Bool(self.need_check),
+                    ),
                     ("country", crate::runtime::TlReflect::reflect(&self.country)),
                     ("text", crate::runtime::TlReflect::reflect(&self.text)),
                 ],
@@ -106162,7 +106925,10 @@ pub mod types {
                         "stargift_resale",
                         crate::pretty::PrettyValue::Bool(self.stargift_resale),
                     ),
-                    ("posts_search", crate::pretty::PrettyValue::Bool(self.posts_search)),
+                    (
+                        "posts_search",
+                        crate::pretty::PrettyValue::Bool(self.posts_search),
+                    ),
                     (
                         "stargift_prepaid_upgrade",
                         crate::pretty::PrettyValue::Bool(self.stargift_prepaid_upgrade),
@@ -106188,8 +106954,10 @@ pub mod types {
                     ("photo", crate::runtime::TlReflect::reflect(&self.photo)),
                     (
                         "transaction_date",
-                        self.transaction_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.transaction_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     (
                         "transaction_url",
@@ -106245,13 +107013,17 @@ pub mod types {
                     ),
                     (
                         "ads_proceeds_from_date",
-                        self.ads_proceeds_from_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.ads_proceeds_from_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     (
                         "ads_proceeds_to_date",
-                        self.ads_proceeds_to_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.ads_proceeds_to_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                 ],
             }
@@ -106993,7 +107765,10 @@ pub mod types {
                 fields: vec![
                     ("id", crate::runtime::TlReflect::reflect(&self.id)),
                     ("peer", crate::runtime::TlReflect::reflect(&self.peer)),
-                    ("until_date", crate::pretty::PrettyValue::Date(self.until_date)),
+                    (
+                        "until_date",
+                        crate::pretty::PrettyValue::Date(self.until_date),
+                    ),
                     ("pricing", crate::runtime::TlReflect::reflect(&self.pricing)),
                     ("canceled", crate::pretty::PrettyValue::Bool(self.canceled)),
                     (
@@ -107004,7 +107779,10 @@ pub mod types {
                         "missing_balance",
                         crate::pretty::PrettyValue::Bool(self.missing_balance),
                     ),
-                    ("bot_canceled", crate::pretty::PrettyValue::Bool(self.bot_canceled)),
+                    (
+                        "bot_canceled",
+                        crate::pretty::PrettyValue::Bool(self.bot_canceled),
+                    ),
                     (
                         "chat_invite_hash",
                         crate::runtime::TlReflect::reflect(&self.chat_invite_hash),
@@ -107105,7 +107883,10 @@ pub mod types {
                     ("count", crate::runtime::TlReflect::reflect(&self.count)),
                     ("top", crate::pretty::PrettyValue::Bool(self.top)),
                     ("my", crate::pretty::PrettyValue::Bool(self.my)),
-                    ("anonymous", crate::pretty::PrettyValue::Bool(self.anonymous)),
+                    (
+                        "anonymous",
+                        crate::pretty::PrettyValue::Bool(self.anonymous),
+                    ),
                     ("peer_id", crate::runtime::TlReflect::reflect(&self.peer_id)),
                 ],
             }
@@ -107706,13 +108487,17 @@ pub mod types {
                     ),
                     (
                         "first_sale_date",
-                        self.first_sale_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.first_sale_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     (
                         "last_sale_date",
-                        self.last_sale_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.last_sale_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     (
                         "upgrade_stars",
@@ -107737,8 +108522,10 @@ pub mod types {
                     ),
                     (
                         "locked_until_date",
-                        self.locked_until_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.locked_until_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     (
                         "auction_slug",
@@ -107750,8 +108537,10 @@ pub mod types {
                     ),
                     (
                         "auction_start_date",
-                        self.auction_start_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.auction_start_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     (
                         "upgrade_variants",
@@ -108156,8 +108945,14 @@ pub mod types {
                     ),
                     ("burned", crate::pretty::PrettyValue::Bool(self.burned)),
                     ("crafted", crate::pretty::PrettyValue::Bool(self.crafted)),
-                    ("onchain_sale", crate::pretty::PrettyValue::Bool(self.onchain_sale)),
-                    ("fixed_sale", crate::pretty::PrettyValue::Bool(self.fixed_sale)),
+                    (
+                        "onchain_sale",
+                        crate::pretty::PrettyValue::Bool(self.onchain_sale),
+                    ),
+                    (
+                        "fixed_sale",
+                        crate::pretty::PrettyValue::Bool(self.fixed_sale),
+                    ),
                     ("my_sale", crate::pretty::PrettyValue::Bool(self.my_sale)),
                     (
                         "offer_min_amount",
@@ -108754,8 +109549,10 @@ pub mod types {
                     ),
                     (
                         "end_date",
-                        self.end_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.end_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     (
                         "daily_revenue_per_user",
@@ -109861,10 +110658,16 @@ pub mod types {
                 fields: vec![
                     ("date", crate::pretty::PrettyValue::Date(self.date)),
                     ("gift", crate::runtime::TlReflect::reflect(&self.gift)),
-                    ("name_hidden", crate::pretty::PrettyValue::Bool(self.name_hidden)),
+                    (
+                        "name_hidden",
+                        crate::pretty::PrettyValue::Bool(self.name_hidden),
+                    ),
                     ("unsaved", crate::pretty::PrettyValue::Bool(self.unsaved)),
                     ("refunded", crate::pretty::PrettyValue::Bool(self.refunded)),
-                    ("can_upgrade", crate::pretty::PrettyValue::Bool(self.can_upgrade)),
+                    (
+                        "can_upgrade",
+                        crate::pretty::PrettyValue::Bool(self.can_upgrade),
+                    ),
                     (
                         "pinned_to_top",
                         crate::pretty::PrettyValue::Bool(self.pinned_to_top),
@@ -110608,7 +111411,10 @@ pub mod types {
                         "delete_received_messages",
                         crate::pretty::PrettyValue::Bool(self.delete_received_messages),
                     ),
-                    ("edit_name", crate::pretty::PrettyValue::Bool(self.edit_name)),
+                    (
+                        "edit_name",
+                        crate::pretty::PrettyValue::Bool(self.edit_name),
+                    ),
                     ("edit_bio", crate::pretty::PrettyValue::Bool(self.edit_bio)),
                     (
                         "edit_profile_photo",
@@ -110618,8 +111424,14 @@ pub mod types {
                         "edit_username",
                         crate::pretty::PrettyValue::Bool(self.edit_username),
                     ),
-                    ("view_gifts", crate::pretty::PrettyValue::Bool(self.view_gifts)),
-                    ("sell_gifts", crate::pretty::PrettyValue::Bool(self.sell_gifts)),
+                    (
+                        "view_gifts",
+                        crate::pretty::PrettyValue::Bool(self.view_gifts),
+                    ),
+                    (
+                        "sell_gifts",
+                        crate::pretty::PrettyValue::Bool(self.sell_gifts),
+                    ),
                     (
                         "change_gift_settings",
                         crate::pretty::PrettyValue::Bool(self.change_gift_settings),
@@ -111542,8 +112354,10 @@ pub mod types {
                     ("price", crate::runtime::TlReflect::reflect(&self.price)),
                     (
                         "schedule_date",
-                        self.schedule_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.schedule_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                 ],
             }
@@ -112746,7 +113560,10 @@ pub mod types {
                     ("from_id", crate::runtime::TlReflect::reflect(&self.from_id)),
                     ("date", crate::pretty::PrettyValue::Date(self.date)),
                     ("message", crate::runtime::TlReflect::reflect(&self.message)),
-                    ("from_admin", crate::pretty::PrettyValue::Bool(self.from_admin)),
+                    (
+                        "from_admin",
+                        crate::pretty::PrettyValue::Bool(self.from_admin),
+                    ),
                     (
                         "paid_message_stars",
                         crate::runtime::TlReflect::reflect(&self.paid_message_stars),
@@ -112841,7 +113658,10 @@ pub mod types {
                     ("stars", crate::runtime::TlReflect::reflect(&self.stars)),
                     ("top", crate::pretty::PrettyValue::Bool(self.top)),
                     ("my", crate::pretty::PrettyValue::Bool(self.my)),
-                    ("anonymous", crate::pretty::PrettyValue::Bool(self.anonymous)),
+                    (
+                        "anonymous",
+                        crate::pretty::PrettyValue::Bool(self.anonymous),
+                    ),
                     ("peer_id", crate::runtime::TlReflect::reflect(&self.peer_id)),
                 ],
             }
@@ -113155,7 +113975,10 @@ pub mod types {
                 name: "StarGiftAuctionState",
                 fields: vec![
                     ("version", crate::runtime::TlReflect::reflect(&self.version)),
-                    ("start_date", crate::pretty::PrettyValue::Date(self.start_date)),
+                    (
+                        "start_date",
+                        crate::pretty::PrettyValue::Date(self.start_date),
+                    ),
                     ("end_date", crate::pretty::PrettyValue::Date(self.end_date)),
                     (
                         "min_bid_amount",
@@ -113305,7 +114128,10 @@ pub mod types {
             crate::pretty::PrettyValue::Object {
                 name: "StarGiftAuctionStateFinished",
                 fields: vec![
-                    ("start_date", crate::pretty::PrettyValue::Date(self.start_date)),
+                    (
+                        "start_date",
+                        crate::pretty::PrettyValue::Date(self.start_date),
+                    ),
                     ("end_date", crate::pretty::PrettyValue::Date(self.end_date)),
                     (
                         "average_price",
@@ -113462,8 +114288,10 @@ pub mod types {
                     ),
                     (
                         "bid_date",
-                        self.bid_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.bid_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                     (
                         "min_bid_amount",
@@ -113591,7 +114419,10 @@ pub mod types {
                     ),
                     ("round", crate::runtime::TlReflect::reflect(&self.round)),
                     ("pos", crate::runtime::TlReflect::reflect(&self.pos)),
-                    ("name_hidden", crate::pretty::PrettyValue::Bool(self.name_hidden)),
+                    (
+                        "name_hidden",
+                        crate::pretty::PrettyValue::Bool(self.name_hidden),
+                    ),
                     ("message", crate::runtime::TlReflect::reflect(&self.message)),
                     (
                         "gift_num",
@@ -113901,8 +114732,10 @@ pub mod types {
                     ),
                     (
                         "last_usage_date",
-                        self.last_usage_date
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.last_usage_date.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                 ],
             }
@@ -114751,9 +115584,18 @@ pub mod types {
             crate::pretty::PrettyValue::Object {
                 name: "KeyboardButtonStyle",
                 fields: vec![
-                    ("bg_primary", crate::pretty::PrettyValue::Bool(self.bg_primary)),
-                    ("bg_danger", crate::pretty::PrettyValue::Bool(self.bg_danger)),
-                    ("bg_success", crate::pretty::PrettyValue::Bool(self.bg_success)),
+                    (
+                        "bg_primary",
+                        crate::pretty::PrettyValue::Bool(self.bg_primary),
+                    ),
+                    (
+                        "bg_danger",
+                        crate::pretty::PrettyValue::Bool(self.bg_danger),
+                    ),
+                    (
+                        "bg_success",
+                        crate::pretty::PrettyValue::Bool(self.bg_success),
+                    ),
                     ("icon", crate::runtime::TlReflect::reflect(&self.icon)),
                 ],
             }
@@ -116076,7 +116918,10 @@ pub mod types {
                 fields: vec![
                     ("blocks", crate::runtime::TlReflect::reflect(&self.blocks)),
                     ("rtl", crate::pretty::PrettyValue::Bool(self.rtl)),
-                    ("noautolink", crate::pretty::PrettyValue::Bool(self.noautolink)),
+                    (
+                        "noautolink",
+                        crate::pretty::PrettyValue::Bool(self.noautolink),
+                    ),
                     (
                         "photos",
                         self.photos.as_ref().map_or(
@@ -116183,7 +117028,10 @@ pub mod types {
                 fields: vec![
                     ("html", crate::runtime::TlReflect::reflect(&self.html)),
                     ("rtl", crate::pretty::PrettyValue::Bool(self.rtl)),
-                    ("noautolink", crate::pretty::PrettyValue::Bool(self.noautolink)),
+                    (
+                        "noautolink",
+                        crate::pretty::PrettyValue::Bool(self.noautolink),
+                    ),
                     (
                         "files",
                         self.files.as_ref().map_or(
@@ -116279,7 +117127,10 @@ pub mod types {
                         crate::runtime::TlReflect::reflect(&self.markdown),
                     ),
                     ("rtl", crate::pretty::PrettyValue::Bool(self.rtl)),
-                    ("noautolink", crate::pretty::PrettyValue::Bool(self.noautolink)),
+                    (
+                        "noautolink",
+                        crate::pretty::PrettyValue::Bool(self.noautolink),
+                    ),
                     (
                         "files",
                         self.files.as_ref().map_or(
@@ -116779,8 +117630,14 @@ pub mod types {
                         "welcome_template",
                         crate::pretty::PrettyValue::Bool(self.welcome_template),
                     ),
-                    ("invert_media", crate::pretty::PrettyValue::Bool(self.invert_media)),
-                    ("noforwards", crate::pretty::PrettyValue::Bool(self.noforwards)),
+                    (
+                        "invert_media",
+                        crate::pretty::PrettyValue::Bool(self.invert_media),
+                    ),
+                    (
+                        "noforwards",
+                        crate::pretty::PrettyValue::Bool(self.noforwards),
+                    ),
                     ("peer_id", crate::runtime::TlReflect::reflect(&self.peer_id)),
                     (
                         "top_msg_id",
@@ -117886,7 +118743,10 @@ pub mod types {
                 name: "InlineButtonTypeSwitchInline",
                 fields: vec![
                     ("query", crate::runtime::TlReflect::reflect(&self.query)),
-                    ("same_peer", crate::pretty::PrettyValue::Bool(self.same_peer)),
+                    (
+                        "same_peer",
+                        crate::pretty::PrettyValue::Bool(self.same_peer),
+                    ),
                     (
                         "peer_types",
                         self.peer_types.as_ref().map_or(
@@ -118348,9 +119208,18 @@ pub mod types {
             crate::pretty::PrettyValue::Object {
                 name: "RichButtonStyle",
                 fields: vec![
-                    ("bg_primary", crate::pretty::PrettyValue::Bool(self.bg_primary)),
-                    ("bg_danger", crate::pretty::PrettyValue::Bool(self.bg_danger)),
-                    ("bg_success", crate::pretty::PrettyValue::Bool(self.bg_success)),
+                    (
+                        "bg_primary",
+                        crate::pretty::PrettyValue::Bool(self.bg_primary),
+                    ),
+                    (
+                        "bg_danger",
+                        crate::pretty::PrettyValue::Bool(self.bg_danger),
+                    ),
+                    (
+                        "bg_success",
+                        crate::pretty::PrettyValue::Bool(self.bg_success),
+                    ),
                     ("link", crate::pretty::PrettyValue::Bool(self.link)),
                 ],
             }
@@ -118577,7 +119446,10 @@ pub mod types {
                         "payment_method",
                         crate::runtime::TlReflect::reflect(&self.payment_method),
                     ),
-                    ("available", crate::pretty::PrettyValue::Bool(self.available)),
+                    (
+                        "available",
+                        crate::pretty::PrettyValue::Bool(self.available),
+                    ),
                 ],
             }
         }
@@ -118776,7 +119648,10 @@ pub mod types {
                     ),
                     ("methods", crate::runtime::TlReflect::reflect(&self.methods)),
                     ("allowed", crate::pretty::PrettyValue::Bool(self.allowed)),
-                    ("buy_allowed", crate::pretty::PrettyValue::Bool(self.buy_allowed)),
+                    (
+                        "buy_allowed",
+                        crate::pretty::PrettyValue::Bool(self.buy_allowed),
+                    ),
                     ("state", crate::runtime::TlReflect::reflect(&self.state)),
                 ],
             }
@@ -119026,7 +119901,10 @@ pub mod types {
                         "payment_method",
                         crate::runtime::TlReflect::reflect(&self.payment_method),
                     ),
-                    ("expires_date", crate::pretty::PrettyValue::Date(self.expires_date)),
+                    (
+                        "expires_date",
+                        crate::pretty::PrettyValue::Date(self.expires_date),
+                    ),
                 ],
             }
         }
@@ -119110,7 +119988,10 @@ pub mod types {
                         crate::runtime::TlReflect::reflect(&self.session_id),
                     ),
                     ("url", crate::runtime::TlReflect::reflect(&self.url)),
-                    ("expires_date", crate::pretty::PrettyValue::Date(self.expires_date)),
+                    (
+                        "expires_date",
+                        crate::pretty::PrettyValue::Date(self.expires_date),
+                    ),
                 ],
             }
         }
@@ -119808,7 +120689,10 @@ pub mod types {
         fn reflect(&self) -> crate::pretty::PrettyValue {
             crate::pretty::PrettyValue::Object {
                 name: "WalletTransactionPeerTelegramGift",
-                fields: vec![("own_profile", crate::pretty::PrettyValue::Bool(self.own_profile))],
+                fields: vec![(
+                    "own_profile",
+                    crate::pretty::PrettyValue::Bool(self.own_profile),
+                )],
             }
         }
     }
@@ -120071,7 +120955,10 @@ pub mod types {
                     ("incoming", crate::pretty::PrettyValue::Bool(self.incoming)),
                     ("gasless", crate::pretty::PrettyValue::Bool(self.gasless)),
                     ("failed", crate::pretty::PrettyValue::Bool(self.failed)),
-                    ("key_change", crate::pretty::PrettyValue::Bool(self.key_change)),
+                    (
+                        "key_change",
+                        crate::pretty::PrettyValue::Bool(self.key_change),
+                    ),
                     (
                         "comment_encrypted",
                         crate::pretty::PrettyValue::Bool(self.comment_encrypted),
@@ -120886,8 +121773,10 @@ pub mod types {
                     ("url", crate::runtime::TlReflect::reflect(&self.url)),
                     (
                         "expires",
-                        self.expires
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.expires.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                 ],
             }
@@ -121641,7 +122530,10 @@ pub mod types {
         fn reflect(&self) -> crate::pretty::PrettyValue {
             crate::pretty::PrettyValue::Object {
                 name: "WidgetQueryTypeData",
-                fields: vec![("with_wallet", crate::pretty::PrettyValue::Bool(self.with_wallet))],
+                fields: vec![(
+                    "with_wallet",
+                    crate::pretty::PrettyValue::Bool(self.with_wallet),
+                )],
             }
         }
     }
@@ -122101,8 +122993,10 @@ pub mod types {
                     ),
                     (
                         "expires_at",
-                        self.expires_at
-                            .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                        self.expires_at.map_or(
+                            crate::pretty::PrettyValue::None,
+                            crate::pretty::PrettyValue::Date,
+                        ),
                     ),
                 ],
             }
@@ -122619,7 +123513,10 @@ pub mod types {
                 name: "InputAiComposeStyle",
                 fields: vec![
                     ("emojify", crate::pretty::PrettyValue::Bool(self.emojify)),
-                    ("proofread", crate::pretty::PrettyValue::Bool(self.proofread)),
+                    (
+                        "proofread",
+                        crate::pretty::PrettyValue::Bool(self.proofread),
+                    ),
                     ("tone", crate::runtime::TlReflect::reflect(&self.tone)),
                     ("to_lang", crate::runtime::TlReflect::reflect(&self.to_lang)),
                 ],
@@ -123801,7 +124698,10 @@ pub mod types {
                 name: "BotProfileWidget",
                 fields: vec![
                     ("payload", crate::runtime::TlReflect::reflect(&self.payload)),
-                    ("can_query", crate::pretty::PrettyValue::Bool(self.can_query)),
+                    (
+                        "can_query",
+                        crate::pretty::PrettyValue::Bool(self.can_query),
+                    ),
                     (
                         "background_query",
                         crate::pretty::PrettyValue::Bool(self.background_query),
@@ -123923,7 +124823,10 @@ pub mod types {
             crate::pretty::PrettyValue::Object {
                 name: "InputSimInfo",
                 fields: vec![
-                    ("ambiguous", crate::pretty::PrettyValue::Bool(self.ambiguous)),
+                    (
+                        "ambiguous",
+                        crate::pretty::PrettyValue::Bool(self.ambiguous),
+                    ),
                     (
                         "subscription_id",
                         crate::runtime::TlReflect::reflect(&self.subscription_id),
@@ -124348,9 +125251,18 @@ pub mod types {
                     ),
                     ("trigger", crate::runtime::TlReflect::reflect(&self.trigger)),
                     ("network", crate::runtime::TlReflect::reflect(&self.network)),
-                    ("client_date", crate::pretty::PrettyValue::Date(self.client_date)),
-                    ("sim_present", crate::pretty::PrettyValue::Bool(self.sim_present)),
-                    ("sim_changed", crate::pretty::PrettyValue::Bool(self.sim_changed)),
+                    (
+                        "client_date",
+                        crate::pretty::PrettyValue::Date(self.client_date),
+                    ),
+                    (
+                        "sim_present",
+                        crate::pretty::PrettyValue::Bool(self.sim_present),
+                    ),
+                    (
+                        "sim_changed",
+                        crate::pretty::PrettyValue::Bool(self.sim_changed),
+                    ),
                     (
                         "correlation_id",
                         crate::runtime::TlReflect::reflect(&self.correlation_id),
@@ -124608,7 +125520,10 @@ pub mod types {
                         "exclude_archive",
                         crate::pretty::PrettyValue::Bool(self.exclude_archive),
                     ),
-                    ("open_added", crate::pretty::PrettyValue::Bool(self.open_added)),
+                    (
+                        "open_added",
+                        crate::pretty::PrettyValue::Bool(self.open_added),
+                    ),
                     (
                         "expanded_view",
                         crate::pretty::PrettyValue::Bool(self.expanded_view),
@@ -125089,12 +126004,18 @@ pub mod types {
                             "secure_random",
                             crate::runtime::TlReflect::reflect(&self.secure_random),
                         ),
-                        ("has_recovery", crate::pretty::PrettyValue::Bool(self.has_recovery)),
+                        (
+                            "has_recovery",
+                            crate::pretty::PrettyValue::Bool(self.has_recovery),
+                        ),
                         (
                             "has_secure_values",
                             crate::pretty::PrettyValue::Bool(self.has_secure_values),
                         ),
-                        ("has_password", crate::pretty::PrettyValue::Bool(self.has_password)),
+                        (
+                            "has_password",
+                            crate::pretty::PrettyValue::Bool(self.has_password),
+                        ),
                         (
                             "current_algo",
                             crate::runtime::TlReflect::reflect(&self.current_algo),
@@ -125108,8 +126029,10 @@ pub mod types {
                         ),
                         (
                             "pending_reset_date",
-                            self.pending_reset_date
-                                .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                            self.pending_reset_date.map_or(
+                                crate::pretty::PrettyValue::None,
+                                crate::pretty::PrettyValue::Date,
+                            ),
                         ),
                         (
                             "login_email_pattern",
@@ -125415,7 +126338,10 @@ pub mod types {
                             "tmp_password",
                             crate::runtime::TlReflect::reflect(&self.tmp_password),
                         ),
-                        ("valid_until", crate::pretty::PrettyValue::Date(self.valid_until)),
+                        (
+                            "valid_until",
+                            crate::pretty::PrettyValue::Date(self.valid_until),
+                        ),
                     ],
                 }
             }
@@ -126182,7 +127108,10 @@ pub mod types {
             fn reflect(&self) -> crate::pretty::PrettyValue {
                 crate::pretty::PrettyValue::Object {
                     name: "ResetPasswordFailedWait",
-                    fields: vec![("retry_date", crate::pretty::PrettyValue::Date(self.retry_date))],
+                    fields: vec![(
+                        "retry_date",
+                        crate::pretty::PrettyValue::Date(self.retry_date),
+                    )],
                 }
             }
         }
@@ -126243,7 +127172,10 @@ pub mod types {
             fn reflect(&self) -> crate::pretty::PrettyValue {
                 crate::pretty::PrettyValue::Object {
                     name: "ResetPasswordRequestedWait",
-                    fields: vec![("until_date", crate::pretty::PrettyValue::Date(self.until_date))],
+                    fields: vec![(
+                        "until_date",
+                        crate::pretty::PrettyValue::Date(self.until_date),
+                    )],
                 }
             }
         }
@@ -127859,11 +128791,16 @@ pub mod types {
                         ("primary", crate::pretty::PrettyValue::Bool(self.primary)),
                         ("weak", crate::pretty::PrettyValue::Bool(self.weak)),
                         ("required", crate::pretty::PrettyValue::Bool(self.required)),
-                        ("restricted", crate::pretty::PrettyValue::Bool(self.restricted)),
+                        (
+                            "restricted",
+                            crate::pretty::PrettyValue::Bool(self.restricted),
+                        ),
                         (
                             "until_date",
-                            self.until_date
-                                .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                            self.until_date.map_or(
+                                crate::pretty::PrettyValue::None,
+                                crate::pretty::PrettyValue::Date,
+                            ),
                         ),
                     ],
                 }
@@ -129399,8 +130336,10 @@ pub mod types {
                         ),
                         (
                             "reset_pending_date",
-                            self.reset_pending_date
-                                .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                            self.reset_pending_date.map_or(
+                                crate::pretty::PrettyValue::None,
+                                crate::pretty::PrettyValue::Date,
+                            ),
                         ),
                     ],
                 }
@@ -130696,7 +131635,10 @@ pub mod types {
                 crate::pretty::PrettyValue::Object {
                     name: "AccessSettings",
                     fields: vec![
-                        ("restricted", crate::pretty::PrettyValue::Bool(self.restricted)),
+                        (
+                            "restricted",
+                            crate::pretty::PrettyValue::Bool(self.restricted),
+                        ),
                         (
                             "add_users",
                             self.add_users.as_ref().map_or(
@@ -133816,7 +134758,10 @@ pub mod types {
                             "entities",
                             crate::runtime::TlReflect::reflect(&self.entities),
                         ),
-                        ("can_not_skip", crate::pretty::PrettyValue::Bool(self.can_not_skip)),
+                        (
+                            "can_not_skip",
+                            crate::pretty::PrettyValue::Bool(self.can_not_skip),
+                        ),
                         (
                             "document",
                             crate::runtime::TlReflect::reflect(&self.document),
@@ -134452,7 +135397,10 @@ pub mod types {
                     name: "DeepLinkInfo",
                     fields: vec![
                         ("message", crate::runtime::TlReflect::reflect(&self.message)),
-                        ("update_app", crate::pretty::PrettyValue::Bool(self.update_app)),
+                        (
+                            "update_app",
+                            crate::pretty::PrettyValue::Bool(self.update_app),
+                        ),
                         (
                             "entities",
                             self.entities.as_ref().map_or(
@@ -138149,7 +139097,10 @@ pub mod types {
                         ),
                         ("alert", crate::pretty::PrettyValue::Bool(self.alert)),
                         ("has_url", crate::pretty::PrettyValue::Bool(self.has_url)),
-                        ("native_ui", crate::pretty::PrettyValue::Bool(self.native_ui)),
+                        (
+                            "native_ui",
+                            crate::pretty::PrettyValue::Bool(self.native_ui),
+                        ),
                         ("message", crate::runtime::TlReflect::reflect(&self.message)),
                         ("url", crate::runtime::TlReflect::reflect(&self.url)),
                     ],
@@ -141029,8 +141980,10 @@ pub mod types {
                         ),
                         (
                             "trial_remains_until_date",
-                            self.trial_remains_until_date
-                                .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                            self.trial_remains_until_date.map_or(
+                                crate::pretty::PrettyValue::None,
+                                crate::pretty::PrettyValue::Date,
+                            ),
                         ),
                     ],
                 }
@@ -141552,7 +142505,10 @@ pub mod types {
                             "request_write_access",
                             crate::pretty::PrettyValue::Bool(self.request_write_access),
                         ),
-                        ("has_settings", crate::pretty::PrettyValue::Bool(self.has_settings)),
+                        (
+                            "has_settings",
+                            crate::pretty::PrettyValue::Bool(self.has_settings),
+                        ),
                     ],
                 }
             }
@@ -142183,7 +143139,10 @@ pub mod types {
                     name: "DialogFilters",
                     fields: vec![
                         ("filters", crate::runtime::TlReflect::reflect(&self.filters)),
-                        ("tags_enabled", crate::pretty::PrettyValue::Bool(self.tags_enabled)),
+                        (
+                            "tags_enabled",
+                            crate::pretty::PrettyValue::Bool(self.tags_enabled),
+                        ),
                     ],
                 }
             }
@@ -142521,7 +143480,10 @@ pub mod types {
                     name: "BotPreparedInlineMessage",
                     fields: vec![
                         ("id", crate::runtime::TlReflect::reflect(&self.id)),
-                        ("expire_date", crate::pretty::PrettyValue::Date(self.expire_date)),
+                        (
+                            "expire_date",
+                            crate::pretty::PrettyValue::Date(self.expire_date),
+                        ),
                     ],
                 }
             }
@@ -145142,7 +146104,10 @@ pub mod types {
                         ("days", crate::runtime::TlReflect::reflect(&self.days)),
                         ("chats", crate::runtime::TlReflect::reflect(&self.chats)),
                         ("users", crate::runtime::TlReflect::reflect(&self.users)),
-                        ("via_giveaway", crate::pretty::PrettyValue::Bool(self.via_giveaway)),
+                        (
+                            "via_giveaway",
+                            crate::pretty::PrettyValue::Bool(self.via_giveaway),
+                        ),
                         ("from_id", crate::runtime::TlReflect::reflect(&self.from_id)),
                         (
                             "giveaway_msg_id",
@@ -145151,8 +146116,10 @@ pub mod types {
                         ("to_id", crate::runtime::TlReflect::reflect(&self.to_id)),
                         (
                             "used_date",
-                            self.used_date
-                                .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                            self.used_date.map_or(
+                                crate::pretty::PrettyValue::None,
+                                crate::pretty::PrettyValue::Date,
+                            ),
                         ),
                     ],
                 }
@@ -145271,7 +146238,10 @@ pub mod types {
                 crate::pretty::PrettyValue::Object {
                     name: "GiveawayInfo",
                     fields: vec![
-                        ("start_date", crate::pretty::PrettyValue::Date(self.start_date)),
+                        (
+                            "start_date",
+                            crate::pretty::PrettyValue::Date(self.start_date),
+                        ),
                         (
                             "participating",
                             crate::pretty::PrettyValue::Bool(self.participating),
@@ -145282,8 +146252,10 @@ pub mod types {
                         ),
                         (
                             "joined_too_early_date",
-                            self.joined_too_early_date
-                                .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                            self.joined_too_early_date.map_or(
+                                crate::pretty::PrettyValue::None,
+                                crate::pretty::PrettyValue::Date,
+                            ),
                         ),
                         (
                             "admin_disallowed_chat_id",
@@ -145418,8 +146390,14 @@ pub mod types {
                 crate::pretty::PrettyValue::Object {
                     name: "GiveawayInfoResults",
                     fields: vec![
-                        ("start_date", crate::pretty::PrettyValue::Date(self.start_date)),
-                        ("finish_date", crate::pretty::PrettyValue::Date(self.finish_date)),
+                        (
+                            "start_date",
+                            crate::pretty::PrettyValue::Date(self.start_date),
+                        ),
+                        (
+                            "finish_date",
+                            crate::pretty::PrettyValue::Date(self.finish_date),
+                        ),
                         (
                             "winners_count",
                             crate::runtime::TlReflect::reflect(&self.winners_count),
@@ -146962,8 +147940,10 @@ pub mod types {
                         ),
                         (
                             "last_sale_date",
-                            self.last_sale_date
-                                .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                            self.last_sale_date.map_or(
+                                crate::pretty::PrettyValue::None,
+                                crate::pretty::PrettyValue::Date,
+                            ),
                         ),
                         (
                             "last_sale_price",
@@ -148109,7 +149089,10 @@ pub mod types {
                             "offer_address",
                             crate::runtime::TlReflect::reflect(&self.offer_address),
                         ),
-                        ("expires_at", crate::pretty::PrettyValue::Date(self.expires_at)),
+                        (
+                            "expires_at",
+                            crate::pretty::PrettyValue::Date(self.expires_at),
+                        ),
                         ("message", crate::runtime::TlReflect::reflect(&self.message)),
                         (
                             "gasless_message",
@@ -149497,7 +150480,10 @@ pub mod types {
                             "recent_sent",
                             crate::runtime::TlReflect::reflect(&self.recent_sent),
                         ),
-                        ("recent_since", crate::pretty::PrettyValue::Date(self.recent_since)),
+                        (
+                            "recent_since",
+                            crate::pretty::PrettyValue::Date(self.recent_since),
+                        ),
                         (
                             "recent_remains",
                             crate::runtime::TlReflect::reflect(&self.recent_remains),
@@ -149506,7 +150492,10 @@ pub mod types {
                             "total_sent",
                             crate::runtime::TlReflect::reflect(&self.total_sent),
                         ),
-                        ("total_since", crate::pretty::PrettyValue::Date(self.total_since)),
+                        (
+                            "total_since",
+                            crate::pretty::PrettyValue::Date(self.total_since),
+                        ),
                         (
                             "terms_url",
                             crate::runtime::TlReflect::reflect(&self.terms_url),
@@ -154162,7 +155151,10 @@ pub mod types {
                     name: "ExistingBalance",
                     fields: vec![
                         ("url", crate::runtime::TlReflect::reflect(&self.url)),
-                        ("has_balance", crate::pretty::PrettyValue::Bool(self.has_balance)),
+                        (
+                            "has_balance",
+                            crate::pretty::PrettyValue::Bool(self.has_balance),
+                        ),
                     ],
                 }
             }
@@ -159818,10 +160810,12 @@ pub mod enums {
                     name: "InputMessagesFilterPoll",
                     fields: vec![],
                 },
-                Self::InputMessagesFilterPhotoVideoDocuments => crate::pretty::PrettyValue::Object {
-                    name: "InputMessagesFilterPhotoVideoDocuments",
-                    fields: vec![],
-                },
+                Self::InputMessagesFilterPhotoVideoDocuments => {
+                    crate::pretty::PrettyValue::Object {
+                        name: "InputMessagesFilterPhotoVideoDocuments",
+                        fields: vec![],
+                    }
+                }
             }
         }
     }
@@ -215357,7 +216351,10 @@ pub mod functions {
                     name: "ChangeAuthorizationSettingsRequest",
                     fields: vec![
                         ("hash", crate::runtime::TlReflect::reflect(&self.hash)),
-                        ("confirmed", crate::pretty::PrettyValue::Bool(self.confirmed)),
+                        (
+                            "confirmed",
+                            crate::pretty::PrettyValue::Bool(self.confirmed),
+                        ),
                         (
                             "encrypted_requests_disabled",
                             crate::runtime::TlReflect::reflect(&self.encrypted_requests_disabled),
@@ -215851,7 +216848,10 @@ pub mod functions {
                         ),
                         ("users", crate::pretty::PrettyValue::Bool(self.users)),
                         ("chats", crate::pretty::PrettyValue::Bool(self.chats)),
-                        ("broadcasts", crate::pretty::PrettyValue::Bool(self.broadcasts)),
+                        (
+                            "broadcasts",
+                            crate::pretty::PrettyValue::Bool(self.broadcasts),
+                        ),
                         ("peer", crate::runtime::TlReflect::reflect(&self.peer)),
                     ],
                 }
@@ -215959,7 +216959,10 @@ pub mod functions {
                 crate::pretty::PrettyValue::Object {
                     name: "UpdateColorRequest",
                     fields: vec![
-                        ("for_profile", crate::pretty::PrettyValue::Bool(self.for_profile)),
+                        (
+                            "for_profile",
+                            crate::pretty::PrettyValue::Bool(self.for_profile),
+                        ),
                         ("color", crate::runtime::TlReflect::reflect(&self.color)),
                     ],
                 }
@@ -217695,8 +218698,14 @@ pub mod functions {
                 crate::pretty::PrettyValue::Object {
                     name: "ReportSimStateRequest",
                     fields: vec![
-                        ("sim_present", crate::pretty::PrettyValue::Bool(self.sim_present)),
-                        ("sim_changed", crate::pretty::PrettyValue::Bool(self.sim_changed)),
+                        (
+                            "sim_present",
+                            crate::pretty::PrettyValue::Bool(self.sim_present),
+                        ),
+                        (
+                            "sim_changed",
+                            crate::pretty::PrettyValue::Bool(self.sim_changed),
+                        ),
                         ("sim", crate::runtime::TlReflect::reflect(&self.sim)),
                     ],
                 }
@@ -218460,7 +219469,10 @@ pub mod functions {
                             crate::runtime::TlReflect::reflect(&self.perm_auth_key_id),
                         ),
                         ("nonce", crate::runtime::TlReflect::reflect(&self.nonce)),
-                        ("expires_at", crate::pretty::PrettyValue::Date(self.expires_at)),
+                        (
+                            "expires_at",
+                            crate::pretty::PrettyValue::Date(self.expires_at),
+                        ),
                         (
                             "encrypted_message",
                             crate::runtime::TlReflect::reflect(&self.encrypted_message),
@@ -220824,7 +221836,10 @@ pub mod functions {
                             "manager_id",
                             crate::runtime::TlReflect::reflect(&self.manager_id),
                         ),
-                        ("via_deeplink", crate::pretty::PrettyValue::Bool(self.via_deeplink)),
+                        (
+                            "via_deeplink",
+                            crate::pretty::PrettyValue::Bool(self.via_deeplink),
+                        ),
                     ],
                 }
             }
@@ -220988,7 +222003,10 @@ pub mod functions {
                     name: "EditAccessSettingsRequest",
                     fields: vec![
                         ("bot", crate::runtime::TlReflect::reflect(&self.bot)),
-                        ("restricted", crate::pretty::PrettyValue::Bool(self.restricted)),
+                        (
+                            "restricted",
+                            crate::pretty::PrettyValue::Bool(self.restricted),
+                        ),
                         (
                             "add_users",
                             self.add_users.as_ref().map_or(
@@ -221695,9 +222713,18 @@ pub mod functions {
                     fields: vec![
                         ("title", crate::runtime::TlReflect::reflect(&self.title)),
                         ("about", crate::runtime::TlReflect::reflect(&self.about)),
-                        ("broadcast", crate::pretty::PrettyValue::Bool(self.broadcast)),
-                        ("megagroup", crate::pretty::PrettyValue::Bool(self.megagroup)),
-                        ("for_import", crate::pretty::PrettyValue::Bool(self.for_import)),
+                        (
+                            "broadcast",
+                            crate::pretty::PrettyValue::Bool(self.broadcast),
+                        ),
+                        (
+                            "megagroup",
+                            crate::pretty::PrettyValue::Bool(self.megagroup),
+                        ),
+                        (
+                            "for_import",
+                            crate::pretty::PrettyValue::Bool(self.for_import),
+                        ),
                         ("forum", crate::pretty::PrettyValue::Bool(self.forum)),
                         (
                             "geo_point",
@@ -222213,9 +223240,18 @@ pub mod functions {
                 crate::pretty::PrettyValue::Object {
                     name: "GetAdminedPublicChannelsRequest",
                     fields: vec![
-                        ("by_location", crate::pretty::PrettyValue::Bool(self.by_location)),
-                        ("check_limit", crate::pretty::PrettyValue::Bool(self.check_limit)),
-                        ("for_personal", crate::pretty::PrettyValue::Bool(self.for_personal)),
+                        (
+                            "by_location",
+                            crate::pretty::PrettyValue::Bool(self.by_location),
+                        ),
+                        (
+                            "check_limit",
+                            crate::pretty::PrettyValue::Bool(self.check_limit),
+                        ),
+                        (
+                            "for_personal",
+                            crate::pretty::PrettyValue::Bool(self.for_personal),
+                        ),
                         (
                             "for_community_peer",
                             crate::pretty::PrettyValue::Bool(self.for_community_peer),
@@ -222464,7 +223500,10 @@ pub mod functions {
                     fields: vec![
                         ("channel", crate::runtime::TlReflect::reflect(&self.channel)),
                         ("max_id", crate::runtime::TlReflect::reflect(&self.max_id)),
-                        ("for_everyone", crate::pretty::PrettyValue::Bool(self.for_everyone)),
+                        (
+                            "for_everyone",
+                            crate::pretty::PrettyValue::Bool(self.for_everyone),
+                        ),
                     ],
                 }
             }
@@ -223285,7 +224324,10 @@ pub mod functions {
                     name: "UpdateColorRequest",
                     fields: vec![
                         ("channel", crate::runtime::TlReflect::reflect(&self.channel)),
-                        ("for_profile", crate::pretty::PrettyValue::Bool(self.for_profile)),
+                        (
+                            "for_profile",
+                            crate::pretty::PrettyValue::Bool(self.for_profile),
+                        ),
                         ("color", crate::runtime::TlReflect::reflect(&self.color)),
                         (
                             "background_emoji_id",
@@ -224496,7 +225538,10 @@ pub mod functions {
                             "community",
                             crate::runtime::TlReflect::reflect(&self.community),
                         ),
-                        ("collapsed", crate::pretty::PrettyValue::Bool(self.collapsed)),
+                        (
+                            "collapsed",
+                            crate::pretty::PrettyValue::Bool(self.collapsed),
+                        ),
                     ],
                 }
             }
@@ -225108,7 +226153,10 @@ pub mod functions {
                     fields: vec![
                         ("q", crate::runtime::TlReflect::reflect(&self.q)),
                         ("limit", crate::runtime::TlReflect::reflect(&self.limit)),
-                        ("broadcasts", crate::pretty::PrettyValue::Bool(self.broadcasts)),
+                        (
+                            "broadcasts",
+                            crate::pretty::PrettyValue::Bool(self.broadcasts),
+                        ),
                         ("bots", crate::pretty::PrettyValue::Bool(self.bots)),
                     ],
                 }
@@ -225224,8 +226272,14 @@ pub mod functions {
                             crate::pretty::PrettyValue::Bool(self.correspondents),
                         ),
                         ("bots_pm", crate::pretty::PrettyValue::Bool(self.bots_pm)),
-                        ("bots_inline", crate::pretty::PrettyValue::Bool(self.bots_inline)),
-                        ("phone_calls", crate::pretty::PrettyValue::Bool(self.phone_calls)),
+                        (
+                            "bots_inline",
+                            crate::pretty::PrettyValue::Bool(self.bots_inline),
+                        ),
+                        (
+                            "phone_calls",
+                            crate::pretty::PrettyValue::Bool(self.phone_calls),
+                        ),
                         (
                             "forward_users",
                             crate::pretty::PrettyValue::Bool(self.forward_users),
@@ -225531,7 +226585,10 @@ pub mod functions {
                             "geo_point",
                             crate::runtime::TlReflect::reflect(&self.geo_point),
                         ),
-                        ("background", crate::pretty::PrettyValue::Bool(self.background)),
+                        (
+                            "background",
+                            crate::pretty::PrettyValue::Bool(self.background),
+                        ),
                         (
                             "self_expires",
                             crate::runtime::TlReflect::reflect(&self.self_expires),
@@ -225587,7 +226644,10 @@ pub mod functions {
                             "delete_history",
                             crate::pretty::PrettyValue::Bool(self.delete_history),
                         ),
-                        ("report_spam", crate::pretty::PrettyValue::Bool(self.report_spam)),
+                        (
+                            "report_spam",
+                            crate::pretty::PrettyValue::Bool(self.report_spam),
+                        ),
                     ],
                 }
             }
@@ -225910,7 +226970,10 @@ pub mod functions {
                     name: "ExportNoPaidMessagesTokenRequest",
                     fields: vec![
                         ("revoke", crate::pretty::PrettyValue::Bool(self.revoke)),
-                        ("temporary", crate::pretty::PrettyValue::Bool(self.temporary)),
+                        (
+                            "temporary",
+                            crate::pretty::PrettyValue::Bool(self.temporary),
+                        ),
                     ],
                 }
             }
@@ -226098,10 +227161,16 @@ pub mod functions {
                             crate::runtime::TlReflect::reflect(&self.receiver_id),
                         ),
                         ("message", crate::runtime::TlReflect::reflect(&self.message)),
-                        ("invert_media", crate::pretty::PrettyValue::Bool(self.invert_media)),
+                        (
+                            "invert_media",
+                            crate::pretty::PrettyValue::Bool(self.invert_media),
+                        ),
                         ("welcome", crate::pretty::PrettyValue::Bool(self.welcome)),
                         ("anchor", crate::pretty::PrettyValue::Bool(self.anchor)),
-                        ("noforwards", crate::pretty::PrettyValue::Bool(self.noforwards)),
+                        (
+                            "noforwards",
+                            crate::pretty::PrettyValue::Bool(self.noforwards),
+                        ),
                         ("peer", crate::runtime::TlReflect::reflect(&self.peer)),
                         (
                             "query_id",
@@ -226360,7 +227429,10 @@ pub mod functions {
                             crate::runtime::TlReflect::reflect(&self.receiver_id),
                         ),
                         ("id", crate::runtime::TlReflect::reflect(&self.id)),
-                        ("invert_media", crate::pretty::PrettyValue::Bool(self.invert_media)),
+                        (
+                            "invert_media",
+                            crate::pretty::PrettyValue::Bool(self.invert_media),
+                        ),
                         ("welcome", crate::pretty::PrettyValue::Bool(self.welcome)),
                         ("peer", crate::runtime::TlReflect::reflect(&self.peer)),
                         ("message", crate::runtime::TlReflect::reflect(&self.message)),
@@ -228467,7 +229539,10 @@ pub mod functions {
                 crate::pretty::PrettyValue::Object {
                     name: "GetDialogsRequest",
                     fields: vec![
-                        ("offset_date", crate::pretty::PrettyValue::Date(self.offset_date)),
+                        (
+                            "offset_date",
+                            crate::pretty::PrettyValue::Date(self.offset_date),
+                        ),
                         (
                             "offset_id",
                             crate::runtime::TlReflect::reflect(&self.offset_id),
@@ -228540,7 +229615,10 @@ pub mod functions {
                             "offset_id",
                             crate::runtime::TlReflect::reflect(&self.offset_id),
                         ),
-                        ("offset_date", crate::pretty::PrettyValue::Date(self.offset_date)),
+                        (
+                            "offset_date",
+                            crate::pretty::PrettyValue::Date(self.offset_date),
+                        ),
                         (
                             "add_offset",
                             crate::runtime::TlReflect::reflect(&self.add_offset),
@@ -228771,17 +229849,24 @@ pub mod functions {
                     fields: vec![
                         ("peer", crate::runtime::TlReflect::reflect(&self.peer)),
                         ("max_id", crate::runtime::TlReflect::reflect(&self.max_id)),
-                        ("just_clear", crate::pretty::PrettyValue::Bool(self.just_clear)),
+                        (
+                            "just_clear",
+                            crate::pretty::PrettyValue::Bool(self.just_clear),
+                        ),
                         ("revoke", crate::pretty::PrettyValue::Bool(self.revoke)),
                         (
                             "min_date",
-                            self.min_date
-                                .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                            self.min_date.map_or(
+                                crate::pretty::PrettyValue::None,
+                                crate::pretty::PrettyValue::Date,
+                            ),
                         ),
                         (
                             "max_date",
-                            self.max_date
-                                .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                            self.max_date.map_or(
+                                crate::pretty::PrettyValue::None,
+                                crate::pretty::PrettyValue::Date,
+                            ),
                         ),
                     ],
                 }
@@ -229071,16 +230156,31 @@ pub mod functions {
                     fields: vec![
                         ("peer", crate::runtime::TlReflect::reflect(&self.peer)),
                         ("message", crate::runtime::TlReflect::reflect(&self.message)),
-                        ("no_webpage", crate::pretty::PrettyValue::Bool(self.no_webpage)),
+                        (
+                            "no_webpage",
+                            crate::pretty::PrettyValue::Bool(self.no_webpage),
+                        ),
                         ("silent", crate::pretty::PrettyValue::Bool(self.silent)),
-                        ("background", crate::pretty::PrettyValue::Bool(self.background)),
-                        ("clear_draft", crate::pretty::PrettyValue::Bool(self.clear_draft)),
-                        ("noforwards", crate::pretty::PrettyValue::Bool(self.noforwards)),
+                        (
+                            "background",
+                            crate::pretty::PrettyValue::Bool(self.background),
+                        ),
+                        (
+                            "clear_draft",
+                            crate::pretty::PrettyValue::Bool(self.clear_draft),
+                        ),
+                        (
+                            "noforwards",
+                            crate::pretty::PrettyValue::Bool(self.noforwards),
+                        ),
                         (
                             "update_stickersets_order",
                             crate::pretty::PrettyValue::Bool(self.update_stickersets_order),
                         ),
-                        ("invert_media", crate::pretty::PrettyValue::Bool(self.invert_media)),
+                        (
+                            "invert_media",
+                            crate::pretty::PrettyValue::Bool(self.invert_media),
+                        ),
                         (
                             "allow_paid_floodskip",
                             crate::pretty::PrettyValue::Bool(self.allow_paid_floodskip),
@@ -229106,8 +230206,10 @@ pub mod functions {
                         ),
                         (
                             "schedule_date",
-                            self.schedule_date
-                                .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                            self.schedule_date.map_or(
+                                crate::pretty::PrettyValue::None,
+                                crate::pretty::PrettyValue::Date,
+                            ),
                         ),
                         (
                             "schedule_repeat_period",
@@ -229285,14 +230387,26 @@ pub mod functions {
                         ("media", crate::runtime::TlReflect::reflect(&self.media)),
                         ("message", crate::runtime::TlReflect::reflect(&self.message)),
                         ("silent", crate::pretty::PrettyValue::Bool(self.silent)),
-                        ("background", crate::pretty::PrettyValue::Bool(self.background)),
-                        ("clear_draft", crate::pretty::PrettyValue::Bool(self.clear_draft)),
-                        ("noforwards", crate::pretty::PrettyValue::Bool(self.noforwards)),
+                        (
+                            "background",
+                            crate::pretty::PrettyValue::Bool(self.background),
+                        ),
+                        (
+                            "clear_draft",
+                            crate::pretty::PrettyValue::Bool(self.clear_draft),
+                        ),
+                        (
+                            "noforwards",
+                            crate::pretty::PrettyValue::Bool(self.noforwards),
+                        ),
                         (
                             "update_stickersets_order",
                             crate::pretty::PrettyValue::Bool(self.update_stickersets_order),
                         ),
-                        ("invert_media", crate::pretty::PrettyValue::Bool(self.invert_media)),
+                        (
+                            "invert_media",
+                            crate::pretty::PrettyValue::Bool(self.invert_media),
+                        ),
                         (
                             "allow_paid_floodskip",
                             crate::pretty::PrettyValue::Bool(self.allow_paid_floodskip),
@@ -229318,8 +230432,10 @@ pub mod functions {
                         ),
                         (
                             "schedule_date",
-                            self.schedule_date
-                                .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                            self.schedule_date.map_or(
+                                crate::pretty::PrettyValue::None,
+                                crate::pretty::PrettyValue::Date,
+                            ),
                         ),
                         (
                             "schedule_repeat_period",
@@ -229498,17 +230614,26 @@ pub mod functions {
                         ("id", crate::runtime::TlReflect::reflect(&self.id)),
                         ("to_peer", crate::runtime::TlReflect::reflect(&self.to_peer)),
                         ("silent", crate::pretty::PrettyValue::Bool(self.silent)),
-                        ("background", crate::pretty::PrettyValue::Bool(self.background)),
+                        (
+                            "background",
+                            crate::pretty::PrettyValue::Bool(self.background),
+                        ),
                         (
                             "with_my_score",
                             crate::pretty::PrettyValue::Bool(self.with_my_score),
                         ),
-                        ("drop_author", crate::pretty::PrettyValue::Bool(self.drop_author)),
+                        (
+                            "drop_author",
+                            crate::pretty::PrettyValue::Bool(self.drop_author),
+                        ),
                         (
                             "drop_media_captions",
                             crate::pretty::PrettyValue::Bool(self.drop_media_captions),
                         ),
-                        ("noforwards", crate::pretty::PrettyValue::Bool(self.noforwards)),
+                        (
+                            "noforwards",
+                            crate::pretty::PrettyValue::Bool(self.noforwards),
+                        ),
                         (
                             "allow_paid_floodskip",
                             crate::pretty::PrettyValue::Bool(self.allow_paid_floodskip),
@@ -229531,8 +230656,10 @@ pub mod functions {
                         ),
                         (
                             "schedule_date",
-                            self.schedule_date
-                                .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                            self.schedule_date.map_or(
+                                crate::pretty::PrettyValue::None,
+                                crate::pretty::PrettyValue::Date,
+                            ),
                         ),
                         (
                             "schedule_repeat_period",
@@ -230675,8 +231802,10 @@ pub mod functions {
                         ),
                         (
                             "expire_date",
-                            self.expire_date
-                                .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                            self.expire_date.map_or(
+                                crate::pretty::PrettyValue::None,
+                                crate::pretty::PrettyValue::Date,
+                            ),
                         ),
                         (
                             "usage_limit",
@@ -231149,8 +232278,14 @@ pub mod functions {
                             "broadcasts_only",
                             crate::pretty::PrettyValue::Bool(self.broadcasts_only),
                         ),
-                        ("groups_only", crate::pretty::PrettyValue::Bool(self.groups_only)),
-                        ("users_only", crate::pretty::PrettyValue::Bool(self.users_only)),
+                        (
+                            "groups_only",
+                            crate::pretty::PrettyValue::Bool(self.groups_only),
+                        ),
+                        (
+                            "users_only",
+                            crate::pretty::PrettyValue::Bool(self.users_only),
+                        ),
                         (
                             "folder_id",
                             crate::runtime::TlReflect::reflect(&self.folder_id),
@@ -231575,8 +232710,14 @@ pub mod functions {
                         ),
                         ("id", crate::runtime::TlReflect::reflect(&self.id)),
                         ("silent", crate::pretty::PrettyValue::Bool(self.silent)),
-                        ("background", crate::pretty::PrettyValue::Bool(self.background)),
-                        ("clear_draft", crate::pretty::PrettyValue::Bool(self.clear_draft)),
+                        (
+                            "background",
+                            crate::pretty::PrettyValue::Bool(self.background),
+                        ),
+                        (
+                            "clear_draft",
+                            crate::pretty::PrettyValue::Bool(self.clear_draft),
+                        ),
                         ("hide_via", crate::pretty::PrettyValue::Bool(self.hide_via)),
                         (
                             "reply_to",
@@ -231588,8 +232729,10 @@ pub mod functions {
                         ),
                         (
                             "schedule_date",
-                            self.schedule_date
-                                .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                            self.schedule_date.map_or(
+                                crate::pretty::PrettyValue::None,
+                                crate::pretty::PrettyValue::Date,
+                            ),
                         ),
                         ("send_as", crate::runtime::TlReflect::reflect(&self.send_as)),
                         (
@@ -231751,8 +232894,14 @@ pub mod functions {
                     fields: vec![
                         ("peer", crate::runtime::TlReflect::reflect(&self.peer)),
                         ("id", crate::runtime::TlReflect::reflect(&self.id)),
-                        ("no_webpage", crate::pretty::PrettyValue::Bool(self.no_webpage)),
-                        ("invert_media", crate::pretty::PrettyValue::Bool(self.invert_media)),
+                        (
+                            "no_webpage",
+                            crate::pretty::PrettyValue::Bool(self.no_webpage),
+                        ),
+                        (
+                            "invert_media",
+                            crate::pretty::PrettyValue::Bool(self.invert_media),
+                        ),
                         ("message", crate::runtime::TlReflect::reflect(&self.message)),
                         ("media", crate::runtime::TlReflect::reflect(&self.media)),
                         (
@@ -231768,8 +232917,10 @@ pub mod functions {
                         ),
                         (
                             "schedule_date",
-                            self.schedule_date
-                                .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                            self.schedule_date.map_or(
+                                crate::pretty::PrettyValue::None,
+                                crate::pretty::PrettyValue::Date,
+                            ),
                         ),
                         (
                             "schedule_repeat_period",
@@ -231865,8 +233016,14 @@ pub mod functions {
                     name: "EditInlineBotMessageRequest",
                     fields: vec![
                         ("id", crate::runtime::TlReflect::reflect(&self.id)),
-                        ("no_webpage", crate::pretty::PrettyValue::Bool(self.no_webpage)),
-                        ("invert_media", crate::pretty::PrettyValue::Bool(self.invert_media)),
+                        (
+                            "no_webpage",
+                            crate::pretty::PrettyValue::Bool(self.no_webpage),
+                        ),
+                        (
+                            "invert_media",
+                            crate::pretty::PrettyValue::Bool(self.invert_media),
+                        ),
                         ("message", crate::runtime::TlReflect::reflect(&self.message)),
                         ("media", crate::runtime::TlReflect::reflect(&self.media)),
                         (
@@ -232131,8 +233288,14 @@ pub mod functions {
                     fields: vec![
                         ("peer", crate::runtime::TlReflect::reflect(&self.peer)),
                         ("message", crate::runtime::TlReflect::reflect(&self.message)),
-                        ("no_webpage", crate::pretty::PrettyValue::Bool(self.no_webpage)),
-                        ("invert_media", crate::pretty::PrettyValue::Bool(self.invert_media)),
+                        (
+                            "no_webpage",
+                            crate::pretty::PrettyValue::Bool(self.no_webpage),
+                        ),
+                        (
+                            "invert_media",
+                            crate::pretty::PrettyValue::Bool(self.invert_media),
+                        ),
                         (
                             "reply_to",
                             crate::runtime::TlReflect::reflect(&self.reply_to),
@@ -232538,7 +233701,10 @@ pub mod functions {
                         ("id", crate::runtime::TlReflect::reflect(&self.id)),
                         ("user_id", crate::runtime::TlReflect::reflect(&self.user_id)),
                         ("score", crate::runtime::TlReflect::reflect(&self.score)),
-                        ("edit_message", crate::pretty::PrettyValue::Bool(self.edit_message)),
+                        (
+                            "edit_message",
+                            crate::pretty::PrettyValue::Bool(self.edit_message),
+                        ),
                         ("force", crate::pretty::PrettyValue::Bool(self.force)),
                     ],
                 }
@@ -232587,7 +233753,10 @@ pub mod functions {
                         ("id", crate::runtime::TlReflect::reflect(&self.id)),
                         ("user_id", crate::runtime::TlReflect::reflect(&self.user_id)),
                         ("score", crate::runtime::TlReflect::reflect(&self.score)),
-                        ("edit_message", crate::pretty::PrettyValue::Bool(self.edit_message)),
+                        (
+                            "edit_message",
+                            crate::pretty::PrettyValue::Bool(self.edit_message),
+                        ),
                         ("force", crate::pretty::PrettyValue::Bool(self.force)),
                     ],
                 }
@@ -233438,14 +234607,26 @@ pub mod functions {
                             crate::runtime::TlReflect::reflect(&self.multi_media),
                         ),
                         ("silent", crate::pretty::PrettyValue::Bool(self.silent)),
-                        ("background", crate::pretty::PrettyValue::Bool(self.background)),
-                        ("clear_draft", crate::pretty::PrettyValue::Bool(self.clear_draft)),
-                        ("noforwards", crate::pretty::PrettyValue::Bool(self.noforwards)),
+                        (
+                            "background",
+                            crate::pretty::PrettyValue::Bool(self.background),
+                        ),
+                        (
+                            "clear_draft",
+                            crate::pretty::PrettyValue::Bool(self.clear_draft),
+                        ),
+                        (
+                            "noforwards",
+                            crate::pretty::PrettyValue::Bool(self.noforwards),
+                        ),
                         (
                             "update_stickersets_order",
                             crate::pretty::PrettyValue::Bool(self.update_stickersets_order),
                         ),
-                        ("invert_media", crate::pretty::PrettyValue::Bool(self.invert_media)),
+                        (
+                            "invert_media",
+                            crate::pretty::PrettyValue::Bool(self.invert_media),
+                        ),
                         (
                             "allow_paid_floodskip",
                             crate::pretty::PrettyValue::Bool(self.allow_paid_floodskip),
@@ -233456,8 +234637,10 @@ pub mod functions {
                         ),
                         (
                             "schedule_date",
-                            self.schedule_date
-                                .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                            self.schedule_date.map_or(
+                                crate::pretty::PrettyValue::None,
+                                crate::pretty::PrettyValue::Date,
+                            ),
                         ),
                         ("send_as", crate::runtime::TlReflect::reflect(&self.send_as)),
                         (
@@ -233762,7 +234945,10 @@ pub mod functions {
                         ("id", crate::runtime::TlReflect::reflect(&self.id)),
                         ("silent", crate::pretty::PrettyValue::Bool(self.silent)),
                         ("unpin", crate::pretty::PrettyValue::Bool(self.unpin)),
-                        ("pm_oneside", crate::pretty::PrettyValue::Bool(self.pm_oneside)),
+                        (
+                            "pm_oneside",
+                            crate::pretty::PrettyValue::Bool(self.pm_oneside),
+                        ),
                     ],
                 }
             }
@@ -234662,9 +235848,15 @@ pub mod functions {
                             "stickersets",
                             crate::runtime::TlReflect::reflect(&self.stickersets),
                         ),
-                        ("uninstall", crate::pretty::PrettyValue::Bool(self.uninstall)),
+                        (
+                            "uninstall",
+                            crate::pretty::PrettyValue::Bool(self.uninstall),
+                        ),
                         ("archive", crate::pretty::PrettyValue::Bool(self.archive)),
-                        ("unarchive", crate::pretty::PrettyValue::Bool(self.unarchive)),
+                        (
+                            "unarchive",
+                            crate::pretty::PrettyValue::Bool(self.unarchive),
+                        ),
                     ],
                 }
             }
@@ -234903,7 +236095,10 @@ pub mod functions {
                             "offset_id",
                             crate::runtime::TlReflect::reflect(&self.offset_id),
                         ),
-                        ("offset_date", crate::pretty::PrettyValue::Date(self.offset_date)),
+                        (
+                            "offset_date",
+                            crate::pretty::PrettyValue::Date(self.offset_date),
+                        ),
                         (
                             "add_offset",
                             crate::runtime::TlReflect::reflect(&self.add_offset),
@@ -235371,8 +236566,10 @@ pub mod functions {
                         ("revoked", crate::pretty::PrettyValue::Bool(self.revoked)),
                         (
                             "offset_date",
-                            self.offset_date
-                                .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                            self.offset_date.map_or(
+                                crate::pretty::PrettyValue::None,
+                                crate::pretty::PrettyValue::Date,
+                            ),
                         ),
                         (
                             "offset_link",
@@ -235494,8 +236691,10 @@ pub mod functions {
                         ("revoked", crate::pretty::PrettyValue::Bool(self.revoked)),
                         (
                             "expire_date",
-                            self.expire_date
-                                .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                            self.expire_date.map_or(
+                                crate::pretty::PrettyValue::None,
+                                crate::pretty::PrettyValue::Date,
+                            ),
                         ),
                         (
                             "usage_limit",
@@ -235682,13 +236881,19 @@ pub mod functions {
                     name: "GetChatInviteImportersRequest",
                     fields: vec![
                         ("peer", crate::runtime::TlReflect::reflect(&self.peer)),
-                        ("offset_date", crate::pretty::PrettyValue::Date(self.offset_date)),
+                        (
+                            "offset_date",
+                            crate::pretty::PrettyValue::Date(self.offset_date),
+                        ),
                         (
                             "offset_user",
                             crate::runtime::TlReflect::reflect(&self.offset_user),
                         ),
                         ("limit", crate::runtime::TlReflect::reflect(&self.limit)),
-                        ("requested", crate::pretty::PrettyValue::Bool(self.requested)),
+                        (
+                            "requested",
+                            crate::pretty::PrettyValue::Bool(self.requested),
+                        ),
                         (
                             "subscription_expired",
                             crate::pretty::PrettyValue::Bool(self.subscription_expired),
@@ -235903,7 +237108,10 @@ pub mod functions {
                             "offset_id",
                             crate::runtime::TlReflect::reflect(&self.offset_id),
                         ),
-                        ("offset_date", crate::pretty::PrettyValue::Date(self.offset_date)),
+                        (
+                            "offset_date",
+                            crate::pretty::PrettyValue::Date(self.offset_date),
+                        ),
                         (
                             "saved_peer_id",
                             crate::runtime::TlReflect::reflect(&self.saved_peer_id),
@@ -236930,7 +238138,10 @@ pub mod functions {
                         ),
                         ("silent", crate::pretty::PrettyValue::Bool(self.silent)),
                         ("compact", crate::pretty::PrettyValue::Bool(self.compact)),
-                        ("fullscreen", crate::pretty::PrettyValue::Bool(self.fullscreen)),
+                        (
+                            "fullscreen",
+                            crate::pretty::PrettyValue::Bool(self.fullscreen),
+                        ),
                         ("url", crate::runtime::TlReflect::reflect(&self.url)),
                         (
                             "start_param",
@@ -237103,7 +238314,10 @@ pub mod functions {
                             crate::pretty::PrettyValue::Bool(self.from_side_menu),
                         ),
                         ("compact", crate::pretty::PrettyValue::Bool(self.compact)),
-                        ("fullscreen", crate::pretty::PrettyValue::Bool(self.fullscreen)),
+                        (
+                            "fullscreen",
+                            crate::pretty::PrettyValue::Bool(self.fullscreen),
+                        ),
                         ("url", crate::runtime::TlReflect::reflect(&self.url)),
                         (
                             "start_param",
@@ -238022,7 +239236,10 @@ pub mod functions {
                             crate::pretty::PrettyValue::Bool(self.write_allowed),
                         ),
                         ("compact", crate::pretty::PrettyValue::Bool(self.compact)),
-                        ("fullscreen", crate::pretty::PrettyValue::Bool(self.fullscreen)),
+                        (
+                            "fullscreen",
+                            crate::pretty::PrettyValue::Bool(self.fullscreen),
+                        ),
                         (
                             "start_param",
                             crate::runtime::TlReflect::reflect(&self.start_param),
@@ -238207,7 +239424,10 @@ pub mod functions {
                 crate::pretty::PrettyValue::Object {
                     name: "GetSavedDialogsRequest",
                     fields: vec![
-                        ("offset_date", crate::pretty::PrettyValue::Date(self.offset_date)),
+                        (
+                            "offset_date",
+                            crate::pretty::PrettyValue::Date(self.offset_date),
+                        ),
                         (
                             "offset_id",
                             crate::runtime::TlReflect::reflect(&self.offset_id),
@@ -238290,7 +239510,10 @@ pub mod functions {
                             "offset_id",
                             crate::runtime::TlReflect::reflect(&self.offset_id),
                         ),
-                        ("offset_date", crate::pretty::PrettyValue::Date(self.offset_date)),
+                        (
+                            "offset_date",
+                            crate::pretty::PrettyValue::Date(self.offset_date),
+                        ),
                         (
                             "add_offset",
                             crate::runtime::TlReflect::reflect(&self.add_offset),
@@ -238374,13 +239597,17 @@ pub mod functions {
                         ),
                         (
                             "min_date",
-                            self.min_date
-                                .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                            self.min_date.map_or(
+                                crate::pretty::PrettyValue::None,
+                                crate::pretty::PrettyValue::Date,
+                            ),
                         ),
                         (
                             "max_date",
-                            self.max_date
-                                .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                            self.max_date.map_or(
+                                crate::pretty::PrettyValue::None,
+                                crate::pretty::PrettyValue::Date,
+                            ),
                         ),
                     ],
                 }
@@ -239323,7 +240550,10 @@ pub mod functions {
                             crate::runtime::TlReflect::reflect(&self.platform),
                         ),
                         ("compact", crate::pretty::PrettyValue::Bool(self.compact)),
-                        ("fullscreen", crate::pretty::PrettyValue::Bool(self.fullscreen)),
+                        (
+                            "fullscreen",
+                            crate::pretty::PrettyValue::Bool(self.fullscreen),
+                        ),
                         (
                             "start_param",
                             crate::runtime::TlReflect::reflect(&self.start_param),
@@ -239538,7 +240768,10 @@ pub mod functions {
                     name: "ClickSponsoredMessageRequest",
                     fields: vec![
                         ("media", crate::pretty::PrettyValue::Bool(self.media)),
-                        ("fullscreen", crate::pretty::PrettyValue::Bool(self.fullscreen)),
+                        (
+                            "fullscreen",
+                            crate::pretty::PrettyValue::Bool(self.fullscreen),
+                        ),
                         (
                             "random_id",
                             crate::runtime::TlReflect::reflect(&self.random_id),
@@ -240078,8 +241311,10 @@ pub mod functions {
                         ("reject", crate::pretty::PrettyValue::Bool(self.reject)),
                         (
                             "schedule_date",
-                            self.schedule_date
-                                .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                            self.schedule_date.map_or(
+                                crate::pretty::PrettyValue::None,
+                                crate::pretty::PrettyValue::Date,
+                            ),
                         ),
                         (
                             "reject_comment",
@@ -240149,7 +241384,10 @@ pub mod functions {
                     name: "GetForumTopicsRequest",
                     fields: vec![
                         ("peer", crate::runtime::TlReflect::reflect(&self.peer)),
-                        ("offset_date", crate::pretty::PrettyValue::Date(self.offset_date)),
+                        (
+                            "offset_date",
+                            crate::pretty::PrettyValue::Date(self.offset_date),
+                        ),
                         (
                             "offset_id",
                             crate::runtime::TlReflect::reflect(&self.offset_id),
@@ -240796,7 +242034,10 @@ pub mod functions {
                     name: "ComposeMessageWithAIRequest",
                     fields: vec![
                         ("text", crate::runtime::TlReflect::reflect(&self.text)),
-                        ("proofread", crate::pretty::PrettyValue::Bool(self.proofread)),
+                        (
+                            "proofread",
+                            crate::pretty::PrettyValue::Bool(self.proofread),
+                        ),
                         ("emojify", crate::pretty::PrettyValue::Bool(self.emojify)),
                         (
                             "translate_to_lang",
@@ -241435,7 +242676,10 @@ pub mod functions {
                 crate::pretty::PrettyValue::Object {
                     name: "ComposeRichMessageWithAIRequest",
                     fields: vec![
-                        ("proofread", crate::pretty::PrettyValue::Bool(self.proofread)),
+                        (
+                            "proofread",
+                            crate::pretty::PrettyValue::Bool(self.proofread),
+                        ),
                         ("emojify", crate::pretty::PrettyValue::Bool(self.emojify)),
                         ("text", crate::runtime::TlReflect::reflect(&self.text)),
                         (
@@ -242643,7 +243887,10 @@ pub mod functions {
                 crate::pretty::PrettyValue::Object {
                     name: "ClearSavedInfoRequest",
                     fields: vec![
-                        ("credentials", crate::pretty::PrettyValue::Bool(self.credentials)),
+                        (
+                            "credentials",
+                            crate::pretty::PrettyValue::Bool(self.credentials),
+                        ),
                         ("info", crate::pretty::PrettyValue::Bool(self.info)),
                     ],
                 }
@@ -243124,7 +244371,10 @@ pub mod functions {
                         ("limit", crate::runtime::TlReflect::reflect(&self.limit)),
                         ("inbound", crate::pretty::PrettyValue::Bool(self.inbound)),
                         ("outbound", crate::pretty::PrettyValue::Bool(self.outbound)),
-                        ("ascending", crate::pretty::PrettyValue::Bool(self.ascending)),
+                        (
+                            "ascending",
+                            crate::pretty::PrettyValue::Bool(self.ascending),
+                        ),
                         ("ton", crate::pretty::PrettyValue::Bool(self.ton)),
                         (
                             "subscription_id",
@@ -243815,8 +245065,10 @@ pub mod functions {
                         ("limit", crate::runtime::TlReflect::reflect(&self.limit)),
                         (
                             "offset_date",
-                            self.offset_date
-                                .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                            self.offset_date.map_or(
+                                crate::pretty::PrettyValue::None,
+                                crate::pretty::PrettyValue::Date,
+                            ),
                         ),
                         (
                             "offset_link",
@@ -244557,9 +245809,18 @@ pub mod functions {
                             "sort_by_price",
                             crate::pretty::PrettyValue::Bool(self.sort_by_price),
                         ),
-                        ("sort_by_num", crate::pretty::PrettyValue::Bool(self.sort_by_num)),
-                        ("for_craft", crate::pretty::PrettyValue::Bool(self.for_craft)),
-                        ("stars_only", crate::pretty::PrettyValue::Bool(self.stars_only)),
+                        (
+                            "sort_by_num",
+                            crate::pretty::PrettyValue::Bool(self.sort_by_num),
+                        ),
+                        (
+                            "for_craft",
+                            crate::pretty::PrettyValue::Bool(self.for_craft),
+                        ),
+                        (
+                            "stars_only",
+                            crate::pretty::PrettyValue::Bool(self.stars_only),
+                        ),
                         ("ton_only", crate::pretty::PrettyValue::Bool(self.ton_only)),
                         (
                             "fragment_only",
@@ -245842,7 +247103,10 @@ pub mod functions {
                     fields: vec![
                         ("peer", crate::runtime::TlReflect::reflect(&self.peer)),
                         ("slug", crate::runtime::TlReflect::reflect(&self.slug)),
-                        ("hide_sender", crate::pretty::PrettyValue::Bool(self.hide_sender)),
+                        (
+                            "hide_sender",
+                            crate::pretty::PrettyValue::Bool(self.hide_sender),
+                        ),
                     ],
                 }
             }
@@ -246030,7 +247294,10 @@ pub mod functions {
                             "expected_amount",
                             crate::runtime::TlReflect::reflect(&self.expected_amount),
                         ),
-                        ("show_name", crate::pretty::PrettyValue::Bool(self.show_name)),
+                        (
+                            "show_name",
+                            crate::pretty::PrettyValue::Bool(self.show_name),
+                        ),
                         ("peer", crate::runtime::TlReflect::reflect(&self.peer)),
                         ("message", crate::runtime::TlReflect::reflect(&self.message)),
                     ],
@@ -246399,9 +247666,18 @@ pub mod functions {
                             "sort_by_price",
                             crate::pretty::PrettyValue::Bool(self.sort_by_price),
                         ),
-                        ("sort_by_num", crate::pretty::PrettyValue::Bool(self.sort_by_num)),
-                        ("sort_desc", crate::pretty::PrettyValue::Bool(self.sort_desc)),
-                        ("stars_only", crate::pretty::PrettyValue::Bool(self.stars_only)),
+                        (
+                            "sort_by_num",
+                            crate::pretty::PrettyValue::Bool(self.sort_by_num),
+                        ),
+                        (
+                            "sort_desc",
+                            crate::pretty::PrettyValue::Bool(self.sort_desc),
+                        ),
+                        (
+                            "stars_only",
+                            crate::pretty::PrettyValue::Bool(self.stars_only),
+                        ),
                         ("ton_only", crate::pretty::PrettyValue::Bool(self.ton_only)),
                         (
                             "attributes_hash",
@@ -246874,7 +248150,10 @@ pub mod functions {
                     name: "CreateGroupCallRequest",
                     fields: vec![
                         ("peer", crate::runtime::TlReflect::reflect(&self.peer)),
-                        ("rtmp_stream", crate::pretty::PrettyValue::Bool(self.rtmp_stream)),
+                        (
+                            "rtmp_stream",
+                            crate::pretty::PrettyValue::Bool(self.rtmp_stream),
+                        ),
                         (
                             "random_id",
                             crate::runtime::TlReflect::reflect(&self.random_id),
@@ -246882,8 +248161,10 @@ pub mod functions {
                         ("title", crate::runtime::TlReflect::reflect(&self.title)),
                         (
                             "schedule_date",
-                            self.schedule_date
-                                .map_or(crate::pretty::PrettyValue::None, crate::pretty::PrettyValue::Date),
+                            self.schedule_date.map_or(
+                                crate::pretty::PrettyValue::None,
+                                crate::pretty::PrettyValue::Date,
+                            ),
                         ),
                     ],
                 }
@@ -247838,7 +249119,10 @@ pub mod functions {
                     fields: vec![
                         ("peer", crate::runtime::TlReflect::reflect(&self.peer)),
                         ("revoke", crate::runtime::TlReflect::reflect(&self.revoke)),
-                        ("live_story", crate::pretty::PrettyValue::Bool(self.live_story)),
+                        (
+                            "live_story",
+                            crate::pretty::PrettyValue::Bool(self.live_story),
+                        ),
                     ],
                 }
             }
@@ -248002,7 +249286,10 @@ pub mod functions {
                         ("call", crate::runtime::TlReflect::reflect(&self.call)),
                         ("ids", crate::runtime::TlReflect::reflect(&self.ids)),
                         ("block", crate::runtime::TlReflect::reflect(&self.block)),
-                        ("only_left", crate::pretty::PrettyValue::Bool(self.only_left)),
+                        (
+                            "only_left",
+                            crate::pretty::PrettyValue::Bool(self.only_left),
+                        ),
                         ("kick", crate::pretty::PrettyValue::Bool(self.kick)),
                     ],
                 }
@@ -248319,7 +249606,10 @@ pub mod functions {
                             "messages",
                             crate::runtime::TlReflect::reflect(&self.messages),
                         ),
-                        ("report_spam", crate::pretty::PrettyValue::Bool(self.report_spam)),
+                        (
+                            "report_spam",
+                            crate::pretty::PrettyValue::Bool(self.report_spam),
+                        ),
                     ],
                 }
             }
@@ -248365,7 +249655,10 @@ pub mod functions {
                             "participant",
                             crate::runtime::TlReflect::reflect(&self.participant),
                         ),
-                        ("report_spam", crate::pretty::PrettyValue::Bool(self.report_spam)),
+                        (
+                            "report_spam",
+                            crate::pretty::PrettyValue::Bool(self.report_spam),
+                        ),
                     ],
                 }
             }
@@ -249599,7 +250892,10 @@ pub mod functions {
                         ),
                         ("masks", crate::pretty::PrettyValue::Bool(self.masks)),
                         ("emojis", crate::pretty::PrettyValue::Bool(self.emojis)),
-                        ("text_color", crate::pretty::PrettyValue::Bool(self.text_color)),
+                        (
+                            "text_color",
+                            crate::pretty::PrettyValue::Bool(self.text_color),
+                        ),
                         ("thumb", crate::runtime::TlReflect::reflect(&self.thumb)),
                         (
                             "software",
@@ -250191,8 +251487,14 @@ pub mod functions {
                             crate::runtime::TlReflect::reflect(&self.privacy_rules),
                         ),
                         ("pinned", crate::pretty::PrettyValue::Bool(self.pinned)),
-                        ("noforwards", crate::pretty::PrettyValue::Bool(self.noforwards)),
-                        ("fwd_modified", crate::pretty::PrettyValue::Bool(self.fwd_modified)),
+                        (
+                            "noforwards",
+                            crate::pretty::PrettyValue::Bool(self.noforwards),
+                        ),
+                        (
+                            "fwd_modified",
+                            crate::pretty::PrettyValue::Bool(self.fwd_modified),
+                        ),
                         (
                             "media_areas",
                             self.media_areas.as_ref().map_or(
@@ -251712,8 +253014,14 @@ pub mod functions {
                             crate::runtime::TlReflect::reflect(&self.privacy_rules),
                         ),
                         ("pinned", crate::pretty::PrettyValue::Bool(self.pinned)),
-                        ("noforwards", crate::pretty::PrettyValue::Bool(self.noforwards)),
-                        ("rtmp_stream", crate::pretty::PrettyValue::Bool(self.rtmp_stream)),
+                        (
+                            "noforwards",
+                            crate::pretty::PrettyValue::Bool(self.noforwards),
+                        ),
+                        (
+                            "rtmp_stream",
+                            crate::pretty::PrettyValue::Bool(self.rtmp_stream),
+                        ),
                         ("caption", crate::runtime::TlReflect::reflect(&self.caption)),
                         (
                             "entities",
@@ -253854,7 +255162,10 @@ pub mod functions {
                     name: "StakeRequest",
                     fields: vec![
                         ("amount", crate::runtime::TlReflect::reflect(&self.amount)),
-                        ("stake_all", crate::pretty::PrettyValue::Bool(self.stake_all)),
+                        (
+                            "stake_all",
+                            crate::pretty::PrettyValue::Bool(self.stake_all),
+                        ),
                     ],
                 }
             }
@@ -253925,7 +255236,10 @@ pub mod functions {
                     name: "UnstakeRequest",
                     fields: vec![
                         ("amount", crate::runtime::TlReflect::reflect(&self.amount)),
-                        ("withdraw_all", crate::pretty::PrettyValue::Bool(self.withdraw_all)),
+                        (
+                            "withdraw_all",
+                            crate::pretty::PrettyValue::Bool(self.withdraw_all),
+                        ),
                     ],
                 }
             }

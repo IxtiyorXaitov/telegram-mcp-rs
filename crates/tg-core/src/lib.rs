@@ -1,6 +1,7 @@
 //! Policy, sanitization, flood gate, audit and formatting shared by tools.
 //!
-//! differences are listed in `CHANGELOG.md`.
+//! Everything here is network-free. These rules fix the exact message texts and JSON bytes
+//! that clients see.
 //!
 //! - [`account`]: account labels and account selection.
 //! - [`ids`]: marked IDs and entity facts.
@@ -12,6 +13,7 @@
 //! - [`errors`]: error codes and error replies.
 //! - [`format`], [`time`], [`sanitize`], [`json`]: output formatting.
 //! - [`audit`]: the metadata-only audit log.
+//! - [`peer_text`], [`strconv`], [`unicode`]: text parsing, number formatting, Unicode rules.
 
 pub mod account;
 pub mod aliases;
@@ -22,10 +24,10 @@ pub mod floodgate;
 pub mod format;
 pub mod ids;
 pub mod json;
-pub mod policy;
-pub mod strconv;
-pub mod sanitize;
 pub mod peer_text;
+pub mod policy;
+pub mod sanitize;
+pub mod strconv;
 pub mod time;
 pub mod unicode;
 pub mod validate;

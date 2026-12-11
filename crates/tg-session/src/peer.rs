@@ -1,5 +1,7 @@
+//! Peer ids and lookup-key parsing.
 //!
-//! API) folds them into one signed "marked" id:
+//! Telegram uses separate id spaces for users, basic chats and channels. The client (like the
+//! Bot API) folds them into one signed "marked" id:
 //!
 //! | kind    | marked id                       |
 //! |---------|---------------------------------|
@@ -16,6 +18,7 @@ use base64::engine::{DecodePaddingMode, GeneralPurpose, GeneralPurposeConfig};
 /// The offset that turns a channel id into its marked form.
 pub const CHANNEL_MARK: i64 = 1_000_000_000_000;
 
+/// Largest chat or channel id that [`get_peer_id`] treats as already bare.
 const MAX_BARE_GROUP_ID: i64 = 9_999_999_999;
 
 /// The kind of a peer.
@@ -85,6 +88,7 @@ impl InputPeerRef {
 }
 
 /// Marks a bare id. This is the plain formula with no normalisation, see [`get_peer_id`] for
+/// the forgiving variant.
 #[must_use]
 pub fn marked_id(kind: PeerKind, id: i64) -> i64 {
     match kind {
@@ -94,6 +98,7 @@ pub fn marked_id(kind: PeerKind, id: i64) -> i64 {
     }
 }
 
+/// Splits a marked id into `(bare id, kind)`.
 ///
 /// Non-negative ids are users. A negative id whose magnitude is strictly greater than
 /// `1_000_000_000_000` is a channel; anything else negative is a chat. So
@@ -112,7 +117,9 @@ pub fn resolve_id(marked: i64) -> (i64, PeerKind) {
     }
 }
 
+/// The marked id of a `Peer*` object of the given kind.
 ///
+/// A chat or channel id outside `1..=9_999_999_999` is assumed to be a marked id
 /// passed by mistake and is first un-marked with [`resolve_id`]. With `add_mark = false` the
 /// bare id is returned.
 #[must_use]
@@ -136,7 +143,8 @@ pub fn get_peer_id(kind: PeerKind, id: i64, add_mark: bool) -> i64 {
 
 /// The three marked ids a positive bare id could stand for, lowest first.
 ///
-/// rows in rowid order, so the lowest marked id wins: channel, then chat, then user.
+/// An inexact id lookup checks all three and takes the first match in rowid order, so the lowest
+/// marked id wins: channel, then chat, then user.
 #[must_use]
 pub fn inexact_candidates(bare: i64) -> [i64; 3] {
     [
@@ -146,6 +154,7 @@ pub fn inexact_candidates(bare: i64) -> [i64; 3] {
     ]
 }
 
+/// Normalises a phone number: removes `+`, `(`, `)`, `-` and whitespace, and returns
 /// the rest if it is a non-empty run of digits.
 #[must_use]
 pub fn parse_phone(phone: &str) -> Option<String> {
@@ -167,6 +176,7 @@ pub enum ParsedUsername {
     Invalid,
 }
 
+/// Parses a username or link: accepts `@name`, `t.me/name`, `telegram.me/name`,
 /// `telegram.dog/name` (with optional scheme and `www.`), and invite links
 /// (`t.me/+hash`, `t.me/joinchat/hash`, `tg://join?invite=hash`).
 #[must_use]
@@ -236,6 +246,7 @@ fn is_valid_username(s: &str) -> bool {
     !s.contains("__")
 }
 
+/// Decodes an invite link: returns `(creator user id, chat id, random)` encoded in an
 /// invite hash, or `None` if the link does not carry one.
 #[must_use]
 pub fn resolve_invite_link(link: &str) -> Option<(u32, u32, u64)> {
@@ -281,8 +292,8 @@ fn decode_hex(s: &str) -> Option<Vec<u8>> {
         .collect()
 }
 
-/// `base64.urlsafe_b64decode`: both alphabets, characters outside the alphabet ignored, padding
-/// optional.
+/// A lenient, non-validating base64 decoder: both alphabets are accepted, characters outside
+/// the alphabet are ignored and padding is optional.
 pub(crate) fn decode_lenient_base64(s: &str) -> Option<Vec<u8>> {
     const ENGINE: GeneralPurpose = GeneralPurpose::new(
         &alphabet::URL_SAFE,
@@ -302,6 +313,7 @@ pub(crate) fn decode_lenient_base64(s: &str) -> Option<Vec<u8>> {
     ENGINE.decode(normalized).ok()
 }
 
+/// Decodes the base64 found in Telegram links (see [`decode_lenient_base64`]).
 fn decode_telegram_base64(s: &str) -> Option<Vec<u8>> {
     decode_lenient_base64(s)
 }

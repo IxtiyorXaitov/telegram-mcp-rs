@@ -1,5 +1,6 @@
 [package]
 name = "telegram-mcp-login"
+description = "Interactive login that prints a session string for telegram-mcp."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

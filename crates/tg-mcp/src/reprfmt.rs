@@ -1,10 +1,15 @@
+//! Rendering of JSON values for validation error text.
 //!
-//! `json.loads` produces for them.
+//! Validation errors show the offending input and a type name. Inputs are
+//! written in a compact literal syntax: `None`, `True`/`False`, quoted strings
+//! with escapes, `[...]` lists and `{...}` dicts; types are named `NoneType`,
+//! `bool`, `int`, `float`, `str`, `list` and `dict`.
 
 use std::fmt::Write as _;
 
 use serde_json::Value;
 
+/// Literal rendering of `value`, e.g. `{'a': [1, 2.5, None]}`.
 #[must_use]
 pub fn repr(value: &Value) -> String {
     let mut out = String::new();
@@ -12,6 +17,7 @@ pub fn repr(value: &Value) -> String {
     out
 }
 
+/// Type name of `value` as shown in `input_type=`.
 #[must_use]
 pub fn type_name(value: &Value) -> &'static str {
     match value {
@@ -25,6 +31,7 @@ pub fn type_name(value: &Value) -> &'static str {
     }
 }
 
+/// Shortens a long rendering: when it is longer than 50
 /// bytes, keep the first 25 bytes and the last 24, joined by `...`, without
 /// splitting a character.
 #[must_use]
@@ -88,6 +95,10 @@ fn write_repr(out: &mut String, value: &Value) {
     }
 }
 
+/// Quoted rendering of a string: single quotes unless the text contains a
+/// single quote and no double quote; backslash, tab, newline, carriage return
+/// and the chosen quote are escaped, other non-printable characters become
+/// `\xNN`, `\uNNNN` or `\UNNNNNNNN`.
 #[must_use]
 pub fn str_repr(s: &str) -> String {
     let quote = if s.contains('\'') && !s.contains('"') {
@@ -124,9 +135,10 @@ pub fn str_repr(s: &str) -> String {
     out
 }
 
-/// Approximation of `str.isprintable()` for a single character.
+/// Whether `c` is printed as is inside a quoted string.
 ///
-/// ASCII space) as non-printable. Without the full Unicode database we cover
+/// Unicode categories Cc, Cf, Cs, Co, Cn, Zl, Zp and Zs (except the ASCII
+/// space) count as non-printable. Without the full Unicode database we cover
 /// the control, format, separator and private-use ranges plus the
 /// noncharacters; unassigned code points elsewhere are rendered as printable.
 fn is_printable(c: char) -> bool {
@@ -174,6 +186,7 @@ fn decompose(formatted: &str) -> (String, i32) {
     (digits, exponent)
 }
 
+/// Lays digits out as a decimal number: scientific notation when
 /// the exponent is below -4 or at least `sci_from`, positional otherwise.
 fn layout(negative: bool, digits: &str, exponent: i32, sci_from: i32, keep_point: bool) -> String {
     let mut out = String::new();
@@ -217,6 +230,9 @@ fn layout(negative: bool, digits: &str, exponent: i32, sci_from: i32, keep_point
     out
 }
 
+/// Shortest round-trip rendering of a float: positional below `1e16` and
+/// down to `1e-4` (always with a fractional part, e.g. `3.0`), scientific
+/// otherwise (`1e+16`, `1.5e-05`); `nan`, `inf` and `-inf` for non-finite.
 #[must_use]
 pub fn float_repr(f: f64) -> String {
     if f.is_nan() {
@@ -232,6 +248,8 @@ pub fn float_repr(f: f64) -> String {
     layout(f < 0.0, &digits, exponent, 16, true)
 }
 
+/// General format: six significant digits, trailing zeros dropped,
+/// scientific notation for exponents below -4 or from 6 up.
 #[must_use]
 pub fn format_g(f: f64) -> String {
     if f.is_nan() {
@@ -254,7 +272,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn floats_render_like_reference() {
+    fn floats_render_shortest_round_trip() {
         let cases = [
             (1.0, "1.0"),
             (1.5, "1.5"),
@@ -276,7 +294,7 @@ mod tests {
     }
 
     #[test]
-    fn g_format_matches_reference() {
+    fn g_format_uses_six_significant_digits() {
         let cases = [
             (55.0, "55"),
             (55.5, "55.5"),
@@ -304,7 +322,7 @@ mod tests {
     }
 
     #[test]
-    fn containers_render_like_reference() {
+    fn containers_render_as_literals() {
         let value = json!({"a": [1, 2.0, null, true], "b": {"c": "d"}});
         assert_eq!(repr(&value), "{'a': [1, 2.0, None, True], 'b': {'c': 'd'}}");
         assert_eq!(type_name(&value), "dict");

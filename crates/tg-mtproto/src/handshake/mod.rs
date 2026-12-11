@@ -14,6 +14,7 @@
 //!
 //! Requests and responses are bare TL bodies; wrap them in [`crate::plain`] messages.
 //!
+//! Every check from the spec is applied, including the answer SHA-1,
 //! the safe-prime and generator checks on the server's DH group, `g_a`/`g_b` ranges, a real
 //! `retry_id` after `dh_gen_retry`, a 256-byte auth key and the XOR-derived first salt. Any
 //! [`HandshakeError`] aborts the attempt.
@@ -54,6 +55,7 @@ pub const STEP2_MIN_RANDOM_LEN: usize = NEW_NONCE_LEN + RSA_PAD_LEN + RSA_TEMP_K
 pub const STEP2_RANDOM_LEN: usize = NEW_NONCE_LEN + RSA_PAD_LEN + 16 * RSA_TEMP_KEY_LEN;
 
 /// Step 3 (and [`retry`]) randomness: the 256-byte exponent `b`, then up to 15 bytes of padding
+/// for the encrypted `client_DH_inner_data` (16 are reserved).
 pub const STEP3_RANDOM_LEN: usize = DH_B_LEN + 16;
 
 /// How many `dh_gen_retry` answers are accepted before giving up.
@@ -78,6 +80,7 @@ pub fn inner_data_dc_id(dc_id: i32, test: bool, media_only: bool) -> i32 {
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Step2Options<'a> {
     /// The `dc` field (see [`inner_data_dc_id`]). `None` selects the constructors without a DC,
+    /// which the server still accepts; new code should always set it.
     pub dc: Option<i32>,
     /// `Some(seconds)` requests a temporary key (`p_q_inner_data_temp[_dc]`) that expires after
     /// that many seconds. Must be positive.
@@ -201,6 +204,7 @@ pub fn step1(nonce: [u8; 16]) -> (Vec<u8>, Step1) {
 
 /// Handles `resPQ` and builds `req_DH_params`.
 ///
+/// `random` is laid out as `new_nonce` (32 bytes), then the `RSA_PAD` padding
 /// (192 bytes, only the part not covered by the inner data is used), then one 32-byte `temp_key`
 /// per encryption attempt. Supply [`STEP2_RANDOM_LEN`] bytes; at least [`STEP2_MIN_RANDOM_LEN`]
 /// are required.

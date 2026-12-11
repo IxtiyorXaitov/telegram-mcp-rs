@@ -1,5 +1,5 @@
-//! `upload.saveBigFilePart`) and `download_media` (`upload.getFile` in chunks, on the DC that
-//! holds the file).
+//! File transfer: uploads (`upload.saveFilePart` / `upload.saveBigFilePart`) and downloads
+//! (`upload.getFile` in chunks, on the DC that holds the file).
 
 use std::io::Read;
 use std::path::Path;
@@ -42,7 +42,7 @@ fn local_error(e: &std::io::Error) -> ResolveError {
     ResolveError::NotFound(e.to_string())
 }
 
-/// `client.upload_file(path, part_size_kb=...)`.
+/// Uploads a local file in parts (big-file parts above 10 MB) and returns the uploaded handle.
 pub(crate) async fn upload_file(
     client: &TgClient,
     path: &Path,
@@ -141,7 +141,7 @@ impl From<Error> for DownloadError {
     }
 }
 
-/// `client.download_file(location, bytes)`, aborting once more than `limit` bytes arrived or
+/// Downloads a file into memory, aborting once more than `limit` bytes arrived or
 /// the declared size is above it.
 pub(crate) async fn download(
     client: &TgClient,
@@ -205,7 +205,7 @@ pub(crate) async fn download(
     Ok(out)
 }
 
-/// `_get_thumb(sizes, None)`'s sort key.
+/// Sort key of a thumbnail size: kind first, then byte size.
 fn size_key(size: &enums::PhotoSize) -> (u8, i64) {
     match size {
         enums::PhotoSize::PhotoStrippedSize(s) => (1, i64::try_from(s.bytes.len()).unwrap_or(0)),
@@ -226,7 +226,8 @@ pub(crate) enum Thumb<'a> {
     Other,
 }
 
-/// `_get_thumb(sizes + video_sizes, thumb)` for `thumb` = `None` (largest) or an index.
+/// A thumbnail from the photo sizes and video sizes sorted by `size_key`: the largest for
+/// `None`, else the one at the index (negative counts from the end).
 pub(crate) fn pick_thumb<'a>(
     sizes: &'a [enums::PhotoSize],
     video_sizes: &'a [enums::VideoSize],

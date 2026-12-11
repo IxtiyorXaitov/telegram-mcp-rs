@@ -1,4 +1,4 @@
-//! Request checks in front of the Streamable HTTP transport, matching the
+//! Request checks in front of the Streamable HTTP transport, outer to inner:
 //!
 //! 1. [`negotiate`] on every route: `Origin` validation (403 `Invalid Origin
 //!    header`), then, except on the signed `/media/` and `/upload/` routes,
@@ -8,12 +8,12 @@
 //!    is configured, and every other response gets `mcp-protocol-version` and
 //!    `access-control-expose-headers` added when missing.
 //! 2. [`guard_mcp`] on `/mcp` only: bearer authentication when
-//!    `TELEGRAM_MCP_HTTP_TOKEN` is set (401), then the MCP SDK's transport
-//!    checks: a POST `Content-Type` that is not `application/json` (400
-//!    `Invalid Content-Type header`), then `Host` validation (421 `Invalid
-//!    Host header`).
+//!    `TELEGRAM_MCP_HTTP_TOKEN` is set (401), then a POST `Content-Type`
+//!    that is not `application/json` (400 `Invalid Content-Type header`),
+//!    then `Host` validation (421 `Invalid Host header`).
 //!
-//! which maps bytes to the same code points.
+//! Header values are compared as raw bytes, so non-ASCII bytes are matched
+//! exactly rather than decoded.
 
 use std::fmt;
 use std::sync::Arc;
@@ -74,6 +74,7 @@ impl HttpToken {
     ///
     /// # Errors
     ///
+    /// Returns the startup error message.
     pub fn new(token: &str) -> Result<Self, String> {
         let printable = token.chars().all(|c| matches!(c, '!'..='~'));
         if token.chars().count() < 32 || !printable {
@@ -525,7 +526,7 @@ mod tests {
         let token = HttpToken::new(TOKEN).unwrap();
         assert_eq!(format!("{token:?}"), "HttpToken(..)");
         assert!(!token.matches(b"0123456789abcdef0123456789abcde"));
-        // hmac.digest(TOKEN.encode(), b"telegram-mcp/webhook-owner/v1", "sha256").hex()
+        // Hex HMAC-SHA256 of "telegram-mcp/webhook-owner/v1" keyed with TOKEN.
         assert_eq!(
             token.principal(),
             format!("telegram-mcp-owner-{PRINCIPAL_HEX}")

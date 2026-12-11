@@ -1,7 +1,8 @@
 //! Per-key sliding-window limiter with an optional sustained tier.
 //!
-//! sustained window caps the volume a stream of individually legal bursts accumulates. A
-//! deferred reservation records nothing in either window.
+//! The burst window caps short spikes; the optional, wider sustained window caps the volume
+//! a stream of individually legal bursts accumulates. A deferred reservation records nothing
+//! in either window.
 
 use std::collections::VecDeque;
 
@@ -13,6 +14,7 @@ use super::error::FloodgateError;
 
 type Windows = HashMap<String, VecDeque<f64>, RandomState>;
 
+/// Limits of one bucket.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct RateLimitSpec {
     /// Calls allowed per burst window (values below 1 act as 1).
@@ -70,6 +72,7 @@ struct Sustained {
     calls: Windows,
 }
 
+/// Sliding-window limiter keyed by account.
 ///
 /// Time is passed in by the caller (seconds on a monotonic clock), as is the jitter source,
 /// so the limiter itself is deterministic.
@@ -129,6 +132,7 @@ impl ResolveRateLimiter {
         )
     }
 
+    /// Builds a limiter from explicit parameters.
     ///
     /// # Errors
     /// See [`ResolveRateLimiter::new`].

@@ -1,3 +1,6 @@
+//! HTML escaping and character reference decoding (HTML5 rules: named
+//! references with and without `;`, numeric references with the standard
+//! replacements for invalid code points).
 
 use super::HtmlError;
 use super::helpers::{MAX_STR_DIGITS, push_chars};
@@ -7,7 +10,7 @@ const AMP: u32 = b'&' as u32;
 const SEMI: u32 = b';' as u32;
 const HASH: u32 = b'#' as u32;
 
-/// `html.escape(s, quote=True)` over code points.
+/// Escapes `&`, `<`, `>`, `"` and `'` (as `&#x27;`) over code points.
 pub(super) fn escape_into(out: &mut Vec<u32>, s: &[u32]) {
     for &u in s {
         match u {
@@ -21,7 +24,7 @@ pub(super) fn escape_into(out: &mut Vec<u32>, s: &[u32]) {
     }
 }
 
-/// `html.escape(s, quote=True)` for a Rust string.
+/// Escapes `&`, `<`, `>`, `"` and `'` (as `&#x27;`) in a Rust string.
 pub(super) fn escape_str(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     for c in s.chars() {
@@ -50,7 +53,8 @@ fn ends_name(u: u32) -> bool {
     matches!(u, 0x09 | 0x0A | 0x0C | 0x20 | 0x3C | 0x26 | 0x23 | 0x3B)
 }
 
-/// Matches `_charref` at `amp` (which holds `&`): returns the end of the match.
+/// Matches a character reference at `amp` (which holds `&`): `&#digits;`,
+/// `&#xhex;` or `&name;` (the `;` is optional). Returns the end of the match.
 fn match_charref(s: &[u32], amp: usize) -> Option<usize> {
     let p = amp + 1;
     let at = |i: usize| s.get(i).copied();
@@ -156,7 +160,9 @@ fn lookup(name: &[u32]) -> Option<&'static str> {
         .map(|(_, v)| *v)
 }
 
-/// `_replace_charref` for the matched group (everything after the `&`).
+/// Decodes one matched reference (everything after the `&`). An unknown name
+/// decodes its longest known prefix and keeps the rest; failing that, the
+/// reference stays as written.
 fn replace_charref(group: &[u32], out: &mut Vec<u32>) -> Result<(), HtmlError> {
     if group.first() == Some(&HASH) {
         let body = group.get(1..).unwrap_or_default();
@@ -195,11 +201,12 @@ fn replace_charref(group: &[u32], out: &mut Vec<u32>) -> Result<(), HtmlError> {
     Ok(())
 }
 
-/// `html.unescape(s)`.
+/// Decodes every character reference in `s`.
 ///
 /// # Errors
 ///
 /// [`HtmlError::NumericReferenceTooLong`] for a decimal reference with more
+/// than 4300 digits.
 pub(super) fn unescape(s: &[u32]) -> Result<Vec<u32>, HtmlError> {
     if !s.contains(&AMP) {
         return Ok(s.to_vec());

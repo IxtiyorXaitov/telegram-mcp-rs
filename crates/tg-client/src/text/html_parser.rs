@@ -1,31 +1,36 @@
-//! uses: `convert_charrefs=True`, a single `feed()` and no `close()`.
+//! A tolerant HTML tokenizer. The whole input is tokenized in one pass and
+//! character references in text are decoded before it reaches the handler.
 //!
-//! Because `close()` is never called, anything the tokenizer cannot finish
-//! (an unterminated tag or comment, a trailing `<`, text ending in an
+//! Anything the tokenizer cannot finish (an unterminated tag or comment, a
+//! trailing `<`, trailing text with an unterminated `&name` near its end) is
+//! silently dropped.
+//! Inside `<script>`, `<style>` and similar elements the text is raw until the
+//! matching end tag; `<textarea>` and `<title>` still decode references;
+//! `<plaintext>` swallows the rest of the input.
 //!
-//! The regular expressions of the original are hand-translated; the comments
-//! next to each matcher quote the pattern it implements.
+//! The comment next to each matcher gives the pattern it implements.
 
 use super::HtmlError;
-use super::helpers::{eq_ascii, find_seq, find_unit, lower_str, strip_chars, starts_with_ascii};
+use super::helpers::{eq_ascii, find_seq, find_unit, lower_str, starts_with_ascii, strip_chars};
 use super::unescape::unescape;
 
-/// Callbacks the tokenizer drives (the overridable `handle_*` methods).
+/// Callbacks the tokenizer drives.
 pub(super) trait Handler {
-    /// `handle_starttag(tag, attrs)`; `starttag_text` is `get_starttag_text()`.
+    /// A start tag; `starttag_text` is the raw text of the whole tag.
     fn start_tag(
         &mut self,
         tag: &[u32],
         attrs: &[Attr],
         starttag_text: &[u32],
     ) -> Result<(), HtmlError>;
-    /// `handle_endtag(tag)`.
+    /// An end tag.
     fn end_tag(&mut self, tag: &[u32]);
-    /// `handle_data(data)`.
+    /// Text between tags, with character references decoded.
     fn data(&mut self, data: &[u32]);
 }
 
 /// One `(name, value)` attribute pair; the value is `None` for `<a href>`.
+/// Names are lowercased, values unquoted and unescaped.
 pub(super) struct Attr {
     pub(super) name: Vec<u32>,
     pub(super) value: Option<Vec<u32>>,
@@ -58,7 +63,7 @@ struct CData {
     plaintext: bool,
 }
 
-/// Runs `HTMLParser.feed(raw)` (`goahead(0)`).
+/// Tokenizes `raw`, driving `handler`.
 pub(super) fn feed<H: Handler>(raw: &[u32], handler: &mut H) -> Result<(), HtmlError> {
     let len = raw.len();
     let mut i = 0usize;
@@ -69,8 +74,8 @@ pub(super) fn feed<H: Handler>(raw: &[u32], handler: &mut H) -> Result<(), HtmlE
                 if let Some(p) = find_unit(raw, LT, i) {
                     p
                 } else {
-                    // Text that may end in a half-received charref is kept for
-                    // the next feed(), which never comes.
+                    // Trailing text with an unterminated `&...` in its last 34
+                    // units is dropped entirely.
                     let start = i.max(len.saturating_sub(34));
                     let amp = raw
                         .get(start..)
@@ -129,8 +134,8 @@ pub(super) fn feed<H: Handler>(raw: &[u32], handler: &mut H) -> Result<(), HtmlE
     Ok(())
 }
 
-/// `interesting` in CDATA mode: `</elem(?=[\t\n\r\f />])` (ASCII, ignore case),
-/// or `\Z` for `<plaintext>`.
+/// End of raw text: `</elem(?=[\t\n\r\f />])` (ASCII, ignore case), or the end
+/// of input for `<plaintext>`.
 fn search_cdata_end(raw: &[u32], from: usize, c: &CData) -> Option<usize> {
     if c.plaintext {
         return Some(raw.len());
@@ -155,12 +160,12 @@ fn ascii_lower(u: u32) -> u32 {
     }
 }
 
-/// `starttagopen`: `<[a-zA-Z]`
+/// Start of a start tag: `<[a-zA-Z]`
 fn starttagopen(raw: &[u32], i: usize) -> bool {
     raw.get(i) == Some(&LT) && raw.get(i + 1).copied().is_some_and(is_alpha)
 }
 
-/// `tagfind_tolerant`: `([a-zA-Z][^\t\n\r\f />]*)(?:[\t\n\r\f ]|/(?!>))*`.
+/// Tag name: `([a-zA-Z][^\t\n\r\f />]*)(?:[\t\n\r\f ]|/(?!>))*`.
 /// Returns the name range end and the match end; the caller guarantees a
 /// letter at `p`.
 fn tagfind(raw: &[u32], p: usize) -> (usize, usize) {
@@ -182,7 +187,7 @@ fn tagfind(raw: &[u32], p: usize) -> (usize, usize) {
     (name_end, k)
 }
 
-/// Attribute value part shared by `attrfind_tolerant` and `locatetagend`:
+/// Attribute value part shared by [`attrfind`] and [`locatetagend`]:
 /// `[\t\n\r\f ]*=[\t\n\r\f ]*('[^']*'|"[^"]*"|(?!['"])[^>\t\n\r\f ]*)`.
 /// Returns the value range (quotes included) on success.
 fn match_value(raw: &[u32], from: usize) -> Option<(usize, usize)> {
@@ -240,7 +245,8 @@ fn match_attr_name(raw: &[u32], k: usize) -> Option<usize> {
     Some(m)
 }
 
-/// `locatetagend`, matched at `p`; returns the match end.
+/// Finds where a start tag ends: tag name, then attributes, then an optional
+/// `>`. Matched at `p`; returns the match end.
 fn locatetagend(raw: &[u32], p: usize) -> usize {
     if !raw.get(p).copied().is_some_and(is_alpha) {
         return p;
@@ -271,7 +277,7 @@ fn locatetagend(raw: &[u32], p: usize) -> usize {
     k
 }
 
-/// A match of `attrfind_tolerant`.
+/// A match of [`attrfind`].
 struct AttrMatch {
     name_end: usize,
     /// Value range, quotes included, when there is a `=value` part.
@@ -279,7 +285,8 @@ struct AttrMatch {
     end: usize,
 }
 
-/// `attrfind_tolerant` matched at `k`.
+/// One attribute (name, optional `=value`, trailing whitespace and `/` not
+/// followed by `>`) matched at `k`.
 fn attrfind(raw: &[u32], k: usize) -> Option<AttrMatch> {
     let name_end = match_attr_name(raw, k)?;
     let value = match_value(raw, name_end);
@@ -308,7 +315,7 @@ fn parse_starttag<H: Handler>(
     handler: &mut H,
     cdata: &mut Option<CData>,
 ) -> Result<Option<usize>, HtmlError> {
-    // check_for_whole_start_tag
+    // The tag must be complete, ending in `>`.
     let endpos = locatetagend(raw, i + 1);
     if !ends_with_gt(raw, endpos) {
         return Ok(None);
@@ -404,8 +411,8 @@ fn parse_endtag<H: Handler>(
     Some(j)
 }
 
-/// `commentclose` (`--!?>`) searched from `i + 4`, else `commentabruptclose`
-/// (`-?>`) matched at `i + 4`.
+/// Comment end: `--!?>` searched from `i + 4`, else an abrupt close `-?>`
+/// matched at `i + 4`.
 fn parse_comment(raw: &[u32], i: usize) -> Option<usize> {
     let start = i + 4;
     let dash = u32::from(b'-');

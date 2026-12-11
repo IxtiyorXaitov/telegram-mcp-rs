@@ -12,11 +12,13 @@ use crate::strconv;
 /// Characters that are refused anywhere in a raw path: shell wildcards, `~` and NUL.
 pub const DISALLOWED_PATH_PATTERNS: &[char] = &['*', '?', '[', ']', '{', '}', '~', '\0'];
 
+/// Path separators on this platform: `/`, plus `\` on Windows.
 fn is_separator(c: char) -> bool {
     c == '/' || (cfg!(windows) && c == '\\')
 }
 
-/// shell pattern, or a `..` component; `None` when the raw path is acceptable.
+/// The refusal for an empty path, a wildcard or shell pattern, or a `..` component; `None`
+/// when the raw path is acceptable.
 #[must_use]
 pub fn forbidden_path_pattern_error(raw_path: &str) -> Option<&'static str> {
     let value = strconv::strip(raw_path);
@@ -32,6 +34,7 @@ pub fn forbidden_path_pattern_error(raw_path: &str) -> Option<&'static str> {
     None
 }
 
+/// The final name of a path string: the last non-empty, non-`.` component, or `""`.
 #[must_use]
 pub fn path_name(path: &str) -> &str {
     path.split(is_separator)
@@ -40,7 +43,8 @@ pub fn path_name(path: &str) -> &str {
         .unwrap_or("")
 }
 
-/// dot is the first or the last character (`.bashrc` and `a.` have no suffix).
+/// The suffix of a final component: the text from the last dot, unless the dot is the first
+/// or the last character (`.bashrc` and `a.` have no suffix).
 #[must_use]
 pub fn path_suffix(name: &str) -> &str {
     match name.rfind('.') {
@@ -65,8 +69,9 @@ fn absolute(path: &Path) -> PathBuf {
     }
 }
 
-/// followed component by component as far as the path exists; from the first missing
-/// component on, the rest is joined lexically, with `..` removing the previous component.
+/// Non-strict resolution: makes the path absolute, then follows symlinks component by
+/// component as far as the path exists; from the first missing component on, the rest is
+/// joined lexically, with `..` removing the previous component.
 #[must_use]
 pub fn resolve_lenient(path: &Path) -> PathBuf {
     const MAX_LINKS: usize = 40;
@@ -95,6 +100,7 @@ pub fn resolve_lenient(path: &Path) -> PathBuf {
                 let target = match fs::read_link(&next) {
                     Ok(target) if links <= MAX_LINKS => target,
                     // A loop or an unreadable link stays unresolved, with the rest appended
+                    // as written.
                     _ => {
                         let mut out = next;
                         out.extend(queue);
@@ -130,7 +136,8 @@ fn is_dir(path: &Path) -> bool {
     fs::metadata(path).is_ok_and(|m| m.is_dir())
 }
 
-/// itself and everything below it (compared by whole components).
+/// A file root matches only itself; a directory root matches itself and everything below it
+/// (compared by whole components).
 #[must_use]
 pub fn path_is_within_root(candidate: &Path, root: &Path) -> bool {
     let root = resolve_lenient(root);
@@ -190,12 +197,13 @@ fn size_error(tool: &str, candidate: &Path, raw: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// The resolved path of a file a tool may read.
 ///
 /// Order of checks: allowed roots, path patterns, strict resolution (symlinks resolved before
 /// the containment check), containment, regular file, readable, extension, size.
 ///
-/// (`a.txt/x`, a symlink loop, a permission error) escaped as an unhandled exception. Every
-/// resolution failure is reported as `File not found: <raw>` here.
+/// Every resolution failure (a missing file, `a.txt/x`, a symlink loop, a permission error)
+/// is reported as `File not found: <raw>`.
 ///
 /// # Errors
 /// The user-facing refusal text.
@@ -228,20 +236,24 @@ pub fn resolve_readable_file_path(
 
 /// Whether the process can create files in `dir`.
 ///
-/// directory with no write bit at all is refused, while one writable by another user only is
-/// accepted here and fails later at the actual write.
+/// This checks the permission bits only: a directory with no write bit at all is refused,
+/// while one writable by another user only is accepted here and fails later at the actual
+/// write.
 fn dir_is_writable(dir: &Path) -> bool {
     fs::metadata(dir).is_ok_and(|m| m.is_dir() && !m.permissions().readonly())
 }
 
+/// Where a tool may write a file.
 ///
 /// An explicit `raw_path` is pattern-checked and joined to the first root when relative.
 /// Without one the file goes to `<first root>/<download subdir>/<basename of
 /// default_filename>`; the subdir (`TELEGRAM_DOWNLOAD_SUBDIR`, default `downloads`) is skipped
 /// when it is empty or `.`, or when the root is already named like it. Both the candidate and
 /// its parent must lie within the roots, the extension must be allowed, and the parent is
+/// created (even if the writability check then refuses it) before it is checked.
 ///
-/// an exception; it is reported as `Directory not writable: <parent>` here.
+/// A failing `mkdir` (for example a parent path that is an existing file) is reported as
+/// `Directory not writable: <parent>`.
 ///
 /// # Errors
 /// The user-facing refusal text.
@@ -380,6 +392,7 @@ mod tests {
                 .unwrap_err()
                 .contains("extension is not allowed")
         );
+        // A path below a regular file cannot be resolved.
         assert_eq!(
             check("sticker.txt/x", "send_file").unwrap_err(),
             "File not found: sticker.txt/x"

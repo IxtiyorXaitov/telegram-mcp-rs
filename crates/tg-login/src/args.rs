@@ -1,3 +1,4 @@
+//! Command-line flags: `--qr`, `--phone` and `-h`/`--help`.
 
 /// Program name used in usage and error lines.
 pub(crate) const PROG: &str = "telegram-mcp-login";

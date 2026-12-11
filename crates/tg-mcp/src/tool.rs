@@ -12,8 +12,10 @@
 //! the handlers need (the Telegram clients, configuration, caches); the MCP
 //! layer never looks inside it.
 //!
-//!   (flood waits, missing chats, ...) as ordinary text, and handlers should
-//!   do the same to keep output identical.
+//! Return values:
+//! - `Ok(text)` becomes a normal result. Most expected failures (flood waits,
+//!   missing chats, ...) are reported this way, as ordinary text.
+//! - `Err(ToolError)` is for failures the tool cannot describe itself and
 //!   becomes an `isError: true` result reading
 //!   `Error executing tool <name>: <message>`.
 

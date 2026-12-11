@@ -36,6 +36,7 @@ pub mod status {
 /// MTProto TCP framing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum TransportKind {
+    /// `len ‖ seq ‖ payload ‖ crc32`. Cannot be obfuscated.
     Full,
     /// One byte (or `7f` + 3 bytes) of length in 4-byte words, then the payload.
     Abridged,

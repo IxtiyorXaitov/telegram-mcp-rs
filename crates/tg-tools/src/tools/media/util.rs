@@ -1,4 +1,5 @@
 //! Small pure helpers: MD5 and SHA-256 (upload checksums and download metadata), base64 (image
+//! content), and the extension/MIME type table.
 
 use std::fmt::Write as _;
 
@@ -369,7 +370,8 @@ pub(crate) fn base64(data: &[u8]) -> String {
     out
 }
 
-/// `guess_type`; the first entry of a type is its `guess_extension`).
+/// Extension to MIME type pairs (later entries win for `guess_type`; the first entry of a type
+/// is its `guess_extension`).
 const MIME_TABLE: &[(&str, &str)] = &[
     (".js", "text/javascript"),
     (".mjs", "text/javascript"),
@@ -439,8 +441,8 @@ const MIME_TABLE: &[(&str, &str)] = &[
     (".php", "application/x-httpd-php"),
     (".pfx", "application/x-pkcs12"),
     (".ram", "application/x-pn-realaudio"),
-    (".pyc", "application/x-text-code"),
-    (".pyo", "application/x-text-code"),
+    (".pyc", "application/x-python-code"),
+    (".pyo", "application/x-python-code"),
     (".rpm", "application/x-rpm"),
     (".sh", "application/x-sh"),
     (".shar", "application/x-shar"),
@@ -574,6 +576,7 @@ const MIME_TABLE: &[(&str, &str)] = &[
     (".m4v", "video/x-m4v"),
     (".wmv", "video/x-ms-wmv"),
     (".movie", "video/x-sgi-movie"),
+    // Media types that override the entries above.
     (".png", "image/png"),
     (".jpeg", "image/jpeg"),
     (".webp", "image/webp"),
@@ -593,7 +596,7 @@ const MIME_TABLE: &[(&str, &str)] = &[
     (".tgs", "application/x-tgsticker"),
 ];
 
-/// The extension of a file name as `os.path.splitext` sees it (leading dots do not count).
+/// The extension of a file name, with its dot; leading dots do not count, so `.bashrc` has none.
 pub(crate) fn splitext_ext(name: &str) -> &str {
     let base = name.rsplit('/').next().unwrap_or(name);
     let (Some(dot), Some(first)) = (base.rfind('.'), base.find(|c| c != '.')) else {
@@ -606,7 +609,7 @@ pub(crate) fn splitext_ext(name: &str) -> &str {
     }
 }
 
-/// `mimetypes.guess_type(name)[0]`.
+/// The MIME type of a file name from its extension (exact case first, then lowercase).
 pub(crate) fn guess_type(name: &str) -> Option<&'static str> {
     let ext = splitext_ext(name);
     if ext.is_empty() {
@@ -622,7 +625,7 @@ pub(crate) fn guess_type(name: &str) -> Option<&'static str> {
     find(ext).or_else(|| find(&ext.to_lowercase()))
 }
 
-/// `mimetypes.guess_extension(mime)`.
+/// The usual extension of a MIME type (case-insensitive).
 pub(crate) fn guess_extension(mime: &str) -> Option<&'static str> {
     let mime = mime.to_lowercase();
     MIME_TABLE.iter().find(|(_, m)| *m == mime).map(|(e, _)| *e)
