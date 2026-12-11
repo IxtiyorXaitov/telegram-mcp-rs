@@ -1,0 +1,4500 @@
+{
+ "meta": {
+  "generator": "fixture generator",
+  "lib_version": "1.46.0",
+  "tl_layer": 237,
+  "runtime_version": "3.12"
+ },
+ "get_peer_id": [
+  {
+   "input": 7012345678,
+   "add_mark_true": {
+    "ok": 7012345678
+   },
+   "add_mark_false": {
+    "ok": 7012345678
+   }
+  },
+  {
+   "input": -4567890,
+   "add_mark_true": {
+    "ok": -4567890
+   },
+   "add_mark_false": {
+    "ok": 4567890
+   }
+  },
+  {
+   "input": -1001987654321,
+   "add_mark_true": {
+    "ok": -1001987654321
+   },
+   "add_mark_false": {
+    "ok": 1987654321
+   }
+  },
+  {
+   "input": 0,
+   "add_mark_true": {
+    "ok": 0
+   },
+   "add_mark_false": {
+    "ok": 0
+   }
+  },
+  {
+   "input": {
+    "_": "PeerUser",
+    "user_id": 123
+   },
+   "add_mark_true": {
+    "ok": 123
+   },
+   "add_mark_false": {
+    "ok": 123
+   }
+  },
+  {
+   "input": {
+    "_": "PeerChat",
+    "chat_id": 456
+   },
+   "add_mark_true": {
+    "ok": -456
+   },
+   "add_mark_false": {
+    "ok": 456
+   }
+  },
+  {
+   "input": {
+    "_": "PeerChannel",
+    "channel_id": 789
+   },
+   "add_mark_true": {
+    "ok": -1000000000789
+   },
+   "add_mark_false": {
+    "ok": 789
+   }
+  },
+  {
+   "input": {
+    "_": "PeerChat",
+    "chat_id": -456
+   },
+   "add_mark_true": {
+    "ok": -456
+   },
+   "add_mark_false": {
+    "ok": 456
+   }
+  },
+  {
+   "input": {
+    "_": "PeerChannel",
+    "channel_id": -1000000000789
+   },
+   "add_mark_true": {
+    "ok": -1000000000789
+   },
+   "add_mark_false": {
+    "ok": 789
+   }
+  },
+  {
+   "input": {
+    "_": "InputPeerUser",
+    "user_id": 123,
+    "access_hash": 1
+   },
+   "add_mark_true": {
+    "ok": 123
+   },
+   "add_mark_false": {
+    "ok": 123
+   }
+  },
+  {
+   "input": {
+    "_": "InputPeerChat",
+    "chat_id": 456
+   },
+   "add_mark_true": {
+    "ok": -456
+   },
+   "add_mark_false": {
+    "ok": 456
+   }
+  },
+  {
+   "input": {
+    "_": "InputPeerChannel",
+    "channel_id": 789,
+    "access_hash": 2
+   },
+   "add_mark_true": {
+    "ok": -1000000000789
+   },
+   "add_mark_false": {
+    "ok": 789
+   }
+  },
+  {
+   "input": {
+    "_": "InputPeerSelf"
+   },
+   "add_mark_true": {
+    "error_class": "TypeError",
+    "error": "Cannot cast InputPeerSelf to any kind of int (you might want to use client.get_peer_id)."
+   },
+   "add_mark_false": {
+    "error_class": "TypeError",
+    "error": "Cannot cast InputPeerSelf to any kind of int (you might want to use client.get_peer_id)."
+   }
+  },
+  {
+   "input": {
+    "_": "InputPeerEmpty"
+   },
+   "add_mark_true": {
+    "error_class": "TypeError",
+    "error": "Cannot cast InputPeerEmpty to any kind of int."
+   },
+   "add_mark_false": {
+    "error_class": "TypeError",
+    "error": "Cannot cast InputPeerEmpty to any kind of int."
+   }
+  },
+  {
+   "input": {
+    "_": "InputUser",
+    "user_id": 123,
+    "access_hash": 1
+   },
+   "add_mark_true": {
+    "ok": 123
+   },
+   "add_mark_false": {
+    "ok": 123
+   }
+  },
+  {
+   "input": {
+    "_": "InputChannel",
+    "channel_id": 789,
+    "access_hash": 2
+   },
+   "add_mark_true": {
+    "ok": -1000000000789
+   },
+   "add_mark_false": {
+    "ok": 789
+   }
+  },
+  {
+   "input": {
+    "_": "InputUserSelf"
+   },
+   "add_mark_true": {
+    "error_class": "TypeError",
+    "error": "Cannot cast InputUserSelf to any kind of int."
+   },
+   "add_mark_false": {
+    "error_class": "TypeError",
+    "error": "Cannot cast InputUserSelf to any kind of int."
+   }
+  },
+  {
+   "input": {
+    "_": "User",
+    "id": 123,
+    "is_self": null,
+    "contact": null,
+    "mutual_contact": null,
+    "deleted": null,
+    "bot": null,
+    "bot_chat_history": null,
+    "bot_nochats": null,
+    "verified": null,
+    "restricted": null,
+    "min": null,
+    "bot_inline_geo": null,
+    "support": null,
+    "scam": null,
+    "apply_min_photo": null,
+    "fake": null,
+    "bot_attach_menu": null,
+    "premium": null,
+    "attach_menu_enabled": null,
+    "bot_can_edit": null,
+    "close_friend": null,
+    "stories_hidden": null,
+    "stories_unavailable": null,
+    "contact_require_premium": null,
+    "bot_business": null,
+    "bot_has_main_app": null,
+    "bot_forum_view": null,
+    "bot_forum_can_manage_topics": null,
+    "bot_can_manage_bots": null,
+    "bot_guestchat": null,
+    "bot_guard": null,
+    "bot_forum_sidebar": null,
+    "access_hash": 1,
+    "first_name": "A",
+    "last_name": null,
+    "username": null,
+    "phone": null,
+    "photo": null,
+    "status": null,
+    "bot_info_version": null,
+    "restriction_reason": [],
+    "bot_inline_placeholder": null,
+    "lang_code": null,
+    "emoji_status": null,
+    "usernames": [],
+    "stories_max_id": null,
+    "color": null,
+    "profile_color": null,
+    "bot_active_users": null,
+    "bot_verification_icon": null,
+    "send_paid_messages_stars": null,
+    "linked_community_id": null
+   },
+   "add_mark_true": {
+    "ok": 123
+   },
+   "add_mark_false": {
+    "ok": 123
+   }
+  },
+  {
+   "input": {
+    "_": "User",
+    "id": 124,
+    "is_self": null,
+    "contact": null,
+    "mutual_contact": null,
+    "deleted": null,
+    "bot": null,
+    "bot_chat_history": null,
+    "bot_nochats": null,
+    "verified": null,
+    "restricted": null,
+    "min": true,
+    "bot_inline_geo": null,
+    "support": null,
+    "scam": null,
+    "apply_min_photo": null,
+    "fake": null,
+    "bot_attach_menu": null,
+    "premium": null,
+    "attach_menu_enabled": null,
+    "bot_can_edit": null,
+    "close_friend": null,
+    "stories_hidden": null,
+    "stories_unavailable": null,
+    "contact_require_premium": null,
+    "bot_business": null,
+    "bot_has_main_app": null,
+    "bot_forum_view": null,
+    "bot_forum_can_manage_topics": null,
+    "bot_can_manage_bots": null,
+    "bot_guestchat": null,
+    "bot_guard": null,
+    "bot_forum_sidebar": null,
+    "access_hash": 1,
+    "first_name": null,
+    "last_name": null,
+    "username": null,
+    "phone": null,
+    "photo": null,
+    "status": null,
+    "bot_info_version": null,
+    "restriction_reason": [],
+    "bot_inline_placeholder": null,
+    "lang_code": null,
+    "emoji_status": null,
+    "usernames": [],
+    "stories_max_id": null,
+    "color": null,
+    "profile_color": null,
+    "bot_active_users": null,
+    "bot_verification_icon": null,
+    "send_paid_messages_stars": null,
+    "linked_community_id": null
+   },
+   "add_mark_true": {
+    "ok": 124
+   },
+   "add_mark_false": {
+    "ok": 124
+   }
+  },
+  {
+   "input": {
+    "_": "Chat",
+    "id": 456,
+    "title": "G",
+    "photo": {
+     "_": "ChatPhotoEmpty"
+    },
+    "participants_count": 1,
+    "date": {
+     "$datetime": "2024-05-06T00:00:00+00:00",
+     "$ts": 1714953600
+    },
+    "version": 1,
+    "creator": null,
+    "kicked": null,
+    "left": null,
+    "deactivated": null,
+    "call_active": null,
+    "call_not_empty": null,
+    "noforwards": null,
+    "migrated_to": null,
+    "admin_rights": null,
+    "default_banned_rights": null
+   },
+   "add_mark_true": {
+    "ok": -456
+   },
+   "add_mark_false": {
+    "ok": 456
+   }
+  },
+  {
+   "input": {
+    "_": "Channel",
+    "id": 789,
+    "title": "C",
+    "photo": {
+     "_": "ChatPhotoEmpty"
+    },
+    "date": {
+     "$datetime": "2024-05-06T00:00:00+00:00",
+     "$ts": 1714953600
+    },
+    "creator": null,
+    "left": null,
+    "broadcast": null,
+    "verified": null,
+    "megagroup": null,
+    "restricted": null,
+    "signatures": null,
+    "min": null,
+    "scam": null,
+    "has_link": null,
+    "has_geo": null,
+    "slowmode_enabled": null,
+    "call_active": null,
+    "call_not_empty": null,
+    "fake": null,
+    "gigagroup": null,
+    "noforwards": null,
+    "join_to_send": null,
+    "join_request": null,
+    "forum": null,
+    "stories_hidden": null,
+    "stories_hidden_min": null,
+    "stories_unavailable": null,
+    "signature_profiles": null,
+    "autotranslation": null,
+    "broadcast_messages_allowed": null,
+    "monoforum": null,
+    "forum_tabs": null,
+    "in_news": null,
+    "forum_sidebar": null,
+    "access_hash": 2,
+    "username": null,
+    "restriction_reason": [],
+    "admin_rights": null,
+    "banned_rights": null,
+    "default_banned_rights": null,
+    "participants_count": null,
+    "usernames": [],
+    "stories_max_id": null,
+    "color": null,
+    "profile_color": null,
+    "emoji_status": null,
+    "level": null,
+    "subscription_until_date": null,
+    "bot_verification_icon": null,
+    "send_paid_messages_stars": null,
+    "linked_monoforum_id": null,
+    "linked_community_id": null,
+    "pinned_msg_id": null
+   },
+   "add_mark_true": {
+    "ok": -1000000000789
+   },
+   "add_mark_false": {
+    "ok": 789
+   }
+  },
+  {
+   "input": {
+    "_": "ChannelForbidden",
+    "id": 790,
+    "access_hash": 3,
+    "title": "F",
+    "broadcast": null,
+    "megagroup": null,
+    "monoforum": null,
+    "until_date": null
+   },
+   "add_mark_true": {
+    "ok": -1000000000790
+   },
+   "add_mark_false": {
+    "ok": 790
+   }
+  },
+  {
+   "input": {
+    "_": "ChatForbidden",
+    "id": 457,
+    "title": "CF"
+   },
+   "add_mark_true": {
+    "ok": -457
+   },
+   "add_mark_false": {
+    "ok": 457
+   }
+  },
+  {
+   "input": {
+    "_": "UserEmpty",
+    "id": 125
+   },
+   "add_mark_true": {
+    "ok": 125
+   },
+   "add_mark_false": {
+    "ok": 125
+   }
+  },
+  {
+   "input": {
+    "_": "ChatEmpty",
+    "id": 458
+   },
+   "add_mark_true": {
+    "ok": -458
+   },
+   "add_mark_false": {
+    "ok": 458
+   }
+  },
+  {
+   "input": {
+    "_": "ResolvedPeer",
+    "peer": {
+     "_": "PeerChannel",
+     "channel_id": 789
+    },
+    "chats": [],
+    "users": []
+   },
+   "add_mark_true": {
+    "ok": -1000000000789
+   },
+   "add_mark_false": {
+    "ok": 789
+   }
+  },
+  {
+   "input": {
+    "_": "Dialog",
+    "peer": {
+     "_": "PeerUser",
+     "user_id": 123
+    },
+    "top_message": 1,
+    "read_inbox_max_id": 0,
+    "read_outbox_max_id": 0,
+    "unread_count": 0,
+    "unread_mentions_count": 0,
+    "unread_reactions_count": 0,
+    "unread_poll_votes_count": 0,
+    "notify_settings": {
+     "_": "PeerNotifySettings",
+     "show_previews": null,
+     "silent": null,
+     "mute_until": null,
+     "ios_sound": null,
+     "android_sound": null,
+     "other_sound": null,
+     "stories_muted": null,
+     "stories_hide_sender": null,
+     "stories_ios_sound": null,
+     "stories_android_sound": null,
+     "stories_other_sound": null
+    },
+    "pinned": null,
+    "unread_mark": null,
+    "view_forum_as_messages": null,
+    "spam": null,
+    "pts": null,
+    "draft": null,
+    "folder_id": null,
+    "ttl_period": null
+   },
+   "add_mark_true": {
+    "ok": 123
+   },
+   "add_mark_false": {
+    "ok": 123
+   }
+  },
+  {
+   "input": {
+    "_": "ChannelParticipant",
+    "user_id": 321,
+    "date": {
+     "$datetime": "2024-05-06T00:00:00+00:00",
+     "$ts": 1714953600
+    },
+    "subscription_until_date": null,
+    "rank": null
+   },
+   "add_mark_true": {
+    "ok": 321
+   },
+   "add_mark_false": {
+    "ok": 321
+   }
+  },
+  {
+   "input": {
+    "_": "ChatParticipant",
+    "user_id": 654,
+    "inviter_id": 1,
+    "date": {
+     "$datetime": "2024-05-06T00:00:00+00:00",
+     "$ts": 1714953600
+    },
+    "rank": null
+   },
+   "add_mark_true": {
+    "ok": 654
+   },
+   "add_mark_false": {
+    "ok": 654
+   }
+  },
+  {
+   "input": "not a peer",
+   "add_mark_true": {
+    "error_class": "TypeError",
+    "error": "Cannot cast str to any kind of int."
+   },
+   "add_mark_false": {
+    "error_class": "TypeError",
+    "error": "Cannot cast str to any kind of int."
+   }
+  }
+ ],
+ "get_peer": [
+  {
+   "input": 7012345678,
+   "result": {
+    "ok": {
+     "_": "PeerUser",
+     "user_id": 7012345678
+    }
+   }
+  },
+  {
+   "input": -4567890,
+   "result": {
+    "ok": {
+     "_": "PeerChat",
+     "chat_id": 4567890
+    }
+   }
+  },
+  {
+   "input": -1001987654321,
+   "result": {
+    "ok": {
+     "_": "PeerChannel",
+     "channel_id": 1987654321
+    }
+   }
+  },
+  {
+   "input": 0,
+   "result": {
+    "ok": {
+     "_": "PeerUser",
+     "user_id": 0
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "PeerUser",
+    "user_id": 123
+   },
+   "result": {
+    "ok": {
+     "_": "PeerUser",
+     "user_id": 123
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "PeerChat",
+    "chat_id": 456
+   },
+   "result": {
+    "ok": {
+     "_": "PeerChat",
+     "chat_id": 456
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "PeerChannel",
+    "channel_id": 789
+   },
+   "result": {
+    "ok": {
+     "_": "PeerChannel",
+     "channel_id": 789
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "PeerChat",
+    "chat_id": 456
+   },
+   "result": {
+    "ok": {
+     "_": "PeerChat",
+     "chat_id": 456
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "PeerChannel",
+    "channel_id": 789
+   },
+   "result": {
+    "ok": {
+     "_": "PeerChannel",
+     "channel_id": 789
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "InputPeerUser",
+    "user_id": 123,
+    "access_hash": 1
+   },
+   "result": {
+    "ok": {
+     "_": "PeerUser",
+     "user_id": 123
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "InputPeerChat",
+    "chat_id": 456
+   },
+   "result": {
+    "ok": {
+     "_": "PeerChat",
+     "chat_id": 456
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "InputPeerChannel",
+    "channel_id": 789,
+    "access_hash": 2
+   },
+   "result": {
+    "ok": {
+     "_": "PeerChannel",
+     "channel_id": 789
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "InputPeerSelf"
+   },
+   "result": {
+    "error_class": "TypeError",
+    "error": "Cannot cast InputPeerSelf to any kind of Peer."
+   }
+  },
+  {
+   "input": {
+    "_": "InputPeerEmpty"
+   },
+   "result": {
+    "error_class": "TypeError",
+    "error": "Cannot cast InputPeerEmpty to any kind of Peer."
+   }
+  },
+  {
+   "input": {
+    "_": "InputUser",
+    "user_id": 123,
+    "access_hash": 1
+   },
+   "result": {
+    "ok": {
+     "_": "PeerUser",
+     "user_id": 123
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "InputChannel",
+    "channel_id": 789,
+    "access_hash": 2
+   },
+   "result": {
+    "ok": {
+     "_": "PeerChannel",
+     "channel_id": 789
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "InputUserSelf"
+   },
+   "result": {
+    "error_class": "TypeError",
+    "error": "Cannot cast InputPeerSelf to any kind of Peer."
+   }
+  },
+  {
+   "input": {
+    "_": "User",
+    "id": 123,
+    "is_self": null,
+    "contact": null,
+    "mutual_contact": null,
+    "deleted": null,
+    "bot": null,
+    "bot_chat_history": null,
+    "bot_nochats": null,
+    "verified": null,
+    "restricted": null,
+    "min": null,
+    "bot_inline_geo": null,
+    "support": null,
+    "scam": null,
+    "apply_min_photo": null,
+    "fake": null,
+    "bot_attach_menu": null,
+    "premium": null,
+    "attach_menu_enabled": null,
+    "bot_can_edit": null,
+    "close_friend": null,
+    "stories_hidden": null,
+    "stories_unavailable": null,
+    "contact_require_premium": null,
+    "bot_business": null,
+    "bot_has_main_app": null,
+    "bot_forum_view": null,
+    "bot_forum_can_manage_topics": null,
+    "bot_can_manage_bots": null,
+    "bot_guestchat": null,
+    "bot_guard": null,
+    "bot_forum_sidebar": null,
+    "access_hash": 1,
+    "first_name": "A",
+    "last_name": null,
+    "username": null,
+    "phone": null,
+    "photo": null,
+    "status": null,
+    "bot_info_version": null,
+    "restriction_reason": [],
+    "bot_inline_placeholder": null,
+    "lang_code": null,
+    "emoji_status": null,
+    "usernames": [],
+    "stories_max_id": null,
+    "color": null,
+    "profile_color": null,
+    "bot_active_users": null,
+    "bot_verification_icon": null,
+    "send_paid_messages_stars": null,
+    "linked_community_id": null
+   },
+   "result": {
+    "ok": {
+     "_": "PeerUser",
+     "user_id": 123
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "User",
+    "id": 124,
+    "is_self": null,
+    "contact": null,
+    "mutual_contact": null,
+    "deleted": null,
+    "bot": null,
+    "bot_chat_history": null,
+    "bot_nochats": null,
+    "verified": null,
+    "restricted": null,
+    "min": true,
+    "bot_inline_geo": null,
+    "support": null,
+    "scam": null,
+    "apply_min_photo": null,
+    "fake": null,
+    "bot_attach_menu": null,
+    "premium": null,
+    "attach_menu_enabled": null,
+    "bot_can_edit": null,
+    "close_friend": null,
+    "stories_hidden": null,
+    "stories_unavailable": null,
+    "contact_require_premium": null,
+    "bot_business": null,
+    "bot_has_main_app": null,
+    "bot_forum_view": null,
+    "bot_forum_can_manage_topics": null,
+    "bot_can_manage_bots": null,
+    "bot_guestchat": null,
+    "bot_guard": null,
+    "bot_forum_sidebar": null,
+    "access_hash": 1,
+    "first_name": null,
+    "last_name": null,
+    "username": null,
+    "phone": null,
+    "photo": null,
+    "status": null,
+    "bot_info_version": null,
+    "restriction_reason": [],
+    "bot_inline_placeholder": null,
+    "lang_code": null,
+    "emoji_status": null,
+    "usernames": [],
+    "stories_max_id": null,
+    "color": null,
+    "profile_color": null,
+    "bot_active_users": null,
+    "bot_verification_icon": null,
+    "send_paid_messages_stars": null,
+    "linked_community_id": null
+   },
+   "result": {
+    "ok": {
+     "_": "PeerUser",
+     "user_id": 124
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "Chat",
+    "id": 456,
+    "title": "G",
+    "photo": {
+     "_": "ChatPhotoEmpty"
+    },
+    "participants_count": 1,
+    "date": {
+     "$datetime": "2024-05-06T00:00:00+00:00",
+     "$ts": 1714953600
+    },
+    "version": 1,
+    "creator": null,
+    "kicked": null,
+    "left": null,
+    "deactivated": null,
+    "call_active": null,
+    "call_not_empty": null,
+    "noforwards": null,
+    "migrated_to": null,
+    "admin_rights": null,
+    "default_banned_rights": null
+   },
+   "result": {
+    "ok": {
+     "_": "PeerChat",
+     "chat_id": 456
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "Channel",
+    "id": 789,
+    "title": "C",
+    "photo": {
+     "_": "ChatPhotoEmpty"
+    },
+    "date": {
+     "$datetime": "2024-05-06T00:00:00+00:00",
+     "$ts": 1714953600
+    },
+    "creator": null,
+    "left": null,
+    "broadcast": null,
+    "verified": null,
+    "megagroup": null,
+    "restricted": null,
+    "signatures": null,
+    "min": null,
+    "scam": null,
+    "has_link": null,
+    "has_geo": null,
+    "slowmode_enabled": null,
+    "call_active": null,
+    "call_not_empty": null,
+    "fake": null,
+    "gigagroup": null,
+    "noforwards": null,
+    "join_to_send": null,
+    "join_request": null,
+    "forum": null,
+    "stories_hidden": null,
+    "stories_hidden_min": null,
+    "stories_unavailable": null,
+    "signature_profiles": null,
+    "autotranslation": null,
+    "broadcast_messages_allowed": null,
+    "monoforum": null,
+    "forum_tabs": null,
+    "in_news": null,
+    "forum_sidebar": null,
+    "access_hash": 2,
+    "username": null,
+    "restriction_reason": [],
+    "admin_rights": null,
+    "banned_rights": null,
+    "default_banned_rights": null,
+    "participants_count": null,
+    "usernames": [],
+    "stories_max_id": null,
+    "color": null,
+    "profile_color": null,
+    "emoji_status": null,
+    "level": null,
+    "subscription_until_date": null,
+    "bot_verification_icon": null,
+    "send_paid_messages_stars": null,
+    "linked_monoforum_id": null,
+    "linked_community_id": null,
+    "pinned_msg_id": null
+   },
+   "result": {
+    "ok": {
+     "_": "PeerChannel",
+     "channel_id": 789
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "ChannelForbidden",
+    "id": 790,
+    "access_hash": 3,
+    "title": "F",
+    "broadcast": null,
+    "megagroup": null,
+    "monoforum": null,
+    "until_date": null
+   },
+   "result": {
+    "ok": {
+     "_": "PeerChannel",
+     "channel_id": 790
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "ChatForbidden",
+    "id": 457,
+    "title": "CF"
+   },
+   "result": {
+    "ok": {
+     "_": "PeerChat",
+     "chat_id": 457
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "UserEmpty",
+    "id": 125
+   },
+   "result": {
+    "ok": {
+     "_": "PeerUser",
+     "user_id": 125
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "ChatEmpty",
+    "id": 458
+   },
+   "result": {
+    "ok": {
+     "_": "PeerChat",
+     "chat_id": 458
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "ResolvedPeer",
+    "peer": {
+     "_": "PeerChannel",
+     "channel_id": 789
+    },
+    "chats": [],
+    "users": []
+   },
+   "result": {
+    "ok": {
+     "_": "PeerChannel",
+     "channel_id": 789
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "Dialog",
+    "peer": {
+     "_": "PeerUser",
+     "user_id": 123
+    },
+    "top_message": 1,
+    "read_inbox_max_id": 0,
+    "read_outbox_max_id": 0,
+    "unread_count": 0,
+    "unread_mentions_count": 0,
+    "unread_reactions_count": 0,
+    "unread_poll_votes_count": 0,
+    "notify_settings": {
+     "_": "PeerNotifySettings",
+     "show_previews": null,
+     "silent": null,
+     "mute_until": null,
+     "ios_sound": null,
+     "android_sound": null,
+     "other_sound": null,
+     "stories_muted": null,
+     "stories_hide_sender": null,
+     "stories_ios_sound": null,
+     "stories_android_sound": null,
+     "stories_other_sound": null
+    },
+    "pinned": null,
+    "unread_mark": null,
+    "view_forum_as_messages": null,
+    "spam": null,
+    "pts": null,
+    "draft": null,
+    "folder_id": null,
+    "ttl_period": null
+   },
+   "result": {
+    "ok": {
+     "_": "PeerUser",
+     "user_id": 123
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "ChannelParticipant",
+    "user_id": 321,
+    "date": {
+     "$datetime": "2024-05-06T00:00:00+00:00",
+     "$ts": 1714953600
+    },
+    "subscription_until_date": null,
+    "rank": null
+   },
+   "result": {
+    "ok": {
+     "_": "PeerUser",
+     "user_id": 321
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "ChatParticipant",
+    "user_id": 654,
+    "inviter_id": 1,
+    "date": {
+     "$datetime": "2024-05-06T00:00:00+00:00",
+     "$ts": 1714953600
+    },
+    "rank": null
+   },
+   "result": {
+    "ok": {
+     "_": "PeerUser",
+     "user_id": 654
+    }
+   }
+  },
+  {
+   "input": "not a peer",
+   "result": {
+    "error_class": "TypeError",
+    "error": "Cannot cast str to any kind of Peer."
+   }
+  }
+ ],
+ "get_input_peer": [
+  {
+   "input": 7012345678,
+   "result": {
+    "error_class": "TypeError",
+    "error": "Cannot cast int to any kind of InputPeer."
+   }
+  },
+  {
+   "input": -4567890,
+   "result": {
+    "error_class": "TypeError",
+    "error": "Cannot cast int to any kind of InputPeer."
+   }
+  },
+  {
+   "input": -1001987654321,
+   "result": {
+    "error_class": "TypeError",
+    "error": "Cannot cast int to any kind of InputPeer."
+   }
+  },
+  {
+   "input": 0,
+   "result": {
+    "error_class": "TypeError",
+    "error": "Cannot cast int to any kind of InputPeer."
+   }
+  },
+  {
+   "input": {
+    "_": "PeerUser",
+    "user_id": 123
+   },
+   "result": {
+    "error_class": "TypeError",
+    "error": "Cannot cast PeerUser to any kind of InputPeer."
+   }
+  },
+  {
+   "input": {
+    "_": "PeerChat",
+    "chat_id": 456
+   },
+   "result": {
+    "ok": {
+     "_": "InputPeerChat",
+     "chat_id": 456
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "PeerChannel",
+    "channel_id": 789
+   },
+   "result": {
+    "error_class": "TypeError",
+    "error": "Cannot cast PeerChannel to any kind of InputPeer."
+   }
+  },
+  {
+   "input": {
+    "_": "PeerChat",
+    "chat_id": 456
+   },
+   "result": {
+    "ok": {
+     "_": "InputPeerChat",
+     "chat_id": 456
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "PeerChannel",
+    "channel_id": 789
+   },
+   "result": {
+    "error_class": "TypeError",
+    "error": "Cannot cast PeerChannel to any kind of InputPeer."
+   }
+  },
+  {
+   "input": {
+    "_": "InputPeerUser",
+    "user_id": 123,
+    "access_hash": 1
+   },
+   "result": {
+    "ok": {
+     "_": "InputPeerUser",
+     "user_id": 123,
+     "access_hash": 1
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "InputPeerChat",
+    "chat_id": 456
+   },
+   "result": {
+    "ok": {
+     "_": "InputPeerChat",
+     "chat_id": 456
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "InputPeerChannel",
+    "channel_id": 789,
+    "access_hash": 2
+   },
+   "result": {
+    "ok": {
+     "_": "InputPeerChannel",
+     "channel_id": 789,
+     "access_hash": 2
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "InputPeerSelf"
+   },
+   "result": {
+    "ok": {
+     "_": "InputPeerSelf"
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "InputPeerEmpty"
+   },
+   "result": {
+    "ok": {
+     "_": "InputPeerEmpty"
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "InputUser",
+    "user_id": 123,
+    "access_hash": 1
+   },
+   "result": {
+    "ok": {
+     "_": "InputPeerUser",
+     "user_id": 123,
+     "access_hash": 1
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "InputChannel",
+    "channel_id": 789,
+    "access_hash": 2
+   },
+   "result": {
+    "ok": {
+     "_": "InputPeerChannel",
+     "channel_id": 789,
+     "access_hash": 2
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "InputUserSelf"
+   },
+   "result": {
+    "ok": {
+     "_": "InputPeerSelf"
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "User",
+    "id": 123,
+    "is_self": null,
+    "contact": null,
+    "mutual_contact": null,
+    "deleted": null,
+    "bot": null,
+    "bot_chat_history": null,
+    "bot_nochats": null,
+    "verified": null,
+    "restricted": null,
+    "min": null,
+    "bot_inline_geo": null,
+    "support": null,
+    "scam": null,
+    "apply_min_photo": null,
+    "fake": null,
+    "bot_attach_menu": null,
+    "premium": null,
+    "attach_menu_enabled": null,
+    "bot_can_edit": null,
+    "close_friend": null,
+    "stories_hidden": null,
+    "stories_unavailable": null,
+    "contact_require_premium": null,
+    "bot_business": null,
+    "bot_has_main_app": null,
+    "bot_forum_view": null,
+    "bot_forum_can_manage_topics": null,
+    "bot_can_manage_bots": null,
+    "bot_guestchat": null,
+    "bot_guard": null,
+    "bot_forum_sidebar": null,
+    "access_hash": 1,
+    "first_name": "A",
+    "last_name": null,
+    "username": null,
+    "phone": null,
+    "photo": null,
+    "status": null,
+    "bot_info_version": null,
+    "restriction_reason": [],
+    "bot_inline_placeholder": null,
+    "lang_code": null,
+    "emoji_status": null,
+    "usernames": [],
+    "stories_max_id": null,
+    "color": null,
+    "profile_color": null,
+    "bot_active_users": null,
+    "bot_verification_icon": null,
+    "send_paid_messages_stars": null,
+    "linked_community_id": null
+   },
+   "result": {
+    "ok": {
+     "_": "InputPeerUser",
+     "user_id": 123,
+     "access_hash": 1
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "User",
+    "id": 124,
+    "is_self": null,
+    "contact": null,
+    "mutual_contact": null,
+    "deleted": null,
+    "bot": null,
+    "bot_chat_history": null,
+    "bot_nochats": null,
+    "verified": null,
+    "restricted": null,
+    "min": true,
+    "bot_inline_geo": null,
+    "support": null,
+    "scam": null,
+    "apply_min_photo": null,
+    "fake": null,
+    "bot_attach_menu": null,
+    "premium": null,
+    "attach_menu_enabled": null,
+    "bot_can_edit": null,
+    "close_friend": null,
+    "stories_hidden": null,
+    "stories_unavailable": null,
+    "contact_require_premium": null,
+    "bot_business": null,
+    "bot_has_main_app": null,
+    "bot_forum_view": null,
+    "bot_forum_can_manage_topics": null,
+    "bot_can_manage_bots": null,
+    "bot_guestchat": null,
+    "bot_guard": null,
+    "bot_forum_sidebar": null,
+    "access_hash": 1,
+    "first_name": null,
+    "last_name": null,
+    "username": null,
+    "phone": null,
+    "photo": null,
+    "status": null,
+    "bot_info_version": null,
+    "restriction_reason": [],
+    "bot_inline_placeholder": null,
+    "lang_code": null,
+    "emoji_status": null,
+    "usernames": [],
+    "stories_max_id": null,
+    "color": null,
+    "profile_color": null,
+    "bot_active_users": null,
+    "bot_verification_icon": null,
+    "send_paid_messages_stars": null,
+    "linked_community_id": null
+   },
+   "result": {
+    "error_class": "TypeError",
+    "error": "User without access_hash or min info cannot be input"
+   }
+  },
+  {
+   "input": {
+    "_": "Chat",
+    "id": 456,
+    "title": "G",
+    "photo": {
+     "_": "ChatPhotoEmpty"
+    },
+    "participants_count": 1,
+    "date": {
+     "$datetime": "2024-05-06T00:00:00+00:00",
+     "$ts": 1714953600
+    },
+    "version": 1,
+    "creator": null,
+    "kicked": null,
+    "left": null,
+    "deactivated": null,
+    "call_active": null,
+    "call_not_empty": null,
+    "noforwards": null,
+    "migrated_to": null,
+    "admin_rights": null,
+    "default_banned_rights": null
+   },
+   "result": {
+    "ok": {
+     "_": "InputPeerChat",
+     "chat_id": 456
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "Channel",
+    "id": 789,
+    "title": "C",
+    "photo": {
+     "_": "ChatPhotoEmpty"
+    },
+    "date": {
+     "$datetime": "2024-05-06T00:00:00+00:00",
+     "$ts": 1714953600
+    },
+    "creator": null,
+    "left": null,
+    "broadcast": null,
+    "verified": null,
+    "megagroup": null,
+    "restricted": null,
+    "signatures": null,
+    "min": null,
+    "scam": null,
+    "has_link": null,
+    "has_geo": null,
+    "slowmode_enabled": null,
+    "call_active": null,
+    "call_not_empty": null,
+    "fake": null,
+    "gigagroup": null,
+    "noforwards": null,
+    "join_to_send": null,
+    "join_request": null,
+    "forum": null,
+    "stories_hidden": null,
+    "stories_hidden_min": null,
+    "stories_unavailable": null,
+    "signature_profiles": null,
+    "autotranslation": null,
+    "broadcast_messages_allowed": null,
+    "monoforum": null,
+    "forum_tabs": null,
+    "in_news": null,
+    "forum_sidebar": null,
+    "access_hash": 2,
+    "username": null,
+    "restriction_reason": [],
+    "admin_rights": null,
+    "banned_rights": null,
+    "default_banned_rights": null,
+    "participants_count": null,
+    "usernames": [],
+    "stories_max_id": null,
+    "color": null,
+    "profile_color": null,
+    "emoji_status": null,
+    "level": null,
+    "subscription_until_date": null,
+    "bot_verification_icon": null,
+    "send_paid_messages_stars": null,
+    "linked_monoforum_id": null,
+    "linked_community_id": null,
+    "pinned_msg_id": null
+   },
+   "result": {
+    "ok": {
+     "_": "InputPeerChannel",
+     "channel_id": 789,
+     "access_hash": 2
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "ChannelForbidden",
+    "id": 790,
+    "access_hash": 3,
+    "title": "F",
+    "broadcast": null,
+    "megagroup": null,
+    "monoforum": null,
+    "until_date": null
+   },
+   "result": {
+    "ok": {
+     "_": "InputPeerChannel",
+     "channel_id": 790,
+     "access_hash": 3
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "ChatForbidden",
+    "id": 457,
+    "title": "CF"
+   },
+   "result": {
+    "ok": {
+     "_": "InputPeerChat",
+     "chat_id": 457
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "UserEmpty",
+    "id": 125
+   },
+   "result": {
+    "ok": {
+     "_": "InputPeerEmpty"
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "ChatEmpty",
+    "id": 458
+   },
+   "result": {
+    "ok": {
+     "_": "InputPeerChat",
+     "chat_id": 458
+    }
+   }
+  },
+  {
+   "input": {
+    "_": "ResolvedPeer",
+    "peer": {
+     "_": "PeerChannel",
+     "channel_id": 789
+    },
+    "chats": [],
+    "users": []
+   },
+   "result": {
+    "error_class": "TypeError",
+    "error": "Cannot cast ResolvedPeer to any kind of InputPeer."
+   }
+  },
+  {
+   "input": {
+    "_": "Dialog",
+    "peer": {
+     "_": "PeerUser",
+     "user_id": 123
+    },
+    "top_message": 1,
+    "read_inbox_max_id": 0,
+    "read_outbox_max_id": 0,
+    "unread_count": 0,
+    "unread_mentions_count": 0,
+    "unread_reactions_count": 0,
+    "unread_poll_votes_count": 0,
+    "notify_settings": {
+     "_": "PeerNotifySettings",
+     "show_previews": null,
+     "silent": null,
+     "mute_until": null,
+     "ios_sound": null,
+     "android_sound": null,
+     "other_sound": null,
+     "stories_muted": null,
+     "stories_hide_sender": null,
+     "stories_ios_sound": null,
+     "stories_android_sound": null,
+     "stories_other_sound": null
+    },
+    "pinned": null,
+    "unread_mark": null,
+    "view_forum_as_messages": null,
+    "spam": null,
+    "pts": null,
+    "draft": null,
+    "folder_id": null,
+    "ttl_period": null
+   },
+   "result": {
+    "error_class": "TypeError",
+    "error": "Cannot cast Dialog to any kind of InputPeer."
+   }
+  },
+  {
+   "input": {
+    "_": "ChannelParticipant",
+    "user_id": 321,
+    "date": {
+     "$datetime": "2024-05-06T00:00:00+00:00",
+     "$ts": 1714953600
+    },
+    "subscription_until_date": null,
+    "rank": null
+   },
+   "result": {
+    "error_class": "TypeError",
+    "error": "Cannot cast ChannelParticipant to any kind of InputPeer."
+   }
+  },
+  {
+   "input": {
+    "_": "ChatParticipant",
+    "user_id": 654,
+    "inviter_id": 1,
+    "date": {
+     "$datetime": "2024-05-06T00:00:00+00:00",
+     "$ts": 1714953600
+    },
+    "rank": null
+   },
+   "result": {
+    "error_class": "TypeError",
+    "error": "Cannot cast ChatParticipant to any kind of InputPeer."
+   }
+  },
+  {
+   "input": "not a peer",
+   "result": {
+    "error_class": "TypeError",
+    "error": "Cannot cast str to any kind of InputPeer."
+   }
+  }
+ ],
+ "resolve_id": [
+  {
+   "input": 0,
+   "result": {
+    "ok": [
+     0,
+     "class:PeerUser"
+    ]
+   }
+  },
+  {
+   "input": 1,
+   "result": {
+    "ok": [
+     1,
+     "class:PeerUser"
+    ]
+   }
+  },
+  {
+   "input": 777000,
+   "result": {
+    "ok": [
+     777000,
+     "class:PeerUser"
+    ]
+   }
+  },
+  {
+   "input": 7012345678,
+   "result": {
+    "ok": [
+     7012345678,
+     "class:PeerUser"
+    ]
+   }
+  },
+  {
+   "input": 1099511627776,
+   "result": {
+    "ok": [
+     1099511627776,
+     "class:PeerUser"
+    ]
+   }
+  },
+  {
+   "input": -1,
+   "result": {
+    "ok": [
+     1,
+     "class:PeerChat"
+    ]
+   }
+  },
+  {
+   "input": -4567890,
+   "result": {
+    "ok": [
+     4567890,
+     "class:PeerChat"
+    ]
+   }
+  },
+  {
+   "input": -999999999999,
+   "result": {
+    "ok": [
+     999999999999,
+     "class:PeerChat"
+    ]
+   }
+  },
+  {
+   "input": -1000000000000,
+   "result": {
+    "ok": [
+     1000000000000,
+     "class:PeerChat"
+    ]
+   }
+  },
+  {
+   "input": -1000000000001,
+   "result": {
+    "ok": [
+     1,
+     "class:PeerChannel"
+    ]
+   }
+  },
+  {
+   "input": -1001987654321,
+   "result": {
+    "ok": [
+     1987654321,
+     "class:PeerChannel"
+    ]
+   }
+  },
+  {
+   "input": -1002000000000,
+   "result": {
+    "ok": [
+     2000000000,
+     "class:PeerChannel"
+    ]
+   }
+  },
+  {
+   "input": -2000000000000,
+   "result": {
+    "ok": [
+     1000000000000,
+     "class:PeerChannel"
+    ]
+   }
+  }
+ ],
+ "get_display_name": [
+  {
+   "input": {
+    "_": "User",
+    "id": 1,
+    "is_self": null,
+    "contact": null,
+    "mutual_contact": null,
+    "deleted": null,
+    "bot": null,
+    "bot_chat_history": null,
+    "bot_nochats": null,
+    "verified": null,
+    "restricted": null,
+    "min": null,
+    "bot_inline_geo": null,
+    "support": null,
+    "scam": null,
+    "apply_min_photo": null,
+    "fake": null,
+    "bot_attach_menu": null,
+    "premium": null,
+    "attach_menu_enabled": null,
+    "bot_can_edit": null,
+    "close_friend": null,
+    "stories_hidden": null,
+    "stories_unavailable": null,
+    "contact_require_premium": null,
+    "bot_business": null,
+    "bot_has_main_app": null,
+    "bot_forum_view": null,
+    "bot_forum_can_manage_topics": null,
+    "bot_can_manage_bots": null,
+    "bot_guestchat": null,
+    "bot_guard": null,
+    "bot_forum_sidebar": null,
+    "access_hash": null,
+    "first_name": "First",
+    "last_name": "Last",
+    "username": null,
+    "phone": null,
+    "photo": null,
+    "status": null,
+    "bot_info_version": null,
+    "restriction_reason": [],
+    "bot_inline_placeholder": null,
+    "lang_code": null,
+    "emoji_status": null,
+    "usernames": [],
+    "stories_max_id": null,
+    "color": null,
+    "profile_color": null,
+    "bot_active_users": null,
+    "bot_verification_icon": null,
+    "send_paid_messages_stars": null,
+    "linked_community_id": null
+   },
+   "result": {
+    "ok": "First Last"
+   }
+  },
+  {
+   "input": {
+    "_": "User",
+    "id": 2,
+    "is_self": null,
+    "contact": null,
+    "mutual_contact": null,
+    "deleted": null,
+    "bot": null,
+    "bot_chat_history": null,
+    "bot_nochats": null,
+    "verified": null,
+    "restricted": null,
+    "min": null,
+    "bot_inline_geo": null,
+    "support": null,
+    "scam": null,
+    "apply_min_photo": null,
+    "fake": null,
+    "bot_attach_menu": null,
+    "premium": null,
+    "attach_menu_enabled": null,
+    "bot_can_edit": null,
+    "close_friend": null,
+    "stories_hidden": null,
+    "stories_unavailable": null,
+    "contact_require_premium": null,
+    "bot_business": null,
+    "bot_has_main_app": null,
+    "bot_forum_view": null,
+    "bot_forum_can_manage_topics": null,
+    "bot_can_manage_bots": null,
+    "bot_guestchat": null,
+    "bot_guard": null,
+    "bot_forum_sidebar": null,
+    "access_hash": null,
+    "first_name": "First",
+    "last_name": null,
+    "username": null,
+    "phone": null,
+    "photo": null,
+    "status": null,
+    "bot_info_version": null,
+    "restriction_reason": [],
+    "bot_inline_placeholder": null,
+    "lang_code": null,
+    "emoji_status": null,
+    "usernames": [],
+    "stories_max_id": null,
+    "color": null,
+    "profile_color": null,
+    "bot_active_users": null,
+    "bot_verification_icon": null,
+    "send_paid_messages_stars": null,
+    "linked_community_id": null
+   },
+   "result": {
+    "ok": "First"
+   }
+  },
+  {
+   "input": {
+    "_": "User",
+    "id": 3,
+    "is_self": null,
+    "contact": null,
+    "mutual_contact": null,
+    "deleted": null,
+    "bot": null,
+    "bot_chat_history": null,
+    "bot_nochats": null,
+    "verified": null,
+    "restricted": null,
+    "min": null,
+    "bot_inline_geo": null,
+    "support": null,
+    "scam": null,
+    "apply_min_photo": null,
+    "fake": null,
+    "bot_attach_menu": null,
+    "premium": null,
+    "attach_menu_enabled": null,
+    "bot_can_edit": null,
+    "close_friend": null,
+    "stories_hidden": null,
+    "stories_unavailable": null,
+    "contact_require_premium": null,
+    "bot_business": null,
+    "bot_has_main_app": null,
+    "bot_forum_view": null,
+    "bot_forum_can_manage_topics": null,
+    "bot_can_manage_bots": null,
+    "bot_guestchat": null,
+    "bot_guard": null,
+    "bot_forum_sidebar": null,
+    "access_hash": null,
+    "first_name": null,
+    "last_name": "Last",
+    "username": null,
+    "phone": null,
+    "photo": null,
+    "status": null,
+    "bot_info_version": null,
+    "restriction_reason": [],
+    "bot_inline_placeholder": null,
+    "lang_code": null,
+    "emoji_status": null,
+    "usernames": [],
+    "stories_max_id": null,
+    "color": null,
+    "profile_color": null,
+    "bot_active_users": null,
+    "bot_verification_icon": null,
+    "send_paid_messages_stars": null,
+    "linked_community_id": null
+   },
+   "result": {
+    "ok": "Last"
+   }
+  },
+  {
+   "input": {
+    "_": "User",
+    "id": 4,
+    "is_self": null,
+    "contact": null,
+    "mutual_contact": null,
+    "deleted": null,
+    "bot": null,
+    "bot_chat_history": null,
+    "bot_nochats": null,
+    "verified": null,
+    "restricted": null,
+    "min": null,
+    "bot_inline_geo": null,
+    "support": null,
+    "scam": null,
+    "apply_min_photo": null,
+    "fake": null,
+    "bot_attach_menu": null,
+    "premium": null,
+    "attach_menu_enabled": null,
+    "bot_can_edit": null,
+    "close_friend": null,
+    "stories_hidden": null,
+    "stories_unavailable": null,
+    "contact_require_premium": null,
+    "bot_business": null,
+    "bot_has_main_app": null,
+    "bot_forum_view": null,
+    "bot_forum_can_manage_topics": null,
+    "bot_can_manage_bots": null,
+    "bot_guestchat": null,
+    "bot_guard": null,
+    "bot_forum_sidebar": null,
+    "access_hash": null,
+    "first_name": null,
+    "last_name": null,
+    "username": null,
+    "phone": null,
+    "photo": null,
+    "status": null,
+    "bot_info_version": null,
+    "restriction_reason": [],
+    "bot_inline_placeholder": null,
+    "lang_code": null,
+    "emoji_status": null,
+    "usernames": [],
+    "stories_max_id": null,
+    "color": null,
+    "profile_color": null,
+    "bot_active_users": null,
+    "bot_verification_icon": null,
+    "send_paid_messages_stars": null,
+    "linked_community_id": null
+   },
+   "result": {
+    "ok": ""
+   }
+  },
+  {
+   "input": {
+    "_": "User",
+    "id": 5,
+    "is_self": null,
+    "contact": null,
+    "mutual_contact": null,
+    "deleted": null,
+    "bot": null,
+    "bot_chat_history": null,
+    "bot_nochats": null,
+    "verified": null,
+    "restricted": null,
+    "min": null,
+    "bot_inline_geo": null,
+    "support": null,
+    "scam": null,
+    "apply_min_photo": null,
+    "fake": null,
+    "bot_attach_menu": null,
+    "premium": null,
+    "attach_menu_enabled": null,
+    "bot_can_edit": null,
+    "close_friend": null,
+    "stories_hidden": null,
+    "stories_unavailable": null,
+    "contact_require_premium": null,
+    "bot_business": null,
+    "bot_has_main_app": null,
+    "bot_forum_view": null,
+    "bot_forum_can_manage_topics": null,
+    "bot_can_manage_bots": null,
+    "bot_guestchat": null,
+    "bot_guard": null,
+    "bot_forum_sidebar": null,
+    "access_hash": null,
+    "first_name": "",
+    "last_name": "OnlyLast",
+    "username": null,
+    "phone": null,
+    "photo": null,
+    "status": null,
+    "bot_info_version": null,
+    "restriction_reason": [],
+    "bot_inline_placeholder": null,
+    "lang_code": null,
+    "emoji_status": null,
+    "usernames": [],
+    "stories_max_id": null,
+    "color": null,
+    "profile_color": null,
+    "bot_active_users": null,
+    "bot_verification_icon": null,
+    "send_paid_messages_stars": null,
+    "linked_community_id": null
+   },
+   "result": {
+    "ok": "OnlyLast"
+   }
+  },
+  {
+   "input": {
+    "_": "User",
+    "id": 6,
+    "is_self": null,
+    "contact": null,
+    "mutual_contact": null,
+    "deleted": null,
+    "bot": null,
+    "bot_chat_history": null,
+    "bot_nochats": null,
+    "verified": null,
+    "restricted": null,
+    "min": null,
+    "bot_inline_geo": null,
+    "support": null,
+    "scam": null,
+    "apply_min_photo": null,
+    "fake": null,
+    "bot_attach_menu": null,
+    "premium": null,
+    "attach_menu_enabled": null,
+    "bot_can_edit": null,
+    "close_friend": null,
+    "stories_hidden": null,
+    "stories_unavailable": null,
+    "contact_require_premium": null,
+    "bot_business": null,
+    "bot_has_main_app": null,
+    "bot_forum_view": null,
+    "bot_forum_can_manage_topics": null,
+    "bot_can_manage_bots": null,
+    "bot_guestchat": null,
+    "bot_guard": null,
+    "bot_forum_sidebar": null,
+    "access_hash": null,
+    "first_name": "\ud83d\ude00 Emoji",
+    "last_name": "\u0424\u0430\u043c\u0438\u043b\u0438\u044f",
+    "username": null,
+    "phone": null,
+    "photo": null,
+    "status": null,
+    "bot_info_version": null,
+    "restriction_reason": [],
+    "bot_inline_placeholder": null,
+    "lang_code": null,
+    "emoji_status": null,
+    "usernames": [],
+    "stories_max_id": null,
+    "color": null,
+    "profile_color": null,
+    "bot_active_users": null,
+    "bot_verification_icon": null,
+    "send_paid_messages_stars": null,
+    "linked_community_id": null
+   },
+   "result": {
+    "ok": "\ud83d\ude00 Emoji \u0424\u0430\u043c\u0438\u043b\u0438\u044f"
+   }
+  },
+  {
+   "input": {
+    "_": "Chat",
+    "id": 1,
+    "title": "Chat title",
+    "photo": {
+     "_": "ChatPhotoEmpty"
+    },
+    "participants_count": 1,
+    "date": {
+     "$datetime": "2024-05-06T00:00:00+00:00",
+     "$ts": 1714953600
+    },
+    "version": 1,
+    "creator": null,
+    "kicked": null,
+    "left": null,
+    "deactivated": null,
+    "call_active": null,
+    "call_not_empty": null,
+    "noforwards": null,
+    "migrated_to": null,
+    "admin_rights": null,
+    "default_banned_rights": null
+   },
+   "result": {
+    "ok": "Chat title"
+   }
+  },
+  {
+   "input": {
+    "_": "Channel",
+    "id": 1,
+    "title": "Channel title",
+    "photo": {
+     "_": "ChatPhotoEmpty"
+    },
+    "date": {
+     "$datetime": "2024-05-06T00:00:00+00:00",
+     "$ts": 1714953600
+    },
+    "creator": null,
+    "left": null,
+    "broadcast": null,
+    "verified": null,
+    "megagroup": null,
+    "restricted": null,
+    "signatures": null,
+    "min": null,
+    "scam": null,
+    "has_link": null,
+    "has_geo": null,
+    "slowmode_enabled": null,
+    "call_active": null,
+    "call_not_empty": null,
+    "fake": null,
+    "gigagroup": null,
+    "noforwards": null,
+    "join_to_send": null,
+    "join_request": null,
+    "forum": null,
+    "stories_hidden": null,
+    "stories_hidden_min": null,
+    "stories_unavailable": null,
+    "signature_profiles": null,
+    "autotranslation": null,
+    "broadcast_messages_allowed": null,
+    "monoforum": null,
+    "forum_tabs": null,
+    "in_news": null,
+    "forum_sidebar": null,
+    "access_hash": null,
+    "username": null,
+    "restriction_reason": [],
+    "admin_rights": null,
+    "banned_rights": null,
+    "default_banned_rights": null,
+    "participants_count": null,
+    "usernames": [],
+    "stories_max_id": null,
+    "color": null,
+    "profile_color": null,
+    "emoji_status": null,
+    "level": null,
+    "subscription_until_date": null,
+    "bot_verification_icon": null,
+    "send_paid_messages_stars": null,
+    "linked_monoforum_id": null,
+    "linked_community_id": null,
+    "pinned_msg_id": null
+   },
+   "result": {
+    "ok": "Channel title"
+   }
+  },
+  {
+   "input": {
+    "_": "ChannelForbidden",
+    "id": 1,
+    "access_hash": 1,
+    "title": "Forbidden title",
+    "broadcast": null,
+    "megagroup": null,
+    "monoforum": null,
+    "until_date": null
+   },
+   "result": {
+    "ok": "Forbidden title"
+   }
+  },
+  {
+   "input": {
+    "_": "ChatForbidden",
+    "id": 1,
+    "title": "Chat forbidden title"
+   },
+   "result": {
+    "ok": "Chat forbidden title"
+   }
+  },
+  {
+   "input": {
+    "_": "UserEmpty",
+    "id": 7
+   },
+   "result": {
+    "ok": ""
+   }
+  },
+  {
+   "input": {
+    "_": "PeerUser",
+    "user_id": 1
+   },
+   "result": {
+    "ok": ""
+   }
+  }
+ ],
+ "files": [
+  {
+   "file": "photo.jpg",
+   "mimetypes_guess_type": [
+    "image/jpeg",
+    null
+   ],
+   "private_get_extension": {
+    "ok": ".jpg"
+   },
+   "is_image": {
+    "ok": true
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": false
+   },
+   "is_video": {
+    "ok": false
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "photo.jpg"
+      }
+     ],
+     "mime_type": "image/jpeg"
+    }
+   }
+  },
+  {
+   "file": "photo.JPEG",
+   "mimetypes_guess_type": [
+    "image/jpeg",
+    null
+   ],
+   "private_get_extension": {
+    "ok": ".JPEG"
+   },
+   "is_image": {
+    "ok": true
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": false
+   },
+   "is_video": {
+    "ok": false
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "photo.JPEG"
+      }
+     ],
+     "mime_type": "image/jpeg"
+    }
+   }
+  },
+  {
+   "file": "image.png",
+   "mimetypes_guess_type": [
+    "image/png",
+    null
+   ],
+   "private_get_extension": {
+    "ok": ".png"
+   },
+   "is_image": {
+    "ok": true
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": false
+   },
+   "is_video": {
+    "ok": false
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "image.png"
+      }
+     ],
+     "mime_type": "image/png"
+    }
+   }
+  },
+  {
+   "file": "anim.gif",
+   "mimetypes_guess_type": [
+    "image/gif",
+    null
+   ],
+   "private_get_extension": {
+    "ok": ".gif"
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": true
+   },
+   "is_audio": {
+    "ok": false
+   },
+   "is_video": {
+    "ok": false
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "anim.gif"
+      }
+     ],
+     "mime_type": "image/gif"
+    }
+   }
+  },
+  {
+   "file": "pic.webp",
+   "mimetypes_guess_type": [
+    "image/webp",
+    null
+   ],
+   "private_get_extension": {
+    "ok": ".webp"
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": false
+   },
+   "is_video": {
+    "ok": false
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "pic.webp"
+      }
+     ],
+     "mime_type": "image/webp"
+    }
+   }
+  },
+  {
+   "file": "pic.bmp",
+   "mimetypes_guess_type": [
+    "image/bmp",
+    null
+   ],
+   "private_get_extension": {
+    "ok": ".bmp"
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": false
+   },
+   "is_video": {
+    "ok": false
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "pic.bmp"
+      }
+     ],
+     "mime_type": "image/bmp"
+    }
+   }
+  },
+  {
+   "file": "pic.tiff",
+   "mimetypes_guess_type": [
+    "image/tiff",
+    null
+   ],
+   "private_get_extension": {
+    "ok": ".tiff"
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": false
+   },
+   "is_video": {
+    "ok": false
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "pic.tiff"
+      }
+     ],
+     "mime_type": "image/tiff"
+    }
+   }
+  },
+  {
+   "file": "pic.heic",
+   "mimetypes_guess_type": [
+    "image/heic",
+    null
+   ],
+   "private_get_extension": {
+    "ok": ".heic"
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": false
+   },
+   "is_video": {
+    "ok": false
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "pic.heic"
+      }
+     ],
+     "mime_type": "image/heic"
+    }
+   }
+  },
+  {
+   "file": "design.psd",
+   "mimetypes_guess_type": [
+    "image/vnd.adobe.photoshop",
+    null
+   ],
+   "private_get_extension": {
+    "ok": ".psd"
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": false
+   },
+   "is_video": {
+    "ok": false
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "design.psd"
+      }
+     ],
+     "mime_type": "image/vnd.adobe.photoshop"
+    }
+   }
+  },
+  {
+   "file": "clip.mp4",
+   "mimetypes_guess_type": [
+    "video/mp4",
+    null
+   ],
+   "private_get_extension": {
+    "ok": ".mp4"
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": false
+   },
+   "is_video": {
+    "ok": true
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "clip.mp4"
+      },
+      {
+       "_": "DocumentAttributeVideo",
+       "duration": 0,
+       "w": 1,
+       "h": 1,
+       "round_message": false,
+       "supports_streaming": false,
+       "nosound": null,
+       "preload_prefix_size": null,
+       "video_start_ts": null,
+       "video_codec": null
+      }
+     ],
+     "mime_type": "video/mp4"
+    }
+   }
+  },
+  {
+   "file": "clip.MOV",
+   "mimetypes_guess_type": [
+    "video/quicktime",
+    null
+   ],
+   "private_get_extension": {
+    "ok": ".MOV"
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": false
+   },
+   "is_video": {
+    "ok": true
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "clip.MOV"
+      },
+      {
+       "_": "DocumentAttributeVideo",
+       "duration": 0,
+       "w": 1,
+       "h": 1,
+       "round_message": false,
+       "supports_streaming": false,
+       "nosound": null,
+       "preload_prefix_size": null,
+       "video_start_ts": null,
+       "video_codec": null
+      }
+     ],
+     "mime_type": "video/quicktime"
+    }
+   }
+  },
+  {
+   "file": "clip.mkv",
+   "mimetypes_guess_type": [
+    null,
+    null
+   ],
+   "private_get_extension": {
+    "ok": ".mkv"
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": false
+   },
+   "is_video": {
+    "ok": false
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "clip.mkv"
+      }
+     ],
+     "mime_type": "application/octet-stream"
+    }
+   }
+  },
+  {
+   "file": "clip.webm",
+   "mimetypes_guess_type": [
+    "video/webm",
+    null
+   ],
+   "private_get_extension": {
+    "ok": ".webm"
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": false
+   },
+   "is_video": {
+    "ok": true
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "clip.webm"
+      },
+      {
+       "_": "DocumentAttributeVideo",
+       "duration": 0,
+       "w": 1,
+       "h": 1,
+       "round_message": false,
+       "supports_streaming": false,
+       "nosound": null,
+       "preload_prefix_size": null,
+       "video_start_ts": null,
+       "video_codec": null
+      }
+     ],
+     "mime_type": "video/webm"
+    }
+   }
+  },
+  {
+   "file": "song.mp3",
+   "mimetypes_guess_type": [
+    "audio/mpeg",
+    null
+   ],
+   "private_get_extension": {
+    "ok": ".mp3"
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": true
+   },
+   "is_video": {
+    "ok": false
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "song.mp3"
+      }
+     ],
+     "mime_type": "audio/mpeg"
+    }
+   }
+  },
+  {
+   "file": "voice.ogg",
+   "mimetypes_guess_type": [
+    "audio/ogg",
+    null
+   ],
+   "private_get_extension": {
+    "ok": ".ogg"
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": true
+   },
+   "is_video": {
+    "ok": false
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "voice.ogg"
+      }
+     ],
+     "mime_type": "audio/ogg"
+    }
+   }
+  },
+  {
+   "file": "voice.oga",
+   "mimetypes_guess_type": [
+    null,
+    null
+   ],
+   "private_get_extension": {
+    "ok": ".oga"
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": false
+   },
+   "is_video": {
+    "ok": false
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "voice.oga"
+      }
+     ],
+     "mime_type": "application/octet-stream"
+    }
+   }
+  },
+  {
+   "file": "track.flac",
+   "mimetypes_guess_type": [
+    "audio/flac",
+    null
+   ],
+   "private_get_extension": {
+    "ok": ".flac"
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": true
+   },
+   "is_video": {
+    "ok": false
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "track.flac"
+      }
+     ],
+     "mime_type": "audio/flac"
+    }
+   }
+  },
+  {
+   "file": "track.m4a",
+   "mimetypes_guess_type": [
+    "audio/m4a",
+    null
+   ],
+   "private_get_extension": {
+    "ok": ".m4a"
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": true
+   },
+   "is_video": {
+    "ok": false
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "track.m4a"
+      }
+     ],
+     "mime_type": "audio/m4a"
+    }
+   }
+  },
+  {
+   "file": "track.wav",
+   "mimetypes_guess_type": [
+    "audio/x-wav",
+    null
+   ],
+   "private_get_extension": {
+    "ok": ".wav"
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": true
+   },
+   "is_video": {
+    "ok": false
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "track.wav"
+      }
+     ],
+     "mime_type": "audio/x-wav"
+    }
+   }
+  },
+  {
+   "file": "doc.pdf",
+   "mimetypes_guess_type": [
+    "application/pdf",
+    null
+   ],
+   "private_get_extension": {
+    "ok": ".pdf"
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": false
+   },
+   "is_video": {
+    "ok": false
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "doc.pdf"
+      }
+     ],
+     "mime_type": "application/pdf"
+    }
+   }
+  },
+  {
+   "file": "archive.zip",
+   "mimetypes_guess_type": [
+    "application/zip",
+    null
+   ],
+   "private_get_extension": {
+    "ok": ".zip"
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": false
+   },
+   "is_video": {
+    "ok": false
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "archive.zip"
+      }
+     ],
+     "mime_type": "application/zip"
+    }
+   }
+  },
+  {
+   "file": "archive.tar.gz",
+   "mimetypes_guess_type": [
+    "application/x-tar",
+    "gzip"
+   ],
+   "private_get_extension": {
+    "ok": ".gz"
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": false
+   },
+   "is_video": {
+    "ok": false
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "archive.tar.gz"
+      }
+     ],
+     "mime_type": "application/x-tar"
+    }
+   }
+  },
+  {
+   "file": "data.json",
+   "mimetypes_guess_type": [
+    "application/json",
+    null
+   ],
+   "private_get_extension": {
+    "ok": ".json"
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": false
+   },
+   "is_video": {
+    "ok": false
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "data.json"
+      }
+     ],
+     "mime_type": "application/json"
+    }
+   }
+  },
+  {
+   "file": "notes.txt",
+   "mimetypes_guess_type": [
+    "text/plain",
+    null
+   ],
+   "private_get_extension": {
+    "ok": ".txt"
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": false
+   },
+   "is_video": {
+    "ok": false
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "notes.txt"
+      }
+     ],
+     "mime_type": "text/plain"
+    }
+   }
+  },
+  {
+   "file": "page.html",
+   "mimetypes_guess_type": [
+    "text/html",
+    null
+   ],
+   "private_get_extension": {
+    "ok": ".html"
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": false
+   },
+   "is_video": {
+    "ok": false
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "page.html"
+      }
+     ],
+     "mime_type": "text/html"
+    }
+   }
+  },
+  {
+   "file": "script.py",
+   "mimetypes_guess_type": [
+    "text/x-python",
+    null
+   ],
+   "private_get_extension": {
+    "ok": ".py"
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": false
+   },
+   "is_video": {
+    "ok": false
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "script.py"
+      }
+     ],
+     "mime_type": "text/x-python"
+    }
+   }
+  },
+  {
+   "file": "sticker.tgs",
+   "mimetypes_guess_type": [
+    "application/x-tgsticker",
+    null
+   ],
+   "private_get_extension": {
+    "ok": ".tgs"
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": false
+   },
+   "is_video": {
+    "ok": false
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "sticker.tgs"
+      }
+     ],
+     "mime_type": "application/x-tgsticker"
+    }
+   }
+  },
+  {
+   "file": "noext",
+   "mimetypes_guess_type": [
+    null,
+    null
+   ],
+   "private_get_extension": {
+    "ok": ""
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": false
+   },
+   "is_video": {
+    "ok": false
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "noext"
+      }
+     ],
+     "mime_type": "application/octet-stream"
+    }
+   }
+  },
+  {
+   "file": ".hidden",
+   "mimetypes_guess_type": [
+    null,
+    null
+   ],
+   "private_get_extension": {
+    "ok": ""
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": false
+   },
+   "is_video": {
+    "ok": false
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": ".hidden"
+      }
+     ],
+     "mime_type": "application/octet-stream"
+    }
+   }
+  },
+  {
+   "file": "weird.",
+   "mimetypes_guess_type": [
+    null,
+    null
+   ],
+   "private_get_extension": {
+    "ok": "."
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": false
+   },
+   "is_video": {
+    "ok": false
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "weird."
+      }
+     ],
+     "mime_type": "application/octet-stream"
+    }
+   }
+  },
+  {
+   "file": "a.b.c.mp4",
+   "mimetypes_guess_type": [
+    "video/mp4",
+    null
+   ],
+   "private_get_extension": {
+    "ok": ".mp4"
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": false
+   },
+   "is_video": {
+    "ok": true
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "a.b.c.mp4"
+      },
+      {
+       "_": "DocumentAttributeVideo",
+       "duration": 0,
+       "w": 1,
+       "h": 1,
+       "round_message": false,
+       "supports_streaming": false,
+       "nosound": null,
+       "preload_prefix_size": null,
+       "video_start_ts": null,
+       "video_codec": null
+      }
+     ],
+     "mime_type": "video/mp4"
+    }
+   }
+  },
+  {
+   "file": "book.epub",
+   "mimetypes_guess_type": [
+    null,
+    null
+   ],
+   "private_get_extension": {
+    "ok": ".epub"
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": false
+   },
+   "is_video": {
+    "ok": false
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "book.epub"
+      }
+     ],
+     "mime_type": "application/octet-stream"
+    }
+   }
+  },
+  {
+   "file": "sheet.xlsx",
+   "mimetypes_guess_type": [
+    null,
+    null
+   ],
+   "private_get_extension": {
+    "ok": ".xlsx"
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": false
+   },
+   "is_video": {
+    "ok": false
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "sheet.xlsx"
+      }
+     ],
+     "mime_type": "application/octet-stream"
+    }
+   }
+  },
+  {
+   "file": "slides.pptx",
+   "mimetypes_guess_type": [
+    null,
+    null
+   ],
+   "private_get_extension": {
+    "ok": ".pptx"
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": false
+   },
+   "is_video": {
+    "ok": false
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "slides.pptx"
+      }
+     ],
+     "mime_type": "application/octet-stream"
+    }
+   }
+  },
+  {
+   "file": "app.apk",
+   "mimetypes_guess_type": [
+    null,
+    null
+   ],
+   "private_get_extension": {
+    "ok": ".apk"
+   },
+   "is_image": {
+    "ok": false
+   },
+   "is_gif": {
+    "ok": null
+   },
+   "is_audio": {
+    "ok": false
+   },
+   "is_video": {
+    "ok": false
+   },
+   "get_attributes": {
+    "ok": {
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "app.apk"
+      }
+     ],
+     "mime_type": "application/octet-stream"
+    }
+   }
+  }
+ ],
+ "mimetypes_guess_extension": [
+  {
+   "mime": "image/jpeg",
+   "result": ".jpg"
+  },
+  {
+   "mime": "image/png",
+   "result": ".png"
+  },
+  {
+   "mime": "image/gif",
+   "result": ".gif"
+  },
+  {
+   "mime": "image/webp",
+   "result": ".webp"
+  },
+  {
+   "mime": "video/mp4",
+   "result": ".mp4"
+  },
+  {
+   "mime": "video/quicktime",
+   "result": ".mov"
+  },
+  {
+   "mime": "audio/mpeg",
+   "result": ".mp3"
+  },
+  {
+   "mime": "audio/ogg",
+   "result": ".ogg"
+  },
+  {
+   "mime": "audio/x-wav",
+   "result": ".wav"
+  },
+  {
+   "mime": "application/pdf",
+   "result": ".pdf"
+  },
+  {
+   "mime": "application/zip",
+   "result": ".zip"
+  },
+  {
+   "mime": "application/json",
+   "result": ".json"
+  },
+  {
+   "mime": "text/plain",
+   "result": ".txt"
+  },
+  {
+   "mime": "application/x-tgsticker",
+   "result": ".tgs"
+  },
+  {
+   "mime": "application/octet-stream",
+   "result": ".bin"
+  },
+  {
+   "mime": "video/webm",
+   "result": ".webm"
+  },
+  {
+   "mime": "audio/flac",
+   "result": ".flac"
+  },
+  {
+   "mime": "audio/mp4",
+   "result": null
+  },
+  {
+   "mime": "image/x-tga",
+   "result": ".tga"
+  },
+  {
+   "mime": "image/vnd.adobe.photoshop",
+   "result": ".psd"
+  },
+  {
+   "mime": "not/a-mime",
+   "result": null
+  }
+ ],
+ "get_extension": [
+  {
+   "input": {
+    "_": "Photo",
+    "id": 1,
+    "access_hash": 2,
+    "file_reference": {
+     "$bytes": "0102"
+    },
+    "date": {
+     "$datetime": "2024-05-06T00:00:00+00:00",
+     "$ts": 1714953600
+    },
+    "sizes": [
+     {
+      "_": "PhotoStrippedSize",
+      "type": "i",
+      "bytes": {
+       "$bytes": "01282800000000000000000000"
+      }
+     },
+     {
+      "_": "PhotoSize",
+      "type": "m",
+      "w": 320,
+      "h": 240,
+      "size": 15000
+     },
+     {
+      "_": "PhotoSizeProgressive",
+      "type": "y",
+      "w": 1280,
+      "h": 960,
+      "sizes": [
+       1000,
+       5000,
+       20000
+      ]
+     }
+    ],
+    "dc_id": 2,
+    "has_stickers": null,
+    "video_sizes": []
+   },
+   "result": {
+    "ok": ".jpg"
+   }
+  },
+  {
+   "input": {
+    "_": "MessageMediaPhoto",
+    "spoiler": null,
+    "live_photo": null,
+    "photo": {
+     "_": "Photo",
+     "id": 1,
+     "access_hash": 2,
+     "file_reference": {
+      "$bytes": "0102"
+     },
+     "date": {
+      "$datetime": "2024-05-06T00:00:00+00:00",
+      "$ts": 1714953600
+     },
+     "sizes": [
+      {
+       "_": "PhotoStrippedSize",
+       "type": "i",
+       "bytes": {
+        "$bytes": "01282800000000000000000000"
+       }
+      },
+      {
+       "_": "PhotoSize",
+       "type": "m",
+       "w": 320,
+       "h": 240,
+       "size": 15000
+      },
+      {
+       "_": "PhotoSizeProgressive",
+       "type": "y",
+       "w": 1280,
+       "h": 960,
+       "sizes": [
+        1000,
+        5000,
+        20000
+       ]
+      }
+     ],
+     "dc_id": 2,
+     "has_stickers": null,
+     "video_sizes": []
+    },
+    "ttl_seconds": null,
+    "video": null
+   },
+   "result": {
+    "ok": ".jpg"
+   }
+  },
+  {
+   "input": {
+    "_": "UserProfilePhoto",
+    "photo_id": 1,
+    "dc_id": 2,
+    "has_video": null,
+    "personal": null,
+    "stripped_thumb": null
+   },
+   "result": {
+    "ok": ".jpg"
+   }
+  },
+  {
+   "input": {
+    "_": "ChatPhoto",
+    "photo_id": 1,
+    "dc_id": 2,
+    "has_video": null,
+    "stripped_thumb": null
+   },
+   "result": {
+    "ok": ".jpg"
+   }
+  },
+  {
+   "input": {
+    "_": "Document",
+    "id": 3,
+    "access_hash": 4,
+    "file_reference": {
+     "$bytes": "05"
+    },
+    "date": {
+     "$datetime": "2024-05-06T00:00:00+00:00",
+     "$ts": 1714953600
+    },
+    "mime_type": "video/mp4",
+    "size": 123456789,
+    "dc_id": 4,
+    "attributes": [
+     {
+      "_": "DocumentAttributeFilename",
+      "file_name": "clip.mp4"
+     }
+    ],
+    "thumbs": [],
+    "video_thumbs": []
+   },
+   "result": {
+    "ok": ".mp4"
+   }
+  },
+  {
+   "input": {
+    "_": "MessageMediaDocument",
+    "nopremium": null,
+    "spoiler": null,
+    "video": null,
+    "round": null,
+    "voice": null,
+    "live_photo": null,
+    "document": {
+     "_": "Document",
+     "id": 3,
+     "access_hash": 4,
+     "file_reference": {
+      "$bytes": "05"
+     },
+     "date": {
+      "$datetime": "2024-05-06T00:00:00+00:00",
+      "$ts": 1714953600
+     },
+     "mime_type": "video/mp4",
+     "size": 123456789,
+     "dc_id": 4,
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "clip.mp4"
+      }
+     ],
+     "thumbs": [],
+     "video_thumbs": []
+    },
+    "alt_documents": [],
+    "video_cover": null,
+    "video_timestamp": null,
+    "ttl_seconds": null
+   },
+   "result": {
+    "ok": ".mp4"
+   }
+  },
+  {
+   "input": {
+    "_": "Document",
+    "id": 1,
+    "access_hash": 1,
+    "file_reference": {
+     "$bytes": ""
+    },
+    "date": {
+     "$datetime": "2024-05-06T00:00:00+00:00",
+     "$ts": 1714953600
+    },
+    "mime_type": "application/octet-stream",
+    "size": 1,
+    "dc_id": 1,
+    "attributes": [],
+    "thumbs": [],
+    "video_thumbs": []
+   },
+   "result": {
+    "ok": ""
+   }
+  },
+  {
+   "input": {
+    "_": "Document",
+    "id": 1,
+    "access_hash": 1,
+    "file_reference": {
+     "$bytes": ""
+    },
+    "date": {
+     "$datetime": "2024-05-06T00:00:00+00:00",
+     "$ts": 1714953600
+    },
+    "mime_type": "audio/ogg",
+    "size": 1,
+    "dc_id": 1,
+    "attributes": [],
+    "thumbs": [],
+    "video_thumbs": []
+   },
+   "result": {
+    "ok": ".ogg"
+   }
+  },
+  {
+   "input": {
+    "_": "MessageMediaEmpty"
+   },
+   "result": {
+    "ok": ""
+   }
+  }
+ ],
+ "get_input_location": [
+  {
+   "input": {
+    "_": "Photo",
+    "id": 1,
+    "access_hash": 2,
+    "file_reference": {
+     "$bytes": "0102"
+    },
+    "date": {
+     "$datetime": "2024-05-06T00:00:00+00:00",
+     "$ts": 1714953600
+    },
+    "sizes": [
+     {
+      "_": "PhotoStrippedSize",
+      "type": "i",
+      "bytes": {
+       "$bytes": "01282800000000000000000000"
+      }
+     },
+     {
+      "_": "PhotoSize",
+      "type": "m",
+      "w": 320,
+      "h": 240,
+      "size": 15000
+     },
+     {
+      "_": "PhotoSizeProgressive",
+      "type": "y",
+      "w": 1280,
+      "h": 960,
+      "sizes": [
+       1000,
+       5000,
+       20000
+      ]
+     }
+    ],
+    "dc_id": 2,
+    "has_stickers": null,
+    "video_sizes": []
+   },
+   "result": {
+    "ok": [
+     2,
+     {
+      "$tlobject": {
+       "_": "InputPhotoFileLocation",
+       "id": 1,
+       "access_hash": 2,
+       "file_reference": {
+        "$bytes": "0102"
+       },
+       "thumb_size": "y"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "_": "MessageMediaPhoto",
+    "spoiler": null,
+    "live_photo": null,
+    "photo": {
+     "_": "Photo",
+     "id": 1,
+     "access_hash": 2,
+     "file_reference": {
+      "$bytes": "0102"
+     },
+     "date": {
+      "$datetime": "2024-05-06T00:00:00+00:00",
+      "$ts": 1714953600
+     },
+     "sizes": [
+      {
+       "_": "PhotoStrippedSize",
+       "type": "i",
+       "bytes": {
+        "$bytes": "01282800000000000000000000"
+       }
+      },
+      {
+       "_": "PhotoSize",
+       "type": "m",
+       "w": 320,
+       "h": 240,
+       "size": 15000
+      },
+      {
+       "_": "PhotoSizeProgressive",
+       "type": "y",
+       "w": 1280,
+       "h": 960,
+       "sizes": [
+        1000,
+        5000,
+        20000
+       ]
+      }
+     ],
+     "dc_id": 2,
+     "has_stickers": null,
+     "video_sizes": []
+    },
+    "ttl_seconds": null,
+    "video": null
+   },
+   "result": {
+    "ok": [
+     2,
+     {
+      "$tlobject": {
+       "_": "InputPhotoFileLocation",
+       "id": 1,
+       "access_hash": 2,
+       "file_reference": {
+        "$bytes": "0102"
+       },
+       "thumb_size": "y"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "_": "Document",
+    "id": 3,
+    "access_hash": 4,
+    "file_reference": {
+     "$bytes": "05"
+    },
+    "date": {
+     "$datetime": "2024-05-06T00:00:00+00:00",
+     "$ts": 1714953600
+    },
+    "mime_type": "video/mp4",
+    "size": 123456789,
+    "dc_id": 4,
+    "attributes": [
+     {
+      "_": "DocumentAttributeFilename",
+      "file_name": "clip.mp4"
+     }
+    ],
+    "thumbs": [],
+    "video_thumbs": []
+   },
+   "result": {
+    "ok": [
+     4,
+     {
+      "$tlobject": {
+       "_": "InputDocumentFileLocation",
+       "id": 3,
+       "access_hash": 4,
+       "file_reference": {
+        "$bytes": "05"
+       },
+       "thumb_size": ""
+      }
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "_": "MessageMediaDocument",
+    "nopremium": null,
+    "spoiler": null,
+    "video": null,
+    "round": null,
+    "voice": null,
+    "live_photo": null,
+    "document": {
+     "_": "Document",
+     "id": 3,
+     "access_hash": 4,
+     "file_reference": {
+      "$bytes": "05"
+     },
+     "date": {
+      "$datetime": "2024-05-06T00:00:00+00:00",
+      "$ts": 1714953600
+     },
+     "mime_type": "video/mp4",
+     "size": 123456789,
+     "dc_id": 4,
+     "attributes": [
+      {
+       "_": "DocumentAttributeFilename",
+       "file_name": "clip.mp4"
+      }
+     ],
+     "thumbs": [],
+     "video_thumbs": []
+    },
+    "alt_documents": [],
+    "video_cover": null,
+    "video_timestamp": null,
+    "ttl_seconds": null
+   },
+   "result": {
+    "ok": [
+     4,
+     {
+      "$tlobject": {
+       "_": "InputDocumentFileLocation",
+       "id": 3,
+       "access_hash": 4,
+       "file_reference": {
+        "$bytes": "05"
+       },
+       "thumb_size": ""
+      }
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "_": "InputDocumentFileLocation",
+    "id": 1,
+    "access_hash": 2,
+    "file_reference": {
+     "$bytes": ""
+    },
+    "thumb_size": "x"
+   },
+   "result": {
+    "ok": [
+     null,
+     {
+      "$tlobject": {
+       "_": "InputDocumentFileLocation",
+       "id": 1,
+       "access_hash": 2,
+       "file_reference": {
+        "$bytes": ""
+       },
+       "thumb_size": "x"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "_": "MessageMediaEmpty"
+   },
+   "result": {
+    "error_class": "TypeError",
+    "error": "Cannot cast MessageMediaEmpty to any kind of InputFileLocation."
+   }
+  },
+  {
+   "input": "string",
+   "result": {
+    "error_class": "TypeError",
+    "error": "Cannot cast str to any kind of InputFileLocation."
+   }
+  }
+ ],
+ "parse_phone": [
+  {
+   "input": "+999 66 123-45-67",
+   "result": {
+    "ok": "999661234567"
+   }
+  },
+  {
+   "input": "(999)661234567",
+   "result": {
+    "ok": "999661234567"
+   }
+  },
+  {
+   "input": "999661234567",
+   "result": {
+    "ok": "999661234567"
+   }
+  },
+  {
+   "input": 999661234567,
+   "result": {
+    "ok": "999661234567"
+   }
+  },
+  {
+   "input": "+1-800-FLOWERS",
+   "result": {
+    "ok": null
+   }
+  },
+  {
+   "input": "",
+   "result": {
+    "ok": null
+   }
+  },
+  {
+   "input": "+",
+   "result": {
+    "ok": null
+   }
+  },
+  {
+   "input": " 42777 ",
+   "result": {
+    "ok": "42777"
+   }
+  }
+ ],
+ "parse_username": [
+  {
+   "input": "tl",
+   "result": {
+    "ok": [
+     "tl",
+     false
+    ]
+   }
+  },
+  {
+   "input": "@the client",
+   "result": {
+    "ok": [
+     "tl",
+     false
+    ]
+   }
+  },
+  {
+   "input": "https://t.me/the client",
+   "result": {
+    "ok": [
+     "tl",
+     false
+    ]
+   }
+  },
+  {
+   "input": "t.me/tl/",
+   "result": {
+    "ok": [
+     "tl",
+     false
+    ]
+   }
+  },
+  {
+   "input": "http://telegram.me/tl",
+   "result": {
+    "ok": [
+     "tl",
+     false
+    ]
+   }
+  },
+  {
+   "input": "tg://resolve?domain=tl",
+   "result": {
+    "ok": [
+     null,
+     false
+    ]
+   }
+  },
+  {
+   "input": "https://t.me/joinchat/AAAAAEkk2WdoDrB4-Q8-gg",
+   "result": {
+    "ok": [
+     "AAAAAEkk2WdoDrB4-Q8-gg",
+     true
+    ]
+   }
+  },
+  {
+   "input": "https://t.me/+AAAAAEkk2WdoDrB4-Q8-gg",
+   "result": {
+    "ok": [
+     "AAAAAEkk2WdoDrB4-Q8-gg",
+     true
+    ]
+   }
+  },
+  {
+   "input": "ab",
+   "result": {
+    "ok": [
+     null,
+     false
+    ]
+   }
+  },
+  {
+   "input": "abc",
+   "result": {
+    "ok": [
+     "abc",
+     false
+    ]
+   }
+  },
+  {
+   "input": "a_b_c_",
+   "result": {
+    "ok": [
+     null,
+     false
+    ]
+   }
+  },
+  {
+   "input": "1abc",
+   "result": {
+    "ok": [
+     null,
+     false
+    ]
+   }
+  },
+  {
+   "input": "bad-name",
+   "result": {
+    "ok": [
+     null,
+     false
+    ]
+   }
+  },
+  {
+   "input": "user@name",
+   "result": {
+    "ok": [
+     null,
+     false
+    ]
+   }
+  },
+  {
+   "input": "https://telegram.dog/x_y",
+   "result": {
+    "ok": [
+     "x_y",
+     false
+    ]
+   }
+  },
+  {
+   "input": " spaced ",
+   "result": {
+    "ok": [
+     "spaced",
+     false
+    ]
+   }
+  },
+  {
+   "input": "\u0412\u0410\u0421\u042f",
+   "result": {
+    "ok": [
+     null,
+     false
+    ]
+   }
+  }
+ ],
+ "resolve_invite_link": [
+  {
+   "input": "https://t.me/joinchat/AAAAAEkk2WdoDrB4-Q8-gg",
+   "result": {
+    "ok": [
+     0,
+     1227151719,
+     7498124463239544450
+    ]
+   }
+  },
+  {
+   "input": "https://t.me/+AAAAAEkk2WdoDrB4-Q8-gg",
+   "result": {
+    "ok": [
+     0,
+     1227151719,
+     7498124463239544450
+    ]
+   }
+  },
+  {
+   "input": "AAAAAEkk2WdoDrB4-Q8-gg",
+   "result": {
+    "ok": [
+     0,
+     1227151719,
+     7498124463239544450
+    ]
+   }
+  },
+  {
+   "input": "https://t.me/tl",
+   "result": {
+    "ok": [
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "input": "not a link",
+   "result": {
+    "ok": [
+     null,
+     null,
+     null
+    ]
+   }
+  }
+ ],
+ "get_inner_text": {
+  "text": "Hi \ud83d\ude00 there, bold!",
+  "entities": [
+   {
+    "_": "MessageEntityBold",
+    "offset": 3,
+    "length": 2
+   },
+   {
+    "_": "MessageEntityItalic",
+    "offset": 6,
+    "length": 5
+   },
+   {
+    "_": "MessageEntityBold",
+    "offset": 13,
+    "length": 5
+   }
+  ],
+  "result": [
+   "\ud83d\ude00",
+   "there",
+   "bold!"
+  ]
+ },
+ "get_appropriated_part_size": [
+  {
+   "size": 0,
+   "result": {
+    "ok": 128
+   }
+  },
+  {
+   "size": 1,
+   "result": {
+    "ok": 128
+   }
+  },
+  {
+   "size": 104857600,
+   "result": {
+    "ok": 128
+   }
+  },
+  {
+   "size": 104857601,
+   "result": {
+    "ok": 256
+   }
+  },
+  {
+   "size": 786432000,
+   "result": {
+    "ok": 256
+   }
+  },
+  {
+   "size": 786432001,
+   "result": {
+    "ok": 512
+   }
+  },
+  {
+   "size": 2097152000,
+   "result": {
+    "ok": 512
+   }
+  },
+  {
+   "size": 4194304000,
+   "result": {
+    "ok": 512
+   }
+  },
+  {
+   "size": 4194304001,
+   "result": {
+    "ok": 512
+   }
+  }
+ ]
+}

@@ -13,6 +13,7 @@ confidence-threshold = 0.9
 [bans]
 multiple-versions = "warn"
 wildcards = "deny"
+allow-wildcard-paths = true
 deny = [
   { name = "openssl" }, { name = "openssl-sys" }, { name = "native-tls" },
 ]

@@ -116,8 +116,10 @@ large_futures = "deny"
 large_enum_variant = "warn"
 mem_forget = "deny"
 exit = "deny"
-indexing_slicing = "warn"
-arithmetic_side_effects = "warn"
+# denied per crate (#![deny(...)]) in crates that parse network bytes, see 06_ENGINEERING_RULES 4.2
+indexing_slicing = "allow"
+arithmetic_side_effects = "allow"
+too_many_lines = "allow"
 cast_possible_truncation = "warn"
 string_slice = "deny"
 module_name_repetitions = "allow"
@@ -139,3 +141,6 @@ inherits = "release"
 
 [profile.dev.package."*"]
 opt-level = 2
+
+[workspace.lints.cargo]
+unused_workspace_dependencies = "allow"
