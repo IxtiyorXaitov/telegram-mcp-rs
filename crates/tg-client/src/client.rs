@@ -277,6 +277,12 @@ impl<N: Network, S: Store> Client<N, S> {
             .clone()
     }
 
+    /// The store the client was built with.
+    #[must_use]
+    pub fn store(&self) -> &S {
+        &self.inner.store
+    }
+
     /// Application id used by this client.
     #[must_use]
     pub fn api_id(&self) -> i32 {
