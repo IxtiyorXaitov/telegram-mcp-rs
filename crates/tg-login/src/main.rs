@@ -143,7 +143,7 @@ async fn qr_password(client: &TgClient) -> Result<(), Stop> {
         match tg_auth::check_password(client, &pw).await {
             Ok(_) => return Ok(()),
             Err(SignInError::InvalidPassword) => println!("Invalid password, please try again."),
-            Err(e) => return Err(Stop::Error(describe_sign_in(&e, "CheckPasswordRequest"))),
+            Err(e) => return Err(Stop::Error(describe_sign_in(&e, "auth.checkPassword"))),
         }
     }
 }
@@ -158,7 +158,7 @@ async fn qr_login(client: &TgClient, creds: &Credentials, scanned: &Notify) -> R
         Ok(QrState::LoggedIn(_)) => return Ok(()),
         Ok(QrState::Pending(t)) => t,
         Err(SignInError::PasswordRequired) => return qr_password(client).await,
-        Err(e) => return Err(Stop::Error(describe_sign_in(&e, "ExportLoginTokenRequest"))),
+        Err(e) => return Err(Stop::Error(describe_sign_in(&e, "auth.exportLoginToken"))),
     };
     render_qr(&token);
     for _ in 0..text::QR_MAX_REFRESHES {
@@ -174,7 +174,7 @@ async fn qr_login(client: &TgClient, creds: &Credentials, scanned: &Notify) -> R
                 render_qr(&token);
             }
             Err(SignInError::PasswordRequired) => return qr_password(client).await,
-            Err(e) => return Err(Stop::Error(describe_sign_in(&e, "ExportLoginTokenRequest"))),
+            Err(e) => return Err(Stop::Error(describe_sign_in(&e, "auth.exportLoginToken"))),
         }
     }
     println!("\nQR code expired too many times. Please run the generator again.");
@@ -188,7 +188,7 @@ async fn phone_login(client: &TgClient, creds: &Credentials) -> Result<(), Stop>
             Ok(_) => Ok(()),
             Err(e) => Err(Stop::Error(describe_sign_in(
                 &e,
-                "ImportBotAuthorizationRequest",
+                "auth.importBotAuthorization",
             ))),
         };
     }
@@ -211,7 +211,7 @@ async fn phone_login(client: &TgClient, creds: &Credentials) -> Result<(), Stop>
         Err(e) => {
             println!(
                 "\nError sending code: {}",
-                describe_sign_in(&e, "SendCodeRequest")
+                describe_sign_in(&e, "auth.sendCode")
             );
             return Err(Stop::Exit);
         }
@@ -245,7 +245,7 @@ async fn phone_login(client: &TgClient, creds: &Credentials) -> Result<(), Stop>
                 println!("\nThe code has expired. Run the generator again.");
                 return Err(Stop::Exit);
             }
-            Err(e) => return Err(Stop::Error(describe_sign_in(&e, "SignInRequest"))),
+            Err(e) => return Err(Stop::Error(describe_sign_in(&e, "auth.signIn"))),
         }
     }
     if !password_needed {
@@ -266,7 +266,7 @@ async fn phone_login(client: &TgClient, creds: &Credentials) -> Result<(), Stop>
             Err(SignInError::InvalidPassword | SignInError::PasswordRequired) => {
                 println!("Password not accepted. Try again.");
             }
-            Err(e) => return Err(Stop::Error(describe_sign_in(&e, "CheckPasswordRequest"))),
+            Err(e) => return Err(Stop::Error(describe_sign_in(&e, "auth.checkPassword"))),
         }
     }
 }
@@ -306,7 +306,7 @@ async fn login(
             println!("No session string was saved. Run the generator again.");
             return Err(Stop::Exit);
         }
-        Err(e) => return Err(Stop::Error(describe(&e, "GetUsersRequest"))),
+        Err(e) => return Err(Stop::Error(describe(&e, "users.getUsers"))),
     }
     session_string(client)
         .await

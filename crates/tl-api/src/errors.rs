@@ -46,8 +46,8 @@ pub struct Classified {
 
 impl Classified {
     /// Error text: the description with the captured number filled in (or
-    /// `RPCError {code}: {message}`), followed by ` (caused by {caused_by})`. `caused_by` is the
-    /// request chain with wrappers outside (`InvokeWithLayerRequest(GetConfigRequest)`).
+    /// `Telegram error {code}: {message}`), followed by ` (caused by {caused_by})`, where
+    /// `caused_by` names the request (`auth.signIn`).
     #[must_use]
     pub fn display(&self, code: i32, message: &str, caused_by: &str) -> String {
         let head = match (self.spec, self.value) {
@@ -58,7 +58,7 @@ impl Classified {
                 None => spec.description.to_owned(),
             },
             (Some(spec), None) => spec.description.to_owned(),
-            (None, _) => format!("RPCError {code}: {message}"),
+            (None, _) => format!("Telegram error {code}: {message}"),
         };
         format!("{head} (caused by {caused_by})")
     }

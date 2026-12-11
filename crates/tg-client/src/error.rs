@@ -84,7 +84,7 @@ impl RpcError {
             )
     }
 
-    /// Error text with the request chain appended (`... (caused by GetConfigRequest)`).
+    /// Error text with the failing request appended (`... (caused by help.getConfig)`).
     #[must_use]
     pub fn display(&self, caused_by: &str) -> String {
         classify(self.code, &self.message).display(self.code, &self.message, caused_by)
@@ -93,7 +93,7 @@ impl RpcError {
 
 impl std::fmt::Display for RpcError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{} ({}: {})", self.class_name, self.code, self.message)
+        write!(f, "{} ({})", self.message, self.code)
     }
 }
 

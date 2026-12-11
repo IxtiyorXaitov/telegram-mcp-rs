@@ -12,6 +12,9 @@
 
 ### Fixed
 
+- Telegram errors are reported by their Telegram name and meaning (`PREMIUM_ACCOUNT_REQUIRED: A
+  premium account is required to execute this action`) instead of an internal class name, and
+  login errors name the TL method that failed (`auth.signIn`).
 - Tool replies that report a failure (a Telegram error, a privacy refusal, a rejected value)
   are returned with `isError: true`, so clients can tell them from results. The text is
   unchanged.

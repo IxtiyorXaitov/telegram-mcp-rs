@@ -285,31 +285,29 @@ fn build_error(
     reply(text)
 }
 
-/// `NAME (ClassName)` for an RPC error, or just `ClassName` when there is no constant name
-/// to show for it.
-///
-/// The class comes from the error table. Errors listed there without a number capture
-/// map back to their table name; base-class errors (`BadRequestError` and friends, and plain
-/// `RPCError` for unknown codes) report the raw message; numbered errors such as
-/// `FloodWaitError` report the class alone. A name is only shown if it matches `[A-Z0-9_]+`.
+/// An RPC error as shown to clients: Telegram's error name and, when the error table knows it,
+/// what it means (`PREMIUM_ACCOUNT_REQUIRED: A premium account is required to execute this
+/// action`). Messages that are not an error name are shown as `error <code>`.
 #[must_use]
 pub fn rpc_error_report(code: i32, message: &str) -> String {
     let classified = tl_api::errors::classify(code, message);
-    let name: Option<&str> = match classified.spec {
-        Some(spec) if spec.capture.is_none() => {
-            // `{class: name}` built from `{name: class}`: the last listed name wins.
-            tl_api::errors::ERRORS
-                .iter()
-                .rev()
-                .find(|e| e.capture.is_none() && e.class_name == spec.class_name)
-                .map(|e| e.name)
-        }
-        Some(_) => None,
-        None => Some(message),
+    let name = if is_error_constant(message) {
+        message.to_owned()
+    } else {
+        format!("error {code}")
     };
-    match name.filter(|n| is_error_constant(n)) {
-        Some(name) => format!("{name} ({})", classified.class_name),
-        None => classified.class_name.to_owned(),
+    let meaning = classified.spec.map(|spec| {
+        let text = match (spec.capture, classified.value) {
+            (Some(cap), Some(v)) => spec
+                .description
+                .replace(&format!("{{{}}}", cap.field), &v.to_string()),
+            _ => spec.description.to_owned(),
+        };
+        text.trim().trim_end_matches('.').to_owned()
+    });
+    match meaning.filter(|m| !m.is_empty()) {
+        Some(meaning) => format!("{name}: {meaning}"),
+        None => name,
     }
 }
 
@@ -454,8 +452,10 @@ mod tests {
                 }
             ),
             format!(
-                "An error occurred (code: {code}): Telegram returned CHAT_ADMIN_REQUIRED \
-                 (ChatAdminRequiredError)."
+                "An error occurred (code: {code}): Telegram returned CHAT_ADMIN_REQUIRED: Chat \
+                 admin privileges are required to do that in the specified chat (for example, \
+                 to send a message in a channel which is not yours), or invalid permissions used \
+                 for the channel or group."
             )
         );
         let flood = format_error(
@@ -493,19 +493,16 @@ mod tests {
     #[test]
     fn rpc_names() {
         assert_eq!(
-            rpc_error_report(400, "PEER_ID_INVALID"),
-            "PEER_ID_INVALID (PeerIdInvalidError)"
-        );
-        assert_eq!(rpc_error_report(420, "FLOOD_WAIT_5"), "FloodWaitError");
-        assert_eq!(
-            rpc_error_report(400, "SOME_NEW_ERROR"),
-            "SOME_NEW_ERROR (BadRequestError)"
+            rpc_error_report(403, "PREMIUM_ACCOUNT_REQUIRED"),
+            "PREMIUM_ACCOUNT_REQUIRED: A premium account is required to execute this action"
         );
         assert_eq!(
-            rpc_error_report(418, "SOME_NEW_ERROR"),
-            "SOME_NEW_ERROR (RPCError)"
+            rpc_error_report(420, "FLOOD_WAIT_5"),
+            "FLOOD_WAIT_5: A wait of 5 seconds is required"
         );
-        assert_eq!(rpc_error_report(400, "Chat not found"), "BadRequestError");
+        assert_eq!(rpc_error_report(400, "SOME_NEW_ERROR"), "SOME_NEW_ERROR");
+        assert_eq!(rpc_error_report(418, "SOME_NEW_ERROR"), "SOME_NEW_ERROR");
+        assert_eq!(rpc_error_report(400, "Chat not found"), "error 400");
         assert!(is_premium_rpc_error("premium_account_required"));
         assert!(!is_premium_rpc_error("PEER_FLOOD"));
         assert!(is_peer_error(400, "CHANNEL_PRIVATE"));
