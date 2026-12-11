@@ -12,6 +12,8 @@
 
 ### Fixed
 
+- `import_contacts` and `set_bot_commands` declare their list items as objects; anything else
+  is rejected with a clear message instead of reaching the tool.
 - Telegram errors are reported by their Telegram name and meaning (`PREMIUM_ACCOUNT_REQUIRED: A
   premium account is required to execute this action`) instead of an internal class name, and
   login errors name the TL method that failed (`auth.signIn`).

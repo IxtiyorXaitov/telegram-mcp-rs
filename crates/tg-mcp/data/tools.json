@@ -3761,11 +3761,15 @@
     },
     {
       "name": "import_contacts",
-      "description": "\nImport a list of contacts. Each contact should be a dict with phone, first_name, last_name.\n",
+      "description": "\nImport a list of contacts. Each contact is an object with phone, first_name and last_name.\n",
       "inputSchema": {
         "properties": {
           "contacts": {
-            "items": {},
+            "items": {
+              "additionalProperties": true,
+              "description": "A contact: phone, first_name and optionally last_name.",
+              "type": "object"
+            },
             "title": "Contacts",
             "type": "array"
           },
@@ -8922,7 +8926,7 @@
     },
     {
       "name": "set_bot_commands",
-      "description": "\nSet bot commands for a bot you own.\nNote: This function can only be used if the Telegram client is a bot account.\nRegular user accounts cannot set bot commands.\n\nArgs:\n    bot_username: The username of the bot to set commands for.\n    commands: List of command dictionaries with 'command' and 'description' keys.\n",
+      "description": "\nSet bot commands for a bot you own.\nNote: This function can only be used if the Telegram client is a bot account.\nRegular user accounts cannot set bot commands.\n\nArgs:\n    bot_username: The username of the bot to set commands for.\n    commands: List of command objects with 'command' and 'description' keys.\n",
       "inputSchema": {
         "properties": {
           "bot_username": {
@@ -8930,7 +8934,11 @@
             "type": "string"
           },
           "commands": {
-            "items": {},
+            "items": {
+              "additionalProperties": true,
+              "description": "A command: command and description.",
+              "type": "object"
+            },
             "title": "Commands",
             "type": "array"
           },
@@ -9169,7 +9177,7 @@
     },
     {
       "name": "update_folder",
-      "description": "Patch an existing PRIVATE folder by ID, preserving every omitted field.\n\npatch fields: title, title_entities (TL entity dictionaries), emoticon, color,\ntitle_noanimate, contacts, non_contacts, groups, broadcasts, bots, exclude_muted,\nexclude_read, exclude_archived, include_chat_ids, pinned_chat_ids, exclude_chat_ids.\nPeer lists REPLACE that list; [] clears it. Use exact marked integer peer IDs.\nnull clears optional display/flag fields. exclude_archived=false includes archived\ndialogs by folder rules; it does not unarchive any chat. title changes clear entities\nunless title_entities is supplied. Shared/system folders are refused. No chat joins,\nleaves, messages, deletions, archive, mute, read-state or global pin mutations occur.\nSave get_folder_snapshot first; its private definition is a reversible patch. Optional\nexpected_revision rejects a stale snapshot. A second read detects intervening changes,\nbut Telegram offers no atomic compare-and-swap; avoid concurrent folder editors.\n",
+      "description": "Patch an existing PRIVATE folder by ID, preserving every omitted field.\n\npatch fields: title, title_entities (TL entity objects), emoticon, color,\ntitle_noanimate, contacts, non_contacts, groups, broadcasts, bots, exclude_muted,\nexclude_read, exclude_archived, include_chat_ids, pinned_chat_ids, exclude_chat_ids.\nPeer lists REPLACE that list; [] clears it. Use exact marked integer peer IDs.\nnull clears optional display/flag fields. exclude_archived=false includes archived\ndialogs by folder rules; it does not unarchive any chat. title changes clear entities\nunless title_entities is supplied. Shared/system folders are refused. No chat joins,\nleaves, messages, deletions, archive, mute, read-state or global pin mutations occur.\nSave get_folder_snapshot first; its private definition is a reversible patch. Optional\nexpected_revision rejects a stale snapshot. A second read detects intervening changes,\nbut Telegram offers no atomic compare-and-swap; avoid concurrent folder editors.\n",
       "inputSchema": {
         "properties": {
           "folder_id": {
