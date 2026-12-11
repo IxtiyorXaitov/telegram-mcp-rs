@@ -189,7 +189,7 @@ fn abspath(path: &[u8], cwd: &Path) -> Vec<u8> {
         .to_vec()
 }
 
-/// `posixpath.normpath`.
+/// Lexical POSIX path normalisation: drops `.` segments and folds `..` into the parent.
 #[cfg(not(windows))]
 fn normpath(path: &[u8]) -> Vec<u8> {
     if path.is_empty() {
@@ -390,6 +390,8 @@ fn create_private_dir(dir: &Path) -> io::Result<()> {
     let mut builder = std::fs::DirBuilder::new();
     #[cfg(unix)]
     std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
+    #[cfg(not(unix))]
+    let builder = builder;
     match builder.create(dir) {
         Err(e) if e.kind() == io::ErrorKind::AlreadyExists && dir.is_dir() => Ok(()),
         other => other,
