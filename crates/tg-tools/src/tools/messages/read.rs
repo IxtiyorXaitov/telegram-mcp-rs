@@ -191,6 +191,7 @@ async fn get_messages_body(
         return Ok("No messages found for this page.".into());
     }
     let chat_id = entity.marked_id();
+    super::prefetch::prefetch_transcripts(acc, &entity, chat_id, &messages).await;
     let forum = is_forum(&entity);
     let mut lines: Vec<String> = messages
         .iter()
@@ -396,6 +397,7 @@ async fn list_messages_body(
         return Ok("No messages found matching the criteria.".into());
     }
     let chat_id = entity.marked_id();
+    super::prefetch::prefetch_transcripts(acc, &entity, chat_id, &messages).await;
     let forum = is_forum(&entity);
     let fwd = render::forward_entities(cl, &messages).await;
     let records: Vec<Value> = messages

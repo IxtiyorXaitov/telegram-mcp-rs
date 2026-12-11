@@ -198,7 +198,7 @@ pub(crate) enum TranscriptStatus {
     Ready { text: String, source: String },
 }
 
-fn log_cache_unavailable() {
+pub(crate) fn log_cache_unavailable() {
     static WARNED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
     if !WARNED.swap(true, std::sync::atomic::Ordering::Relaxed) {
         tracing::error!(
