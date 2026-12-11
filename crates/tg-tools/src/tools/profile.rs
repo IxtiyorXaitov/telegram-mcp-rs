@@ -19,14 +19,13 @@ use crate::runtime::Account;
 
 /// Registers the tools of this module.
 ///
-/// `set_profile_photo` is not registered: it needs the client's file upload.
-///
 /// # Errors
 /// A duplicate registration.
 pub fn register(reg: &mut ToolRegistry<App>) -> Result<(), RegistryError> {
     reg.register("get_me", get_me)?;
     reg.register("update_profile", update_profile)?;
     reg.register("delete_profile_photo", delete_profile_photo)?;
+    reg.register("set_profile_photo", set_profile_photo)?;
     reg.register("get_privacy_settings", get_privacy_settings)?;
     reg.register("set_privacy_settings", set_privacy_settings)?;
     reg.register("get_full_user", get_full_user)?;
@@ -984,6 +983,40 @@ async fn get_user_status(ctx: ToolContext<App>, args: Args) -> Result<String, To
                 .map_or_else(|| "None".to_owned(), |s| s.reflect().pretty()),
             // A chat has no `status` (AttributeError).
             Ok(_) => other_reply(TOOL),
+            Err(e) => error_reply(TOOL, &e),
+        })
+    })
+    .await
+}
+
+async fn set_profile_photo(ctx: ToolContext<App>, args: Args) -> Result<String, ToolError> {
+    const TOOL: &str = "set_profile_photo";
+    let app = ctx.state();
+    let file_path: String = args.get("file_path")?;
+    let ctx = &ctx;
+    let file_path = &file_path;
+    with_account(app, account_arg(&args), false, |acc| async move {
+        let path = match super::media::files::readable(ctx, file_path, TOOL).await {
+            Ok(p) => p,
+            Err(reply) => return Ok(reply),
+        };
+        let res: Result<(), ResolveError> = async {
+            let up = super::media::transfer::upload_file(&acc.client, &path, None).await?;
+            acc.client
+                .invoke(&functions::photos::UploadProfilePhoto {
+                    fallback: false,
+                    bot: None,
+                    file: Some(up.file),
+                    video: None,
+                    video_start_ts: None,
+                    video_emoji_markup: None,
+                })
+                .await?;
+            Ok(())
+        }
+        .await;
+        Ok(match res {
+            Ok(()) => format!("Profile photo updated from {}.", path.display()),
             Err(e) => error_reply(TOOL, &e),
         })
     })
