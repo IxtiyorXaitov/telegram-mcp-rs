@@ -1,4 +1,5 @@
-//! changes and, between those, at even spacing, with near-identical frames dropped.
+//! changes and, between those, at even spacing, with near-identical frames dropped, and a
+//! timestamped transcript of the sound on the same timeline.
 //!
 //! Needs the ffmpeg and ffprobe binaries on PATH. They run without a shell, with a deadline and
 //! capped output, and may read the downloaded file only as one of the containers videos come
@@ -12,7 +13,7 @@ use std::time::{Duration, Instant};
 use image::imageops::{self, FilterType};
 use image::{GrayImage, Luma};
 use serde_json::Value;
-use tg_client::ResolveError;
+use tg_client::{Entity, Message, ResolveError};
 use tg_core::policy::{PolicyAction, topic_outside_message};
 use tg_core::strconv::{format_g, parse_float};
 use tg_mcp::{Args, ToolContext, ToolError, ToolOutput};
@@ -28,6 +29,10 @@ use super::{
     in_allowed_topics, privacy_reply,
 };
 use crate::app::{App, account_arg, error_reply, resolve_entity, validate_target};
+use crate::runtime::Account;
+use crate::tools::transcription::{self, Engine, Escaped, Mode, Outcome, Segment};
+
+const TOOL: &str = "view_video";
 
 const DEFAULT_FRAMES: i64 = 8;
 const MAX_FRAMES: i64 = 16;
@@ -641,14 +646,6 @@ fn clock(seconds: f64) -> String {
     }
 }
 
-/// One timed piece of speech.
-#[derive(Debug, Clone, PartialEq)]
-struct Segment {
-    start: f64,
-    end: f64,
-    text: String,
-}
-
 /// `timeline(frame_times, segments)`: frames and speech on one clock, in time order, a frame
 /// before speech at the same time.
 fn timeline(frame_times: &[f64], segments: &[Segment]) -> Vec<String> {
@@ -847,33 +844,125 @@ impl Speech {
     }
 }
 
-/// `_video_transcript(...)` for the cases that need no transcription engine: no sound track,
-/// transcription switched off, or the telegram engine asked for something other than a whole
-/// video note. `None` when an engine has to run.
-fn speech_without_engine(info: &VideoInfo, doc: &types::Document, whole: bool) -> Option<Speech> {
-    if !info.has_audio {
-        return Some(Speech::note("no sound track"));
-    }
-    let setting = |name: &str, default: &str| {
-        tg_core::strconv::lower(tg_core::strconv::strip(
-            &std::env::var(name).unwrap_or_else(|_| default.to_owned()),
-        ))
-    };
-    if setting("TELEGRAM_TRANSCRIBE", "on-demand") == "off" {
-        return Some(Speech::note(
-            "transcription is disabled (TELEGRAM_TRANSCRIBE=off)",
-        ));
-    }
-    if setting("TELEGRAM_TRANSCRIBE_ENGINE", "groq") == "telegram"
-        && (!is_video_note(doc) || !whole)
-    {
-        return Some(Speech::note(
-            "the telegram engine transcribes only whole video notes; set \
-             TELEGRAM_TRANSCRIBE_ENGINE to groq, openai or whisper for videos",
-        ));
-    }
-    None
+/// What `_video_transcript` needs to transcribe a window's speech.
+struct SpeechJob<'a> {
+    acc: &'a Account,
+    entity: &'a Entity,
+    msg: &'a Message,
+    doc: &'a types::Document,
+    bins: &'a Binaries,
+    path: &'a Path,
+    has_audio: bool,
+    window: (f64, f64),
+    whole: bool,
+    chat_id: i64,
 }
+
+/// `_speech_too_large(engine)`.
+fn speech_too_large(engine: Engine) -> Speech {
+    Speech::note(format!(
+        "the sound is above the {} upload limit; call again with start/end for a shorter part",
+        engine.name()
+    ))
+}
+
+/// `f"transcription failed: {log_and_format_error('view_video', error)}"`.
+fn speech_failed(e: &ResolveError) -> Speech {
+    Speech::note(format!("transcription failed: {}", error_reply(TOOL, e)))
+}
+
+/// `_video_transcript(...)`: the window's speech; failures become the note.
+async fn video_transcript(job: SpeechJob<'_>) -> Speech {
+    if !job.has_audio {
+        return Speech::note("no sound track");
+    }
+    match transcription::transcribe_mode() {
+        Ok(Mode::Off) => {
+            return Speech::note("transcription is disabled (TELEGRAM_TRANSCRIBE=off)");
+        }
+        Ok(_) => {}
+        Err(text) => return speech_failed(&super::local(text)),
+    }
+    let engine = match transcription::default_engine() {
+        Ok(e) => e,
+        Err(text) => return speech_failed(&super::local(text)),
+    };
+    let (start, end) = job.window;
+    let result = if engine == Engine::Telegram {
+        if !is_video_note(job.doc) || !job.whole {
+            return Speech::note(
+                "the telegram engine transcribes only whole video notes; set \
+                 TELEGRAM_TRANSCRIBE_ENGINE to groq, openai or whisper for videos",
+            );
+        }
+        match transcription::transcribe_cached(
+            job.acc,
+            job.entity,
+            job.msg,
+            Engine::Telegram,
+            job.chat_id,
+            None,
+        )
+        .await
+        {
+            Ok(r) => r,
+            Err(Escaped::Telegram(e)) => return speech_failed(&e),
+            Err(Escaped::Cache(e)) => return speech_failed(&super::local(format!("{e:?}"))),
+        }
+    } else {
+        let cap = transcription::upload_limit(engine).map_or(MAX_STDOUT_BYTES, |b| {
+            usize::try_from(b).unwrap_or(usize::MAX)
+        });
+        let extracted =
+            extract_audio(job.bins, job.path, start, end, STEP_TIMEOUT_SECONDS, cap).await;
+        let audio = match extracted {
+            Ok(Ok(audio)) => audio,
+            Ok(Err(text)) => return speech_failed(&super::local(text)),
+            Err(RunError::TooLarge) => return speech_too_large(engine),
+            Err(e) => return speech_failed(&e.into_resolve()),
+        };
+        transcription::transcribe_audio(audio, engine).await
+    };
+    match result {
+        Outcome::Ok { text, segments, .. } => {
+            let offset = if engine == Engine::Telegram {
+                0.0
+            } else {
+                start
+            };
+            Speech {
+                segments: segments
+                    .into_iter()
+                    .map(|s| Segment {
+                        start: s.start + offset,
+                        end: s.end + offset,
+                        text: s.text,
+                    })
+                    .collect(),
+                text: Some(text),
+                note: format!(
+                    "{}; machine transcript, not a verbatim quote",
+                    engine.name()
+                ),
+            }
+        }
+        Outcome::PremiumRequired => {
+            Speech::note("the telegram engine needs Telegram Premium on this account")
+        }
+        Outcome::Pending => Speech::note("Telegram is still transcribing; call again shortly"),
+        Outcome::Error {
+            too_large: true, ..
+        } => speech_too_large(engine),
+        Outcome::Error {
+            exception: Some(e), ..
+        } => speech_failed(&e),
+        Outcome::Error { error, .. } => speech_failed(&super::local(error)),
+    }
+}
+
+/// The speech note when the transcript is not back by the tool's deadline.
+const SPEECH_LATE: &str =
+    "did not finish within the tool time limit; call again with start/end for a shorter part";
 
 /// The frames and notes of one look at a window.
 struct Look {
@@ -999,7 +1088,6 @@ struct VideoArgs {
 }
 
 pub(super) async fn view_video(ctx: ToolContext<App>, args: Args) -> Result<ToolOutput, ToolError> {
-    const TOOL: &str = "view_video";
     // The server-wide tool timeout started when the call came in.
     let clock = std::sync::Arc::new(Clock::new());
     let app = ctx.state();
@@ -1129,14 +1217,46 @@ pub(super) async fn view_video(ctx: ToolContext<App>, args: Args) -> Result<Tool
                     )));
                 }
                 let whole = window_start == 0.0 && window_end >= duration;
-                let speech = if call.transcribe {
-                    speech_without_engine(&info, doc, whole)
-                        .unwrap_or_else(|| Speech::note("no transcription engine is available"))
-                } else {
-                    Speech::note("not requested")
-                };
                 let window = (window_start, window_end);
-                let look = look(&bins, &path, window, max_frames, &clock).await?;
+                let numeric_chat_id = entity.marked_id().unwrap_or_default();
+                let job = call.transcribe.then(|| SpeechJob {
+                    acc: &acc,
+                    entity: &entity,
+                    msg: &msg,
+                    doc,
+                    bins: &bins,
+                    path: &path,
+                    has_audio: info.has_audio,
+                    window,
+                    whole,
+                    chat_id: numeric_chat_id,
+                });
+                // The speech runs while the frames are taken; it is cancelled (its ffmpeg child
+                // killed, its request closed) if the frames fail, before the temporary
+                // directory goes away.
+                let mut speech_work = std::pin::pin!(async move {
+                    match job {
+                        Some(job) => video_transcript(job).await,
+                        None => Speech::note("not requested"),
+                    }
+                });
+                let mut frames_work =
+                    std::pin::pin!(look(&bins, &path, window, max_frames, &clock));
+                let mut heard = None;
+                let look = loop {
+                    tokio::select! {
+                        biased;
+                        frames = &mut frames_work => break frames?,
+                        speech = &mut speech_work, if heard.is_none() => heard = Some(speech),
+                    }
+                };
+                let speech = match (heard, clock.deadline) {
+                    (Some(speech), _) => speech,
+                    (None, None) => speech_work.await,
+                    (None, Some(deadline)) => tokio::time::timeout_at(deadline.into(), speech_work)
+                        .await
+                        .unwrap_or_else(|_| Speech::note(SPEECH_LATE)),
+                };
                 drop(workdir);
                 Ok::<_, ResolveError>(Reply::Blocks(render(
                     kind, message_id, &info, duration, window, &look, &speech,
@@ -1328,6 +1448,9 @@ mod tests {
         assert!(kept.len() >= 3);
         let audio = extract_audio(&bins, &video, 1.0, 3.0, 30.0, MAX_STDOUT_BYTES).await;
         assert!(matches!(audio, Ok(Ok(ref flac)) if flac.starts_with(b"fLaC")));
+        // Above an engine's upload limit the extraction stops as soon as it would pass it.
+        let capped = extract_audio(&bins, &video, 0.0, 6.0, 30.0, 1024).await;
+        assert!(matches!(capped, Err(RunError::TooLarge)));
 
         // A playlist named like a video is refused instead of followed.
         let playlist = dir.0.join("playlist.mp4");

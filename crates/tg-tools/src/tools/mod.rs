@@ -39,3 +39,32 @@ pub fn register(reg: &mut ToolRegistry<App>) -> Result<(), RegistryError> {
     transcription::register(reg)?;
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeSet;
+
+    use tg_mcp::{Catalog, ToolRegistry};
+
+    use crate::app::App;
+
+    #[test]
+    fn every_catalog_tool_has_a_handler() {
+        let Ok(catalog) = Catalog::embedded() else {
+            panic!("embedded catalog does not load");
+        };
+        let mut reg = ToolRegistry::<App>::new();
+        assert!(super::register(&mut reg).is_ok());
+        let published: BTreeSet<&str> = catalog
+            .tools()
+            .iter()
+            .map(tg_mcp::CatalogTool::name)
+            .collect();
+        let registered: BTreeSet<&str> = reg.names().collect();
+        let missing: Vec<&&str> = published.difference(&registered).collect();
+        let unknown: Vec<&&str> = registered.difference(&published).collect();
+        assert!(missing.is_empty(), "no handler: {missing:?}");
+        assert!(unknown.is_empty(), "not in the catalog: {unknown:?}");
+        assert_eq!(registered.len(), 161);
+    }
+}
