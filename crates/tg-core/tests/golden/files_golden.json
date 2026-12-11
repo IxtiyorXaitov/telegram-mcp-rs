@@ -1,0 +1,1458 @@
+{
+ "exposed_tools": [
+  {
+   "input": "all",
+   "parsed": {
+    "base": "all",
+    "allowlist": [],
+    "exclusions": [],
+    "str": "all"
+   },
+   "applied": {
+    "hidden": [],
+    "excluded": []
+   }
+  },
+  {
+   "input": " ALL ",
+   "parsed": {
+    "base": "all",
+    "allowlist": [],
+    "exclusions": [],
+    "str": "all"
+   },
+   "applied": {
+    "hidden": [],
+    "excluded": []
+   }
+  },
+  {
+   "input": "read-only",
+   "parsed": {
+    "base": "read-only",
+    "allowlist": [],
+    "exclusions": [],
+    "str": "read-only"
+   },
+   "applied": {
+    "hidden": [
+     "write_tool",
+     "send_tool"
+    ],
+    "excluded": []
+   }
+  },
+  {
+   "input": "Read-Only",
+   "parsed": {
+    "base": "read-only",
+    "allowlist": [],
+    "exclusions": [],
+    "str": "read-only"
+   },
+   "applied": {
+    "hidden": [
+     "write_tool",
+     "send_tool"
+    ],
+    "excluded": []
+   }
+  },
+  {
+   "input": "none",
+   "parsed": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS 'none'. 'none' requires a '+tool,tool' allowlist."
+   }
+  },
+  {
+   "input": "none+",
+   "parsed": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS 'none+'. The '+' allowlist must name at least one tool."
+   }
+  },
+  {
+   "input": "none+send_tool",
+   "parsed": {
+    "base": "none",
+    "allowlist": [
+     "send_tool"
+    ],
+    "exclusions": [],
+    "str": "none+send_tool"
+   },
+   "applied": {
+    "hidden": [
+     "read_tool",
+     "write_tool",
+     "get_x"
+    ],
+    "excluded": []
+   }
+  },
+  {
+   "input": " NONE+ read_tool , send_tool , ",
+   "parsed": {
+    "base": "none",
+    "allowlist": [
+     "read_tool",
+     "send_tool"
+    ],
+    "exclusions": [],
+    "str": "none+read_tool,send_tool"
+   },
+   "applied": {
+    "hidden": [
+     "write_tool",
+     "get_x"
+    ],
+    "excluded": []
+   }
+  },
+  {
+   "input": "read-only+",
+   "parsed": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS 'read-only+'. The '+' allowlist must name at least one tool."
+   }
+  },
+  {
+   "input": "read-only+send_tool",
+   "parsed": {
+    "base": "read-only",
+    "allowlist": [
+     "send_tool"
+    ],
+    "exclusions": [],
+    "str": "read-only+send_tool"
+   },
+   "applied": {
+    "hidden": [
+     "write_tool"
+    ],
+    "excluded": []
+   }
+  },
+  {
+   "input": "read-only+send_tool,,write_tool,",
+   "parsed": {
+    "base": "read-only",
+    "allowlist": [
+     "send_tool",
+     "write_tool"
+    ],
+    "exclusions": [],
+    "str": "read-only+send_tool,write_tool"
+   },
+   "applied": {
+    "hidden": [],
+    "excluded": []
+   }
+  },
+  {
+   "input": "read-only+send_tool,send_tool",
+   "parsed": {
+    "base": "read-only",
+    "allowlist": [
+     "send_tool",
+     "send_tool"
+    ],
+    "exclusions": [],
+    "str": "read-only+send_tool,send_tool"
+   },
+   "applied": {
+    "hidden": [
+     "write_tool"
+    ],
+    "excluded": []
+   }
+  },
+  {
+   "input": "read-only+read_tool",
+   "parsed": {
+    "base": "read-only",
+    "allowlist": [
+     "read_tool"
+    ],
+    "exclusions": [],
+    "str": "read-only+read_tool"
+   },
+   "applied": {
+    "hidden": [
+     "write_tool",
+     "send_tool"
+    ],
+    "excluded": []
+   }
+  },
+  {
+   "input": "all-write_tool",
+   "parsed": {
+    "base": "all",
+    "allowlist": [],
+    "exclusions": [
+     "write_tool"
+    ],
+    "str": "all-write_tool"
+   },
+   "applied": {
+    "hidden": [],
+    "excluded": [
+     "write_tool"
+    ]
+   }
+  },
+  {
+   "input": " All- write_tool , send_tool ",
+   "parsed": {
+    "base": "all",
+    "allowlist": [],
+    "exclusions": [
+     "write_tool",
+     "send_tool"
+    ],
+    "str": "all-write_tool,send_tool"
+   },
+   "applied": {
+    "hidden": [],
+    "excluded": [
+     "write_tool",
+     "send_tool"
+    ]
+   }
+  },
+  {
+   "input": "all-write_tool,write_tool",
+   "parsed": {
+    "base": "all",
+    "allowlist": [],
+    "exclusions": [
+     "write_tool",
+     "write_tool"
+    ],
+    "str": "all-write_tool,write_tool"
+   },
+   "applied": {
+    "hidden": [],
+    "excluded": [
+     "write_tool"
+    ]
+   }
+  },
+  {
+   "input": "read-only-read_tool",
+   "parsed": {
+    "base": "read-only",
+    "allowlist": [],
+    "exclusions": [
+     "read_tool"
+    ],
+    "str": "read-only-read_tool"
+   },
+   "applied": {
+    "hidden": [
+     "write_tool",
+     "send_tool"
+    ],
+    "excluded": [
+     "read_tool"
+    ]
+   }
+  },
+  {
+   "input": "read-only+send_tool-read_tool",
+   "parsed": {
+    "base": "read-only",
+    "allowlist": [
+     "send_tool"
+    ],
+    "exclusions": [
+     "read_tool"
+    ],
+    "str": "read-only+send_tool-read_tool"
+   },
+   "applied": {
+    "hidden": [
+     "write_tool"
+    ],
+    "excluded": [
+     "read_tool"
+    ]
+   }
+  },
+  {
+   "input": "read-only+send_tool,write_tool-read_tool,",
+   "parsed": {
+    "base": "read-only",
+    "allowlist": [
+     "send_tool",
+     "write_tool"
+    ],
+    "exclusions": [
+     "read_tool"
+    ],
+    "str": "read-only+send_tool,write_tool-read_tool"
+   },
+   "applied": {
+    "hidden": [],
+    "excluded": [
+     "read_tool"
+    ]
+   }
+  },
+  {
+   "input": "all+send_tool",
+   "parsed": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS 'all+send_tool'. The '+tool,tool' allowlist is only valid with read-only or none."
+   }
+  },
+  {
+   "input": "all-",
+   "parsed": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS 'all-'. The '-' exclusion list must name at least one tool."
+   }
+  },
+  {
+   "input": "all-,",
+   "parsed": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS 'all-,'. The '-' exclusion list must name at least one tool."
+   }
+  },
+  {
+   "input": "read-only-",
+   "parsed": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS 'read-only-'. The '-' exclusion list must name at least one tool."
+   }
+  },
+  {
+   "input": "read-only+send_tool-",
+   "parsed": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS 'read-only+send_tool-'. The '-' exclusion list must name at least one tool."
+   }
+  },
+  {
+   "input": "none-read_tool",
+   "parsed": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS 'none-read_tool'. 'none' requires a '+tool,tool' allowlist."
+   }
+  },
+  {
+   "input": "none+send_tool-read_tool",
+   "parsed": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS 'none+send_tool-read_tool'. The '-' exclusion list cannot be used with none. Tool names use underscores; '-' starts the exclusion list."
+   }
+  },
+  {
+   "input": "send-everything",
+   "parsed": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS 'send-everything'. Expected one of: all, read-only, none+tool,tool."
+   }
+  },
+  {
+   "input": "",
+   "parsed": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS ''. Expected one of: all, read-only, none+tool,tool."
+   }
+  },
+  {
+   "input": "  ",
+   "parsed": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS '  '. Expected one of: all, read-only, none+tool,tool."
+   }
+  },
+  {
+   "input": "allx",
+   "parsed": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS 'allx'. Expected one of: all, read-only, none+tool,tool."
+   }
+  },
+  {
+   "input": "all_",
+   "parsed": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS 'all_'. Expected one of: all, read-only, none+tool,tool."
+   }
+  },
+  {
+   "input": "read-only++x",
+   "parsed": {
+    "base": "read-only",
+    "allowlist": [
+     "+x"
+    ],
+    "exclusions": [],
+    "str": "read-only++x"
+   },
+   "applied": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS allowlist: unknown tool(s) +x."
+   }
+  },
+  {
+   "input": "read-only+a+b",
+   "parsed": {
+    "base": "read-only",
+    "allowlist": [
+     "a+b"
+    ],
+    "exclusions": [],
+    "str": "read-only+a+b"
+   },
+   "applied": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS allowlist: unknown tool(s) a+b."
+   }
+  },
+  {
+   "input": "read-only-a-b",
+   "parsed": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS 'read-only-a-b'. Use one '+' list followed by one '-' list, each comma-separated."
+   }
+  },
+  {
+   "input": "read-only-a+b",
+   "parsed": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS 'read-only-a+b'. Use one '+' list followed by one '-' list, each comma-separated."
+   }
+  },
+  {
+   "input": "read-only+send_tool-send_tool",
+   "parsed": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS 'read-only+send_tool-send_tool'. Tool(s) both exposed with '+' and excluded with '-': send_tool."
+   }
+  },
+  {
+   "input": "read-only+write_tool,send_tool-send_tool,write_tool",
+   "parsed": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS 'read-only+write_tool,send_tool-send_tool,write_tool'. Tool(s) both exposed with '+' and excluded with '-': send_tool, write_tool."
+   }
+  },
+  {
+   "input": "nonee",
+   "parsed": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS 'nonee'. Expected one of: all, read-only, none+tool,tool."
+   }
+  },
+  {
+   "input": "read",
+   "parsed": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS 'read'. Expected one of: all, read-only, none+tool,tool."
+   }
+  },
+  {
+   "input": "read-only+send_mesage",
+   "parsed": {
+    "base": "read-only",
+    "allowlist": [
+     "send_mesage"
+    ],
+    "exclusions": [],
+    "str": "read-only+send_mesage"
+   },
+   "applied": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS allowlist: unknown tool(s) send_mesage."
+   }
+  },
+  {
+   "input": "none+send_mesage",
+   "parsed": {
+    "base": "none",
+    "allowlist": [
+     "send_mesage"
+    ],
+    "exclusions": [],
+    "str": "none+send_mesage"
+   },
+   "applied": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS allowlist: unknown tool(s) send_mesage."
+   }
+  },
+  {
+   "input": "all-write_tol",
+   "parsed": {
+    "base": "all",
+    "allowlist": [],
+    "exclusions": [
+     "write_tol"
+    ],
+    "str": "all-write_tol"
+   },
+   "applied": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS exclusion list: unknown tool(s) write_tol."
+   }
+  },
+  {
+   "input": "read-only-read_tol",
+   "parsed": {
+    "base": "read-only",
+    "allowlist": [],
+    "exclusions": [
+     "read_tol"
+    ],
+    "str": "read-only-read_tol"
+   },
+   "applied": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS exclusion list: unknown tool(s) read_tol."
+   }
+  },
+  {
+   "input": "read-only+send_tool-read_tol",
+   "parsed": {
+    "base": "read-only",
+    "allowlist": [
+     "send_tool"
+    ],
+    "exclusions": [
+     "read_tol"
+    ],
+    "str": "read-only+send_tool-read_tol"
+   },
+   "applied": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS exclusion list: unknown tool(s) read_tol."
+   }
+  },
+  {
+   "input": "read-only-write_tool",
+   "parsed": {
+    "base": "read-only",
+    "allowlist": [],
+    "exclusions": [
+     "write_tool"
+    ],
+    "str": "read-only-write_tool"
+   },
+   "applied": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS exclusion list: write_tool is already hidden by read-only; remove it from the '-' list."
+   }
+  },
+  {
+   "input": "read-only-send_tool,write_tool",
+   "parsed": {
+    "base": "read-only",
+    "allowlist": [],
+    "exclusions": [
+     "send_tool",
+     "write_tool"
+    ],
+    "str": "read-only-send_tool,write_tool"
+   },
+   "applied": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS exclusion list: send_tool, write_tool are already hidden by read-only; remove them from the '-' list."
+   }
+  },
+  {
+   "input": "read-only+send-tool",
+   "parsed": {
+    "base": "read-only",
+    "allowlist": [
+     "send"
+    ],
+    "exclusions": [
+     "tool"
+    ],
+    "str": "read-only+send-tool"
+   },
+   "applied": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS allowlist: unknown tool(s) send. Tool names use underscores; '-' starts the exclusion list."
+   }
+  },
+  {
+   "input": "read-only+send_tool-write_tool",
+   "parsed": {
+    "base": "read-only",
+    "allowlist": [
+     "send_tool"
+    ],
+    "exclusions": [
+     "write_tool"
+    ],
+    "str": "read-only+send_tool-write_tool"
+   },
+   "applied": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS exclusion list: write_tool is already hidden by read-only; remove it from the '-' list. Tool names use underscores; '-' starts the exclusion list."
+   }
+  },
+  {
+   "input": "none+read_tool,get_x",
+   "parsed": {
+    "base": "none",
+    "allowlist": [
+     "read_tool",
+     "get_x"
+    ],
+    "exclusions": [],
+    "str": "none+read_tool,get_x"
+   },
+   "applied": {
+    "hidden": [
+     "write_tool",
+     "send_tool"
+    ],
+    "excluded": []
+   }
+  },
+  {
+   "input": "read-only+write_tool-get_x",
+   "parsed": {
+    "base": "read-only",
+    "allowlist": [
+     "write_tool"
+    ],
+    "exclusions": [
+     "get_x"
+    ],
+    "str": "read-only+write_tool-get_x"
+   },
+   "applied": {
+    "hidden": [
+     "send_tool"
+    ],
+    "excluded": [
+     "get_x"
+    ]
+   }
+  },
+  {
+   "input": "all-read_tool,send_tool",
+   "parsed": {
+    "base": "all",
+    "allowlist": [],
+    "exclusions": [
+     "read_tool",
+     "send_tool"
+    ],
+    "str": "all-read_tool,send_tool"
+   },
+   "applied": {
+    "hidden": [],
+    "excluded": [
+     "read_tool",
+     "send_tool"
+    ]
+   }
+  },
+  {
+   "input": "READ-ONLY+Send_Tool",
+   "parsed": {
+    "base": "read-only",
+    "allowlist": [
+     "send_tool"
+    ],
+    "exclusions": [],
+    "str": "read-only+send_tool"
+   },
+   "applied": {
+    "hidden": [
+     "write_tool"
+    ],
+    "excluded": []
+   }
+  },
+  {
+   "input": "read-only+ -x",
+   "parsed": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS 'read-only+ -x'. The '+' allowlist must name at least one tool."
+   }
+  },
+  {
+   "input": "all-+",
+   "parsed": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS 'all-+'. Use one '+' list followed by one '-' list, each comma-separated."
+   }
+  },
+  {
+   "input": "read-only+a,b,a-c,c",
+   "parsed": {
+    "base": "read-only",
+    "allowlist": [
+     "a",
+     "b",
+     "a"
+    ],
+    "exclusions": [
+     "c",
+     "c"
+    ],
+    "str": "read-only+a,b,a-c,c"
+   },
+   "applied": {
+    "exit": "Invalid TELEGRAM_EXPOSED_TOOLS allowlist: unknown tool(s) a, b. Tool names use underscores; '-' starts the exclusion list."
+   }
+  }
+ ],
+ "registry": [
+  [
+   "read_tool",
+   true
+  ],
+  [
+   "write_tool",
+   false
+  ],
+  [
+   "send_tool",
+   false
+  ],
+  [
+   "get_x",
+   true
+  ]
+ ],
+ "file_extensions": [
+  {
+   "input": "",
+   "ok": {}
+  },
+  {
+   "input": "   ",
+   "ok": {}
+  },
+  {
+   "input": "send_file:.pdf,.png;upload_file:.pdf",
+   "ok": {
+    "send_file": [
+     ".pdf",
+     ".png"
+    ],
+    "upload_file": [
+     ".pdf"
+    ]
+   }
+  },
+  {
+   "input": "Send_File:.PDF,PNG",
+   "ok": {
+    "send_file": [
+     ".pdf",
+     ".png"
+    ]
+   }
+  },
+  {
+   "input": ";send_file:.pdf;;upload_file:.png;",
+   "ok": {
+    "send_file": [
+     ".pdf"
+    ],
+    "upload_file": [
+     ".png"
+    ]
+   }
+  },
+  {
+   "input": "send_file.pdf",
+   "exit": "Invalid TELEGRAM_FILE_EXTENSIONS 'send_file.pdf'. Each entry must look like 'tool:.ext,.ext', entries separated by ';'."
+  },
+  {
+   "input": "send_file:",
+   "exit": "Invalid TELEGRAM_FILE_EXTENSIONS 'send_file:'. Tool 'send_file' has an empty extension entry."
+  },
+  {
+   "input": ":pdf",
+   "exit": "Invalid TELEGRAM_FILE_EXTENSIONS ':pdf'. Each entry must look like 'tool:.ext,.ext', entries separated by ';'."
+  },
+  {
+   "input": " :pdf",
+   "exit": "Invalid TELEGRAM_FILE_EXTENSIONS ':pdf'. Each entry must look like 'tool:.ext,.ext', entries separated by ';'."
+  },
+  {
+   "input": "send_file:.pdf,,.png",
+   "exit": "Invalid TELEGRAM_FILE_EXTENSIONS 'send_file:.pdf,,.png'. Tool 'send_file' has an empty extension entry."
+  },
+  {
+   "input": "send_file:.p d f",
+   "exit": "Invalid TELEGRAM_FILE_EXTENSIONS 'send_file:.p d f'. Malformed extension '.p d f' for tool 'send_file'."
+  },
+  {
+   "input": "send_file:..pdf",
+   "exit": "Invalid TELEGRAM_FILE_EXTENSIONS 'send_file:..pdf'. Malformed extension '..pdf' for tool 'send_file'."
+  },
+  {
+   "input": "send_file:.tar.gz",
+   "exit": "Invalid TELEGRAM_FILE_EXTENSIONS 'send_file:.tar.gz'. Malformed extension '.tar.gz' for tool 'send_file'."
+  },
+  {
+   "input": "send_file:pdf;send_file:png",
+   "exit": "Invalid TELEGRAM_FILE_EXTENSIONS 'send_file:pdf;send_file:png'. Tool 'send_file' is named more than once."
+  },
+  {
+   "input": "SEND_FILE:pdf;send_file:png",
+   "exit": "Invalid TELEGRAM_FILE_EXTENSIONS 'SEND_FILE:pdf;send_file:png'. Tool 'send_file' is named more than once."
+  },
+  {
+   "input": "send_file:.my-ext_1",
+   "ok": {
+    "send_file": [
+     ".my-ext_1"
+    ]
+   }
+  },
+  {
+   "input": "send_file:.é",
+   "exit": "Invalid TELEGRAM_FILE_EXTENSIONS 'send_file:.é'. Malformed extension '.é' for tool 'send_file'."
+  },
+  {
+   "input": "send_file: .Pdf , png ",
+   "ok": {
+    "send_file": [
+     ".pdf",
+     ".png"
+    ]
+   }
+  },
+  {
+   "input": "send_file:.pdf:x",
+   "exit": "Invalid TELEGRAM_FILE_EXTENSIONS 'send_file:.pdf:x'. Malformed extension '.pdf:x' for tool 'send_file'."
+  },
+  {
+   "input": "x:y:z",
+   "exit": "Invalid TELEGRAM_FILE_EXTENSIONS 'x:y:z'. Malformed extension 'y:z' for tool 'x'."
+  },
+  {
+   "input": "send_file:.pdf;",
+   "ok": {
+    "send_file": [
+     ".pdf"
+    ]
+   }
+  },
+  {
+   "input": "send_file:.é",
+   "exit": "Invalid TELEGRAM_FILE_EXTENSIONS 'send_file:.é'. Malformed extension '.é' for tool 'send_file'."
+  },
+  {
+   "input": "a:b;c",
+   "exit": "Invalid TELEGRAM_FILE_EXTENSIONS 'a:b;c'. Each entry must look like 'tool:.ext,.ext', entries separated by ';'."
+  },
+  {
+   "input": "  send_voice : ogg  ",
+   "ok": {
+    "send_voice": [
+     ".ogg"
+    ]
+   }
+  }
+ ],
+ "timeouts": [
+  {
+   "input": null,
+   "tool": "55.0",
+   "roots": "10.0",
+   "tool_g": "55"
+  },
+  {
+   "input": "",
+   "tool": "55.0",
+   "roots": "10.0",
+   "tool_g": "55"
+  },
+  {
+   "input": " ",
+   "tool": "55.0",
+   "roots": "10.0",
+   "tool_g": "55"
+  },
+  {
+   "input": "garbage",
+   "tool": "55.0",
+   "roots": "10.0",
+   "tool_g": "55"
+  },
+  {
+   "input": "3.5",
+   "tool": "3.5",
+   "roots": "3.5",
+   "tool_g": "3.5"
+  },
+  {
+   "input": "0",
+   "tool": null,
+   "roots": null,
+   "tool_g": null
+  },
+  {
+   "input": "-1",
+   "tool": null,
+   "roots": null,
+   "tool_g": null
+  },
+  {
+   "input": "55",
+   "tool": "55.0",
+   "roots": "55.0",
+   "tool_g": "55"
+  },
+  {
+   "input": " 2 ",
+   "tool": "2.0",
+   "roots": "2.0",
+   "tool_g": "2"
+  },
+  {
+   "input": "1e2",
+   "tool": "100.0",
+   "roots": "100.0",
+   "tool_g": "100"
+  },
+  {
+   "input": "nan",
+   "tool": null,
+   "roots": null,
+   "tool_g": null
+  },
+  {
+   "input": "inf",
+   "tool": "inf",
+   "roots": "inf",
+   "tool_g": "inf"
+  },
+  {
+   "input": "-inf",
+   "tool": null,
+   "roots": null,
+   "tool_g": null
+  },
+  {
+   "input": "1_0",
+   "tool": "10.0",
+   "roots": "10.0",
+   "tool_g": "10"
+  },
+  {
+   "input": "0.01",
+   "tool": "0.01",
+   "roots": "0.01",
+   "tool_g": "0.01"
+  },
+  {
+   "input": "1e-7",
+   "tool": "1e-07",
+   "roots": "1e-07",
+   "tool_g": "1e-07"
+  },
+  {
+   "input": "١٢",
+   "tool": "12.0",
+   "roots": "12.0",
+   "tool_g": "12"
+  },
+  {
+   "input": "0x10",
+   "tool": "55.0",
+   "roots": "10.0",
+   "tool_g": "55"
+  },
+  {
+   "input": "+5",
+   "tool": "5.0",
+   "roots": "5.0",
+   "tool_g": "5"
+  },
+  {
+   "input": "1e400",
+   "tool": "inf",
+   "roots": "inf",
+   "tool_g": "inf"
+  }
+ ],
+ "bool_env": [
+  {
+   "input": null,
+   "default_false": false,
+   "default_true": true
+  },
+  {
+   "input": "",
+   "default_false": false,
+   "default_true": false
+  },
+  {
+   "input": "1",
+   "default_false": true,
+   "default_true": true
+  },
+  {
+   "input": "true",
+   "default_false": true,
+   "default_true": true
+  },
+  {
+   "input": "TRUE",
+   "default_false": true,
+   "default_true": true
+  },
+  {
+   "input": " yes ",
+   "default_false": true,
+   "default_true": true
+  },
+  {
+   "input": "on",
+   "default_false": true,
+   "default_true": true
+  },
+  {
+   "input": "0",
+   "default_false": false,
+   "default_true": false
+  },
+  {
+   "input": "off",
+   "default_false": false,
+   "default_true": false
+  },
+  {
+   "input": "no",
+   "default_false": false,
+   "default_true": false
+  },
+  {
+   "input": "y",
+   "default_false": false,
+   "default_true": false
+  },
+  {
+   "input": "2",
+   "default_false": false,
+   "default_true": false
+  },
+  {
+   "input": " on ",
+   "default_false": true,
+   "default_true": true
+  }
+ ],
+ "allowed_roots_env": [
+  {
+   "input": null,
+   "ok": []
+  },
+  {
+   "input": "",
+   "ok": []
+  },
+  {
+   "input": "   ",
+   "ok": []
+  },
+  {
+   "input": "C:\\path1;D:\\path2",
+   "ok": [
+    "C:\\path1",
+    "D:\\path2"
+   ]
+  },
+  {
+   "input": "/data/one,/data/two",
+   "ok": [
+    "/data/one",
+    "/data/two"
+   ]
+  },
+  {
+   "input": "/data/one:/data/two",
+   "ok": [
+    "/data/one",
+    "/data/two"
+   ]
+  },
+  {
+   "input": " \"/path/one\" ; '/path/two' ",
+   "ok": [
+    "/path/one",
+    "/path/two"
+   ]
+  },
+  {
+   "input": "/data/photos:/data/a:/data/b",
+   "ok": [
+    "/data/photos",
+    "/data/a",
+    "/data/b"
+   ]
+  },
+  {
+   "input": "/data/a:/data/photos",
+   "ok": [
+    "/data/a",
+    "/data/photos"
+   ]
+  },
+  {
+   "input": "C:\\one;D:\\two",
+   "ok": [
+    "C:\\one",
+    "D:\\two"
+   ]
+  },
+  {
+   "input": "C:\\one, D:\\two",
+   "ok": [
+    "C:\\one",
+    "D:\\two"
+   ]
+  },
+  {
+   "input": "C:/one;D:/two",
+   "ok": [
+    "C:/one",
+    "D:/two"
+   ]
+  },
+  {
+   "input": "a:b",
+   "ok": [
+    "a:b"
+   ]
+  },
+  {
+   "input": "ab:c",
+   "ok": [
+    "ab",
+    "c"
+   ]
+  },
+  {
+   "input": "C:",
+   "ok": [
+    "C:"
+   ]
+  },
+  {
+   "input": ":",
+   "ok": []
+  },
+  {
+   "input": ";;",
+   "ok": []
+  },
+  {
+   "input": "/x:/y;/z,/w",
+   "ok": [
+    "/x",
+    "/y",
+    "/z",
+    "/w"
+   ]
+  },
+  {
+   "input": "\"C:\\x\"",
+   "ok": [
+    "C:\\x"
+   ]
+  },
+  {
+   "input": "'D:/y'",
+   "ok": [
+    "D:/y"
+   ]
+  },
+  {
+   "input": "\tE:\\z",
+   "ok": [
+    "E:\\z"
+   ]
+  },
+  {
+   "input": "1:/x",
+   "ok": [
+    "1",
+    "/x"
+   ]
+  },
+  {
+   "input": "é:/x",
+   "ok": [
+    "é",
+    "/x"
+   ]
+  },
+  {
+   "input": "/a/b:",
+   "ok": [
+    "/a/b"
+   ]
+  },
+  {
+   "input": "x ;y",
+   "ok": [
+    "x ",
+    "y"
+   ]
+  },
+  {
+   "input": " /p ",
+   "ok": [
+    "/p"
+   ]
+  },
+  {
+   "input": "C:\\a:D:\\b",
+   "ok": [
+    "C:\\a",
+    "D",
+    "\\b"
+   ]
+  },
+  {
+   "input": " ' ' ",
+   "ok": []
+  },
+  {
+   "input": "/p\r\n:/q",
+   "ok": [
+    "/p",
+    "/q"
+   ]
+  }
+ ],
+ "path_patterns": [
+  {
+   "input": "",
+   "error": "Path must not be empty."
+  },
+  {
+   "input": "  ",
+   "error": "Path must not be empty."
+  },
+  {
+   "input": "a*b",
+   "error": "Path contains disallowed wildcard/shell patterns."
+  },
+  {
+   "input": "a?b",
+   "error": "Path contains disallowed wildcard/shell patterns."
+  },
+  {
+   "input": "[x]",
+   "error": "Path contains disallowed wildcard/shell patterns."
+  },
+  {
+   "input": "{a}",
+   "error": "Path contains disallowed wildcard/shell patterns."
+  },
+  {
+   "input": "~/x",
+   "error": "Path contains disallowed wildcard/shell patterns."
+  },
+  {
+   "input": "a\u0000b",
+   "error": "Path contains disallowed wildcard/shell patterns."
+  },
+  {
+   "input": "../x",
+   "error": "Path traversal is not allowed."
+  },
+  {
+   "input": "a/../b",
+   "error": "Path traversal is not allowed."
+  },
+  {
+   "input": "a/..",
+   "error": "Path traversal is not allowed."
+  },
+  {
+   "input": "..",
+   "error": "Path traversal is not allowed."
+  },
+  {
+   "input": "a/..b",
+   "error": null
+  },
+  {
+   "input": "...",
+   "error": null
+  },
+  {
+   "input": "./a",
+   "error": null
+  },
+  {
+   "input": "/abs/ok",
+   "error": null
+  },
+  {
+   "input": "a/./b",
+   "error": null
+  },
+  {
+   "input": " ../x ",
+   "error": "Path traversal is not allowed."
+  },
+  {
+   "input": "a//..//b",
+   "error": "Path traversal is not allowed."
+  },
+  {
+   "input": "a\\..\\b",
+   "error": null
+  }
+ ],
+ "suffixes": [
+  {
+   "input": "a.txt",
+   "suffix": ".txt"
+  },
+  {
+   "input": "a.TXT",
+   "suffix": ".TXT"
+  },
+  {
+   "input": "a.",
+   "suffix": ""
+  },
+  {
+   "input": ".bashrc",
+   "suffix": ""
+  },
+  {
+   "input": "a.tar.gz",
+   "suffix": ".gz"
+  },
+  {
+   "input": "a",
+   "suffix": ""
+  },
+  {
+   "input": "dir.d/file",
+   "suffix": ""
+  },
+  {
+   "input": "a..b",
+   "suffix": ".b"
+  },
+  {
+   "input": "..",
+   "suffix": ""
+  },
+  {
+   "input": ".",
+   "suffix": ""
+  },
+  {
+   "input": "a.b.",
+   "suffix": ""
+  },
+  {
+   "input": "x/.hidden.txt",
+   "suffix": ".txt"
+  },
+  {
+   "input": "a. b",
+   "suffix": ". b"
+  },
+  {
+   "input": "name.Jpeg",
+   "suffix": ".Jpeg"
+  },
+  {
+   "input": "/",
+   "suffix": ""
+  },
+  {
+   "input": "",
+   "suffix": ""
+  },
+  {
+   "input": "a/",
+   "suffix": ""
+  },
+  {
+   "input": "noext/",
+   "suffix": ""
+  },
+  {
+   "input": "a.b/",
+   "suffix": ".b"
+  },
+  {
+   "input": "..x",
+   "suffix": ".x"
+  }
+ ],
+ "root_uris": [
+  {
+   "input": "file:///home/u/ws",
+   "path": "/home/u/ws"
+  },
+  {
+   "input": "file://localhost/home/u",
+   "path": "/home/u"
+  },
+  {
+   "input": "file://server/share/x",
+   "path": "//server/share/x"
+  },
+  {
+   "input": "file:///tmp/a%20b",
+   "path": "/tmp/a b"
+  },
+  {
+   "input": "file:///tmp/%E2%9C%93",
+   "path": "/tmp/✓"
+  },
+  {
+   "input": "file:///tmp/%ff",
+   "path": "/tmp/�"
+  },
+  {
+   "input": "file:///tmp/%zz",
+   "path": "/tmp/%zz"
+  },
+  {
+   "input": "file:/tmp/x",
+   "path": "/tmp/x"
+  },
+  {
+   "input": "FILE:///tmp/x",
+   "path": "/tmp/x"
+  },
+  {
+   "input": "http://x/y",
+   "error": "Unsupported root URI scheme: http"
+  },
+  {
+   "input": "/plain/path",
+   "error": "Unsupported root URI scheme: "
+  },
+  {
+   "input": "C:\\Users\\x",
+   "error": "Unsupported root URI scheme: c"
+  },
+  {
+   "input": "file:",
+   "path": ""
+  },
+  {
+   "input": "file://",
+   "path": ""
+  },
+  {
+   "input": "file:///C:/tmp",
+   "path": "/C:/tmp"
+  },
+  {
+   "input": "file:///tmp/x?y=1#frag",
+   "path": "/tmp/x"
+  },
+  {
+   "input": "file://host:8080/p",
+   "path": "//host:8080/p"
+  },
+  {
+   "input": "file:///tmp/a%2Fb",
+   "path": "/tmp/a/b"
+  },
+  {
+   "input": "file:///%",
+   "path": "/%"
+  },
+  {
+   "input": "file:///a%2",
+   "path": "/a%2"
+  },
+  {
+   "input": "file://user@host/p",
+   "path": "//user@host/p"
+  },
+  {
+   "input": "file:///tmp/;p",
+   "path": "/tmp/;p"
+  }
+ ]
+}
