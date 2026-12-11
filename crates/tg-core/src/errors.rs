@@ -169,12 +169,45 @@ pub const FLOOD_WAIT_REPLY_PREFIX: &str = "Rate limit exceeded (FloodWait)";
 pub const ACCESS_DENIED_DEFAULT: &str =
     "Access to chat is restricted by privacy policy (TELEGRAM_BLOCKED_CHAT_IDS).";
 
+/// Sees the text of every error reply built by [`format_error`].
+static OBSERVER: std::sync::OnceLock<fn(&str)> = std::sync::OnceLock::new();
+
+/// Registers the function that sees every error reply, so a caller can tell an error reply
+/// from a normal result (the server marks such results as errors). Only the first call has an
+/// effect.
+pub fn observe_errors(observer: fn(&str)) {
+    let _ = OBSERVER.set(observer);
+}
+
 /// The reply text for a failed tool call, with its stable error code.
 ///
 /// `rate_limited_message` builds the flood-gate reply (it lives with the flood gate); it is
 /// only called for [`Failure::RateLimited`]. Logs one constant line at ERROR for real failures;
-/// nothing about the error itself is logged.
+/// nothing about the error itself is logged. Every reply except a request for the user to
+/// pick an alias is passed to the [`observe_errors`] observer.
 pub fn format_error(
+    function_name: &str,
+    failure: &Failure,
+    prefix: CodePrefix,
+    user_message: Option<&str>,
+    rate_limited_message: impl FnOnce(&str, f64) -> String,
+) -> ErrorReply {
+    let reply = build_error(
+        function_name,
+        failure,
+        prefix,
+        user_message,
+        rate_limited_message,
+    );
+    if !matches!(failure, Failure::AliasNeedsUser(_))
+        && let Some(observer) = OBSERVER.get()
+    {
+        observer(&reply.text);
+    }
+    reply
+}
+
+fn build_error(
     function_name: &str,
     failure: &Failure,
     prefix: CodePrefix,

@@ -121,6 +121,8 @@ pub enum ToolOutput {
     /// `preview_custom_emoji`). Only valid for tools published without an
     /// `outputSchema`.
     Content(Vec<ContentBlock>),
+    /// A failure reply: the text is shown as is, with `isError` set.
+    Error(String),
 }
 
 impl From<String> for ToolOutput {

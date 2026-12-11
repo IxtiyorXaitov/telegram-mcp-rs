@@ -18,7 +18,7 @@ use tg_mcp::ToolError;
 use tl_api::enums;
 
 use tg_core::floodgate::{Floodgate, floodgate_enabled_from_env};
-use tg_mcp::{Args, ToolContext, ToolRegistry};
+use tg_mcp::{Args, ToolContext, ToolOutput, ToolRegistry};
 
 use crate::runtime::{Account, Accounts};
 
@@ -37,6 +37,19 @@ struct CallScope {
     targets: std::cell::RefCell<Vec<(Target, PolicyAction)>>,
     /// The tool's shared state, for the checks `resolve_entity` makes.
     app: Option<Arc<App>>,
+    /// Error replies built during the call; a result equal to one of them is an error.
+    errors: std::cell::RefCell<Vec<String>>,
+}
+
+/// Records an error reply for the running call (the `tg_core` error observer).
+fn record_error(text: &str) {
+    let _ = CALL.try_with(|scope| scope.errors.borrow_mut().push(text.to_owned()));
+}
+
+/// Whether `text` is one of the error replies built during the running call.
+fn is_error_reply(text: &str) -> bool {
+    CALL.try_with(|scope| scope.errors.borrow().iter().any(|e| e == text))
+        .unwrap_or(false)
 }
 
 fn lock(gate: &std::sync::Mutex<Floodgate>) -> std::sync::MutexGuard<'_, Floodgate> {
@@ -71,12 +84,17 @@ async fn charged<T>(label: Option<String>, fut: impl Future<Output = T>) -> (T, 
         targets: std::cell::RefCell::new(targets),
         ..CallScope::default()
     };
-    CALL.scope(scope, async move {
-        let out = fut.await;
-        let (flooded, redact) = CALL.with(|c| (c.flooded.get(), c.redact.get()));
-        (out, flooded, redact)
-    })
-    .await
+    let (out, flooded, redact, errors) = CALL
+        .scope(scope, async move {
+            let out = fut.await;
+            let (flooded, redact, errors) =
+                CALL.with(|c| (c.flooded.get(), c.redact.get(), c.errors.take()));
+            (out, flooded, redact, errors)
+        })
+        .await;
+    // Error replies built for this account belong to the whole call.
+    let _ = CALL.try_with(|c| c.errors.borrow_mut().extend(errors));
+    (out, flooded, redact)
 }
 
 /// What a write tool answers after acting on a blocklisted chat.
@@ -86,6 +104,7 @@ pub const REDACTED: &str = "Action response omitted because the chat is blocklis
 /// `error_reply` use for the flood gate.
 #[must_use]
 pub fn with_call_scope(reg: &ToolRegistry<App>) -> ToolRegistry<App> {
+    tg_core::errors::observe_errors(record_error);
     let mut out = ToolRegistry::new();
     let names: Vec<String> = reg.names().map(str::to_owned).collect();
     for name in names {
@@ -101,7 +120,15 @@ pub fn with_call_scope(reg: &ToolRegistry<App>) -> ToolRegistry<App> {
                 app: Some(ctx.state_arc()),
                 ..CallScope::default()
             };
-            CALL.scope(scope, async move { handler.call(ctx, args).await })
+            CALL.scope(scope, async move {
+                // A reply that is exactly an error built during the call is reported as one.
+                match handler.call(ctx, args).await {
+                    Ok(ToolOutput::Text(text)) if is_error_reply(&text) => {
+                        Ok(ToolOutput::Error(text))
+                    }
+                    other => other,
+                }
+            })
         };
         if out.register(&name, wrapped).is_err() {
             tracing::error!(tool = %name, "tool registered twice");

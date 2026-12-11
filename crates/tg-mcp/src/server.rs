@@ -328,6 +328,7 @@ fn success_result(tool: &CatalogTool, output: ToolOutput) -> CallToolResult {
                 CallToolResult::success(vec![ContentBlock::text(text)])
             }
         }
+        ToolOutput::Error(text) => error_result(text),
         ToolOutput::Content(blocks) => {
             if tool.has_output_schema() {
                 // A tool that declares an output schema must return structured
