@@ -41,6 +41,7 @@
 
 pub mod args;
 pub mod catalog;
+pub mod http_security;
 pub mod reprfmt;
 pub mod schema;
 pub mod server;
