@@ -18,6 +18,7 @@
 pub mod account;
 pub mod aliases;
 pub mod audit;
+pub mod envfile;
 pub mod errors;
 pub mod files;
 pub mod floodgate;
