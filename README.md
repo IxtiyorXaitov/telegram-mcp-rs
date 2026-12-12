@@ -61,9 +61,10 @@ private file there, and nothing goes through a third-party service.
    the chats the assistant may use, and press **Connect** next to your AI apps.
 3. **Restart your AI app.** Telegram's tools appear in it.
 
-You need an API ID and hash, which Telegram gives to any account at
-[my.telegram.org](https://my.telegram.org/apps) under *API development tools*. The setup page
-asks for them once.
+Official releases use the project's Telegram application credentials. Choose **Log in by QR code**
+or **Log in by phone number**. To use your own Telegram application, choose **Developer mode**,
+enter the API ID and hash from [my.telegram.org](https://my.telegram.org/apps), then choose QR or phone.
+Source builds without project credentials require developer mode or credentials in your local settings.
 
 ## Install
 

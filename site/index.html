@@ -143,7 +143,7 @@
           <li>
             <h3>Log in on the setup page</h3>
             <div class="code code--short"><pre><code>telegram-mcp-login --web</code></pre><button type="button" class="copy" data-copy>Copy</button></div>
-            <p>A page opens in your browser. Scan the QR code with Telegram on your phone, or log in with your number. You will need an API ID from <a href="https://my.telegram.org/apps">my.telegram.org</a>; the page shows where to find it.</p>
+            <p>A page opens in your browser. Scan the QR code with Telegram on your phone, or log in with your number. Choose Developer mode to use your own API ID and hash.</p>
           </li>
           <li>
             <h3>Choose chats, connect apps</h3>
@@ -477,7 +477,7 @@ MCP_TRANSPORT=http TELEGRAM_MCP_HTTP_TOKEN=$(openssl rand -hex 24) telegram-mcp 
       <div class="faq__list">
         <details>
           <summary>What do I need before I start?</summary>
-          <p>A Telegram account, and an API ID and hash, which Telegram gives to any account at <a href="https://my.telegram.org/apps">my.telegram.org</a> under API development tools. The setup page asks for them once. Nothing else is required; only the video tool uses ffmpeg if it is installed.</p>
+          <p>A Telegram account. The official release supports QR and phone login. Developer mode lets you supply your own Telegram application credentials. Nothing else is required; only the video tool uses ffmpeg if it is installed.</p>
         </details>
         <details>
           <summary>Can the assistant see all my chats?</summary>

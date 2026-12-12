@@ -84,7 +84,7 @@ export interface State {
   version: string;
   settings_file: string | null;
   test_dc: boolean;
-  credentials: { api_id: number; from: 'page' | 'saved' } | null;
+  credentials: { api_id: number; from: 'page' | 'saved' | 'app' } | null;
   accounts: { label: string }[];
   access: Access;
   login: Step | null;

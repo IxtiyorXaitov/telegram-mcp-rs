@@ -355,7 +355,22 @@ async fn credentials(app: &App) -> Option<(Credentials, &'static str)> {
     if let Some(c) = app.setup.lock().await.creds.clone() {
         return Some((c, "page"));
     }
-    crate::credentials(&app.env).ok().map(|c| (c, "saved"))
+    if let Ok(c) = crate::credentials(&app.env) {
+        return Some((c, "saved"));
+    }
+    bundled_credentials(option_env!("TGMCP_APP_ID"), option_env!("TGMCP_APP_HASH"))
+        .map(|c| (c, "app"))
+}
+
+fn bundled_credentials(id: Option<&str>, hash: Option<&str>) -> Option<Credentials> {
+    let api_id: i32 = id?.trim().parse().ok()?;
+    let hash = hash?.trim();
+    (api_id > 0 && hash.len() == 32 && hash.bytes().all(|b| b.is_ascii_hexdigit())).then(|| {
+        Credentials {
+            api_id,
+            api_hash: hash.to_owned(),
+        }
+    })
 }
 
 /// The telegram-mcp binary next to this one.
@@ -768,6 +783,16 @@ async fn finish(State(app): State<Arc<App>>) -> Reply {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bundled_app_requires_a_complete_valid_pair() {
+        let hash = "a".repeat(32);
+        assert!(bundled_credentials(Some("123"), Some(&hash)).is_some());
+        assert!(bundled_credentials(None, Some(&hash)).is_none());
+        assert!(bundled_credentials(Some("123"), None).is_none());
+        assert!(bundled_credentials(Some("-1"), Some(&hash)).is_none());
+        assert!(bundled_credentials(Some("123"), Some("invalid")).is_none());
+    }
 
     #[test]
     fn tokens_compare_whole() {
