@@ -145,6 +145,13 @@ impl Error {
             _ => None,
         }
     }
+
+    /// Whether the call failed because the client was disconnected on purpose (shutdown), as
+    /// opposed to a network or server failure.
+    #[must_use]
+    pub const fn is_disconnected(&self) -> bool {
+        matches!(self, Self::Closed(Closed::Disconnected) | Self::Dropped)
+    }
 }
 
 impl From<InvokeError> for Error {

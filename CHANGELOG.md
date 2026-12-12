@@ -12,6 +12,8 @@
 
 ### Fixed
 
+- Stopping the server no longer logs the entity cache warm-up and update fetch as failed when
+  they were only cut short by the shutdown.
 - `import_contacts` and `set_bot_commands` declare their list items as objects; anything else
   is rejected with a clear message instead of reaching the tool.
 - Telegram errors are reported by their Telegram name and meaning (`PREMIUM_ACCOUNT_REQUIRED: A
