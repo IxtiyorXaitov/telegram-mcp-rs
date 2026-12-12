@@ -72,8 +72,12 @@ pub(crate) async fn effective_roots(ctx: &ToolContext<App>) -> EffectiveRoots {
         return decide_effective_roots(&config, RootsOutcome::Listed(Vec::new()));
     }
     let request = peer.list_roots();
-    let answer = match config.request_timeout {
-        Some(secs) => match tokio::time::timeout(Duration::from_secs_f64(secs), request).await {
+    // A limit too large for a Duration (`inf`, `1e30`) waits forever, like zero does.
+    let limit = config
+        .request_timeout
+        .and_then(|secs| Duration::try_from_secs_f64(secs).ok());
+    let answer = match limit {
+        Some(limit) => match tokio::time::timeout(limit, request).await {
             Ok(a) => a,
             Err(_) => return decide_effective_roots(&config, RootsOutcome::Timeout),
         },
