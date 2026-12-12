@@ -1284,8 +1284,19 @@ async fn get_send_as_on(app: &App, acc: Arc<Account>, args: &Args) -> Result<Str
         Ok::<_, ResolveError>(format_tool_result(records, None))
     }
     .await;
-    Ok(result.unwrap_or_else(|e| error_reply(TOOL, &e)))
+    Ok(result.unwrap_or_else(|e| match &e {
+        // Telegram answers PEER_ID_INVALID for every chat without send-as identities.
+        ResolveError::Rpc(tg_client::Error::Rpc(r)) if r.message == "PEER_ID_INVALID" => {
+            NO_SEND_AS.to_owned()
+        }
+        _ => error_reply(TOOL, &e),
+    }))
 }
+
+/// The reply for a chat that offers no send-as identities.
+const NO_SEND_AS: &str = "Error: This chat has no send-as identities. Telegram offers them in \
+    supergroups and channels where you may post as one of your channels, such as public groups \
+    and discussion groups.";
 
 async fn set_default_send_as(ctx: ToolContext<App>, args: Args) -> Result<String, ToolError> {
     let app = ctx.state();

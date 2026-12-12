@@ -12,6 +12,23 @@
 
 ### Fixed
 
+- The client opens its connection again on the next call after a network outage that outlasted
+  the reconnect attempts; before, the server stayed offline until it was restarted. While
+  Telegram cannot be reached, tools say so instead of returning a bare error code.
+- `get_contact_ids` works again: Telegram now sends contact ids as 64-bit numbers although the
+  schema still declares 32-bit ones, and both are read.
+- `get_privacy_settings`, `get_user_status` and `get_media_info` return JSON instead of a raw
+  dump of the Telegram object (which also exposed access hashes and file references).
+- Refusals written by the tools themselves (`Error: ...`) and the local flood gate's
+  `Rate limit exceeded` reply are flagged with `isError: true` as well.
+- Error messages meant for the caller (for example from file and transcription checks) are
+  shown instead of a bare `An error occurred (code: ...)`.
+- `get_full_chat` on a person says to use `get_full_user`; `get_send_as` explains that the chat
+  has no send-as identities instead of `PEER_ID_INVALID`.
+- `edit_forum_topic` can rename and close (or hide) a topic in one call; Telegram needs those
+  as separate requests and refused the combined one with `TOPIC_CLOSE_SEPARATELY`.
+- `create_group` names the users Telegram did not add because of their privacy settings.
+- `get_chat` and `press_inline_button` no longer add an empty `results` list to their object.
 - Stopping the server no longer logs the entity cache warm-up and update fetch as failed when
   they were only cut short by the shutdown.
 - `import_contacts` and `set_bot_commands` declare their list items as objects; anything else

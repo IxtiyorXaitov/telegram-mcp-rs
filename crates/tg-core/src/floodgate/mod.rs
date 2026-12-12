@@ -164,6 +164,9 @@ pub fn floodgate_enabled_from_env(raw: Option<&str>) -> bool {
     true
 }
 
+/// Start of [`rate_limited_message`].
+pub const RATE_LIMITED_PREFIX: &str = "Rate limit exceeded (FloodGate)";
+
 /// The reply returned instead of running a deferred tool, in the shape clients already honour
 /// for real flood waits: `S` is whole seconds below 90 and minutes with one decimal above.
 #[must_use]
@@ -175,7 +178,7 @@ pub fn rate_limited_message(tool: &str, retry_after: f64) -> String {
     };
     let code = crc32fast::hash(tool.as_bytes()) % 1000;
     format!(
-        "Rate limit exceeded (FloodGate): local pacing requires waiting {wait_clause} \
+        "{RATE_LIMITED_PREFIX}: local pacing requires waiting {wait_clause} \
          before repeating {tool}. Do NOT retry immediately (code: FLOODGATE-ERR-{code:03})."
     )
 }
