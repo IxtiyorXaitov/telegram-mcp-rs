@@ -4,6 +4,12 @@
 
 ### Added
 
+- `telegram-mcp-login --web` serves a setup page on `127.0.0.1`: log in by QR code or phone
+  number, choose the chats the assistant may use, and connect Claude Desktop, Claude Code,
+  Cursor, Codex, VS Code or Windsurf. The page is built into the binary and makes no outside
+  requests.
+- Settings can live in one per-user file, `~/.config/telegram-mcp/.env` (or the file in
+  `TELEGRAM_MCP_ENV_FILE`), which the server and `telegram-mcp-login` read after `./.env`.
 - `telegram-mcp-login --qr` draws the QR code in the terminal. Telegram only accepts the login
   link scanned from Settings > Devices, so printing the link alone was not enough.
 - The server reads `.env` from its working directory, like `telegram-mcp-login`; variables

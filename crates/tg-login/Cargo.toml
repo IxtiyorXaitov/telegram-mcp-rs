@@ -18,9 +18,15 @@ tg-client.workspace = true
 tg-net.workspace = true
 tg-mtsender.workspace = true
 tg-session.workspace = true
-qrcode.workspace = true
+tg-core.workspace = true
+qrcode = { workspace = true, features = ["svg"] }
 zeroize.workspace = true
-tokio = { workspace = true, features = ["rt-multi-thread", "time", "sync", "signal"] }
+tokio = { workspace = true, features = ["rt-multi-thread", "time", "sync", "signal", "net", "process", "fs"] }
+axum = { workspace = true, features = ["tokio", "http1", "json"] }
+serde.workspace = true
+serde_json.workspace = true
+getrandom.workspace = true
+hex.workspace = true
 
 [lints]
 workspace = true

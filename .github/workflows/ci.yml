@@ -1,7 +1,8 @@
 # CI: every push to main or develop and every pull request into them.
 # `changes` decides what to check: Rust code runs lint, tests and the release builds on all four
-# targets; the site checks that its tool table matches the catalog; a change under .github/ runs
-# everything. `ci-ok` is the one status to require in branch protection.
+# targets; the site checks that its tool table matches the catalog; the setup page checks its
+# types and that the built copy in the repository matches its sources; a change under .github/
+# runs everything. `ci-ok` is the one status to require in branch protection.
 name: CI
 
 on:
@@ -32,6 +33,7 @@ jobs:
     outputs:
       rust: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.rust == 'true' || steps.filter.outputs.workflows == 'true' }}
       site: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.site == 'true' || steps.filter.outputs.workflows == 'true' }}
+      setup_page: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.setup_page == 'true' || steps.filter.outputs.workflows == 'true' }}
     steps:
       - uses: actions/checkout@v5
       - uses: dorny/paths-filter@v4
@@ -108,9 +110,37 @@ jobs:
       - name: tool table matches the catalog
         run: node site/gen-tools.mjs --check
 
+  setup-page:
+    name: setup page
+    needs: changes
+    if: needs.changes.outputs.setup_page == 'true'
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: crates/tg-login/ui
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: crates/tg-login/ui/package-lock.json
+      - run: npm ci
+      - name: types and accessibility
+        run: npm run check
+      - name: the built page in dist/ matches its sources
+        run: |
+          npm run build
+          git diff --exit-code --stat -- dist || {
+            echo "::error::crates/tg-login/ui/dist is out of date: run npm run build in crates/tg-login/ui and commit the result"
+            exit 1
+          }
+          test -z "$(git status --porcelain -- dist)"
+
   ci-ok:
     if: always()
-    needs: [changes, check, build, site]
+    needs: [changes, check, build, site, setup-page]
     timeout-minutes: 5
     runs-on: ubuntu-latest
     steps:

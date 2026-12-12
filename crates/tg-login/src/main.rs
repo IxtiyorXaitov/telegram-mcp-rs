@@ -1,5 +1,6 @@
 //! `telegram-mcp-login`: logs in to Telegram interactively (QR code, phone code with two-step
-//! password, or bot token) and prints the session string to put in `.env`.
+//! password, or bot token) and prints the session string to put in `.env`. With `--web` it
+//! serves a local setup page instead.
 
 // This program is a terminal dialogue: printing to stdout and stderr is how it works.
 #![allow(clippy::print_stdout, clippy::print_stderr)]
@@ -7,6 +8,7 @@
 mod args;
 mod term;
 mod text;
+mod web;
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -26,7 +28,7 @@ use zeroize::Zeroizing;
 
 use crate::args::{Command, Method};
 
-type TgClient = Client<TcpNetwork, SessionStore>;
+pub(crate) type TgClient = Client<TcpNetwork, SessionStore>;
 
 /// Why the login stopped early.
 #[derive(Debug)]
@@ -43,31 +45,36 @@ impl From<term::Eof> for Stop {
     }
 }
 
-/// Process environment first, then `.env` in the working directory (variables that are
-/// already set are not overridden).
-struct Env {
+/// Process environment first, then `.env` in the working directory, then the per-user
+/// settings file (variables that are already set are not overridden).
+pub(crate) struct Env {
     dotenv: HashMap<String, String>,
 }
 
 impl Env {
     fn load() -> Self {
-        let dotenv = std::fs::read_to_string(".env").map_or_default(|t| text::parse_dotenv(&t));
+        let read =
+            |path: &Path| std::fs::read_to_string(path).map_or_default(|t| text::parse_dotenv(&t));
+        let mut dotenv = tg_core::envfile::user_path(|k| std::env::var(k).ok())
+            .map_or_else(HashMap::new, |p| read(&p));
+        dotenv.extend(read(Path::new(".env")));
         Self { dotenv }
     }
 
-    fn get(&self, name: &str) -> Option<String> {
+    pub(crate) fn get(&self, name: &str) -> Option<String> {
         std::env::var(name)
             .ok()
             .or_else(|| self.dotenv.get(name).cloned())
     }
 }
 
-struct Credentials {
-    api_id: i32,
-    api_hash: String,
+#[derive(Clone)]
+pub(crate) struct Credentials {
+    pub(crate) api_id: i32,
+    pub(crate) api_hash: String,
 }
 
-fn credentials(env: &Env) -> Result<Credentials, &'static str> {
+pub(crate) fn credentials(env: &Env) -> Result<Credentials, &'static str> {
     let id = env.get("TELEGRAM_API_ID").filter(|v| !v.is_empty());
     let hash = env.get("TELEGRAM_API_HASH").filter(|v| !v.is_empty());
     let (Some(id), Some(api_hash)) = (id, hash) else {
@@ -78,7 +85,7 @@ fn credentials(env: &Env) -> Result<Credentials, &'static str> {
 }
 
 /// Device identity overrides (`client_identity_kwargs`).
-fn init_params(api_id: i32, env: &Env) -> InitParams {
+pub(crate) fn init_params(api_id: i32, env: &Env) -> InitParams {
     let mut p = InitParams::new(api_id);
     let set = |field: &mut String, name: &str| {
         if let Some(v) = env.get(name).filter(|v| !v.is_empty()) {
@@ -94,21 +101,21 @@ fn init_params(api_id: i32, env: &Env) -> InitParams {
 }
 
 /// The RPC error explained, naming the request that caused it; the plain message otherwise.
-fn describe(e: &tg_client::Error, request: &str) -> String {
+pub(crate) fn describe(e: &tg_client::Error, request: &str) -> String {
     match e {
         tg_client::Error::Rpc(r) => r.display(request),
         other => other.to_string(),
     }
 }
 
-fn describe_sign_in(e: &SignInError, request: &str) -> String {
+pub(crate) fn describe_sign_in(e: &SignInError, request: &str) -> String {
     match e {
         SignInError::Other(e) => describe(e, request),
         other => other.to_string(),
     }
 }
 
-fn now_millis() -> i128 {
+pub(crate) fn now_millis() -> i128 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |d| i128::try_from(d.as_millis()).unwrap_or(i128::MAX))
@@ -126,7 +133,10 @@ fn has_login_token(updates: &enums::Updates) -> bool {
 }
 
 /// Drains the home connection's update stream and signals scanned QR codes.
-async fn watch_login_token(mut incoming: mpsc::Receiver<Incoming>, scanned: Arc<Notify>) {
+pub(crate) async fn watch_login_token(
+    mut incoming: mpsc::Receiver<Incoming>,
+    scanned: Arc<Notify>,
+) {
     while let Some(event) = incoming.recv().await {
         if let Incoming::Updates(bytes) = event
             && enums::Updates::from_bytes(&bytes).is_ok_and(|u| has_login_token(&u))
@@ -272,7 +282,7 @@ async fn phone_login(client: &TgClient, creds: &Credentials) -> Result<(), Stop>
 }
 
 /// The home DC address and auth key as a session string.
-async fn session_string(client: &TgClient) -> Option<Zeroizing<String>> {
+pub(crate) async fn session_string(client: &TgClient) -> Option<Zeroizing<String>> {
     let session = client.store().session();
     let home = match client.home_dc().await {
         Some(dc) => dc,
@@ -363,6 +373,7 @@ fn fail(e: &str) -> ExitCode {
 fn main() -> ExitCode {
     let method = match args::parse(std::env::args().skip(1)) {
         Command::Run(m) => m,
+        Command::Web { open } => return web::run(Env::load(), open),
         Command::Help(t) => {
             print!("{t}");
             return ExitCode::SUCCESS;
