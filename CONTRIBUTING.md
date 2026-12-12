@@ -21,3 +21,11 @@ cargo deny check
 
 ## Branches
 git-flow: `main` (releases), `develop` (integration), `feature/*`, `release/*`, `hotfix/*`.
+
+## Web login in distributed builds
+
+Set the GitHub Actions secrets `TGMCP_APP_ID` and `TGMCP_APP_HASH` to the Telegram app
+registered for this project before building a release. These values are embedded in the
+distributed login executable and can be extracted from it. With this pair, first-time
+users can choose QR or phone login without entering developer credentials. Local settings
+take precedence. Builds without the pair retain the manual credentials form.
