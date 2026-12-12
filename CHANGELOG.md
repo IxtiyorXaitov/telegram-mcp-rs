@@ -4,6 +4,7 @@
 
 ### Added
 
+- A new app icon, used by the setup page, the site and the README, and a redesigned site.
 - `telegram-mcp-login --web` serves a setup page on `127.0.0.1`: log in by QR code or phone
   number, choose the chats the assistant may use, and connect Claude Desktop, Claude Code,
   Cursor, Codex, VS Code or Windsurf. The page is built into the binary and makes no outside

@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>telegram-mcp: your Telegram account as MCP tools</title>
 <meta name="description" content="An MCP server for Telegram in a single Rust binary, with its own MTProto client and 161 tools for messages, chats, groups, media and contacts.">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#061128">
+<link rel="preload" as="image" href="img/hero.webp" type="image/webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -16,103 +20,126 @@
 
 <header class="slab">
   <div class="container slab__row">
-    <a class="wordmark" href="#top" aria-label="telegram-mcp, back to the top">telegram-mcp</a>
+    <a class="wordmark" href="#top" aria-label="telegram-mcp, back to the top"><img src="img/logo.webp" alt="" width="36" height="36">telegram-mcp</a>
     <nav aria-label="Page">
       <ul class="slab__links">
-        <li><a href="#stages">How it works</a></li>
+        <li><a href="#setup">Setup</a></li>
+        <li><a href="#why">Features</a></li>
         <li><a href="#tools">Tools</a></li>
         <li><a href="#questions">Questions</a></li>
-        <li><a href="https://github.com/IxtiyorXaitov/telegram-mcp-rs">Source</a></li>
       </ul>
     </nav>
-    <a class="btn btn--quiet slab__action" href="#install">Install</a>
+    <a class="btn btn--quiet slab__action" href="https://github.com/IxtiyorXaitov/telegram-mcp-rs">Source</a>
   </div>
 </header>
 
 <main id="top">
 
   <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__art" aria-hidden="true">
+      <img src="img/hero.webp" alt="" width="1536" height="1024" fetchpriority="high">
+    </div>
     <div class="container hero__grid">
       <div class="hero__text">
-        <h1 id="hero-title">Your Telegram account, as 161 MCP tools</h1>
-        <p class="lead">A single Rust binary with its own MTProto client.</p>
+        <h1 id="hero-title">Plug Telegram into your AI</h1>
+        <p class="lead">One Rust binary gives your assistant 161 tools for your chats.</p>
         <div class="actions">
-          <a class="btn btn--primary" href="https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest">Download the binary</a>
-          <a class="btn btn--quiet" href="https://github.com/IxtiyorXaitov/telegram-mcp-rs">Read the source</a>
+          <a class="btn btn--primary" href="https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest">Download</a>
+          <a class="btn btn--quiet" href="#setup">See the setup</a>
         </div>
-      </div>
-
-      <div class="install panels" id="install" data-switch>
-        <div class="install__tabs" role="tablist" aria-label="Platform">
-          <button type="button" role="tab" id="t-mac" aria-controls="p-mac" aria-selected="true">macOS</button>
-          <button type="button" role="tab" id="t-linux" aria-controls="p-linux" aria-selected="false" tabindex="-1">Linux</button>
-          <button type="button" role="tab" id="t-win" aria-controls="p-win" aria-selected="false" tabindex="-1">Windows</button>
-          <button type="button" role="tab" id="t-cargo" aria-controls="p-cargo" aria-selected="false" tabindex="-1">Cargo</button>
-        </div>
-        <div class="install__body">
-          <div role="tabpanel" id="p-mac" aria-labelledby="t-mac" class="cmd">
-            <pre><code>curl -L https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-aarch64-apple-darwin.tar.gz | tar xz
-./telegram-mcp-login --qr</code></pre>
-            <button type="button" class="copy" data-copy>Copy</button>
-          </div>
-          <div role="tabpanel" id="p-linux" aria-labelledby="t-linux" class="cmd" hidden>
-            <pre><code>curl -L https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-x86_64-unknown-linux-gnu.tar.gz | tar xz
-./telegram-mcp-login --qr</code></pre>
-            <button type="button" class="copy" data-copy>Copy</button>
-          </div>
-          <div role="tabpanel" id="p-win" aria-labelledby="t-win" class="cmd" hidden>
-            <pre><code>curl.exe -LO https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-x86_64-pc-windows-msvc.zip
-tar -xf telegram-mcp-x86_64-pc-windows-msvc.zip
-.\telegram-mcp-login.exe --qr</code></pre>
-            <button type="button" class="copy" data-copy>Copy</button>
-          </div>
-          <div role="tabpanel" id="p-cargo" aria-labelledby="t-cargo" class="cmd" hidden>
-            <pre><code>cargo install --locked --git https://github.com/IxtiyorXaitov/telegram-mcp-rs telegram-mcp telegram-mcp-login
-telegram-mcp-login --qr</code></pre>
-            <button type="button" class="copy" data-copy>Copy</button>
-          </div>
-        </div>
-        <dl class="install__facts">
-          <div><dt>Builds</dt><dd>macOS, Linux, Windows</dd></div>
-          <div><dt>Transports</dt><dd>stdio and HTTP</dd></div>
-          <div><dt>License</dt><dd>Apache-2.0</dd></div>
-        </dl>
       </div>
     </div>
   </section>
 
-  <section class="stage stage--login" id="stages" aria-labelledby="s1">
-    <div class="container stage__split">
-      <div class="stage__text">
-        <h2 id="s1">1. Log in once</h2>
-        <p class="lead">Scan the QR code with your phone and keep the session string.</p>
-        <p>Needs an API ID and hash from <a href="https://my.telegram.org/apps">my.telegram.org</a>.</p>
+  <section class="setup" id="setup" aria-labelledby="setup-title">
+    <div class="container setup__grid">
+      <div class="setup__text">
+        <h2 id="setup-title">Set up in the browser</h2>
+        <p class="lead">Run one command. A local page logs you in, asks which chats the assistant may see, and connects your apps.</p>
+        <div class="install panels" id="install" data-switch>
+          <div class="install__tabs" role="tablist" aria-label="Platform">
+            <button type="button" role="tab" id="t-mac" aria-controls="p-mac" aria-selected="true">macOS</button>
+            <button type="button" role="tab" id="t-linux" aria-controls="p-linux" aria-selected="false" tabindex="-1">Linux</button>
+            <button type="button" role="tab" id="t-win" aria-controls="p-win" aria-selected="false" tabindex="-1">Windows</button>
+            <button type="button" role="tab" id="t-cargo" aria-controls="p-cargo" aria-selected="false" tabindex="-1">Cargo</button>
+          </div>
+          <div class="install__body">
+            <div role="tabpanel" id="p-mac" aria-labelledby="t-mac" class="cmd">
+              <pre><code>curl -L https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-aarch64-apple-darwin.tar.gz | tar xz
+./telegram-mcp-login --web</code></pre>
+              <button type="button" class="copy" data-copy>Copy</button>
+            </div>
+            <div role="tabpanel" id="p-linux" aria-labelledby="t-linux" class="cmd" hidden>
+              <pre><code>curl -L https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-x86_64-unknown-linux-gnu.tar.gz | tar xz
+./telegram-mcp-login --web</code></pre>
+              <button type="button" class="copy" data-copy>Copy</button>
+            </div>
+            <div role="tabpanel" id="p-win" aria-labelledby="t-win" class="cmd" hidden>
+              <pre><code>curl.exe -LO https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-x86_64-pc-windows-msvc.zip
+tar -xf telegram-mcp-x86_64-pc-windows-msvc.zip
+.\telegram-mcp-login.exe --web</code></pre>
+              <button type="button" class="copy" data-copy>Copy</button>
+            </div>
+            <div role="tabpanel" id="p-cargo" aria-labelledby="t-cargo" class="cmd" hidden>
+              <pre><code>cargo install --locked --git https://github.com/IxtiyorXaitov/telegram-mcp-rs telegram-mcp telegram-mcp-login
+telegram-mcp-login --web</code></pre>
+              <button type="button" class="copy" data-copy>Copy</button>
+            </div>
+          </div>
+        </div>
       </div>
-      <figure class="term">
-        <pre><code><span class="term__you">$ telegram-mcp-login --qr</span>
+      <div class="screens" aria-label="The setup page">
+        <figure class="screen screen--back">
+          <img src="img/screen-qr-light.webp" alt="Setup page: log in by scanning a QR code with the Telegram app" width="720" height="1350" loading="lazy">
+        </figure>
+        <figure class="screen screen--mid">
+          <img src="img/screen-setup-light.webp" alt="Setup page: the account, and the choice of chats the assistant can use" width="720" height="1350" loading="lazy">
+        </figure>
+        <figure class="screen screen--front">
+          <img src="img/screen-picker-dark.webp" alt="Setup page at night: picking the chats the assistant may see" width="720" height="1350" loading="lazy">
+        </figure>
+      </div>
+    </div>
+    <ol class="container steps">
+      <li><img src="img/setup.webp" alt="" width="640" height="640" loading="lazy"><h3>Scan the QR code</h3><p>Or log in with your number, code and password.</p></li>
+      <li><img src="img/shield.webp" alt="" width="640" height="640" loading="lazy"><h3>Pick the chats</h3><p>Allow a few, or hide a few. Change it any time.</p></li>
+      <li><img src="img/hero.webp" alt="" width="1536" height="1024" loading="lazy" class="steps__wide"><h3>Connect your apps</h3><p>Claude, Cursor, Codex, VS Code and Windsurf in one click.</p></li>
+    </ol>
+  </section>
 
------ QR Code Login -----
-
-<span class="term__note">[ the QR code is drawn here ]</span>
-
-Scan it with the Telegram app on your phone:
-  Settings &gt; Devices &gt; Link Desktop Device
-
-Expires at: 14:32:10
-Waiting for you to scan...
-
-Authentication successful!
-<span class="term__out">TELEGRAM_SESSION_STRING=1BVtsOK4Bu…</span></code></pre>
-        <figcaption>Session shortened.</figcaption>
-      </figure>
+  <section class="why" id="why" aria-labelledby="why-title">
+    <div class="container">
+      <h2 id="why-title">Small, fast and yours</h2>
+      <ul class="why__grid">
+        <li class="feature">
+          <img src="img/engine.webp" alt="" width="640" height="640" loading="lazy">
+          <h3>Its own Telegram client</h3>
+          <p>MTProto written in Rust, in one binary with no runtime to install.</p>
+        </li>
+        <li class="feature">
+          <img src="img/shield.webp" alt="" width="640" height="640" loading="lazy">
+          <h3>You choose the chats</h3>
+          <p>Everything outside your list stays out of the assistant’s reach.</p>
+        </li>
+        <li class="feature">
+          <img src="img/tools.webp" alt="" width="640" height="640" loading="lazy">
+          <h3>161 tools</h3>
+          <p>Messages, groups, media, folders, contacts, reactions and more.</p>
+        </li>
+        <li class="feature">
+          <img src="img/network.webp" alt="" width="640" height="640" loading="lazy">
+          <h3>Works where you are</h3>
+          <p>SOCKS, HTTP and MTProxy with fake-TLS. Over stdio or HTTP.</p>
+        </li>
+      </ul>
     </div>
   </section>
 
   <section class="stage stage--client" aria-labelledby="s2">
     <div class="container">
       <div class="headsplit">
-        <h2 id="s2">2. Add it to your client</h2>
-        <p class="lead">Any MCP client that starts a command or opens a URL.</p>
+        <h2 id="s2">Or add it by hand</h2>
+        <p class="lead">Any MCP client that starts a command or opens a URL. The settings live in one private file.</p>
       </div>
       <div class="config panels" data-switch>
         <div class="config__tabs" role="tablist" aria-label="Transport">
@@ -123,15 +150,15 @@ Authentication successful!
           <pre><code>{
   "mcpServers": {
     "telegram": {
-      "command": "/usr/local/bin/telegram-mcp",
-      "env": {
-        "TELEGRAM_API_ID": "123456",
-        "TELEGRAM_API_HASH": "your_api_hash",
-        "TELEGRAM_SESSION_STRING": "1BVtsOK4Bu…"
-      }
+      "command": "/usr/local/bin/telegram-mcp"
     }
   }
-}</code></pre>
+}
+
+<span class="term__note"># ~/.config/telegram-mcp/.env, written by telegram-mcp-login --web</span>
+TELEGRAM_API_ID=123456
+TELEGRAM_API_HASH=your_api_hash
+TELEGRAM_SESSION_STRING=1BVtsOK4Bu…</code></pre>
         </div>
         <div role="tabpanel" id="p-http" aria-labelledby="t-http" class="config__body" hidden>
           <pre><code><span class="term__you">$ MCP_TRANSPORT=http TELEGRAM_MCP_HTTP_TOKEN=$(openssl rand -hex 24) telegram-mcp</span>
@@ -151,7 +178,7 @@ Authentication successful!
 
   <section class="stage stage--ask" aria-labelledby="s3">
     <div class="container">
-      <h2 id="s3">3. Ask in plain words</h2>
+      <h2 id="s3">Ask in plain words</h2>
       <div class="pinned">
         <ol class="pinned__steps">
           <li data-step="0" class="is-active">
@@ -403,10 +430,11 @@ Authentication successful!
 
   <section class="close" aria-labelledby="close-title">
     <div class="container close__row">
+      <img class="close__logo" src="img/logo.webp" alt="" width="256" height="256" loading="lazy">
       <h2 id="close-title">Run it next to your client</h2>
       <div class="close__cmd">
-        <pre><code>cargo install --locked --git https://github.com/IxtiyorXaitov/telegram-mcp-rs telegram-mcp telegram-mcp-login</code></pre>
-        <a class="btn btn--primary" href="https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest">Download the binary</a>
+        <pre><code>telegram-mcp-login --web</code></pre>
+        <a class="btn btn--primary" href="https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest">Download</a>
       </div>
     </div>
   </section>

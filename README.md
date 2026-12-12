@@ -1,3 +1,5 @@
+<p align="center"><img src="site/img/logo.webp" alt="" width="128" height="128"></p>
+
 # telegram-mcp-rs
 
 An MCP server for Telegram, written in Rust. It lets an MCP client read and act on a Telegram
