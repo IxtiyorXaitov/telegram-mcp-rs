@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2 - 2026-12-12
+
+### Changed
+
+- The web setup asks users to choose QR code or phone number login before starting a login,
+  including when adding another account.
+
 ## 0.1.1 - 2026-12-12
 
 ### Added
