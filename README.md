@@ -44,13 +44,17 @@ private file there, and nothing goes through a third-party service.
 
 ## Quick start
 
-1. **Download** the archive for your system from the
-   [latest release](https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest) and
-   unpack it. It holds two programs: `telegram-mcp` (the server) and `telegram-mcp-login`.
+1. **Install** both programs, `telegram-mcp` (the server) and `telegram-mcp-login`:
+
+   ```sh
+   curl -fsSL https://tgmcp.github.io/install.sh | sh     # macOS and Linux
+   irm https://tgmcp.github.io/install.ps1 | iex          # Windows (PowerShell)
+   ```
+
 2. **Run the setup page:**
 
    ```sh
-   ./telegram-mcp-login --web
+   telegram-mcp-login --web
    ```
 
    It opens in your browser. Log in by scanning the QR code with Telegram on your phone, choose
@@ -63,17 +67,34 @@ asks for them once.
 
 ## Install
 
-| System | Command |
-|---|---|
-| macOS (Apple silicon) | `curl -L https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-aarch64-apple-darwin.tar.gz \| tar xz` |
-| Linux x86_64 | `curl -L https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-x86_64-unknown-linux-gnu.tar.gz \| tar xz` |
-| Linux ARM64 | `curl -L https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-aarch64-unknown-linux-gnu.tar.gz \| tar xz` |
-| Windows x86_64 | `curl.exe -LO https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-x86_64-pc-windows-msvc.zip`, then `tar -xf telegram-mcp-x86_64-pc-windows-msvc.zip` |
-| From source | `cargo install --locked --git https://github.com/IxtiyorXaitov/telegram-mcp-rs telegram-mcp telegram-mcp-login` |
+```sh
+curl -fsSL https://tgmcp.github.io/install.sh | sh     # macOS and Linux
+irm https://tgmcp.github.io/install.ps1 | iex          # Windows (PowerShell)
+```
 
-Each release lists `SHA256SUMS` for its archives. Keep both programs in the same folder: the
-setup page points your apps at the `telegram-mcp` next to it. The video tool (`view_video`)
-also needs `ffmpeg` and `ffprobe` on the `PATH`; nothing else does.
+The scripts download the latest release for your system, check it against the release's
+`SHA256SUMS`, and put both programs in `~/.local/bin` (`%LOCALAPPDATA%\Programs\telegram-mcp`
+on Windows, added to your `PATH`). Set `TELEGRAM_MCP_INSTALL_DIR` to install elsewhere, or
+`TELEGRAM_MCP_VERSION=v0.1.1` to pin a version.
+
+Or take an archive yourself:
+
+| System | Archive |
+|---|---|
+| macOS (Apple silicon) | [telegram-mcp-aarch64-apple-darwin.tar.gz](https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-aarch64-apple-darwin.tar.gz) |
+| Linux x86_64 | [telegram-mcp-x86_64-unknown-linux-gnu.tar.gz](https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-x86_64-unknown-linux-gnu.tar.gz) |
+| Linux ARM64 | [telegram-mcp-aarch64-unknown-linux-gnu.tar.gz](https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-aarch64-unknown-linux-gnu.tar.gz) |
+| Windows x86_64 | [telegram-mcp-x86_64-pc-windows-msvc.zip](https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-x86_64-pc-windows-msvc.zip) |
+
+or build from source:
+
+```sh
+cargo install --locked --git https://github.com/IxtiyorXaitov/telegram-mcp-rs telegram-mcp telegram-mcp-login
+```
+
+Keep both programs in the same folder: the setup page points your apps at the `telegram-mcp`
+next to it. The video tool (`view_video`) also needs `ffmpeg` and `ffprobe` on the `PATH`;
+nothing else does.
 
 ## The setup page
 
