@@ -1,6 +1,6 @@
 <script lang="ts">
   // A QR code drawn the way the Telegram apps draw theirs: round dots, rounded finder squares
-  // and the mark in the middle.
+  // and the app icon in the middle.
   let { size, modules }: { size: number; modules: string } = $props();
 
   const at = (x: number, y: number) =>
@@ -41,14 +41,13 @@
     <rect x={fx! + 0.5} y={fy! + 0.5} width="6" height="6" rx="1.9" class="ring" />
     <rect x={fx! + 2} y={fy! + 2} width="3" height="3" rx="0.9" />
   {/each}
-  <g transform="translate({holeStart + hole / 2} {holeStart + hole / 2})">
-    <circle r={hole / 2 - 0.4} class="mark-bg" />
-    <path
-      d="M-1.55 -1.05h3.1M0 -1.05v2.6"
-      transform="scale({hole / 6})"
-      class="mark"
-    />
-  </g>
+  <image
+    href="/qr-mark.webp"
+    x={holeStart + 0.3}
+    y={holeStart + 0.3}
+    width={hole - 0.6}
+    height={hole - 0.6}
+  />
 </svg>
 
 <style>
@@ -73,14 +72,4 @@
     stroke-width: 1;
   }
 
-  .mark-bg {
-    fill: #3390ec;
-  }
-
-  .mark {
-    fill: none;
-    stroke: #ffffff;
-    stroke-width: 0.75;
-    stroke-linecap: round;
-  }
 </style>
