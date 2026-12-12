@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.4 - 2026-12-12
 
 - Official builds use project credentials for QR and phone login. Developer mode accepts a custom Telegram application.
 
