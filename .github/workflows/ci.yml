@@ -138,9 +138,40 @@ jobs:
           }
           test -z "$(git status --porcelain -- dist)"
 
+  # The install scripts fetch the latest published release, so this checks the scripts
+  # themselves, not the code of this commit.
+  install-scripts:
+    name: install script on ${{ matrix.os }}
+    needs: changes
+    if: needs.changes.outputs.site == 'true'
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: install.sh
+        if: runner.os != 'Windows'
+        run: |
+          if command -v shellcheck >/dev/null; then shellcheck site/install.sh; fi
+          TELEGRAM_MCP_INSTALL_DIR="$RUNNER_TEMP/bin" sh site/install.sh
+          "$RUNNER_TEMP/bin/telegram-mcp-login" --help
+          test -x "$RUNNER_TEMP/bin/telegram-mcp"
+      - name: install.ps1
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:TELEGRAM_MCP_INSTALL_DIR = Join-Path $env:RUNNER_TEMP 'bin'
+          Get-Content -Raw site/install.ps1 | Invoke-Expression
+          & (Join-Path $env:TELEGRAM_MCP_INSTALL_DIR 'telegram-mcp-login.exe') --help
+          if (-not (Test-Path (Join-Path $env:TELEGRAM_MCP_INSTALL_DIR 'telegram-mcp.exe'))) { exit 1 }
+          if (([Environment]::GetEnvironmentVariable('Path', 'User') -split ';') -notcontains $env:TELEGRAM_MCP_INSTALL_DIR) { exit 1 }
+
   ci-ok:
     if: always()
-    needs: [changes, check, build, site, setup-page]
+    needs: [changes, check, build, site, setup-page, install-scripts]
     timeout-minutes: 5
     runs-on: ubuntu-latest
     steps:

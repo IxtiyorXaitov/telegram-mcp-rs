@@ -1,23 +1,90 @@
+@font-face { font-family: "Host Grotesk"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/host-grotesk-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Host Grotesk"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/host-grotesk-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Host Grotesk"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/host-grotesk-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); }
+
 :root {
-  color-scheme: dark;
-  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
-  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
-  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
-  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
-  --color-error: oklch(72% 0.15 27); --color-success: oklch(76% 0.13 150);
-  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
-  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: #061128; --color-paper-2: #0b1a3a; --color-paper-3: #040c1f;
-  --color-ink: #eef4ff; --color-ink-2: #c4d3ec; --color-muted: #8ea3c6;
-  --color-rule: rgba(132, 176, 255, 0.14); --color-rule-2: rgba(132, 176, 255, 0.28);
-  --color-accent: #2aabee; --color-accent-hi: #5cc7ff; --color-accent-ink: #03121f; --color-accent-soft: rgba(42, 171, 238, 0.14); --color-focus: #6fd3ff;
-  --color-cool: #7cc8ff; --color-cool-soft: rgba(124, 200, 255, 0.14); --color-glow: rgba(42, 171, 238, 0.35);
-  --color-ok: oklch(76% 0.15 150); --color-ok-soft: oklch(24.5% 0.03 150); --color-bad: oklch(70% 0.17 25); --color-bad-soft: oklch(24.5% 0.035 25);
-  --font-display: "Host Grotesk", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display);
-  --font-outlier: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
-  --radius-card: 20px; --radius-pill: 12px; --rule-hair: 1px;
-  --shadow-card: none;
-  --tracking-display: -0.03em; --display-weight: 500;
+  color-scheme: light dark;
+
+  --font-sans: "Host Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --text-xs: 0.8125rem; --text-sm: 0.9375rem; --text-md: 1.0625rem; --text-lg: 1.25rem;
+  --text-title: 1.375rem;
+  --text-section: clamp(2rem, 1.6vw + 1.5rem, 3rem);
+  --text-display: clamp(2.75rem, 3.6vw + 1.6rem, 4.75rem);
+
+  --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px;
+  --space-xl: 32px; --space-2xl: 48px; --space-3xl: 72px; --space-4xl: 120px;
+
+  --container: 1200px; --gutter: 40px;
+  --radius-s: 8px; --radius-m: 14px; --radius-l: 20px; --radius-pill: 999px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-short: 160ms; --dur-long: 480ms;
+
+  /* Day: Telegram's own blue on white. */
+  --color-paper: #ffffff;
+  --color-paper-2: #f3f6f9;
+  --color-raised: #ffffff;
+  --color-ink: #0e1621;
+  --color-ink-2: #36424f;
+  --color-muted: #6b7a8b;
+  --color-rule: #e3e8ee;
+  --color-rule-2: #cfd8e2;
+  --color-accent: #3390ec;
+  --color-accent-strong: #1f7bd6;
+  --color-accent-ink: #ffffff;
+  --color-accent-soft: #e9f3fd;
+  --color-link: #1f7bd6;
+  --color-focus: #3390ec;
+  --color-ok: #3fa648;
+  --color-draft: #e53935;
+  --color-code-bg: #0e1621;
+  --color-code-ring: transparent;
+  --color-code-ink: #dfe7ef;
+  --color-code-muted: #7f90a3;
+  --color-code-key: #8dc7ff;
+  --color-code-str: #a8e0a0;
+  --color-bubble-in: #ffffff;
+  --color-bubble-out: #e3fee0;
+  --color-chat-bg: #d9e6c3;
+  --color-chat-pattern: rgba(70, 110, 50, 0.08);
+  --color-av-1b: #e5545d;
+  --shadow-bubble: 0 1px 1px rgba(14, 22, 33, 0.1);
+  --shadow-lift: 0 1px 2px rgba(14, 22, 33, 0.06), 0 12px 32px -8px rgba(14, 22, 33, 0.16);
+  --shadow-float: 0 2px 6px rgba(14, 22, 33, 0.06), 0 30px 60px -20px rgba(14, 22, 33, 0.28);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Night: the blue-grey of Telegram's night mode. */
+    --color-paper: #0e1621;
+    --color-paper-2: #131d29;
+    --color-raised: #17212b;
+    --color-ink: #f5f7fa;
+    --color-ink-2: #c3ccd6;
+    --color-muted: #8494a6;
+    --color-rule: #223040;
+    --color-rule-2: #2e3e50;
+    --color-accent: #4ea4f6;
+    --color-accent-strong: #6ab3f8;
+    --color-accent-ink: #08111b;
+    --color-accent-soft: #16283b;
+    --color-link: #6ab3f8;
+    --color-focus: #6ab3f8;
+    --color-ok: #5cc466;
+    --color-draft: #ff6b67;
+    --color-code-bg: #0a1119;
+    --color-code-ring: #223040;
+    --color-bubble-in: #182533;
+    --color-bubble-out: #2b5278;
+    --color-chat-bg: #0f1a24;
+    --color-chat-pattern: rgba(120, 170, 220, 0.05);
+    --color-av-1b: #ff7a82;
+    --shadow-bubble: 0 1px 1px rgba(0, 0, 0, 0.3);
+    --shadow-lift: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px -8px rgba(0, 0, 0, 0.5);
+    --shadow-float: 0 2px 6px rgba(0, 0, 0, 0.3), 0 30px 60px -20px rgba(0, 0, 0, 0.7);
+  }
 }

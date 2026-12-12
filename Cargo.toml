@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.100"
 license = "Apache-2.0"
@@ -134,6 +134,9 @@ codegen-units = 1
 panic = "unwind"
 overflow-checks = true
 debug = "line-tables-only"
+# Line tables are left out of the shipped binaries (Linux kept them inline, tripling the
+# download); symbol names stay, so a panic backtrace still names the functions.
+strip = "debuginfo"
 incremental = false
 
 [profile.release.package."*"]

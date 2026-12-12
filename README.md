@@ -1,136 +1,292 @@
-<p align="center"><img src="site/img/logo.webp" alt="" width="128" height="128"></p>
+<p align="center">
+  <img src="site/img/logo.webp" alt="" width="120" height="120">
+</p>
 
-# telegram-mcp-rs
+<h1 align="center">telegram-mcp</h1>
 
-An MCP server for Telegram, written in Rust. It lets an MCP client read and act on a Telegram
-account. Notable changes are listed in [CHANGELOG.md](CHANGELOG.md).
+<p align="center">
+  Plug your Telegram account into Claude, Cursor, Codex and any other MCP client.<br>
+  One Rust binary, its own MTProto client, 161 tools.
+</p>
 
-Website: https://ixtiyorxaitov.github.io/telegram-mcp-rs/ · Downloads: [latest release](https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest)
+<p align="center">
+  <a href="https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/IxtiyorXaitov/telegram-mcp-rs?color=2aabee"></a>
+  <a href="https://github.com/IxtiyorXaitov/telegram-mcp-rs/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/IxtiyorXaitov/telegram-mcp-rs/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-2aabee"></a>
+</p>
 
-The Telegram side is the project's own MTProto client. It covers:
+<p align="center">
+  <a href="https://tgmcp.github.io/">Website</a> ·
+  <a href="https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest">Download</a> ·
+  <a href="docs/configuration.md">Configuration</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
 
-- MTProto 2.0;
-- the TL layer 237 schema, generated from the `.tl` files;
-- all four TCP transports, obfuscation, and MTProxy including fake-TLS (`ee` secrets);
-- SOCKS and HTTP proxies;
-- the update gap handling;
-- a session store on [redb](https://github.com/cberner/redb).
+<p align="center">
+  <img src="site/img/screen-qr-light.webp" alt="Setup page: log in by QR code" width="250">
+  <img src="site/img/screen-setup-light.webp" alt="Setup page: choose the chats the assistant can use" width="250">
+  <img src="site/img/screen-picker-dark.webp" alt="Setup page at night: picking chats" width="250">
+</p>
 
-## Status
+## What it does
 
-Work in progress.
+telegram-mcp is a [Model Context Protocol](https://modelcontextprotocol.io) server. Once it is
+connected, your assistant can work in Telegram the way you would:
 
-**Tested against Telegram's test DCs:**
-- the protocol stack and every transport;
-- the session store, including keeping the auth key across restarts.
+- read, search, send, edit, forward, pin and schedule messages, leave drafts, react and vote;
+- manage chats, folders, groups, channels, forum topics, admins and invite links;
+- send and download photos, videos, voice notes, stickers and files, and transcribe voice;
+- look up and manage contacts, your profile and privacy settings;
+- follow new messages and events as they arrive.
 
-**Working:**
-- the update engine;
-- import of existing session strings and `.session` files;
-- login: code, 2FA, bot, QR;
-- the MCP server layer, over stdio and streamable HTTP;
-- account discovery from the environment;
-- the policy layer: allow/block lists, aliases, forum-topic limits, flood gate;
-- the tool handlers: all 161 tools of the catalog (`view_video` needs `ffmpeg` and
-  `ffprobe` on the PATH);
-- signed media links over HTTP (`prepare_upload`, and `download_url` from `download_media`);
-- voice transcription through Telegram, Groq or an OpenAI-compatible endpoint, with a SQLite
-  transcript cache.
+You decide which chats it can see. Everything runs on your computer: the session stays in a
+private file there, and nothing goes through a third-party service.
 
-The tool handlers are unit tested but have not yet been run against a real account.
+## Quick start
 
-## Building
+1. **Install** both programs, `telegram-mcp` (the server) and `telegram-mcp-login`:
+
+   ```sh
+   curl -fsSL https://tgmcp.github.io/install.sh | sh     # macOS and Linux
+   irm https://tgmcp.github.io/install.ps1 | iex          # Windows (PowerShell)
+   ```
+
+2. **Run the setup page:**
+
+   ```sh
+   telegram-mcp-login --web
+   ```
+
+   It opens in your browser. Log in by scanning the QR code with Telegram on your phone, choose
+   the chats the assistant may use, and press **Connect** next to your AI apps.
+3. **Restart your AI app.** Telegram's tools appear in it.
+
+You need an API ID and hash, which Telegram gives to any account at
+[my.telegram.org](https://my.telegram.org/apps) under *API development tools*. The setup page
+asks for them once.
+
+## Install
 
 ```sh
-cargo build --release
+curl -fsSL https://tgmcp.github.io/install.sh | sh     # macOS and Linux
+irm https://tgmcp.github.io/install.ps1 | iex          # Windows (PowerShell)
 ```
 
-The toolchain is pinned in `rust-toolchain.toml`. The binary is `target/release/telegram-mcp`.
+The scripts download the latest release for your system, check it against the release's
+`SHA256SUMS`, and put both programs in `~/.local/bin` (`%LOCALAPPDATA%\Programs\telegram-mcp`
+on Windows, added to your `PATH`). Set `TELEGRAM_MCP_INSTALL_DIR` to install elsewhere, or
+`TELEGRAM_MCP_VERSION=v0.1.1` to pin a version.
+
+Or take an archive yourself:
+
+| System | Archive |
+|---|---|
+| macOS (Apple silicon) | [telegram-mcp-aarch64-apple-darwin.tar.gz](https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-aarch64-apple-darwin.tar.gz) |
+| Linux x86_64 | [telegram-mcp-x86_64-unknown-linux-gnu.tar.gz](https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-x86_64-unknown-linux-gnu.tar.gz) |
+| Linux ARM64 | [telegram-mcp-aarch64-unknown-linux-gnu.tar.gz](https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-aarch64-unknown-linux-gnu.tar.gz) |
+| Windows x86_64 | [telegram-mcp-x86_64-pc-windows-msvc.zip](https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-x86_64-pc-windows-msvc.zip) |
+
+or build from source:
+
+```sh
+cargo install --locked --git https://github.com/IxtiyorXaitov/telegram-mcp-rs telegram-mcp telegram-mcp-login
+```
+
+Keep both programs in the same folder: the setup page points your apps at the `telegram-mcp`
+next to it. The video tool (`view_video`) also needs `ffmpeg` and `ffprobe` on the `PATH`;
+nothing else does.
+
+## The setup page
+
+`telegram-mcp-login --web` serves a small page on `127.0.0.1`:
+
+- **Log in** by QR code, or by phone number with the code Telegram sends and your two-step
+  password. Several accounts can be added side by side, each under a short name.
+- **Choose the chats**: all of them, only the ones you pick, or all except the ones you pick.
+  The assistant cannot see or touch anything outside that choice.
+- **Connect your apps**: Claude Desktop, Claude Code, Cursor, Codex, VS Code and Windsurf are
+  set up with one click. An existing configuration file is backed up first (`.bak`). For any
+  other app the page shows the snippet to paste.
+
+Everything is saved to one settings file only you can read: `~/.config/telegram-mcp/.env`
+(`%APPDATA%\telegram-mcp\.env` on Windows). The page is reachable from this computer only,
+through the address printed in the terminal, which carries a one-time token. It stops when you
+press **Finish setup**, after an hour without use, or on Ctrl-C. Add `--no-open` to print the
+address instead of opening a browser.
+
+Prefer the terminal? `telegram-mcp-login --qr` or `--phone` prints a session string instead.
+
+## Connecting an app by hand
+
+The server is a command your app starts. With the settings file in place, the entry needs only
+its path.
+
+**Claude Desktop** (`claude_desktop_config.json`), **Cursor** (`~/.cursor/mcp.json`) and
+**Windsurf** (`~/.codeium/windsurf/mcp_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "telegram": {
+      "command": "/path/to/telegram-mcp"
+    }
+  }
+}
+```
+
+**VS Code** (`mcp.json` in your user settings):
+
+```json
+{
+  "servers": {
+    "telegram": { "type": "stdio", "command": "/path/to/telegram-mcp" }
+  }
+}
+```
+
+**Claude Code** and **Codex**:
+
+```sh
+claude mcp add --scope user telegram -- /path/to/telegram-mcp
+codex mcp add telegram -- /path/to/telegram-mcp
+```
+
+Without the settings file, put `TELEGRAM_API_ID`, `TELEGRAM_API_HASH` and
+`TELEGRAM_SESSION_STRING` in the entry's `env` instead.
+
+### Over HTTP
+
+For apps that connect to a URL, or to share one server between several apps:
+
+```sh
+MCP_TRANSPORT=http TELEGRAM_MCP_HTTP_TOKEN=$(openssl rand -hex 24) telegram-mcp --port 8765
+```
+
+```json
+{
+  "mcpServers": {
+    "telegram": {
+      "url": "http://127.0.0.1:8765/mcp",
+      "headers": { "Authorization": "Bearer <the same token>" }
+    }
+  }
+}
+```
+
+Always set the token: without it, anything that can reach the port can use your account. If
+you expose the port beyond this computer, put TLS in front of it.
+
+## Tools
+
+161 tools in seven areas: 74 only read, the other 87 change something.
+
+| Area | Tools | For example |
+|---|---|---|
+| Messages | 40 | `get_messages`, `send_message`, `search_messages`, `save_draft`, `send_reaction`, `mark_as_read` |
+| Chats | 34 | `list_chats`, `get_chat`, `archive_chat`, `create_folder`, `list_topics`, `edit_forum_topic` |
+| Groups | 26 | `create_group`, `invite_to_group`, `promote_admin`, `get_invite_link` |
+| Media | 21 | `send_file`, `download_media`, `get_media_info`, `transcribe_voice`, `view_video` |
+| Contacts | 18 | `list_contacts`, `search_contacts`, `add_contact`, `block_user` |
+| Profile | 14 | `get_me`, `update_profile`, `get_privacy_settings`, `list_accounts`, `get_channel_stats` |
+| Events | 8 | `wait_for_new_message`, `get_messages_after`, `enable_incoming_feed` |
+
+The [website](https://tgmcp.github.io/#tools) lists every tool, with a search box.
 
 ## Configuration
 
-All settings come from environment variables. Two `.env` files fill in the ones the
-environment leaves unset: `.env` in the working directory, then the settings file that
-`telegram-mcp-login --web` writes (`~/.config/telegram-mcp/.env`, `%APPDATA%\telegram-mcp\.env`
-on Windows, or the file named by `TELEGRAM_MCP_ENV_FILE`):
+Settings come from environment variables. Two files fill in the ones the environment leaves
+unset: `.env` in the working directory, then the settings file of the setup page
+(`~/.config/telegram-mcp/.env`, or the file named by `TELEGRAM_MCP_ENV_FILE`). The most used:
 
 | Variable | Meaning |
 |---|---|
-| `TELEGRAM_API_ID`, `TELEGRAM_API_HASH` | API credentials from https://my.telegram.org/apps |
-| `TELEGRAM_SESSION_STRING` / `TELEGRAM_SESSION_STRING_<LABEL>` | Session strings (one per account) |
-| `TELEGRAM_SESSION_NAME` / `TELEGRAM_SESSION_NAME_<LABEL>` | File sessions. `<name>.redb` is created next to `<name>.session`, and an existing `.session` file is imported on first start. |
-| `TELEGRAM_ALLOWED_CHAT_IDS`, `TELEGRAM_BLOCKED_CHAT_IDS` | Chat allow and block lists |
-| `TELEGRAM_PROXY_*` | Proxy settings, per account with a `_<LABEL>` suffix |
-| `TELEGRAM_FLOODGATE` | Local rate limiting, on by default |
+| `TELEGRAM_API_ID`, `TELEGRAM_API_HASH` | API credentials from [my.telegram.org](https://my.telegram.org/apps) |
+| `TELEGRAM_SESSION_STRING`, `TELEGRAM_SESSION_STRING_<NAME>` | Session strings, one per account |
+| `TELEGRAM_SESSION_NAME`, `TELEGRAM_SESSION_NAME_<NAME>` | Encrypted session files instead of strings (with `TELEGRAM_STORE_KEY_FILE`) |
+| `TELEGRAM_ALLOWED_CHAT_IDS`, `TELEGRAM_BLOCKED_CHAT_IDS` | Chats the assistant may use, or must not |
+| `TELEGRAM_PROXY_TYPE`, `TELEGRAM_PROXY_HOST`, `TELEGRAM_PROXY_PORT`, ... | SOCKS4/5, HTTP or MTProxy (fake-TLS `ee` secrets included) |
 | `MCP_TRANSPORT`, `MCP_HOST`, `MCP_PORT` | `stdio` (default) or `http` |
-| `TELEGRAM_MCP_HTTP_TOKEN` | Bearer token required on `/mcp` over HTTP (32+ printable characters) |
-| `TELEGRAM_SESSION_LOCK`, `TELEGRAM_LOCK_GRACE_SECONDS` | One server per session: `exclusive` (default) or `shared`, and how long to wait for an exiting process |
-| `TELEGRAM_ALLOWED_ROOTS` | Directories the file tools may read and write |
-| `TELEGRAM_MEDIA_BASE_URL` | Public base URL for signed media download and upload links (HTTP transport) |
-| `TELEGRAM_TEST_DC` | `1` connects to Telegram's test servers, for both the server and `telegram-mcp-login`. Test sessions only work with it set. |
-| `TELEGRAM_TRANSCRIBE`, `TELEGRAM_TRANSCRIBE_ENGINE` | Voice transcription mode (`off`, `on-demand`, `auto`) and engine |
+| `TELEGRAM_MCP_HTTP_TOKEN` | Bearer token for the HTTP transport |
+| `TELEGRAM_ALLOWED_ROOTS` | Folders the file tools may read and write |
+| `TELEGRAM_TRANSCRIBE`, `TELEGRAM_TRANSCRIBE_ENGINE` | Voice transcription: off, on demand or automatic |
+| `TELEGRAM_FLOODGATE` | Local pacing that keeps the account clear of Telegram's limits (on) |
 
-The table lists the common ones.
+[docs/configuration.md](docs/configuration.md) describes every variable with its default.
+
+## Privacy and safety
+
+- **Local only.** The server talks to Telegram's servers directly. There is no relay, no
+  telemetry and no account with anyone else.
+- **Your choice of chats.** The allow and block lists are enforced inside the server, before
+  any request reaches Telegram, for reading as well as writing.
+- **Paced.** A local flood gate spaces out sends, admin actions and channel creation, so an
+  eager assistant does not get the account rate-limited.
+- **Private files.** The settings file is created readable by you only.
+- **One server per session.** A lock stops two servers from using the same session at once,
+  which Telegram would otherwise treat as a stolen key.
+
+## Status
+
+Version 0.1. Every one of the 161 tools has been run against a real account; the protocol
+stack, every transport and the session store are also tested against Telegram's test servers.
+Expect rough edges, and please [open an issue](https://github.com/IxtiyorXaitov/telegram-mcp-rs/issues)
+when you find one.
+
+The Telegram side is the project's own client:
+
+- MTProto 2.0 with the TL layer 237 schema, generated from the `.tl` files;
+- all four TCP transports, obfuscation, and MTProxy including fake-TLS;
+- SOCKS and HTTP proxies;
+- update gap handling, so nothing is missed after a reconnect;
+- a session store on [redb](https://github.com/cberner/redb), with import of session strings
+  and `.session` files.
+
+## Building from source
 
 ```sh
-telegram-mcp                                   # stdio
-telegram-mcp --transport http --port 8000      # streamable HTTP on /mcp
+cargo build --release -p telegram-mcp -p telegram-mcp-login
 ```
 
-### Setting up in the browser
+The toolchain is pinned in `rust-toolchain.toml`, and the programs land in `target/release/`.
+The setup page's built files are committed, so Node.js is only needed to change the page
+itself (see [crates/tg-login/ui](crates/tg-login/ui/README.md)).
 
-```sh
-telegram-mcp-login --web
-```
-
-It opens a setup page on `127.0.0.1` where you log in (QR code, or phone number with code and
-two-step password), choose the chats the assistant may use, and add `telegram-mcp` to Claude
-Desktop, Claude Code, Cursor, Codex, VS Code or Windsurf. Everything is saved to the settings
-file above with owner-only permissions, so the client entry needs only the command. The page is
-reachable from this machine only, and only through the address printed in the terminal, which
-carries a one-time token. `--no-open` prints the address without opening a browser.
-
-### Creating a session in the terminal
-
-```sh
-cargo run --release -p telegram-mcp-login
-```
-
-It asks for the API credentials and a login method, prints a session string, and can write it to
-`.env`.
-
-## Layout
-
-| Crate | What it does |
-|---|---|
-| `tl-parser`, `tl-gen`, `tl-api`, `tl-mtproto` | TL schema parser, code generator, and the generated types |
-| `tg-crypto` | AES-IGE/CTR, RSA, DH, SRP |
-| `tg-mtproto` | MTProto state machine (sans-IO) |
-| `tg-net` | Transports, obfuscation, MTProxy, proxies |
-| `tg-mtsender` | Connection task: send, receive, ack, reconnect |
-| `tg-session` | redb session store, session string and `.session` import |
-| `tg-updates` | Update gap handling (pts/qts/seq) |
-| `tg-client` | High-level client: entities, messages, dialogs, formatting |
-| `tg-auth` | Login flows |
-| `tg-core` | Policies, formatting, validation, flood gate |
-| `tg-mcp` | MCP server: catalog, validation, transports |
-| `tg-tools` | Tool handlers |
-| `telegram-mcp` | The server binary |
-| `tg-login` | `telegram-mcp-login`: creates a session string (phone code, 2FA, bot token or QR) |
-
-## Testing
+### Testing
 
 ```sh
 cargo test --workspace
 ```
 
-Many tests compare against recorded golden output in `fixtures/` and in each crate's test data.
-Tests that talk to Telegram are `#[ignore]`d and use the test DCs only:
+Many tests compare against recorded output in `fixtures/` and in each crate's test data. Tests
+that talk to Telegram are `#[ignore]`d and use the test servers only:
 
 ```sh
 cargo test -p tg-client --test live_test_dc -- --ignored
 ```
 
+### Layout
+
+| Crate | What it does |
+|---|---|
+| `tl-parser`, `tl-gen`, `tl-api`, `tl-mtproto` | TL schema parser, code generator and the generated types |
+| `tg-crypto` | AES-IGE/CTR, RSA, DH, SRP |
+| `tg-mtproto` | MTProto state machine (sans-IO) |
+| `tg-net` | Transports, obfuscation, MTProxy, proxies |
+| `tg-mtsender` | Connection task: send, receive, acknowledge, reconnect |
+| `tg-session` | redb session store, session string and `.session` import |
+| `tg-updates` | Update gap handling (pts/qts/seq) |
+| `tg-client` | High-level client: entities, messages, dialogs, formatting |
+| `tg-auth` | Login flows |
+| `tg-core` | Policies, formatting, validation, flood gate, settings files |
+| `tg-mcp` | MCP server: catalog, validation, transports |
+| `tg-tools` | Tool handlers |
+| `telegram-mcp` | The server program |
+| `tg-login` | `telegram-mcp-login`: the setup page and the terminal login |
+
+Design decisions are recorded in [docs/adr](docs/adr). Read [CONTRIBUTING.md](CONTRIBUTING.md)
+before sending a change.
+
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE), and [NOTICE](NOTICE) for third-party notices.
+telegram-mcp is an independent project and is not affiliated with Telegram.
