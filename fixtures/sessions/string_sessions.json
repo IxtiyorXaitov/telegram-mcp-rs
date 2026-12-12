@@ -1,0 +1,230 @@
+{
+ "meta": {
+  "tl_layer": 237
+ },
+ "count": 9,
+ "sessions": [
+  {
+   "name": "ipv4_dc2_prod",
+   "input": {
+    "dc_id": 2,
+    "server_address": "149.154.167.51",
+    "port": 443
+   },
+   "string": "1ApWapzMBu2zM3VGvcrw7s-UWYXd-eFitF4DcaU1CKiFzVsNbjt97COxoP0mzuXbRpO8lG36MSXkGJwwtRzoyBcW-hWqdwne0we7x8YhhJ_JWZx6cxWrE5pyoC1ZktXCKgVn7ZzqS2yvSPxILYATRvshioOgmxIM7jV326_OGw4qxo-TwK0wVOapcNCPScsYV9EnfqX6dsoAfMOYKxKmVIPHeqjiQw1O5Y7Sc14gmMd6R-oX0ZbxAFNE8RLl7aOes-yp661PJhBTUC8hH-cnEkk0CdxHzH7yWFADktCUGutDGNtrkuowHTbwm24e8c7IiMWAjUnPEelklHGq8ZLsy5_7d_H1ITW8=",
+   "string_len": 353,
+   "raw_hex": "02959aa73301bb6cccdd51af72bc3bb3e51661777e7858ad1780dc694d422a217356c35b8edf7b08ec683f49b3b976d1a4ef251b7e8c497906270c2d473a3205c5be856a9dc277b4c1eef1f1886127f256671e9cc56ac4e69ca80b5664b5708a8159fb673a92db2bd23f120b6004d1bec862a0e826c4833b8d5df6ebf386c38ab1a3e4f02b4c1539aa5c3423d272c615f449dfa97e9db2801f30e60ac4a99520f1deaa3890c353b963b49cd7882631de91fa85f465bc4014d13c44b97b68e7acfb2a7aeb53c98414d40bc847f9c9c4924d027711f31fbc961400e4b42506bad0c636dae4ba8c074dbc26db87bc73b2223160235273c47a59251c6abc64bb32e7feddfc7d484d6f",
+   "loaded": {
+    "dc_id": 2,
+    "server_address": "149.154.167.51",
+    "port": 443,
+    "auth_key_hex": "6cccdd51af72bc3bb3e51661777e7858ad1780dc694d422a217356c35b8edf7b08ec683f49b3b976d1a4ef251b7e8c497906270c2d473a3205c5be856a9dc277b4c1eef1f1886127f256671e9cc56ac4e69ca80b5664b5708a8159fb673a92db2bd23f120b6004d1bec862a0e826c4833b8d5df6ebf386c38ab1a3e4f02b4c1539aa5c3423d272c615f449dfa97e9db2801f30e60ac4a99520f1deaa3890c353b963b49cd7882631de91fa85f465bc4014d13c44b97b68e7acfb2a7aeb53c98414d40bc847f9c9c4924d027711f31fbc961400e4b42506bad0c636dae4ba8c074dbc26db87bc73b2223160235273c47a59251c6abc64bb32e7feddfc7d484d6f",
+    "auth_key_id": {
+     "$int": "15435328687751975660"
+    },
+    "auth_key_aux_hash": {
+     "$int": "9922178182308337443"
+    }
+   },
+   "resave_equal": true
+  },
+  {
+   "name": "ipv4_dc1_test",
+   "input": {
+    "dc_id": 1,
+    "server_address": "149.154.175.10",
+    "port": 80
+   },
+   "string": "1AZWarwoAUCUmSJTdab7c-Ql9AJ0DIaw7-IizANVtkNfh8k9Pfx7F4vIjkUz6vboA1WPXgr0iLlthVVRbYVbAmrQ1JCcPSZ1Zoc0YqJkRQyFI0u5dmF7DjlPP1S-6nf_RiObJPFsvKYsT4obGOv1y06w_lWECubv89TOWoH2hD4EASzGFjbJ9varEvJwun169uHXcHUNPn8plw0X1dxDRbfMtOKXArv89b8HB4OVJQmChV31h_3U5IJnSgnjkz3A38RHW-GTE2qHphI2rGraOhcKO4zd-FAkvcwLqrQkCpDTl66rixpy-ByIYlhPG2HcRV4iLq_x-SibX4B7fORRsuvTOHQKt4kU=",
+   "string_len": 353,
+   "raw_hex": "01959aaf0a005025264894dd69bedcf9097d009d0321ac3bf888b300d56d90d7e1f24f4f7f1ec5e2f223914cfabdba00d563d782bd222e5b6155545b6156c09ab43524270f499d59a1cd18a89911432148d2ee5d985ec38e53cfd52fba9dffd188e6c93c5b2f298b13e286c63afd72d3ac3f956102b9bbfcf53396a07da10f81004b31858db27dbdaac4bc9c2e9f5ebdb875dc1d434f9fca65c345f57710d16df32d38a5c0aeff3d6fc1c1e0e5494260a1577d61ff75392099d28278e4cf7037f111d6f864c4daa1e9848dab1ab68e85c28ee3377e14092f7302eaad0902a434e5ebaae2c69cbe0722189613c6d8771157888babfc7e4a26d7e01edf39146cbaf4ce1d02ade245",
+   "loaded": {
+    "dc_id": 1,
+    "server_address": "149.154.175.10",
+    "port": 80,
+    "auth_key_hex": "25264894dd69bedcf9097d009d0321ac3bf888b300d56d90d7e1f24f4f7f1ec5e2f223914cfabdba00d563d782bd222e5b6155545b6156c09ab43524270f499d59a1cd18a89911432148d2ee5d985ec38e53cfd52fba9dffd188e6c93c5b2f298b13e286c63afd72d3ac3f956102b9bbfcf53396a07da10f81004b31858db27dbdaac4bc9c2e9f5ebdb875dc1d434f9fca65c345f57710d16df32d38a5c0aeff3d6fc1c1e0e5494260a1577d61ff75392099d28278e4cf7037f111d6f864c4daa1e9848dab1ab68e85c28ee3377e14092f7302eaad0902a434e5ebaae2c69cbe0722189613c6d8771157888babfc7e4a26d7e01edf39146cbaf4ce1d02ade245",
+    "auth_key_id": 5166443650085777119,
+    "auth_key_aux_hash": 8969588935566800300
+   },
+   "resave_equal": true
+  },
+  {
+   "name": "ipv4_dc4_port_5222",
+   "input": {
+    "dc_id": 4,
+    "server_address": "149.154.167.91",
+    "port": 5222
+   },
+   "string": "1BJWap1sUZtdHF6MukIB3IjwVE-5KbayaF_YSyCdQU1ljhxsa5Drl_vYGKPFmFvWaV2lFqXacMF5hD29NZwRIYrnPA70Z86x-SYXeYApYpzPIF68pKrLRqFTIenbYICY88E5JcbGLUSmfM9RvYBJg0q1TjOhyc2NMk2SA2Cm79d7sIYX2zueyH743BYC7Wa-Zr8MFpbhJieBEYjRFykaV72PFq_VNDLZ5CdYbHAt_3JowkrqLPpuAPmTcX7LHtK-WHDwB3UKpZsRyBZOW0yrnZOb3zh-yHQKiazf-tizi7flyBuWsD4bI27RbgSadzOyZzP75AjTlYduP7S7L_Zfu_6m_PdjHVvE=",
+   "string_len": 353,
+   "raw_hex": "04959aa75b1466d74717a32e908077223c1513ee4a6dac9a17f612c82750535963871b1ae43ae5fef60628f16616f59a576945a9769c305e610f6f4d67044862b9cf03bd19f3ac7e4985de600a58a733c817af292ab2d1a854c87a76d820263cf04e4971b18b51299f33d46f601260d2ad538ce87273634c936480d829bbf5deec2185f6cee7b21fbe370580bb59af99afc305a5b84989e044623445ca4695ef63c5abf54d0cb67909d61b1c0b7fdc9a3092ba8b3e9b803e64dc5fb2c7b4af961c3c01dd42a966c472059396d32ae764e6f7ce1fb21d02a26b37feb62ce2edf97206e5ac0f86c8dbb45b81269dccec99ccfef90234e561db8fed2ecbfd97eeffa9bf3dd8c756f1",
+   "loaded": {
+    "dc_id": 4,
+    "server_address": "149.154.167.91",
+    "port": 5222,
+    "auth_key_hex": "d74717a32e908077223c1513ee4a6dac9a17f612c82750535963871b1ae43ae5fef60628f16616f59a576945a9769c305e610f6f4d67044862b9cf03bd19f3ac7e4985de600a58a733c817af292ab2d1a854c87a76d820263cf04e4971b18b51299f33d46f601260d2ad538ce87273634c936480d829bbf5deec2185f6cee7b21fbe370580bb59af99afc305a5b84989e044623445ca4695ef63c5abf54d0cb67909d61b1c0b7fdc9a3092ba8b3e9b803e64dc5fb2c7b4af961c3c01dd42a966c472059396d32ae764e6f7ce1fb21d02a26b37feb62ce2edf97206e5ac0f86c8dbb45b81269dccec99ccfef90234e561db8fed2ecbfd97eeffa9bf3dd8c756f1",
+    "auth_key_id": {
+     "$int": "16532255825369171525"
+    },
+    "auth_key_aux_hash": 6519312224720058479
+   },
+   "resave_equal": true
+  },
+  {
+   "name": "ipv4_dc5",
+   "input": {
+    "dc_id": 5,
+    "server_address": "91.108.56.130",
+    "port": 443
+   },
+   "string": "1BVtsOIIBuwp42M7VR0rSUXnPaSVe4DYWvdoTNX-y6rFwpG2yUwWk0AX-IoO17qQrZQaoBO7q-NDXswiSAlSSHaxxEfwHKaszMxcsniv6o7ezRXRyhcWLfKL5zR1DVRiZVFZsYhLcp8VvWTkqAmKxKjTHfVIgErBBOiW5fxWBoueCfIO02NwzlSlmRdlVmXWhpBxnFrhiTj1NONOUEuVFZyL50fSyj7_W-QJ-IJkVGdGgnRqCoSN1FNNVxaRvpdpbhlVwM5z0wZJSQuOZ_G2zgKH6oTG4ZJ7Rfa4qTwx0TGhQNR4fEj-9U5nxbn0Euyon-Wmig6CozxtmW1OC0vHhqOFMj6Lpkoo=",
+   "string_len": 353,
+   "raw_hex": "055b6c388201bb0a78d8ced5474ad25179cf69255ee03616bdda13357fb2eab170a46db25305a4d005fe2283b5eea42b6506a804eeeaf8d0d7b308920254921dac7111fc0729ab3333172c9e2bfaa3b7b345747285c58b7ca2f9cd1d4355189954566c6212dca7c56f59392a0262b12a34c77d522012b0413a25b97f1581a2e7827c83b4d8dc3395296645d9559975a1a41c6716b8624e3d4d38d39412e5456722f9d1f4b28fbfd6f9027e20991519d1a09d1a82a1237514d355c5a46fa5da5b865570339cf4c1925242e399fc6db380a1faa131b8649ed17dae2a4f0c744c6850351e1f123fbd5399f16e7d04bb2a27f969a283a0a8cf1b665b5382d2f1e1a8e14c8fa2e9928a",
+   "loaded": {
+    "dc_id": 5,
+    "server_address": "91.108.56.130",
+    "port": 443,
+    "auth_key_hex": "0a78d8ced5474ad25179cf69255ee03616bdda13357fb2eab170a46db25305a4d005fe2283b5eea42b6506a804eeeaf8d0d7b308920254921dac7111fc0729ab3333172c9e2bfaa3b7b345747285c58b7ca2f9cd1d4355189954566c6212dca7c56f59392a0262b12a34c77d522012b0413a25b97f1581a2e7827c83b4d8dc3395296645d9559975a1a41c6716b8624e3d4d38d39412e5456722f9d1f4b28fbfd6f9027e20991519d1a09d1a82a1237514d355c5a46fa5da5b865570339cf4c1925242e399fc6db380a1faa131b8649ed17dae2a4f0c744c6850351e1f123fbd5399f16e7d04bb2a27f969a283a0a8cf1b665b5382d2f1e1a8e14c8fa2e9928a",
+    "auth_key_id": {
+     "$int": "16471042560889895010"
+    },
+    "auth_key_aux_hash": {
+     "$int": "13857554308551113776"
+    }
+   },
+   "resave_equal": true
+  },
+  {
+   "name": "ipv4_test_dc2_port_65535",
+   "input": {
+    "dc_id": 2,
+    "server_address": "149.154.167.40",
+    "port": 65535
+   },
+   "string": "1ApWapyj__w2War1Z0jfJpi8WvP0_5ZOfrQxa4xiU-mEK2ZpJcI33_rYW2ueH0Wi4wXlfYdznE0f57YJKFK4e65LD4z57sSdh9Z4IJfTkryF22cQM_0GUcUYiABi7MQhlTcgn8ECYXPMfbBJmzedZSaLfH5xjzXNn6esUVA0nWTpXc0dhT-eeMIQq98d7KCafRwXfJdlQ_qRkoPW6RmXUbBBD9qFzZdqFdzFkt5daMKpgEHlUdYRDVQIyYyRX5h0iepefQyM2puJslkDCM6k3Q4A5UAZuTwdUM_WkJs9i8kkX8AHygt53qClfPWCkD-LvTd8gJt1G7AZ-Wr7E1seRXyU8vqq81VQ=",
+   "string_len": 353,
+   "raw_hex": "02959aa728ffff0d966abd59d237c9a62f16bcfd3fe5939fad0c5ae31894fa610ad99a49708df7feb616dae787d168b8c1795f61dce71347f9ed824a14ae1eeb92c3e33e7bb12761f59e0825f4e4af2176d9c40cff41947146220018bb3108654dc827f040985cf31f6c1266cde75949a2df1f9c63cd7367e9eb14540d27593a577347614fe79e30842af7c77b28269f4705df25d950fea464a0f5ba4665d46c1043f6a17365da85773164b7975a30aa60107954758443550232632457e61d227a979f432336a6e26c9640c233a93743803950066e4f075433f5a426cf62f24917f001f282de77a8295f3d60a40fe2ef4ddf2026dd46ec067e5abec4d6c7915f253cbeaabcd554",
+   "loaded": {
+    "dc_id": 2,
+    "server_address": "149.154.167.40",
+    "port": 65535,
+    "auth_key_hex": "0d966abd59d237c9a62f16bcfd3fe5939fad0c5ae31894fa610ad99a49708df7feb616dae787d168b8c1795f61dce71347f9ed824a14ae1eeb92c3e33e7bb12761f59e0825f4e4af2176d9c40cff41947146220018bb3108654dc827f040985cf31f6c1266cde75949a2df1f9c63cd7367e9eb14540d27593a577347614fe79e30842af7c77b28269f4705df25d950fea464a0f5ba4665d46c1043f6a17365da85773164b7975a30aa60107954758443550232632457e61d227a979f432336a6e26c9640c233a93743803950066e4f075433f5a426cf62f24917f001f282de77a8295f3d60a40fe2ef4ddf2026dd46ec067e5abec4d6c7915f253cbeaabcd554",
+    "auth_key_id": 8657155007056430742,
+    "auth_key_aux_hash": {
+     "$int": "10689584160543722716"
+    }
+   },
+   "resave_equal": true
+  },
+  {
+   "name": "ipv6_dc2_prod",
+   "input": {
+    "dc_id": 2,
+    "server_address": "2001:67c:4e8:f002::a",
+    "port": 443
+   },
+   "string": "1AiABBnwE6PACAAAAAAAAAAoBuwqiziJlY4NA_Yf8M7m3myFzGmN1Uh5UVnwPBJ9srX2DQquvO7MHi9RbY-qWAqmZjV3zJJ2JmnYzYzy7ujajT1Ka-6mYmGxYhjxVBQexWJfAxZGya_6NcbkddpafYPcnzbZRLbY9_bGGxhjonuVTKMOGlCoBXRk-e1J85J1a3csf6RCv4NC_buYLkaGbhIZFkjMvrMHg0snFvSljk1Gf0dOfmnitKnlrMo6Uo4mL27kgxCpN92VxK2C2kv_IEaS1Q52Bt7jDfsbcOhI7Ga4usMsLgRMBGM-n_FKGzXCk1J9cNY91UqPjQad3NjmB22NnwZy_Bq7gd6NCcIi7h95OHWk=",
+   "string_len": 369,
+   "raw_hex": "022001067c04e8f002000000000000000a01bb0aa2ce2265638340fd87fc33b9b79b21731a6375521e54567c0f049f6cad7d8342abaf3bb3078bd45b63ea9602a9998d5df3249d899a7633633cbbba36a34f529afba998986c58863c550507b15897c0c591b26bfe8d71b91d76969f60f727cdb6512db63dfdb186c618e89ee55328c386942a015d193e7b527ce49d5addcb1fe910afe0d0bf6ee60b91a19b84864592332facc1e0d2c9c5bd296393519fd1d39f9a78ad2a796b328e94a3898bdbb920c42a4df765712b60b692ffc811a4b5439d81b7b8c37ec6dc3a123b19ae2eb0cb0b81130118cfa7fc5286cd70a4d49f5c358f7552a3e341a777363981db6367c19cbf06aee077a3427088bb87de4e1d69",
+   "loaded": {
+    "dc_id": 2,
+    "server_address": "2001:67c:4e8:f002::a",
+    "port": 443,
+    "auth_key_hex": "0aa2ce2265638340fd87fc33b9b79b21731a6375521e54567c0f049f6cad7d8342abaf3bb3078bd45b63ea9602a9998d5df3249d899a7633633cbbba36a34f529afba998986c58863c550507b15897c0c591b26bfe8d71b91d76969f60f727cdb6512db63dfdb186c618e89ee55328c386942a015d193e7b527ce49d5addcb1fe910afe0d0bf6ee60b91a19b84864592332facc1e0d2c9c5bd296393519fd1d39f9a78ad2a796b328e94a3898bdbb920c42a4df765712b60b692ffc811a4b5439d81b7b8c37ec6dc3a123b19ae2eb0cb0b81130118cfa7fc5286cd70a4d49f5c358f7552a3e341a777363981db6367c19cbf06aee077a3427088bb87de4e1d69",
+    "auth_key_id": {
+     "$int": "12660782224515035849"
+    },
+    "auth_key_aux_hash": {
+     "$int": "17762832047610505710"
+    }
+   },
+   "resave_equal": true
+  },
+  {
+   "name": "ipv6_dc3_uncompressed_input",
+   "input": {
+    "dc_id": 3,
+    "server_address": "2001:0b28:f23d:f003:0000:0000:0000:000a",
+    "port": 443
+   },
+   "string": "1AyABCyjyPfADAAAAAAAAAAoBu-ySgUgkd7DX07E5NKc8OjO2-BsAqfvkhK1C5gbZTY50xPFJ4_jQIIjcQpfay-c79-WBMG3indoWiDyyyh3MORVkLfVvQ3UbBRTJgLclblVUbQqOyIqbP4xLSq_aQSAG9x3K9laIZIIVqF4US846jTwt64dP1YwOxF1j9ciggVG1-M0RKXAdh3j-itMjbsMCOSiSE2hwKyWrrO6e0G-PME4bLql5FMm9aws89DDU76vMvinOC7kxxOE3pZfr6lPB5c5XFqLgmG98B--n6h6NSqwDQkFymEfy8dwsg7G08zDkfQIbXnhKo0d67o7ChJ8pjDXg-Dh1GlY5ZU__9t9pViQ=",
+   "string_len": 369,
+   "raw_hex": "0320010b28f23df003000000000000000a01bbec9281482477b0d7d3b13934a73c3a33b6f81b00a9fbe484ad42e606d94d8e74c4f149e3f8d02088dc4297dacbe73bf7e581306de29dda16883cb2ca1dcc3915642df56f43751b0514c980b7256e55546d0a8ec88a9b3f8c4b4aafda412006f71dcaf65688648215a85e144bce3a8d3c2deb874fd58c0ec45d63f5c8a08151b5f8cd1129701d8778fe8ad3236ec3023928921368702b25abacee9ed06f8f304e1b2ea97914c9bd6b0b3cf430d4efabccbe29ce0bb931c4e137a597ebea53c1e5ce5716a2e0986f7c07efa7ea1e8d4aac034241729847f2f1dc2c83b1b4f330e47d021b5e784aa3477aee8ec2849f298c35e0f838751a5639654ffff6df695624",
+   "loaded": {
+    "dc_id": 3,
+    "server_address": "2001:b28:f23d:f003::a",
+    "port": 443,
+    "auth_key_hex": "ec9281482477b0d7d3b13934a73c3a33b6f81b00a9fbe484ad42e606d94d8e74c4f149e3f8d02088dc4297dacbe73bf7e581306de29dda16883cb2ca1dcc3915642df56f43751b0514c980b7256e55546d0a8ec88a9b3f8c4b4aafda412006f71dcaf65688648215a85e144bce3a8d3c2deb874fd58c0ec45d63f5c8a08151b5f8cd1129701d8778fe8ad3236ec3023928921368702b25abacee9ed06f8f304e1b2ea97914c9bd6b0b3cf430d4efabccbe29ce0bb931c4e137a597ebea53c1e5ce5716a2e0986f7c07efa7ea1e8d4aac034241729847f2f1dc2c83b1b4f330e47d021b5e784aa3477aee8ec2849f298c35e0f838751a5639654ffff6df695624",
+    "auth_key_id": {
+     "$int": "16509593585281447765"
+    },
+    "auth_key_aux_hash": 1055176781644513614
+   },
+   "resave_equal": true
+  },
+  {
+   "name": "ipv6_loopback",
+   "input": {
+    "dc_id": 1,
+    "server_address": "::1",
+    "port": 8443
+   },
+   "string": "1AQAAAAAAAAAAAAAAAAAAAAEg-yUa1E80iXFCzo81MzIokwQ12yiwao49EQFH5JGrP1_8vu4Sa9fH6F3iSs5vR9kCQ3cbYRVreR2kGV-8UOyayNaQj0gDQGxFmYL33lTxmPvBKWgUymzwFcsRSe4NT6xdzhRcXjulvrzE-Ez7q33ujcIcDvHtqoUKfuDWMQtIl8UDnneM9HfvNl6yrK7lzg7teKovcKT-fE1RrlQziScLVYO2DQZovxZjVROnsMv5WLlZNOUQx_T66UAChWWmUzCCLvWixdkrCkefOoNpveFZ7sO-9NBocUXJzuM5SCm0_mfPSzb2Lur6aKR19H5TniqgPSWo3LS9eC6R1DKtMiNEOnc=",
+   "string_len": 369,
+   "raw_hex": "010000000000000000000000000000000120fb251ad44f34897142ce8f35333228930435db28b06a8e3d110147e491ab3f5ffcbeee126bd7c7e85de24ace6f47d90243771b61156b791da4195fbc50ec9ac8d6908f4803406c459982f7de54f198fbc1296814ca6cf015cb1149ee0d4fac5dce145c5e3ba5bebcc4f84cfbab7dee8dc21c0ef1edaa850a7ee0d6310b4897c5039e778cf477ef365eb2acaee5ce0eed78aa2f70a4fe7c4d51ae543389270b5583b60d0668bf16635513a7b0cbf958b95934e510c7f4fae940028565a65330822ef5a2c5d92b0a479f3a8369bde159eec3bef4d0687145c9cee3394829b4fe67cf4b36f62eeafa68a475f47e539e2aa03d25a8dcb4bd782e91d432ad3223443a77",
+   "loaded": {
+    "dc_id": 1,
+    "server_address": "::1",
+    "port": 8443,
+    "auth_key_hex": "251ad44f34897142ce8f35333228930435db28b06a8e3d110147e491ab3f5ffcbeee126bd7c7e85de24ace6f47d90243771b61156b791da4195fbc50ec9ac8d6908f4803406c459982f7de54f198fbc1296814ca6cf015cb1149ee0d4fac5dce145c5e3ba5bebcc4f84cfbab7dee8dc21c0ef1edaa850a7ee0d6310b4897c5039e778cf477ef365eb2acaee5ce0eed78aa2f70a4fe7c4d51ae543389270b5583b60d0668bf16635513a7b0cbf958b95934e510c7f4fae940028565a65330822ef5a2c5d92b0a479f3a8369bde159eec3bef4d0687145c9cee3394829b4fe67cf4b36f62eeafa68a475f47e539e2aa03d25a8dcb4bd782e91d432ad3223443a77",
+    "auth_key_id": 7455965099629304281,
+    "auth_key_aux_hash": {
+     "$int": "17800016623808964148"
+    }
+   },
+   "resave_equal": true
+  },
+  {
+   "name": "key_high_bytes",
+   "input": {
+    "dc_id": 1,
+    "server_address": "127.0.0.1",
+    "port": 1
+   },
+   "string": "1AX8AAAEAAf____________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________8=",
+   "string_len": 353,
+   "raw_hex": "017f0000010001ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "loaded": {
+    "dc_id": 1,
+    "server_address": "127.0.0.1",
+    "port": 1,
+    "auth_key_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "auth_key_id": 2001906296880996777,
+    "auth_key_aux_hash": 5918141882668041415
+   },
+   "resave_equal": true
+  }
+ ],
+ "edge_cases": {
+  "save_without_auth_key": "",
+  "all_zero_key": {
+   "string": "1ApWapzMBuwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+   "loaded_auth_key_is_none": true,
+   "note": "any(key) is False -> loader leaves auth_key unset"
+  },
+  "empty_string_is_fresh_session": {
+   "dc_id": 0,
+   "server_address": null,
+   "port": null,
+   "auth_key_hex": null,
+   "auth_key_id": null,
+   "auth_key_aux_hash": null,
+   "note": "StringSession(\"\") == new session"
+  },
+  "invalid_version_prefix": {
+   "error_class": "ValueError",
+   "str": "Not a valid string"
+  },
+  "struct_format": ">B{4|16}sH256s (dc_id u8, packed ip, port u16 BE, 256-byte key), urlsafe base64 WITH \"=\" padding, prefixed by version \"1\"; IPv4 if len(rest)==352 else IPv6"
+ }
+}

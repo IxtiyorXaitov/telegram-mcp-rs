@@ -1,0 +1,1164 @@
+{
+ "cases": [
+  {
+   "tool": "send_message",
+   "seconds": 0.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating send_message. Do NOT retry immediately (code: FLOODGATE-ERR-201)."
+  },
+  {
+   "tool": "send_message",
+   "seconds": 0.4,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating send_message. Do NOT retry immediately (code: FLOODGATE-ERR-201)."
+  },
+  {
+   "tool": "send_message",
+   "seconds": 0.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating send_message. Do NOT retry immediately (code: FLOODGATE-ERR-201)."
+  },
+  {
+   "tool": "send_message",
+   "seconds": 1.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating send_message. Do NOT retry immediately (code: FLOODGATE-ERR-201)."
+  },
+  {
+   "tool": "send_message",
+   "seconds": 2.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating send_message. Do NOT retry immediately (code: FLOODGATE-ERR-201)."
+  },
+  {
+   "tool": "send_message",
+   "seconds": 3.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 4 seconds before repeating send_message. Do NOT retry immediately (code: FLOODGATE-ERR-201)."
+  },
+  {
+   "tool": "send_message",
+   "seconds": 25.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 25 seconds before repeating send_message. Do NOT retry immediately (code: FLOODGATE-ERR-201)."
+  },
+  {
+   "tool": "send_message",
+   "seconds": 59.99,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 60 seconds before repeating send_message. Do NOT retry immediately (code: FLOODGATE-ERR-201)."
+  },
+  {
+   "tool": "send_message",
+   "seconds": 60.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 60 seconds before repeating send_message. Do NOT retry immediately (code: FLOODGATE-ERR-201)."
+  },
+  {
+   "tool": "send_message",
+   "seconds": 88.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 88 seconds before repeating send_message. Do NOT retry immediately (code: FLOODGATE-ERR-201)."
+  },
+  {
+   "tool": "send_message",
+   "seconds": 89.4,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 89 seconds before repeating send_message. Do NOT retry immediately (code: FLOODGATE-ERR-201)."
+  },
+  {
+   "tool": "send_message",
+   "seconds": 89.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 90 seconds before repeating send_message. Do NOT retry immediately (code: FLOODGATE-ERR-201)."
+  },
+  {
+   "tool": "send_message",
+   "seconds": 89.99,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 90 seconds before repeating send_message. Do NOT retry immediately (code: FLOODGATE-ERR-201)."
+  },
+  {
+   "tool": "send_message",
+   "seconds": 90.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 1.5 minutes before repeating send_message. Do NOT retry immediately (code: FLOODGATE-ERR-201)."
+  },
+  {
+   "tool": "send_message",
+   "seconds": 93.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 1.6 minutes before repeating send_message. Do NOT retry immediately (code: FLOODGATE-ERR-201)."
+  },
+  {
+   "tool": "send_message",
+   "seconds": 119.99,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2.0 minutes before repeating send_message. Do NOT retry immediately (code: FLOODGATE-ERR-201)."
+  },
+  {
+   "tool": "send_message",
+   "seconds": 120.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2.0 minutes before repeating send_message. Do NOT retry immediately (code: FLOODGATE-ERR-201)."
+  },
+  {
+   "tool": "send_message",
+   "seconds": 123.45,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2.1 minutes before repeating send_message. Do NOT retry immediately (code: FLOODGATE-ERR-201)."
+  },
+  {
+   "tool": "send_message",
+   "seconds": 300.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 5.0 minutes before repeating send_message. Do NOT retry immediately (code: FLOODGATE-ERR-201)."
+  },
+  {
+   "tool": "send_message",
+   "seconds": 3000.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 50.0 minutes before repeating send_message. Do NOT retry immediately (code: FLOODGATE-ERR-201)."
+  },
+  {
+   "tool": "send_message",
+   "seconds": 3600.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 60.0 minutes before repeating send_message. Do NOT retry immediately (code: FLOODGATE-ERR-201)."
+  },
+  {
+   "tool": "send_message",
+   "seconds": 4120.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 68.7 minutes before repeating send_message. Do NOT retry immediately (code: FLOODGATE-ERR-201)."
+  },
+  {
+   "tool": "send_message",
+   "seconds": 26631.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 443.9 minutes before repeating send_message. Do NOT retry immediately (code: FLOODGATE-ERR-201)."
+  },
+  {
+   "tool": "send_message",
+   "seconds": 86400.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 1440.0 minutes before repeating send_message. Do NOT retry immediately (code: FLOODGATE-ERR-201)."
+  },
+  {
+   "tool": "send_message",
+   "seconds": 0.15,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating send_message. Do NOT retry immediately (code: FLOODGATE-ERR-201)."
+  },
+  {
+   "tool": "send_message",
+   "seconds": 1.65,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating send_message. Do NOT retry immediately (code: FLOODGATE-ERR-201)."
+  },
+  {
+   "tool": "send_message",
+   "seconds": 2.2,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating send_message. Do NOT retry immediately (code: FLOODGATE-ERR-201)."
+  },
+  {
+   "tool": "send_message",
+   "seconds": 1e-09,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating send_message. Do NOT retry immediately (code: FLOODGATE-ERR-201)."
+  },
+  {
+   "tool": "send_message",
+   "seconds": 480.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 8.0 minutes before repeating send_message. Do NOT retry immediately (code: FLOODGATE-ERR-201)."
+  },
+  {
+   "tool": "get_history",
+   "seconds": 0.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating get_history. Do NOT retry immediately (code: FLOODGATE-ERR-269)."
+  },
+  {
+   "tool": "get_history",
+   "seconds": 0.4,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating get_history. Do NOT retry immediately (code: FLOODGATE-ERR-269)."
+  },
+  {
+   "tool": "get_history",
+   "seconds": 0.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating get_history. Do NOT retry immediately (code: FLOODGATE-ERR-269)."
+  },
+  {
+   "tool": "get_history",
+   "seconds": 1.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating get_history. Do NOT retry immediately (code: FLOODGATE-ERR-269)."
+  },
+  {
+   "tool": "get_history",
+   "seconds": 2.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating get_history. Do NOT retry immediately (code: FLOODGATE-ERR-269)."
+  },
+  {
+   "tool": "get_history",
+   "seconds": 3.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 4 seconds before repeating get_history. Do NOT retry immediately (code: FLOODGATE-ERR-269)."
+  },
+  {
+   "tool": "get_history",
+   "seconds": 25.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 25 seconds before repeating get_history. Do NOT retry immediately (code: FLOODGATE-ERR-269)."
+  },
+  {
+   "tool": "get_history",
+   "seconds": 59.99,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 60 seconds before repeating get_history. Do NOT retry immediately (code: FLOODGATE-ERR-269)."
+  },
+  {
+   "tool": "get_history",
+   "seconds": 60.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 60 seconds before repeating get_history. Do NOT retry immediately (code: FLOODGATE-ERR-269)."
+  },
+  {
+   "tool": "get_history",
+   "seconds": 88.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 88 seconds before repeating get_history. Do NOT retry immediately (code: FLOODGATE-ERR-269)."
+  },
+  {
+   "tool": "get_history",
+   "seconds": 89.4,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 89 seconds before repeating get_history. Do NOT retry immediately (code: FLOODGATE-ERR-269)."
+  },
+  {
+   "tool": "get_history",
+   "seconds": 89.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 90 seconds before repeating get_history. Do NOT retry immediately (code: FLOODGATE-ERR-269)."
+  },
+  {
+   "tool": "get_history",
+   "seconds": 89.99,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 90 seconds before repeating get_history. Do NOT retry immediately (code: FLOODGATE-ERR-269)."
+  },
+  {
+   "tool": "get_history",
+   "seconds": 90.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 1.5 minutes before repeating get_history. Do NOT retry immediately (code: FLOODGATE-ERR-269)."
+  },
+  {
+   "tool": "get_history",
+   "seconds": 93.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 1.6 minutes before repeating get_history. Do NOT retry immediately (code: FLOODGATE-ERR-269)."
+  },
+  {
+   "tool": "get_history",
+   "seconds": 119.99,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2.0 minutes before repeating get_history. Do NOT retry immediately (code: FLOODGATE-ERR-269)."
+  },
+  {
+   "tool": "get_history",
+   "seconds": 120.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2.0 minutes before repeating get_history. Do NOT retry immediately (code: FLOODGATE-ERR-269)."
+  },
+  {
+   "tool": "get_history",
+   "seconds": 123.45,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2.1 minutes before repeating get_history. Do NOT retry immediately (code: FLOODGATE-ERR-269)."
+  },
+  {
+   "tool": "get_history",
+   "seconds": 300.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 5.0 minutes before repeating get_history. Do NOT retry immediately (code: FLOODGATE-ERR-269)."
+  },
+  {
+   "tool": "get_history",
+   "seconds": 3000.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 50.0 minutes before repeating get_history. Do NOT retry immediately (code: FLOODGATE-ERR-269)."
+  },
+  {
+   "tool": "get_history",
+   "seconds": 3600.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 60.0 minutes before repeating get_history. Do NOT retry immediately (code: FLOODGATE-ERR-269)."
+  },
+  {
+   "tool": "get_history",
+   "seconds": 4120.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 68.7 minutes before repeating get_history. Do NOT retry immediately (code: FLOODGATE-ERR-269)."
+  },
+  {
+   "tool": "get_history",
+   "seconds": 26631.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 443.9 minutes before repeating get_history. Do NOT retry immediately (code: FLOODGATE-ERR-269)."
+  },
+  {
+   "tool": "get_history",
+   "seconds": 86400.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 1440.0 minutes before repeating get_history. Do NOT retry immediately (code: FLOODGATE-ERR-269)."
+  },
+  {
+   "tool": "get_history",
+   "seconds": 0.15,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating get_history. Do NOT retry immediately (code: FLOODGATE-ERR-269)."
+  },
+  {
+   "tool": "get_history",
+   "seconds": 1.65,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating get_history. Do NOT retry immediately (code: FLOODGATE-ERR-269)."
+  },
+  {
+   "tool": "get_history",
+   "seconds": 2.2,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating get_history. Do NOT retry immediately (code: FLOODGATE-ERR-269)."
+  },
+  {
+   "tool": "get_history",
+   "seconds": 1e-09,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating get_history. Do NOT retry immediately (code: FLOODGATE-ERR-269)."
+  },
+  {
+   "tool": "get_history",
+   "seconds": 480.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 8.0 minutes before repeating get_history. Do NOT retry immediately (code: FLOODGATE-ERR-269)."
+  },
+  {
+   "tool": "resolve_username",
+   "seconds": 0.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating resolve_username. Do NOT retry immediately (code: FLOODGATE-ERR-102)."
+  },
+  {
+   "tool": "resolve_username",
+   "seconds": 0.4,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating resolve_username. Do NOT retry immediately (code: FLOODGATE-ERR-102)."
+  },
+  {
+   "tool": "resolve_username",
+   "seconds": 0.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating resolve_username. Do NOT retry immediately (code: FLOODGATE-ERR-102)."
+  },
+  {
+   "tool": "resolve_username",
+   "seconds": 1.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating resolve_username. Do NOT retry immediately (code: FLOODGATE-ERR-102)."
+  },
+  {
+   "tool": "resolve_username",
+   "seconds": 2.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating resolve_username. Do NOT retry immediately (code: FLOODGATE-ERR-102)."
+  },
+  {
+   "tool": "resolve_username",
+   "seconds": 3.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 4 seconds before repeating resolve_username. Do NOT retry immediately (code: FLOODGATE-ERR-102)."
+  },
+  {
+   "tool": "resolve_username",
+   "seconds": 25.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 25 seconds before repeating resolve_username. Do NOT retry immediately (code: FLOODGATE-ERR-102)."
+  },
+  {
+   "tool": "resolve_username",
+   "seconds": 59.99,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 60 seconds before repeating resolve_username. Do NOT retry immediately (code: FLOODGATE-ERR-102)."
+  },
+  {
+   "tool": "resolve_username",
+   "seconds": 60.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 60 seconds before repeating resolve_username. Do NOT retry immediately (code: FLOODGATE-ERR-102)."
+  },
+  {
+   "tool": "resolve_username",
+   "seconds": 88.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 88 seconds before repeating resolve_username. Do NOT retry immediately (code: FLOODGATE-ERR-102)."
+  },
+  {
+   "tool": "resolve_username",
+   "seconds": 89.4,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 89 seconds before repeating resolve_username. Do NOT retry immediately (code: FLOODGATE-ERR-102)."
+  },
+  {
+   "tool": "resolve_username",
+   "seconds": 89.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 90 seconds before repeating resolve_username. Do NOT retry immediately (code: FLOODGATE-ERR-102)."
+  },
+  {
+   "tool": "resolve_username",
+   "seconds": 89.99,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 90 seconds before repeating resolve_username. Do NOT retry immediately (code: FLOODGATE-ERR-102)."
+  },
+  {
+   "tool": "resolve_username",
+   "seconds": 90.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 1.5 minutes before repeating resolve_username. Do NOT retry immediately (code: FLOODGATE-ERR-102)."
+  },
+  {
+   "tool": "resolve_username",
+   "seconds": 93.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 1.6 minutes before repeating resolve_username. Do NOT retry immediately (code: FLOODGATE-ERR-102)."
+  },
+  {
+   "tool": "resolve_username",
+   "seconds": 119.99,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2.0 minutes before repeating resolve_username. Do NOT retry immediately (code: FLOODGATE-ERR-102)."
+  },
+  {
+   "tool": "resolve_username",
+   "seconds": 120.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2.0 minutes before repeating resolve_username. Do NOT retry immediately (code: FLOODGATE-ERR-102)."
+  },
+  {
+   "tool": "resolve_username",
+   "seconds": 123.45,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2.1 minutes before repeating resolve_username. Do NOT retry immediately (code: FLOODGATE-ERR-102)."
+  },
+  {
+   "tool": "resolve_username",
+   "seconds": 300.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 5.0 minutes before repeating resolve_username. Do NOT retry immediately (code: FLOODGATE-ERR-102)."
+  },
+  {
+   "tool": "resolve_username",
+   "seconds": 3000.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 50.0 minutes before repeating resolve_username. Do NOT retry immediately (code: FLOODGATE-ERR-102)."
+  },
+  {
+   "tool": "resolve_username",
+   "seconds": 3600.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 60.0 minutes before repeating resolve_username. Do NOT retry immediately (code: FLOODGATE-ERR-102)."
+  },
+  {
+   "tool": "resolve_username",
+   "seconds": 4120.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 68.7 minutes before repeating resolve_username. Do NOT retry immediately (code: FLOODGATE-ERR-102)."
+  },
+  {
+   "tool": "resolve_username",
+   "seconds": 26631.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 443.9 minutes before repeating resolve_username. Do NOT retry immediately (code: FLOODGATE-ERR-102)."
+  },
+  {
+   "tool": "resolve_username",
+   "seconds": 86400.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 1440.0 minutes before repeating resolve_username. Do NOT retry immediately (code: FLOODGATE-ERR-102)."
+  },
+  {
+   "tool": "resolve_username",
+   "seconds": 0.15,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating resolve_username. Do NOT retry immediately (code: FLOODGATE-ERR-102)."
+  },
+  {
+   "tool": "resolve_username",
+   "seconds": 1.65,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating resolve_username. Do NOT retry immediately (code: FLOODGATE-ERR-102)."
+  },
+  {
+   "tool": "resolve_username",
+   "seconds": 2.2,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating resolve_username. Do NOT retry immediately (code: FLOODGATE-ERR-102)."
+  },
+  {
+   "tool": "resolve_username",
+   "seconds": 1e-09,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating resolve_username. Do NOT retry immediately (code: FLOODGATE-ERR-102)."
+  },
+  {
+   "tool": "resolve_username",
+   "seconds": 480.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 8.0 minutes before repeating resolve_username. Do NOT retry immediately (code: FLOODGATE-ERR-102)."
+  },
+  {
+   "tool": "fake_tool",
+   "seconds": 0.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating fake_tool. Do NOT retry immediately (code: FLOODGATE-ERR-100)."
+  },
+  {
+   "tool": "fake_tool",
+   "seconds": 0.4,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating fake_tool. Do NOT retry immediately (code: FLOODGATE-ERR-100)."
+  },
+  {
+   "tool": "fake_tool",
+   "seconds": 0.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating fake_tool. Do NOT retry immediately (code: FLOODGATE-ERR-100)."
+  },
+  {
+   "tool": "fake_tool",
+   "seconds": 1.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating fake_tool. Do NOT retry immediately (code: FLOODGATE-ERR-100)."
+  },
+  {
+   "tool": "fake_tool",
+   "seconds": 2.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating fake_tool. Do NOT retry immediately (code: FLOODGATE-ERR-100)."
+  },
+  {
+   "tool": "fake_tool",
+   "seconds": 3.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 4 seconds before repeating fake_tool. Do NOT retry immediately (code: FLOODGATE-ERR-100)."
+  },
+  {
+   "tool": "fake_tool",
+   "seconds": 25.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 25 seconds before repeating fake_tool. Do NOT retry immediately (code: FLOODGATE-ERR-100)."
+  },
+  {
+   "tool": "fake_tool",
+   "seconds": 59.99,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 60 seconds before repeating fake_tool. Do NOT retry immediately (code: FLOODGATE-ERR-100)."
+  },
+  {
+   "tool": "fake_tool",
+   "seconds": 60.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 60 seconds before repeating fake_tool. Do NOT retry immediately (code: FLOODGATE-ERR-100)."
+  },
+  {
+   "tool": "fake_tool",
+   "seconds": 88.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 88 seconds before repeating fake_tool. Do NOT retry immediately (code: FLOODGATE-ERR-100)."
+  },
+  {
+   "tool": "fake_tool",
+   "seconds": 89.4,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 89 seconds before repeating fake_tool. Do NOT retry immediately (code: FLOODGATE-ERR-100)."
+  },
+  {
+   "tool": "fake_tool",
+   "seconds": 89.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 90 seconds before repeating fake_tool. Do NOT retry immediately (code: FLOODGATE-ERR-100)."
+  },
+  {
+   "tool": "fake_tool",
+   "seconds": 89.99,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 90 seconds before repeating fake_tool. Do NOT retry immediately (code: FLOODGATE-ERR-100)."
+  },
+  {
+   "tool": "fake_tool",
+   "seconds": 90.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 1.5 minutes before repeating fake_tool. Do NOT retry immediately (code: FLOODGATE-ERR-100)."
+  },
+  {
+   "tool": "fake_tool",
+   "seconds": 93.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 1.6 minutes before repeating fake_tool. Do NOT retry immediately (code: FLOODGATE-ERR-100)."
+  },
+  {
+   "tool": "fake_tool",
+   "seconds": 119.99,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2.0 minutes before repeating fake_tool. Do NOT retry immediately (code: FLOODGATE-ERR-100)."
+  },
+  {
+   "tool": "fake_tool",
+   "seconds": 120.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2.0 minutes before repeating fake_tool. Do NOT retry immediately (code: FLOODGATE-ERR-100)."
+  },
+  {
+   "tool": "fake_tool",
+   "seconds": 123.45,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2.1 minutes before repeating fake_tool. Do NOT retry immediately (code: FLOODGATE-ERR-100)."
+  },
+  {
+   "tool": "fake_tool",
+   "seconds": 300.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 5.0 minutes before repeating fake_tool. Do NOT retry immediately (code: FLOODGATE-ERR-100)."
+  },
+  {
+   "tool": "fake_tool",
+   "seconds": 3000.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 50.0 minutes before repeating fake_tool. Do NOT retry immediately (code: FLOODGATE-ERR-100)."
+  },
+  {
+   "tool": "fake_tool",
+   "seconds": 3600.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 60.0 minutes before repeating fake_tool. Do NOT retry immediately (code: FLOODGATE-ERR-100)."
+  },
+  {
+   "tool": "fake_tool",
+   "seconds": 4120.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 68.7 minutes before repeating fake_tool. Do NOT retry immediately (code: FLOODGATE-ERR-100)."
+  },
+  {
+   "tool": "fake_tool",
+   "seconds": 26631.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 443.9 minutes before repeating fake_tool. Do NOT retry immediately (code: FLOODGATE-ERR-100)."
+  },
+  {
+   "tool": "fake_tool",
+   "seconds": 86400.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 1440.0 minutes before repeating fake_tool. Do NOT retry immediately (code: FLOODGATE-ERR-100)."
+  },
+  {
+   "tool": "fake_tool",
+   "seconds": 0.15,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating fake_tool. Do NOT retry immediately (code: FLOODGATE-ERR-100)."
+  },
+  {
+   "tool": "fake_tool",
+   "seconds": 1.65,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating fake_tool. Do NOT retry immediately (code: FLOODGATE-ERR-100)."
+  },
+  {
+   "tool": "fake_tool",
+   "seconds": 2.2,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating fake_tool. Do NOT retry immediately (code: FLOODGATE-ERR-100)."
+  },
+  {
+   "tool": "fake_tool",
+   "seconds": 1e-09,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating fake_tool. Do NOT retry immediately (code: FLOODGATE-ERR-100)."
+  },
+  {
+   "tool": "fake_tool",
+   "seconds": 480.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 8.0 minutes before repeating fake_tool. Do NOT retry immediately (code: FLOODGATE-ERR-100)."
+  },
+  {
+   "tool": "list_messages",
+   "seconds": 0.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating list_messages. Do NOT retry immediately (code: FLOODGATE-ERR-902)."
+  },
+  {
+   "tool": "list_messages",
+   "seconds": 0.4,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating list_messages. Do NOT retry immediately (code: FLOODGATE-ERR-902)."
+  },
+  {
+   "tool": "list_messages",
+   "seconds": 0.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating list_messages. Do NOT retry immediately (code: FLOODGATE-ERR-902)."
+  },
+  {
+   "tool": "list_messages",
+   "seconds": 1.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating list_messages. Do NOT retry immediately (code: FLOODGATE-ERR-902)."
+  },
+  {
+   "tool": "list_messages",
+   "seconds": 2.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating list_messages. Do NOT retry immediately (code: FLOODGATE-ERR-902)."
+  },
+  {
+   "tool": "list_messages",
+   "seconds": 3.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 4 seconds before repeating list_messages. Do NOT retry immediately (code: FLOODGATE-ERR-902)."
+  },
+  {
+   "tool": "list_messages",
+   "seconds": 25.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 25 seconds before repeating list_messages. Do NOT retry immediately (code: FLOODGATE-ERR-902)."
+  },
+  {
+   "tool": "list_messages",
+   "seconds": 59.99,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 60 seconds before repeating list_messages. Do NOT retry immediately (code: FLOODGATE-ERR-902)."
+  },
+  {
+   "tool": "list_messages",
+   "seconds": 60.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 60 seconds before repeating list_messages. Do NOT retry immediately (code: FLOODGATE-ERR-902)."
+  },
+  {
+   "tool": "list_messages",
+   "seconds": 88.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 88 seconds before repeating list_messages. Do NOT retry immediately (code: FLOODGATE-ERR-902)."
+  },
+  {
+   "tool": "list_messages",
+   "seconds": 89.4,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 89 seconds before repeating list_messages. Do NOT retry immediately (code: FLOODGATE-ERR-902)."
+  },
+  {
+   "tool": "list_messages",
+   "seconds": 89.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 90 seconds before repeating list_messages. Do NOT retry immediately (code: FLOODGATE-ERR-902)."
+  },
+  {
+   "tool": "list_messages",
+   "seconds": 89.99,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 90 seconds before repeating list_messages. Do NOT retry immediately (code: FLOODGATE-ERR-902)."
+  },
+  {
+   "tool": "list_messages",
+   "seconds": 90.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 1.5 minutes before repeating list_messages. Do NOT retry immediately (code: FLOODGATE-ERR-902)."
+  },
+  {
+   "tool": "list_messages",
+   "seconds": 93.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 1.6 minutes before repeating list_messages. Do NOT retry immediately (code: FLOODGATE-ERR-902)."
+  },
+  {
+   "tool": "list_messages",
+   "seconds": 119.99,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2.0 minutes before repeating list_messages. Do NOT retry immediately (code: FLOODGATE-ERR-902)."
+  },
+  {
+   "tool": "list_messages",
+   "seconds": 120.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2.0 minutes before repeating list_messages. Do NOT retry immediately (code: FLOODGATE-ERR-902)."
+  },
+  {
+   "tool": "list_messages",
+   "seconds": 123.45,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2.1 minutes before repeating list_messages. Do NOT retry immediately (code: FLOODGATE-ERR-902)."
+  },
+  {
+   "tool": "list_messages",
+   "seconds": 300.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 5.0 minutes before repeating list_messages. Do NOT retry immediately (code: FLOODGATE-ERR-902)."
+  },
+  {
+   "tool": "list_messages",
+   "seconds": 3000.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 50.0 minutes before repeating list_messages. Do NOT retry immediately (code: FLOODGATE-ERR-902)."
+  },
+  {
+   "tool": "list_messages",
+   "seconds": 3600.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 60.0 minutes before repeating list_messages. Do NOT retry immediately (code: FLOODGATE-ERR-902)."
+  },
+  {
+   "tool": "list_messages",
+   "seconds": 4120.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 68.7 minutes before repeating list_messages. Do NOT retry immediately (code: FLOODGATE-ERR-902)."
+  },
+  {
+   "tool": "list_messages",
+   "seconds": 26631.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 443.9 minutes before repeating list_messages. Do NOT retry immediately (code: FLOODGATE-ERR-902)."
+  },
+  {
+   "tool": "list_messages",
+   "seconds": 86400.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 1440.0 minutes before repeating list_messages. Do NOT retry immediately (code: FLOODGATE-ERR-902)."
+  },
+  {
+   "tool": "list_messages",
+   "seconds": 0.15,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating list_messages. Do NOT retry immediately (code: FLOODGATE-ERR-902)."
+  },
+  {
+   "tool": "list_messages",
+   "seconds": 1.65,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating list_messages. Do NOT retry immediately (code: FLOODGATE-ERR-902)."
+  },
+  {
+   "tool": "list_messages",
+   "seconds": 2.2,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating list_messages. Do NOT retry immediately (code: FLOODGATE-ERR-902)."
+  },
+  {
+   "tool": "list_messages",
+   "seconds": 1e-09,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating list_messages. Do NOT retry immediately (code: FLOODGATE-ERR-902)."
+  },
+  {
+   "tool": "list_messages",
+   "seconds": 480.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 8.0 minutes before repeating list_messages. Do NOT retry immediately (code: FLOODGATE-ERR-902)."
+  },
+  {
+   "tool": "leave_chat",
+   "seconds": 0.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating leave_chat. Do NOT retry immediately (code: FLOODGATE-ERR-954)."
+  },
+  {
+   "tool": "leave_chat",
+   "seconds": 0.4,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating leave_chat. Do NOT retry immediately (code: FLOODGATE-ERR-954)."
+  },
+  {
+   "tool": "leave_chat",
+   "seconds": 0.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating leave_chat. Do NOT retry immediately (code: FLOODGATE-ERR-954)."
+  },
+  {
+   "tool": "leave_chat",
+   "seconds": 1.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating leave_chat. Do NOT retry immediately (code: FLOODGATE-ERR-954)."
+  },
+  {
+   "tool": "leave_chat",
+   "seconds": 2.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating leave_chat. Do NOT retry immediately (code: FLOODGATE-ERR-954)."
+  },
+  {
+   "tool": "leave_chat",
+   "seconds": 3.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 4 seconds before repeating leave_chat. Do NOT retry immediately (code: FLOODGATE-ERR-954)."
+  },
+  {
+   "tool": "leave_chat",
+   "seconds": 25.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 25 seconds before repeating leave_chat. Do NOT retry immediately (code: FLOODGATE-ERR-954)."
+  },
+  {
+   "tool": "leave_chat",
+   "seconds": 59.99,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 60 seconds before repeating leave_chat. Do NOT retry immediately (code: FLOODGATE-ERR-954)."
+  },
+  {
+   "tool": "leave_chat",
+   "seconds": 60.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 60 seconds before repeating leave_chat. Do NOT retry immediately (code: FLOODGATE-ERR-954)."
+  },
+  {
+   "tool": "leave_chat",
+   "seconds": 88.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 88 seconds before repeating leave_chat. Do NOT retry immediately (code: FLOODGATE-ERR-954)."
+  },
+  {
+   "tool": "leave_chat",
+   "seconds": 89.4,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 89 seconds before repeating leave_chat. Do NOT retry immediately (code: FLOODGATE-ERR-954)."
+  },
+  {
+   "tool": "leave_chat",
+   "seconds": 89.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 90 seconds before repeating leave_chat. Do NOT retry immediately (code: FLOODGATE-ERR-954)."
+  },
+  {
+   "tool": "leave_chat",
+   "seconds": 89.99,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 90 seconds before repeating leave_chat. Do NOT retry immediately (code: FLOODGATE-ERR-954)."
+  },
+  {
+   "tool": "leave_chat",
+   "seconds": 90.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 1.5 minutes before repeating leave_chat. Do NOT retry immediately (code: FLOODGATE-ERR-954)."
+  },
+  {
+   "tool": "leave_chat",
+   "seconds": 93.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 1.6 minutes before repeating leave_chat. Do NOT retry immediately (code: FLOODGATE-ERR-954)."
+  },
+  {
+   "tool": "leave_chat",
+   "seconds": 119.99,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2.0 minutes before repeating leave_chat. Do NOT retry immediately (code: FLOODGATE-ERR-954)."
+  },
+  {
+   "tool": "leave_chat",
+   "seconds": 120.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2.0 minutes before repeating leave_chat. Do NOT retry immediately (code: FLOODGATE-ERR-954)."
+  },
+  {
+   "tool": "leave_chat",
+   "seconds": 123.45,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2.1 minutes before repeating leave_chat. Do NOT retry immediately (code: FLOODGATE-ERR-954)."
+  },
+  {
+   "tool": "leave_chat",
+   "seconds": 300.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 5.0 minutes before repeating leave_chat. Do NOT retry immediately (code: FLOODGATE-ERR-954)."
+  },
+  {
+   "tool": "leave_chat",
+   "seconds": 3000.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 50.0 minutes before repeating leave_chat. Do NOT retry immediately (code: FLOODGATE-ERR-954)."
+  },
+  {
+   "tool": "leave_chat",
+   "seconds": 3600.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 60.0 minutes before repeating leave_chat. Do NOT retry immediately (code: FLOODGATE-ERR-954)."
+  },
+  {
+   "tool": "leave_chat",
+   "seconds": 4120.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 68.7 minutes before repeating leave_chat. Do NOT retry immediately (code: FLOODGATE-ERR-954)."
+  },
+  {
+   "tool": "leave_chat",
+   "seconds": 26631.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 443.9 minutes before repeating leave_chat. Do NOT retry immediately (code: FLOODGATE-ERR-954)."
+  },
+  {
+   "tool": "leave_chat",
+   "seconds": 86400.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 1440.0 minutes before repeating leave_chat. Do NOT retry immediately (code: FLOODGATE-ERR-954)."
+  },
+  {
+   "tool": "leave_chat",
+   "seconds": 0.15,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating leave_chat. Do NOT retry immediately (code: FLOODGATE-ERR-954)."
+  },
+  {
+   "tool": "leave_chat",
+   "seconds": 1.65,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating leave_chat. Do NOT retry immediately (code: FLOODGATE-ERR-954)."
+  },
+  {
+   "tool": "leave_chat",
+   "seconds": 2.2,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating leave_chat. Do NOT retry immediately (code: FLOODGATE-ERR-954)."
+  },
+  {
+   "tool": "leave_chat",
+   "seconds": 1e-09,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating leave_chat. Do NOT retry immediately (code: FLOODGATE-ERR-954)."
+  },
+  {
+   "tool": "leave_chat",
+   "seconds": 480.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 8.0 minutes before repeating leave_chat. Do NOT retry immediately (code: FLOODGATE-ERR-954)."
+  },
+  {
+   "tool": "x",
+   "seconds": 0.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating x. Do NOT retry immediately (code: FLOODGATE-ERR-923)."
+  },
+  {
+   "tool": "x",
+   "seconds": 0.4,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating x. Do NOT retry immediately (code: FLOODGATE-ERR-923)."
+  },
+  {
+   "tool": "x",
+   "seconds": 0.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating x. Do NOT retry immediately (code: FLOODGATE-ERR-923)."
+  },
+  {
+   "tool": "x",
+   "seconds": 1.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating x. Do NOT retry immediately (code: FLOODGATE-ERR-923)."
+  },
+  {
+   "tool": "x",
+   "seconds": 2.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating x. Do NOT retry immediately (code: FLOODGATE-ERR-923)."
+  },
+  {
+   "tool": "x",
+   "seconds": 3.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 4 seconds before repeating x. Do NOT retry immediately (code: FLOODGATE-ERR-923)."
+  },
+  {
+   "tool": "x",
+   "seconds": 25.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 25 seconds before repeating x. Do NOT retry immediately (code: FLOODGATE-ERR-923)."
+  },
+  {
+   "tool": "x",
+   "seconds": 59.99,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 60 seconds before repeating x. Do NOT retry immediately (code: FLOODGATE-ERR-923)."
+  },
+  {
+   "tool": "x",
+   "seconds": 60.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 60 seconds before repeating x. Do NOT retry immediately (code: FLOODGATE-ERR-923)."
+  },
+  {
+   "tool": "x",
+   "seconds": 88.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 88 seconds before repeating x. Do NOT retry immediately (code: FLOODGATE-ERR-923)."
+  },
+  {
+   "tool": "x",
+   "seconds": 89.4,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 89 seconds before repeating x. Do NOT retry immediately (code: FLOODGATE-ERR-923)."
+  },
+  {
+   "tool": "x",
+   "seconds": 89.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 90 seconds before repeating x. Do NOT retry immediately (code: FLOODGATE-ERR-923)."
+  },
+  {
+   "tool": "x",
+   "seconds": 89.99,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 90 seconds before repeating x. Do NOT retry immediately (code: FLOODGATE-ERR-923)."
+  },
+  {
+   "tool": "x",
+   "seconds": 90.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 1.5 minutes before repeating x. Do NOT retry immediately (code: FLOODGATE-ERR-923)."
+  },
+  {
+   "tool": "x",
+   "seconds": 93.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 1.6 minutes before repeating x. Do NOT retry immediately (code: FLOODGATE-ERR-923)."
+  },
+  {
+   "tool": "x",
+   "seconds": 119.99,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2.0 minutes before repeating x. Do NOT retry immediately (code: FLOODGATE-ERR-923)."
+  },
+  {
+   "tool": "x",
+   "seconds": 120.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2.0 minutes before repeating x. Do NOT retry immediately (code: FLOODGATE-ERR-923)."
+  },
+  {
+   "tool": "x",
+   "seconds": 123.45,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2.1 minutes before repeating x. Do NOT retry immediately (code: FLOODGATE-ERR-923)."
+  },
+  {
+   "tool": "x",
+   "seconds": 300.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 5.0 minutes before repeating x. Do NOT retry immediately (code: FLOODGATE-ERR-923)."
+  },
+  {
+   "tool": "x",
+   "seconds": 3000.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 50.0 minutes before repeating x. Do NOT retry immediately (code: FLOODGATE-ERR-923)."
+  },
+  {
+   "tool": "x",
+   "seconds": 3600.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 60.0 minutes before repeating x. Do NOT retry immediately (code: FLOODGATE-ERR-923)."
+  },
+  {
+   "tool": "x",
+   "seconds": 4120.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 68.7 minutes before repeating x. Do NOT retry immediately (code: FLOODGATE-ERR-923)."
+  },
+  {
+   "tool": "x",
+   "seconds": 26631.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 443.9 minutes before repeating x. Do NOT retry immediately (code: FLOODGATE-ERR-923)."
+  },
+  {
+   "tool": "x",
+   "seconds": 86400.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 1440.0 minutes before repeating x. Do NOT retry immediately (code: FLOODGATE-ERR-923)."
+  },
+  {
+   "tool": "x",
+   "seconds": 0.15,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating x. Do NOT retry immediately (code: FLOODGATE-ERR-923)."
+  },
+  {
+   "tool": "x",
+   "seconds": 1.65,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating x. Do NOT retry immediately (code: FLOODGATE-ERR-923)."
+  },
+  {
+   "tool": "x",
+   "seconds": 2.2,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating x. Do NOT retry immediately (code: FLOODGATE-ERR-923)."
+  },
+  {
+   "tool": "x",
+   "seconds": 1e-09,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating x. Do NOT retry immediately (code: FLOODGATE-ERR-923)."
+  },
+  {
+   "tool": "x",
+   "seconds": 480.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 8.0 minutes before repeating x. Do NOT retry immediately (code: FLOODGATE-ERR-923)."
+  },
+  {
+   "tool": "",
+   "seconds": 0.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating . Do NOT retry immediately (code: FLOODGATE-ERR-000)."
+  },
+  {
+   "tool": "",
+   "seconds": 0.4,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating . Do NOT retry immediately (code: FLOODGATE-ERR-000)."
+  },
+  {
+   "tool": "",
+   "seconds": 0.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating . Do NOT retry immediately (code: FLOODGATE-ERR-000)."
+  },
+  {
+   "tool": "",
+   "seconds": 1.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating . Do NOT retry immediately (code: FLOODGATE-ERR-000)."
+  },
+  {
+   "tool": "",
+   "seconds": 2.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating . Do NOT retry immediately (code: FLOODGATE-ERR-000)."
+  },
+  {
+   "tool": "",
+   "seconds": 3.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 4 seconds before repeating . Do NOT retry immediately (code: FLOODGATE-ERR-000)."
+  },
+  {
+   "tool": "",
+   "seconds": 25.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 25 seconds before repeating . Do NOT retry immediately (code: FLOODGATE-ERR-000)."
+  },
+  {
+   "tool": "",
+   "seconds": 59.99,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 60 seconds before repeating . Do NOT retry immediately (code: FLOODGATE-ERR-000)."
+  },
+  {
+   "tool": "",
+   "seconds": 60.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 60 seconds before repeating . Do NOT retry immediately (code: FLOODGATE-ERR-000)."
+  },
+  {
+   "tool": "",
+   "seconds": 88.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 88 seconds before repeating . Do NOT retry immediately (code: FLOODGATE-ERR-000)."
+  },
+  {
+   "tool": "",
+   "seconds": 89.4,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 89 seconds before repeating . Do NOT retry immediately (code: FLOODGATE-ERR-000)."
+  },
+  {
+   "tool": "",
+   "seconds": 89.5,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 90 seconds before repeating . Do NOT retry immediately (code: FLOODGATE-ERR-000)."
+  },
+  {
+   "tool": "",
+   "seconds": 89.99,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 90 seconds before repeating . Do NOT retry immediately (code: FLOODGATE-ERR-000)."
+  },
+  {
+   "tool": "",
+   "seconds": 90.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 1.5 minutes before repeating . Do NOT retry immediately (code: FLOODGATE-ERR-000)."
+  },
+  {
+   "tool": "",
+   "seconds": 93.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 1.6 minutes before repeating . Do NOT retry immediately (code: FLOODGATE-ERR-000)."
+  },
+  {
+   "tool": "",
+   "seconds": 119.99,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2.0 minutes before repeating . Do NOT retry immediately (code: FLOODGATE-ERR-000)."
+  },
+  {
+   "tool": "",
+   "seconds": 120.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2.0 minutes before repeating . Do NOT retry immediately (code: FLOODGATE-ERR-000)."
+  },
+  {
+   "tool": "",
+   "seconds": 123.45,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2.1 minutes before repeating . Do NOT retry immediately (code: FLOODGATE-ERR-000)."
+  },
+  {
+   "tool": "",
+   "seconds": 300.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 5.0 minutes before repeating . Do NOT retry immediately (code: FLOODGATE-ERR-000)."
+  },
+  {
+   "tool": "",
+   "seconds": 3000.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 50.0 minutes before repeating . Do NOT retry immediately (code: FLOODGATE-ERR-000)."
+  },
+  {
+   "tool": "",
+   "seconds": 3600.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 60.0 minutes before repeating . Do NOT retry immediately (code: FLOODGATE-ERR-000)."
+  },
+  {
+   "tool": "",
+   "seconds": 4120.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 68.7 minutes before repeating . Do NOT retry immediately (code: FLOODGATE-ERR-000)."
+  },
+  {
+   "tool": "",
+   "seconds": 26631.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 443.9 minutes before repeating . Do NOT retry immediately (code: FLOODGATE-ERR-000)."
+  },
+  {
+   "tool": "",
+   "seconds": 86400.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 1440.0 minutes before repeating . Do NOT retry immediately (code: FLOODGATE-ERR-000)."
+  },
+  {
+   "tool": "",
+   "seconds": 0.15,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating . Do NOT retry immediately (code: FLOODGATE-ERR-000)."
+  },
+  {
+   "tool": "",
+   "seconds": 1.65,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating . Do NOT retry immediately (code: FLOODGATE-ERR-000)."
+  },
+  {
+   "tool": "",
+   "seconds": 2.2,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 2 seconds before repeating . Do NOT retry immediately (code: FLOODGATE-ERR-000)."
+  },
+  {
+   "tool": "",
+   "seconds": 1e-09,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 0 seconds before repeating . Do NOT retry immediately (code: FLOODGATE-ERR-000)."
+  },
+  {
+   "tool": "",
+   "seconds": 480.0,
+   "message": "Rate limit exceeded (FloodGate): local pacing requires waiting 8.0 minutes before repeating . Do NOT retry immediately (code: FLOODGATE-ERR-000)."
+  }
+ ]
+}

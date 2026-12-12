@@ -8,6 +8,22 @@ license.workspace = true
 publish = false
 
 [dependencies]
+tl-api.workspace = true
+tg-crypto.workspace = true
+getrandom.workspace = true
+tg-mtproto.workspace = true
+tg-mtsender.workspace = true
+tg-net.workspace = true
+tg-session.workspace = true
+tg-updates.workspace = true
+tokio = { workspace = true, features = ["time", "sync", "rt"] }
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros", "time", "sync", "test-util"] }
+serde_json.workspace = true
+proptest.workspace = true
 
 [lints]
 workspace = true

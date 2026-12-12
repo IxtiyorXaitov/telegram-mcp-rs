@@ -8,6 +8,20 @@ license.workspace = true
 publish = false
 
 [dependencies]
+tl-api.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+crc32fast.workspace = true
+foldhash.workspace = true
+hashbrown.workspace = true
+indexmap.workspace = true
+ryu.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
 
 [lints]
 workspace = true
+

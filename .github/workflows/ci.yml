@@ -1,28 +1,83 @@
+# CI: every push to main or develop and every pull request into them.
+# `changes` decides what to check: Rust code runs lint, tests and the release builds on all four
+# targets; the site checks that its tool table matches the catalog; the setup page checks its
+# types and that the built copy in the repository matches its sources; a change under .github/
+# runs everything. `ci-ok` is the one status to require in branch protection.
 name: CI
+
 on:
-  push: { branches: [main] }
+  push:
+    branches: [main, develop]
   pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  # dorny/paths-filter reads the changed files of a pull request through the API.
+  pull-requests: read
+
 env:
   CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
   RUSTFLAGS: -D warnings
+
 jobs:
+  changes:
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    outputs:
+      rust: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.rust == 'true' || steps.filter.outputs.workflows == 'true' }}
+      site: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.site == 'true' || steps.filter.outputs.workflows == 'true' }}
+      setup_page: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.setup_page == 'true' || steps.filter.outputs.workflows == 'true' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: .github/path-filters.yml
+
   check:
+    name: lint and test
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
+    # A cold cache builds the whole workspace twice (clippy and tests): about 15 minutes.
+    timeout-minutes: 45
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - run: rustup show
-      - run: cargo fmt --all --check
-      - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+      - uses: actions/checkout@v5
+      - name: Toolchain (rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - name: fmt
+        run: cargo fmt --all --check
+      - name: clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - uses: taiki-e/install-action@v2
-        with: { tool: "cargo-nextest,cargo-deny,cargo-machete,cargo-llvm-cov" }
-      - run: cargo nextest run --workspace --all-features --locked
-      - run: cargo test --workspace --doc --locked
-      - run: cargo deny check
-      - run: cargo machete
-      - name: Generated TL code is up to date
+        with:
+          tool: cargo-nextest,cargo-deny,cargo-machete
+      - name: test
+        run: cargo nextest run --workspace --locked --no-fail-fast
+      - name: doc tests
+        run: cargo test --workspace --doc --locked
+      - name: dependency policy (deny.toml)
+        run: cargo deny check
+      - name: unused dependencies
+        run: cargo machete
+      - name: generated TL code is up to date
         run: cargo run -p tl-gen --locked -- --check
+
   build:
+    name: build ${{ matrix.target }}
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
+    timeout-minutes: 45
     strategy:
+      fail-fast: false
       matrix:
         include:
           - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu }
@@ -31,6 +86,64 @@ jobs:
           - { os: windows-latest, target: x86_64-pc-windows-msvc }
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - run: rustup target add ${{ matrix.target }}
-      - run: cargo build --release --locked --target ${{ matrix.target }}
+      - uses: actions/checkout@v5
+      - name: Toolchain
+        shell: bash
+        run: rustup target add ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - name: release build
+        run: cargo build --release --locked --target ${{ matrix.target }} -p telegram-mcp -p telegram-mcp-login
+
+  site:
+    name: site
+    needs: changes
+    if: needs.changes.outputs.site == 'true'
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: tool table matches the catalog
+        run: node site/gen-tools.mjs --check
+
+  setup-page:
+    name: setup page
+    needs: changes
+    if: needs.changes.outputs.setup_page == 'true'
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: crates/tg-login/ui
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: crates/tg-login/ui/package-lock.json
+      - run: npm ci
+      - name: types and accessibility
+        run: npm run check
+      - name: the built page in dist/ matches its sources
+        run: |
+          npm run build
+          git diff --exit-code --stat -- dist || {
+            echo "::error::crates/tg-login/ui/dist is out of date: run npm run build in crates/tg-login/ui and commit the result"
+            exit 1
+          }
+          test -z "$(git status --porcelain -- dist)"
+
+  ci-ok:
+    if: always()
+    needs: [changes, check, build, site, setup-page]
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    steps:
+      - name: Result
+        run: |
+          echo '${{ toJSON(needs) }}' | jq -e 'to_entries | all(.value.result == "success" or .value.result == "skipped")'

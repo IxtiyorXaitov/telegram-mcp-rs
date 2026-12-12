@@ -1,0 +1,4943 @@
+{
+ "meta": {
+  "offsets": "UTF-16 code units"
+ },
+ "cases": [
+  {
+   "input": "",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": " ",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "\n",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "just text",
+   "text": "just text",
+   "entities": [],
+   "roundtrip_output": "just text"
+  },
+  {
+   "input": "a",
+   "text": "a",
+   "entities": [],
+   "roundtrip_output": "a"
+  },
+  {
+   "input": "<",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "<<",
+   "text": "<",
+   "entities": [],
+   "roundtrip_output": "&lt;"
+  },
+  {
+   "input": ">",
+   "text": ">",
+   "entities": [],
+   "roundtrip_output": "&gt;"
+  },
+  {
+   "input": "a<",
+   "text": "a",
+   "entities": [],
+   "roundtrip_output": "a"
+  },
+  {
+   "input": "a <",
+   "text": "a",
+   "entities": [],
+   "roundtrip_output": "a"
+  },
+  {
+   "input": "<a",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "</",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "</a",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "</>",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "</>x",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "</ >x",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<>",
+   "text": "<>",
+   "entities": [],
+   "roundtrip_output": "&lt;&gt;"
+  },
+  {
+   "input": "<>x",
+   "text": "<>x",
+   "entities": [],
+   "roundtrip_output": "&lt;&gt;x"
+  },
+  {
+   "input": "< b>x",
+   "text": "< b>x",
+   "entities": [],
+   "roundtrip_output": "&lt; b&gt;x"
+  },
+  {
+   "input": "<1>x",
+   "text": "<1>x",
+   "entities": [],
+   "roundtrip_output": "&lt;1&gt;x"
+  },
+  {
+   "input": "<!>x",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<!-->x",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<!--->x",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<!---->x",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<!-- a -- b -->x",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<!-- a --!>b",
+   "text": "b",
+   "entities": [],
+   "roundtrip_output": "b"
+  },
+  {
+   "input": "<!-- unclosed",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "<!--x--!x-->y",
+   "text": "y",
+   "entities": [],
+   "roundtrip_output": "y"
+  },
+  {
+   "input": "<?pi?>x",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<?pi",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "<!DOCTYPE html>x",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<!doctype",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "<!DocType x>y",
+   "text": "y",
+   "entities": [],
+   "roundtrip_output": "y"
+  },
+  {
+   "input": "<![CDATA[x]]>y",
+   "text": "y",
+   "entities": [],
+   "roundtrip_output": "y"
+  },
+  {
+   "input": "<![CDATA[x",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "<![if]>y",
+   "text": "y",
+   "entities": [],
+   "roundtrip_output": "y"
+  },
+  {
+   "input": "<![if>y",
+   "text": "y",
+   "entities": [],
+   "roundtrip_output": "y"
+  },
+  {
+   "input": "<!x>y",
+   "text": "y",
+   "entities": [],
+   "roundtrip_output": "y"
+  },
+  {
+   "input": "<!x",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "</1>y",
+   "text": "y",
+   "entities": [],
+   "roundtrip_output": "y"
+  },
+  {
+   "input": "</ b>y",
+   "text": "y",
+   "entities": [],
+   "roundtrip_output": "y"
+  },
+  {
+   "input": "</1",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "<b>x</b >",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>x</strong>"
+  },
+  {
+   "input": "<b>x</b foo=\"bar\">",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>x</strong>"
+  },
+  {
+   "input": "<b>x</b\n>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>x</strong>"
+  },
+  {
+   "input": "<B>x</b>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>x</strong>"
+  },
+  {
+   "input": "<b>x</B>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>x</strong>"
+  },
+  {
+   "input": "<bR>x",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<b/>x",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<b />x",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<b/ >x",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<b x/>y",
+   "text": "y",
+   "entities": [],
+   "roundtrip_output": "y"
+  },
+  {
+   "input": "<b x=y/>z</b>",
+   "text": "z",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>z</strong>"
+  },
+  {
+   "input": "<b>x</b/>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>x</strong>"
+  },
+  {
+   "input": "<b>x</b/",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<b>x</b",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<b",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "<b>unclosed",
+   "text": "unclosed",
+   "entities": [],
+   "roundtrip_output": "unclosed"
+  },
+  {
+   "input": "text</b> more",
+   "text": "text more",
+   "entities": [],
+   "roundtrip_output": "text more"
+  },
+  {
+   "input": "<b>a<i>b</b>c</i>",
+   "text": "abc",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 1,
+     "length": 2
+    }
+   ],
+   "roundtrip_output": "<strong>a<em>b</strong>c</em>"
+  },
+  {
+   "input": "<b><i>x</b></i>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<em><strong>x</strong></em>"
+  },
+  {
+   "input": "<b>a</i>b</b>",
+   "text": "ab",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 2
+    }
+   ],
+   "roundtrip_output": "<strong>ab</strong>"
+  },
+  {
+   "input": "<i><b>a</i>b</b>",
+   "text": "ab",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong><em>a</em>b</strong>"
+  },
+  {
+   "input": "<b>a <b>b</b> c</b>",
+   "text": "a b c",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 3
+    }
+   ],
+   "roundtrip_output": "<strong>a b</strong> c"
+  },
+  {
+   "input": "<b></b>x",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<b>  </b>",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "<b> a</b>",
+   "text": "a",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>a</strong>"
+  },
+  {
+   "input": "<b>a </b>",
+   "text": "a",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>a</strong>"
+  },
+  {
+   "input": "<b>\n</b>x",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "  <b> bold </b>  ",
+   "text": "bold",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 4
+    }
+   ],
+   "roundtrip_output": "<strong>bold</strong>"
+  },
+  {
+   "input": "<b>l1\nl2</b>\nl3",
+   "text": "l1\nl2\nl3",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 5
+    }
+   ],
+   "roundtrip_output": "<strong>l1\nl2</strong>\nl3"
+  },
+  {
+   "input": "&lt;b&gt; &amp; &quot;q&quot; &#39;s&#39; &#x1F600;",
+   "text": "<b> & \"q\" 's' \ud83d\ude00",
+   "entities": [],
+   "roundtrip_output": "&lt;b&gt; &amp; &quot;q&quot; &#x27;s&#x27; \ud83d\ude00"
+  },
+  {
+   "input": "<b>b</b> <strong>strong</strong>",
+   "text": "b strong",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 2,
+     "length": 6
+    }
+   ],
+   "roundtrip_output": "<strong>b</strong> <strong>strong</strong>"
+  },
+  {
+   "input": "<i>i</i> <em>em</em>",
+   "text": "i em",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 2,
+     "length": 2
+    }
+   ],
+   "roundtrip_output": "<em>i</em> <em>em</em>"
+  },
+  {
+   "input": "<u>under</u>",
+   "text": "under",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 0,
+     "length": 5
+    }
+   ],
+   "roundtrip_output": "<u>under</u>"
+  },
+  {
+   "input": "<s>s</s> <del>del</del>",
+   "text": "s del",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 2,
+     "length": 3
+    }
+   ],
+   "roundtrip_output": "<del>s</del> <del>del</del>"
+  },
+  {
+   "input": "<strike>x</strike>",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<ins>x</ins>",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<u>x</u><ins>y</ins><s>z</s><strike>w</strike><del>v</del>",
+   "text": "xyzwv",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 2,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 4,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<u>x</u>y<del>z</del>w<del>v</del>"
+  },
+  {
+   "input": "<code>let x = 1;</code>",
+   "text": "let x = 1;",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 10
+    }
+   ],
+   "roundtrip_output": "<code>let x = 1;</code>"
+  },
+  {
+   "input": "<pre>block</pre>",
+   "text": "block",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 5,
+     "language": ""
+    }
+   ],
+   "roundtrip_output": "<pre>\n    <code class='language-'>\n        block{}\n    </code>\n</pre>"
+  },
+  {
+   "input": "<pre><code class=\"language-rust\">fn main() {}</code></pre>",
+   "text": "fn main() {}",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 12,
+     "language": "rust"
+    }
+   ],
+   "roundtrip_output": "<pre>\n    <code class='language-rust'>\n        fn main() {}{}\n    </code>\n</pre>"
+  },
+  {
+   "input": "<pre><code>plain</code></pre>",
+   "text": "plain",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 5,
+     "language": ""
+    }
+   ],
+   "roundtrip_output": "<pre>\n    <code class='language-'>\n        plain{}\n    </code>\n</pre>"
+  },
+  {
+   "input": "<pre><code class=\"language-rust\">x</code></pre>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 1,
+     "language": "rust"
+    }
+   ],
+   "roundtrip_output": "<pre>\n    <code class='language-rust'>\n        x{}\n    </code>\n</pre>"
+  },
+  {
+   "input": "<pre><code class=\"kotlin\">x</code></pre>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 1,
+     "language": ""
+    }
+   ],
+   "roundtrip_output": "<pre>\n    <code class='language-'>\n        x{}\n    </code>\n</pre>"
+  },
+  {
+   "input": "<pre><code class=\"lang\">x</code></pre>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 1,
+     "language": ""
+    }
+   ],
+   "roundtrip_output": "<pre>\n    <code class='language-'>\n        x{}\n    </code>\n</pre>"
+  },
+  {
+   "input": "<pre><code class>x</code></pre>",
+   "error": "TypeError"
+  },
+  {
+   "input": "<code class>x</code>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<code>x</code>"
+  },
+  {
+   "input": "<pre>a<code class=\"language-x\">b</code>c</pre>",
+   "text": "abc",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 3,
+     "language": "x"
+    }
+   ],
+   "roundtrip_output": "<pre>\n    <code class='language-x'>\n        abc{}\n    </code>\n</pre>"
+  },
+  {
+   "input": "<pre><code class=\"language-a\"></code><code class=\"language-b\">x</code></pre>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 1,
+     "language": "b"
+    }
+   ],
+   "roundtrip_output": "<pre>\n    <code class='language-b'>\n        x{}\n    </code>\n</pre>"
+  },
+  {
+   "input": "<code><pre>x</pre></code>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 1,
+     "language": ""
+    }
+   ],
+   "roundtrip_output": "<code><pre>\n    <code class='language-'>\n        x{}\n    </code>\n</pre></code>"
+  },
+  {
+   "input": "<pre><pre>x</pre></pre>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 1,
+     "language": ""
+    }
+   ],
+   "roundtrip_output": "<pre>\n    <code class='language-'>\n        x{}\n    </code>\n</pre>"
+  },
+  {
+   "input": "<pre>x</pre><code class=\"language-y\">z</code>",
+   "text": "xz",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 1,
+     "language": ""
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 1,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<pre>\n    <code class='language-'>\n        x{}\n    </code>\n</pre><code>z</code>"
+  },
+  {
+   "input": "<pre language=\"rust\">x</pre>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 1,
+     "language": ""
+    }
+   ],
+   "roundtrip_output": "<pre>\n    <code class='language-'>\n        x{}\n    </code>\n</pre>"
+  },
+  {
+   "input": "<pre><code class=\"language-\ud83d\ude00\">x</code></pre>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 1,
+     "language": "\ud83d\ude00"
+    }
+   ],
+   "roundtrip_output": "<pre>\n    <code class='language-\ud83d\ude00'>\n        x{}\n    </code>\n</pre>"
+  },
+  {
+   "input": "<pre><code class=\"abcdefgh\ud83d\ude00z\">x</code></pre>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 1,
+     "language": "\ufffdz"
+    }
+   ],
+   "roundtrip_output": "<pre>\n    <code class='language-\ufffdz'>\n        x{}\n    </code>\n</pre>",
+   "roundtrip_reference_error": "UnicodeDecodeError"
+  },
+  {
+   "input": "<pre><code class=\"language-a&amp;b\">x</code></pre>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 1,
+     "language": "a&b"
+    }
+   ],
+   "roundtrip_output": "<pre>\n    <code class='language-a&b'>\n        x{}\n    </code>\n</pre>"
+  },
+  {
+   "input": "<b>bold <i>both <u>all</u></i></b>",
+   "text": "bold both all",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 13
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 5,
+     "length": 8
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 10,
+     "length": 3
+    }
+   ],
+   "roundtrip_output": "<strong>bold <em>both <u>all</u></em></strong>"
+  },
+  {
+   "input": "<a href=\"https://example.com\">link</a>",
+   "text": "link",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 4,
+     "url": "https://example.com"
+    }
+   ],
+   "roundtrip_output": "<a href=\"https://example.com\">link</a>"
+  },
+  {
+   "input": "<a href=\"https://e.x/?a=1&amp;b=2\">q</a>",
+   "text": "q",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "https://e.x/?a=1&b=2"
+    }
+   ],
+   "roundtrip_output": "<a href=\"https://e.x/?a=1&amp;b=2\">q</a>"
+  },
+  {
+   "input": "<a href=\"https://example.com\">https://example.com</a>",
+   "text": "https://example.com",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 19,
+     "url": "https://example.com"
+    }
+   ],
+   "roundtrip_output": "<a href=\"https://example.com\">https://example.com</a>"
+  },
+  {
+   "input": "<a href=\"mailto:me@example.com\">me@example.com</a>",
+   "text": "me@example.com",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 14
+    }
+   ],
+   "roundtrip_output": "<a href=\"mailto:me@example.com\">me@example.com</a>"
+  },
+  {
+   "input": "<a>no href</a>",
+   "text": "no href",
+   "entities": [],
+   "roundtrip_output": "no href"
+  },
+  {
+   "input": "<a href=\"tg://user?id=123456789\">Ali</a>",
+   "text": "Ali",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 3,
+     "url": "tg://user?id=123456789"
+    }
+   ],
+   "roundtrip_output": "<a href=\"tg://user?id=123456789\">Ali</a>"
+  },
+  {
+   "input": "<a href=https://e.x>t</a>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "https://e.x"
+    }
+   ],
+   "roundtrip_output": "<a href=\"https://e.x\">t</a>"
+  },
+  {
+   "input": "<a href = \"x\" >t</a>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "x"
+    }
+   ],
+   "roundtrip_output": "<a href=\"x\">t</a>"
+  },
+  {
+   "input": "<a href='x'>t</a>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "x"
+    }
+   ],
+   "roundtrip_output": "<a href=\"x\">t</a>"
+  },
+  {
+   "input": "<a href=\"x>y\">t</a>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "x>y"
+    }
+   ],
+   "roundtrip_output": "<a href=\"x&gt;y\">t</a>"
+  },
+  {
+   "input": "<a href='x>t</a>",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "<a href=\"x>t</a>",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "<a href=\"x\"y>t</a>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "x"
+    }
+   ],
+   "roundtrip_output": "<a href=\"x\">t</a>"
+  },
+  {
+   "input": "<a href=\"1\" href=\"2\">t</a>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "2"
+    }
+   ],
+   "roundtrip_output": "<a href=\"2\">t</a>"
+  },
+  {
+   "input": "<a HREF=\"x\">t</a>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "x"
+    }
+   ],
+   "roundtrip_output": "<a href=\"x\">t</a>"
+  },
+  {
+   "input": "<a href>t</a>",
+   "error": "AttributeError"
+  },
+  {
+   "input": "<a href=\"\">t</a>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": ""
+    }
+   ],
+   "roundtrip_output": "<a href=\"\">t</a>"
+  },
+  {
+   "input": "<a href=\"mailto:\">t</a>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<a href=\"mailto:t\">t</a>"
+  },
+  {
+   "input": "<a href=\"mailto:a@b\">t</a>",
+   "text": "a@b",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 3
+    }
+   ],
+   "roundtrip_output": "<a href=\"mailto:a@b\">a@b</a>"
+  },
+  {
+   "input": "<a href=\"MAILTO:a@b\">t</a>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "MAILTO:a@b"
+    }
+   ],
+   "roundtrip_output": "<a href=\"MAILTO:a@b\">t</a>"
+  },
+  {
+   "input": "<a href=\"mailto:a@b\"><b>t</b></a>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<a href=\"mailto:t\"><strong>t</strong></a>"
+  },
+  {
+   "input": "<a href=\"mailto:a@b\">t<b>u</b>v</a>",
+   "text": "a@bua@b",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 7
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 3,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<a href=\"mailto:a@bua@b\">a@b<strong>u</strong>a@b</a>"
+  },
+  {
+   "input": "<a href=\"x\">a<b>b</b>c</a>",
+   "text": "abc",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 3,
+     "url": "x"
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 1,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<a href=\"x\">a<strong>b</strong>c</a>"
+  },
+  {
+   "input": "<a href=\"x&amp;y&lt;z\">t</a>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "x&y<z"
+    }
+   ],
+   "roundtrip_output": "<a href=\"x&amp;y&lt;z\">t</a>"
+  },
+  {
+   "input": "<a href=\"&#x1F600;\">t</a>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "\ud83d\ude00"
+    }
+   ],
+   "roundtrip_output": "<a href=\"\ud83d\ude00\">t</a>"
+  },
+  {
+   "input": "<a href=\"\ud83d\ude00\">\ud83d\ude00</a>",
+   "text": "\ud83d\ude00",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 2,
+     "url": "\ud83d\ude00"
+    }
+   ],
+   "roundtrip_output": "<a href=\"\ud83d\ude00\">\ud83d\ude00</a>"
+  },
+  {
+   "input": "<a href=\"tg://user?id=\">t</a>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "tg://user?id="
+    }
+   ],
+   "roundtrip_output": "<a href=\"tg://user?id=\">t</a>"
+  },
+  {
+   "input": "<a href=\"@user\">t</a>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "@user"
+    }
+   ],
+   "roundtrip_output": "<a href=\"@user\">t</a>"
+  },
+  {
+   "input": "<a href='+123'>t</a>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "+123"
+    }
+   ],
+   "roundtrip_output": "<a href=\"+123\">t</a>"
+  },
+  {
+   "input": "<a href=x>t</a>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "x"
+    }
+   ],
+   "roundtrip_output": "<a href=\"x\">t</a>"
+  },
+  {
+   "input": "<a href= x>t</a>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "x"
+    }
+   ],
+   "roundtrip_output": "<a href=\"x\">t</a>"
+  },
+  {
+   "input": "<a href= 'x>t</a>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": ""
+    }
+   ],
+   "roundtrip_output": "<a href=\"\">t</a>"
+  },
+  {
+   "input": "<a href=  'x>t</a>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": ""
+    }
+   ],
+   "roundtrip_output": "<a href=\"\">t</a>"
+  },
+  {
+   "input": "<a href =x>t</a>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "x"
+    }
+   ],
+   "roundtrip_output": "<a href=\"x\">t</a>"
+  },
+  {
+   "input": "<a href=x/>t",
+   "text": "t",
+   "entities": [],
+   "roundtrip_output": "t"
+  },
+  {
+   "input": "<a <b>x</b>",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<a href=\"x\"><a href=\"y\">t</a></a>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "x"
+    }
+   ],
+   "roundtrip_output": "<a href=\"x\">t</a>"
+  },
+  {
+   "input": "<b><a href=\"x\">t</a></b>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "x"
+    }
+   ],
+   "roundtrip_output": "<strong><a href=\"x\">t</a></strong>"
+  },
+  {
+   "input": "<a href=\"x\"/>t",
+   "text": "t",
+   "entities": [],
+   "roundtrip_output": "t"
+  },
+  {
+   "input": "<a\nhref=\"x\">t</a>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "x"
+    }
+   ],
+   "roundtrip_output": "<a href=\"x\">t</a>"
+  },
+  {
+   "input": "<a\thref='x'\n>t</a>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "x"
+    }
+   ],
+   "roundtrip_output": "<a href=\"x\">t</a>"
+  },
+  {
+   "input": "<a href=\"x\"\n/>t",
+   "text": "t",
+   "entities": [],
+   "roundtrip_output": "t"
+  },
+  {
+   "input": "<a href=\"mailto:a@b\"/>t",
+   "text": "t",
+   "entities": [],
+   "roundtrip_output": "t"
+  },
+  {
+   "input": "<a href=\"mailto:a@b\"></a>t",
+   "text": "t",
+   "entities": [],
+   "roundtrip_output": "t"
+  },
+  {
+   "input": "<a href=\"mailto:a@b\">  </a>",
+   "text": "a@b",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 3
+    }
+   ],
+   "roundtrip_output": "<a href=\"mailto:a@b\">a@b</a>"
+  },
+  {
+   "input": "<a href=\"x\" title=\"a>b\">t</a>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "x"
+    }
+   ],
+   "roundtrip_output": "<a href=\"x\">t</a>"
+  },
+  {
+   "input": "<a title=\">\" href=\"x\">t</a>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "x"
+    }
+   ],
+   "roundtrip_output": "<a href=\"x\">t</a>"
+  },
+  {
+   "input": "<a =x href=\"y\">t</a>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "y"
+    }
+   ],
+   "roundtrip_output": "<a href=\"y\">t</a>"
+  },
+  {
+   "input": "<a \"q\" href=\"y\">t</a>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "y"
+    }
+   ],
+   "roundtrip_output": "<a href=\"y\">t</a>"
+  },
+  {
+   "input": "<a href='y'x='z'>t</a>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "y"
+    }
+   ],
+   "roundtrip_output": "<a href=\"y\">t</a>"
+  },
+  {
+   "input": "<blockquote>quote</blockquote>",
+   "text": "quote",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 5,
+     "collapsed": null
+    }
+   ],
+   "roundtrip_output": "<blockquote>quote</blockquote>"
+  },
+  {
+   "input": "<blockquote expandable>long quote</blockquote>",
+   "text": "long quote",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 10,
+     "collapsed": true
+    }
+   ],
+   "roundtrip_output": "<blockquote expandable>long quote</blockquote>"
+  },
+  {
+   "input": "<blockquote expandable=\"false\">q</blockquote>",
+   "text": "q",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 1,
+     "collapsed": true
+    }
+   ],
+   "roundtrip_output": "<blockquote expandable>q</blockquote>"
+  },
+  {
+   "input": "<blockquote EXPANDABLE>q</blockquote>",
+   "text": "q",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 1,
+     "collapsed": true
+    }
+   ],
+   "roundtrip_output": "<blockquote expandable>q</blockquote>"
+  },
+  {
+   "input": "<blockquote>a<blockquote>b</blockquote>c</blockquote>",
+   "text": "abc",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 2,
+     "collapsed": null
+    }
+   ],
+   "roundtrip_output": "<blockquote>ab</blockquote>c"
+  },
+  {
+   "input": "<blocKquote>kelvin</blocKquote>",
+   "text": "kelvin",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 6,
+     "collapsed": null
+    }
+   ],
+   "roundtrip_output": "<blockquote>kelvin</blockquote>"
+  },
+  {
+   "input": "<blockquote/>x",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"5368324170671202286\">\ud83d\ude00</tg-emoji>",
+   "text": "\ud83d\ude00",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 2,
+     "document_id": 5368324170671202286
+    }
+   ],
+   "roundtrip_output": "<tg-emoji emoji-id=\"5368324170671202286\">\ud83d\ude00</tg-emoji>"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"abc\">x</tg-emoji>",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"1\">x</tg-emoji>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 1,
+     "document_id": 1
+    }
+   ],
+   "roundtrip_output": "<tg-emoji emoji-id=\"1\">x</tg-emoji>"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\" 12 \">x</tg-emoji>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 1,
+     "document_id": 12
+    }
+   ],
+   "roundtrip_output": "<tg-emoji emoji-id=\"12\">x</tg-emoji>"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"+5\">x</tg-emoji>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 1,
+     "document_id": 5
+    }
+   ],
+   "roundtrip_output": "<tg-emoji emoji-id=\"5\">x</tg-emoji>"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"-5\">x</tg-emoji>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 1,
+     "document_id": -5
+    }
+   ],
+   "roundtrip_output": "<tg-emoji emoji-id=\"-5\">x</tg-emoji>"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"1_000\">x</tg-emoji>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 1,
+     "document_id": 1000
+    }
+   ],
+   "roundtrip_output": "<tg-emoji emoji-id=\"1000\">x</tg-emoji>"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"1__0\">x</tg-emoji>",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"_1\">x</tg-emoji>",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"1_\">x</tg-emoji>",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"+_1\">x</tg-emoji>",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"- 1\">x</tg-emoji>",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"0x10\">x</tg-emoji>",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"007\">x</tg-emoji>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 1,
+     "document_id": 7
+    }
+   ],
+   "roundtrip_output": "<tg-emoji emoji-id=\"7\">x</tg-emoji>"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"1.0\">x</tg-emoji>",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"\u0661\u0662\u0663\">x</tg-emoji>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 1,
+     "document_id": 123
+    }
+   ],
+   "roundtrip_output": "<tg-emoji emoji-id=\"123\">x</tg-emoji>"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"&#x1D7CF;2\">x</tg-emoji>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 1,
+     "document_id": 12
+    }
+   ],
+   "roundtrip_output": "<tg-emoji emoji-id=\"12\">x</tg-emoji>"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"\ud835\udfcf\">x</tg-emoji>",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"12a\">x</tg-emoji>",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"\">x</tg-emoji>",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<tg-emoji emoji-id>x</tg-emoji>",
+   "error": "TypeError"
+  },
+  {
+   "input": "<tg-emoji>x</tg-emoji>",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"9223372036854775807\">x</tg-emoji>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 1,
+     "document_id": 9223372036854775807
+    }
+   ],
+   "roundtrip_output": "<tg-emoji emoji-id=\"9223372036854775807\">x</tg-emoji>"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"9223372036854775808\">x</tg-emoji>",
+   "error": "OutOfRange"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"-9223372036854775808\">x</tg-emoji>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 1,
+     "document_id": -9223372036854775808
+    }
+   ],
+   "roundtrip_output": "<tg-emoji emoji-id=\"-9223372036854775808\">x</tg-emoji>"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"-9223372036854775809\">x</tg-emoji>",
+   "error": "OutOfRange"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"\u000b5\u001c\">x</tg-emoji>",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"\u20035\u3000\">x</tg-emoji>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 1,
+     "document_id": 5
+    }
+   ],
+   "roundtrip_output": "<tg-emoji emoji-id=\"5\">x</tg-emoji>"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"&#32;7\">x</tg-emoji>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 1,
+     "document_id": 7
+    }
+   ],
+   "roundtrip_output": "<tg-emoji emoji-id=\"7\">x</tg-emoji>"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111\">x</tg-emoji>",
+   "error": "OutOfRange"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111\">x</tg-emoji>",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\">x</tg-emoji>",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<TG-EMOJI EMOJI-ID=\"1\">x</TG-EMOJI>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 1,
+     "document_id": 1
+    }
+   ],
+   "roundtrip_output": "<tg-emoji emoji-id=\"1\">x</tg-emoji>"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"1\"><tg-emoji emoji-id=\"2\">x</tg-emoji></tg-emoji>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 1,
+     "document_id": 1
+    }
+   ],
+   "roundtrip_output": "<tg-emoji emoji-id=\"1\">x</tg-emoji>"
+  },
+  {
+   "input": "<tg-spoiler>secret</tg-spoiler>",
+   "text": "secret",
+   "entities": [],
+   "roundtrip_output": "secret"
+  },
+  {
+   "input": "<span class=\"tg-spoiler\">secret</span>",
+   "text": "secret",
+   "entities": [],
+   "roundtrip_output": "secret"
+  },
+  {
+   "input": "a<br>b<br/>c",
+   "text": "abc",
+   "entities": [],
+   "roundtrip_output": "abc"
+  },
+  {
+   "input": "<p>a</p><p>b</p>",
+   "text": "ab",
+   "entities": [],
+   "roundtrip_output": "ab"
+  },
+  {
+   "input": "<img src=x>y",
+   "text": "y",
+   "entities": [],
+   "roundtrip_output": "y"
+  },
+  {
+   "input": "<b>a<br/>b</b>",
+   "text": "ab",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 2
+    }
+   ],
+   "roundtrip_output": "<strong>ab</strong>"
+  },
+  {
+   "input": "<b\n>x</b\t>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>x</strong>"
+  },
+  {
+   "input": "\ud83d\ude00 <b>\ud83c\uddfa\ud83c\uddff</b> \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 <i>x</i>",
+   "text": "\ud83d\ude00 \ud83c\uddfa\ud83c\uddff \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 x",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 3,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 17,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "\ud83d\ude00 <strong>\ud83c\uddfa\ud83c\uddff</strong> \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 <em>x</em>"
+  },
+  {
+   "input": "<a href='https://single.quote'>s</a>",
+   "text": "s",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "https://single.quote"
+    }
+   ],
+   "roundtrip_output": "<a href=\"https://single.quote\">s</a>"
+  },
+  {
+   "input": "<B>upper</B>",
+   "text": "upper",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 5
+    }
+   ],
+   "roundtrip_output": "<strong>upper</strong>"
+  },
+  {
+   "input": "a<!-- c -->b",
+   "text": "ab",
+   "entities": [],
+   "roundtrip_output": "ab"
+  },
+  {
+   "input": "<b>\u041f\u0440\u0438\u0432\u0435\u0442</b>",
+   "text": "\u041f\u0440\u0438\u0432\u0435\u0442",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 6
+    }
+   ],
+   "roundtrip_output": "<strong>\u041f\u0440\u0438\u0432\u0435\u0442</strong>"
+  },
+  {
+   "input": "a < b > c & d",
+   "text": "a < b > c & d",
+   "entities": [],
+   "roundtrip_output": "a &lt; b &gt; c &amp; d"
+  },
+  {
+   "input": "&amp",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "&amp;",
+   "text": "&",
+   "entities": [],
+   "roundtrip_output": "&amp;"
+  },
+  {
+   "input": "&ampx",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "&amp x",
+   "text": "& x",
+   "entities": [],
+   "roundtrip_output": "&amp; x"
+  },
+  {
+   "input": "&notin;",
+   "text": "\u2209",
+   "entities": [],
+   "roundtrip_output": "\u2209"
+  },
+  {
+   "input": "&notit;",
+   "text": "\u00acit;",
+   "entities": [],
+   "roundtrip_output": "\u00acit;"
+  },
+  {
+   "input": "&notin",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "&noti",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "&#65;",
+   "text": "A",
+   "entities": [],
+   "roundtrip_output": "A"
+  },
+  {
+   "input": "&#65",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "&#65x",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "&#x41;",
+   "text": "A",
+   "entities": [],
+   "roundtrip_output": "A"
+  },
+  {
+   "input": "&#X41",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "&#x41g",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "&#0;",
+   "text": "\ufffd",
+   "entities": [],
+   "roundtrip_output": "\ufffd"
+  },
+  {
+   "input": "&#128;",
+   "text": "\u20ac",
+   "entities": [],
+   "roundtrip_output": "\u20ac"
+  },
+  {
+   "input": "&#x80;",
+   "text": "\u20ac",
+   "entities": [],
+   "roundtrip_output": "\u20ac"
+  },
+  {
+   "input": "&#x81;",
+   "text": "\u0081",
+   "entities": [],
+   "roundtrip_output": "\u0081"
+  },
+  {
+   "input": "&#xD800;",
+   "text": "\ufffd",
+   "entities": [],
+   "roundtrip_output": "\ufffd"
+  },
+  {
+   "input": "&#xDFFF;",
+   "text": "\ufffd",
+   "entities": [],
+   "roundtrip_output": "\ufffd"
+  },
+  {
+   "input": "&#x110000;",
+   "text": "\ufffd",
+   "entities": [],
+   "roundtrip_output": "\ufffd"
+  },
+  {
+   "input": "&#99999999999999999999;",
+   "text": "\ufffd",
+   "entities": [],
+   "roundtrip_output": "\ufffd"
+  },
+  {
+   "input": "&#1;",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "&#11;",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "&#13;",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "&#xFFFE;",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "&#x10FFFF;",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "&#x1F600;",
+   "text": "\ud83d\ude00",
+   "entities": [],
+   "roundtrip_output": "\ud83d\ude00"
+  },
+  {
+   "input": "<b>&#x1F600;</b>",
+   "text": "\ud83d\ude00",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>\ufffd</strong>\ufffd",
+   "roundtrip_reference_error": "UnicodeDecodeError"
+  },
+  {
+   "input": "<b>&#x1F600;x</b><i>y</i>",
+   "text": "\ud83d\ude00xy",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 2,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>\ud83d\ude00</strong><em>x</em>y"
+  },
+  {
+   "input": "<b>&Afr;</b>",
+   "text": "\ud835\udd04",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>\ufffd</strong>\ufffd",
+   "roundtrip_reference_error": "UnicodeDecodeError"
+  },
+  {
+   "input": "&NotEqualTilde;",
+   "text": "\u2242\u0338",
+   "entities": [],
+   "roundtrip_output": "\u2242\u0338"
+  },
+  {
+   "input": "<b>&NotEqualTilde;</b>",
+   "text": "\u2242\u0338",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 2
+    }
+   ],
+   "roundtrip_output": "<strong>\u2242\u0338</strong>"
+  },
+  {
+   "input": "&;",
+   "text": "&;",
+   "entities": [],
+   "roundtrip_output": "&amp;;"
+  },
+  {
+   "input": "&#;",
+   "text": "&#;",
+   "entities": [],
+   "roundtrip_output": "&amp;#;"
+  },
+  {
+   "input": "&#x;",
+   "text": "&#x;",
+   "entities": [],
+   "roundtrip_output": "&amp;#x;"
+  },
+  {
+   "input": "& ",
+   "text": "&",
+   "entities": [],
+   "roundtrip_output": "&amp;"
+  },
+  {
+   "input": "&",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "a &",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "a & b",
+   "text": "a & b",
+   "entities": [],
+   "roundtrip_output": "a &amp; b"
+  },
+  {
+   "input": "Tom &amp",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "Tom &amp;",
+   "text": "Tom &",
+   "entities": [],
+   "roundtrip_output": "Tom &amp;"
+  },
+  {
+   "input": "x&amp",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "x &amp y",
+   "text": "x & y",
+   "entities": [],
+   "roundtrip_output": "x &amp; y"
+  },
+  {
+   "input": "&aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "text": "&aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "entities": [],
+   "roundtrip_output": "&amp;aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "input": "&aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa;",
+   "text": "&aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa;",
+   "entities": [],
+   "roundtrip_output": "&amp;aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa;"
+  },
+  {
+   "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&b",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "a&bcccccccccccccccccccccccccccccccccccccccc",
+   "text": "a&bcccccccccccccccccccccccccccccccccccccccc",
+   "entities": [],
+   "roundtrip_output": "a&amp;bcccccccccccccccccccccccccccccccccccccccc"
+  },
+  {
+   "input": "&aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa;",
+   "text": "&aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa;",
+   "entities": [],
+   "roundtrip_output": "&amp;aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa;"
+  },
+  {
+   "input": "&#11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111;",
+   "error": "ValueError"
+  },
+  {
+   "input": "&#x11111111111111111111111111111111111111111111111111;",
+   "text": "\ufffd",
+   "entities": [],
+   "roundtrip_output": "\ufffd"
+  },
+  {
+   "input": "&#0000000000000000000000000000000000000000000000000065;",
+   "text": "A",
+   "entities": [],
+   "roundtrip_output": "A"
+  },
+  {
+   "input": "&lt;b&gt;",
+   "text": "<b>",
+   "entities": [],
+   "roundtrip_output": "&lt;b&gt;"
+  },
+  {
+   "input": "&quot;",
+   "text": "\"",
+   "entities": [],
+   "roundtrip_output": "&quot;"
+  },
+  {
+   "input": "&apos;",
+   "text": "'",
+   "entities": [],
+   "roundtrip_output": "&#x27;"
+  },
+  {
+   "input": "&nbsp;x&nbsp;",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<b>&nbsp;</b>",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "<b>&nbsp;x</b>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>x</strong>"
+  },
+  {
+   "input": "&#160;x",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "a&#9;",
+   "text": "a",
+   "entities": [],
+   "roundtrip_output": "a"
+  },
+  {
+   "input": "&#x20;<b>x</b>&#x20;",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>x</strong>"
+  },
+  {
+   "input": "&amp;amp;",
+   "text": "&amp;",
+   "entities": [],
+   "roundtrip_output": "&amp;amp;"
+  },
+  {
+   "input": "&AMP;",
+   "text": "&",
+   "entities": [],
+   "roundtrip_output": "&amp;"
+  },
+  {
+   "input": "&AMP",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "&Amp;",
+   "text": "&Amp;",
+   "entities": [],
+   "roundtrip_output": "&amp;Amp;"
+  },
+  {
+   "input": "&lt",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "&lt;3",
+   "text": "<3",
+   "entities": [],
+   "roundtrip_output": "&lt;3"
+  },
+  {
+   "input": "&ltx",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "&copy2026",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "&notanentity;",
+   "text": "\u00acanentity;",
+   "entities": [],
+   "roundtrip_output": "\u00acanentity;"
+  },
+  {
+   "input": "&\ud7ff;",
+   "text": "&\ud7ff;",
+   "entities": [],
+   "roundtrip_output": "&amp;\ud7ff;"
+  },
+  {
+   "input": "&\ud83d\ude00;",
+   "text": "&\ud83d\ude00;",
+   "entities": [],
+   "roundtrip_output": "&amp;\ud83d\ude00;"
+  },
+  {
+   "input": "&amp\ud83d\ude00",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "<b>&lt;</b>&gt;",
+   "text": "<>",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>&lt;</strong>&gt;"
+  },
+  {
+   "input": "<script>a<b>c</b></script>d",
+   "text": "a<b>c</b>d",
+   "entities": [],
+   "roundtrip_output": "a&lt;b&gt;c&lt;/b&gt;d"
+  },
+  {
+   "input": "<script>a</script >b",
+   "text": "ab",
+   "entities": [],
+   "roundtrip_output": "ab"
+  },
+  {
+   "input": "<script>a</scriptx>b</script>c",
+   "text": "a</scriptx>bc",
+   "entities": [],
+   "roundtrip_output": "a&lt;/scriptx&gt;bc"
+  },
+  {
+   "input": "<script>unclosed",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "<script>a</script",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "<style>x</style>y",
+   "text": "xy",
+   "entities": [],
+   "roundtrip_output": "xy"
+  },
+  {
+   "input": "<textarea>&amp;<b>x</b></textarea>y",
+   "text": "&<b>x</b>y",
+   "entities": [],
+   "roundtrip_output": "&amp;&lt;b&gt;x&lt;/b&gt;y"
+  },
+  {
+   "input": "<title>&lt;</title>",
+   "text": "<",
+   "entities": [],
+   "roundtrip_output": "&lt;"
+  },
+  {
+   "input": "<plaintext><b>x</b>",
+   "text": "<b>x</b>",
+   "entities": [],
+   "roundtrip_output": "&lt;b&gt;x&lt;/b&gt;"
+  },
+  {
+   "input": "<SCRIPT>x</ScRiPt>y",
+   "text": "xy",
+   "entities": [],
+   "roundtrip_output": "xy"
+  },
+  {
+   "input": "<b><script>x</script></b>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>x</strong>"
+  },
+  {
+   "input": "<xmp><i>x</i></xmp>",
+   "text": "<i>x</i>",
+   "entities": [],
+   "roundtrip_output": "&lt;i&gt;x&lt;/i&gt;"
+  },
+  {
+   "input": "<noscript><b>x</b></noscript>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>x</strong>"
+  },
+  {
+   "input": "<iframe>a</iframe>",
+   "text": "a",
+   "entities": [],
+   "roundtrip_output": "a"
+  },
+  {
+   "input": "<noembed>&amp;</noembed>",
+   "text": "&amp;",
+   "entities": [],
+   "roundtrip_output": "&amp;amp;"
+  },
+  {
+   "input": "<noframes>q</noframes>",
+   "text": "q",
+   "entities": [],
+   "roundtrip_output": "q"
+  },
+  {
+   "input": "<script/>x</script>y",
+   "text": "xy",
+   "entities": [],
+   "roundtrip_output": "xy"
+  },
+  {
+   "input": "<textarea>a</textarea/>b",
+   "text": "ab",
+   "entities": [],
+   "roundtrip_output": "ab"
+  },
+  {
+   "input": "<b><b><b><b><b><b><b><b><b><b><b><b><b><b><b><b><b><b><b><b><b><b><b><b><b><b><b><b><b><b>x",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<b>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</b>",
+   "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 600
+    }
+   ],
+   "roundtrip_output": "<strong>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</strong>"
+  },
+  {
+   "input": "<i>a</i><i>a</i><i>a</i><i>a</i><i>a</i><i>a</i><i>a</i><i>a</i><i>a</i><i>a</i><i>a</i><i>a</i><i>a</i><i>a</i><i>a</i><i>a</i><i>a</i><i>a</i><i>a</i><i>a</i><i>a</i><i>a</i><i>a</i><i>a</i><i>a</i>",
+   "text": "aaaaaaaaaaaaaaaaaaaaaaaaa",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 1,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 2,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 3,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 4,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 5,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 6,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 7,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 8,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 9,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 10,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 11,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 12,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 13,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 14,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 15,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 16,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 17,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 18,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 19,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 20,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 21,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 22,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 23,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 24,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<em>a</em><em>a</em><em>a</em><em>a</em><em>a</em><em>a</em><em>a</em><em>a</em><em>a</em><em>a</em><em>a</em><em>a</em><em>a</em><em>a</em><em>a</em><em>a</em><em>a</em><em>a</em><em>a</em><em>a</em><em>a</em><em>a</em><em>a</em><em>a</em><em>a</em>"
+  },
+  {
+   "input": "<b>\ud83d\ude00</b>\ud83d\ude00<i>\ud83d\udc4d\ud83c\udffd</i>",
+   "text": "\ud83d\ude00\ud83d\ude00\ud83d\udc4d\ud83c\udffd",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 4,
+     "length": 4
+    }
+   ],
+   "roundtrip_output": "<strong>\ud83d\ude00</strong>\ud83d\ude00<em>\ud83d\udc4d\ud83c\udffd</em>"
+  },
+  {
+   "input": "<b>\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67</b>",
+   "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 8
+    }
+   ],
+   "roundtrip_output": "<strong>\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67</strong>"
+  },
+  {
+   "input": "<b>x</b>\u00a0",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>x</strong>"
+  },
+  {
+   "input": "\u3000<b>x</b>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>x</strong>"
+  },
+  {
+   "input": "<b>\u2028</b>x",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "\u001c<i>a</i>\u001f",
+   "text": "a",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<em>a</em>"
+  },
+  {
+   "input": "<code>\ud83d\ude00</code>  ",
+   "text": "\ud83d\ude00",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 2
+    }
+   ],
+   "roundtrip_output": "<code>\ud83d\ude00</code>"
+  },
+  {
+   "input": "<u>\r\n</u>",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "<b>x\r</b>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>x</strong>"
+  },
+  {
+   "input": "<b>a</b><i></i>",
+   "text": "a",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>a</strong>"
+  },
+  {
+   "input": "<i></i><b>a</b>",
+   "text": "a",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>a</strong>"
+  },
+  {
+   "input": "<b>a<i></i></b>",
+   "text": "a",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>a</strong>"
+  },
+  {
+   "input": "<b/><i>x</i>",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<em>x</em>"
+  },
+  {
+   "input": "<a href=\"https://x\">\ud83d\ude00</a>",
+   "text": "\ud83d\ude00",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 2,
+     "url": "https://x"
+    }
+   ],
+   "roundtrip_output": "<a href=\"https://x\">\ud83d\ude00</a>"
+  },
+  {
+   "input": "<a href=\"mailto:\ud83d\ude00@x\">t</a>",
+   "text": "\ud83d\ude00@x",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 4
+    }
+   ],
+   "roundtrip_output": "<a href=\"mailto:\ud83d\ude00@x\">\ud83d\ude00@x</a>"
+  },
+  {
+   "input": "<b>a</b>&amp<i>b</i>",
+   "text": "a&b",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 2,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>a</strong>&amp;<em>b</em>"
+  },
+  {
+   "input": "<b>x</b>&",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>x</strong>"
+  },
+  {
+   "input": "<b>x</b>&#",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>x</strong>"
+  },
+  {
+   "input": "<b>x&#</b>;",
+   "text": "x&#;",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 3
+    }
+   ],
+   "roundtrip_output": "<strong>x&amp;#</strong>;"
+  },
+  {
+   "input": "<b>x</b> &amp",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>x</strong>"
+  },
+  {
+   "input": "<b>x</b>yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy&z",
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>x</strong>"
+  },
+  {
+   "input": "<b x=\"1\" y='2' z=3 w>t</b>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>t</strong>"
+  },
+  {
+   "input": "<b x=\"&#x1F600;\">t</b>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>t</strong>"
+  },
+  {
+   "input": "<b x=\">\">t</b>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>t</strong>"
+  },
+  {
+   "input": "<b x='\"'>t</b>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>t</strong>"
+  },
+  {
+   "input": "<b x=\"'\">t</b>",
+   "text": "t",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<strong>t</strong>"
+  },
+  {
+   "input": "<b\u0000>t</b>",
+   "text": "t",
+   "entities": [],
+   "roundtrip_output": "t"
+  },
+  {
+   "input": "<b\u00a0>t</b>",
+   "text": "t",
+   "entities": [],
+   "roundtrip_output": "t"
+  },
+  {
+   "input": "<b\u000b>t</b>",
+   "text": "t",
+   "entities": [],
+   "roundtrip_output": "t"
+  },
+  {
+   "input": "<b\ud83d\ude00>t</b\ud83d\ude00>",
+   "text": "t",
+   "entities": [],
+   "roundtrip_output": "t"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"1\"/>x",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "/\ud835\udd04 <a><a>a</s>\n\ud83d\ude00\ud83d\udc4d\ud83c\udffd<u>href=&lt;",
+   "text": "/\ud835\udd04 a\n\ud83d\ude00\ud83d\udc4d\ud83c\udffdhref=<",
+   "entities": [],
+   "roundtrip_output": "/\ud835\udd04 a\n\ud83d\ude00\ud83d\udc4d\ud83c\udffdhref=&lt;"
+  },
+  {
+   "input": "</tg-spoiler>\u3000<b<a href=\"tg://user?id=7\">",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "text&lt;\ud835\udd04<pre>\n\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67<u><b<br/><span>\ud83d\udc4d\ud83c\udffd\ud835\udd04\u3000<!-- c -->",
+   "text": "text<\ud835\udd04\n\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc4d\ud83c\udffd\ud835\udd04",
+   "entities": [],
+   "roundtrip_output": "text&lt;\ud835\udd04\n\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc4d\ud83c\udffd\ud835\udd04"
+  },
+  {
+   "input": "<a href=\"https://x.y\">",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "<strong><u>=</span></b><a href=\"https://x.y\"><tg-emoji emoji-id=\"42\"><a></code>;<pre></tg-emoji><a>\t",
+   "text": "=;",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 1,
+     "length": 1,
+     "document_id": 42
+    }
+   ],
+   "roundtrip_output": "=<tg-emoji emoji-id=\"42\">;</tg-emoji>"
+  },
+  {
+   "input": "&&#<a href=\"tg://user?id=7\">>",
+   "text": "&&#>",
+   "entities": [],
+   "roundtrip_output": "&amp;&amp;#&gt;"
+  },
+  {
+   "input": "&nbsp;\ud83c\uddfa\ud83c\uddff<br/>&#</s>",
+   "text": "\ud83c\uddfa\ud83c\uddff&#",
+   "entities": [],
+   "roundtrip_output": "\ud83c\uddfa\ud83c\uddff&amp;#"
+  },
+  {
+   "input": "<a href=\"tg://user?id=7\">/a<b&#&# <blockquote expandable></tg-spoiler>&#",
+   "text": "/a",
+   "entities": [],
+   "roundtrip_output": "/a"
+  },
+  {
+   "input": "<code><a>&lt;</b><em><script>",
+   "text": "<",
+   "entities": [],
+   "roundtrip_output": "&lt;"
+  },
+  {
+   "input": "&amp;</strong>--></blockquote><span>\u3000>",
+   "text": "&-->\u3000>",
+   "entities": [],
+   "roundtrip_output": "&amp;--&gt;\u3000&gt;"
+  },
+  {
+   "input": "<pre><a href=\"mailto:m@x.y\">\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67</pre>\ud83d\ude00<s></b><a href=\"https://x.y\">&#\ud83d\ude00\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "text": "m@x.y\ud83d\ude00",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 5,
+     "language": ""
+    }
+   ],
+   "roundtrip_output": "<pre>\n    <code class='language-'>\n        m@x.y{}\n    </code>\n</pre>\ud83d\ude00"
+  },
+  {
+   "input": "</pre></i>\u3000<strong><a href=\"tg://user?id=7\"><blockquote expandable></b></s></em>\u3000/<b>",
+   "text": "/",
+   "entities": [],
+   "roundtrip_output": "/"
+  },
+  {
+   "input": "<a href=\"tg://user?id=7\"><b</em></a> \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [],
+   "roundtrip_output": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67"
+  },
+  {
+   "input": "x",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "\n\u3000<br/><tg-spoiler>\ud835\udd04",
+   "text": "\ud835\udd04",
+   "entities": [],
+   "roundtrip_output": "\ud835\udd04"
+  },
+  {
+   "input": "<a href=\"https://x.y\"></del></tg-emoji>\ud83c\uddfa\ud83c\uddff\ud835\udd04<tg-spoiler><em>\u001c</a><i>",
+   "text": "\ud83c\uddfa\ud83c\uddff\ud835\udd04",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 6,
+     "url": "https://x.y"
+    }
+   ],
+   "roundtrip_output": "<a href=\"https://x.y\">\ud83c\uddfa\ud83c\uddff\ud835\udd04</a>"
+  },
+  {
+   "input": "  ",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "</script>=a\u00a0'&<blockquote><br/><a href=\"tg://user?id=7\">",
+   "text": "=a\u00a0'&",
+   "entities": [],
+   "roundtrip_output": "=a\u00a0&#x27;&amp;"
+  },
+  {
+   "input": "\u001c<a href=",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "\ud83d\udc4d\ud83c\udffd\u3000/<a href=</code><span><br/>>\u00a0\u001c</code><!--",
+   "text": "\ud83d\udc4d\ud83c\udffd\u3000/>",
+   "entities": [],
+   "roundtrip_output": "\ud83d\udc4d\ud83c\udffd\u3000/&gt;"
+  },
+  {
+   "input": "</tg-emoji>'  \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67<blockquote><s>\u001c<a>\ud835\udd04&nbsp;&nbsp;</tg-spoiler><tg-emoji emoji-id=\"42\">",
+   "text": "'  \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u001c\ud835\udd04",
+   "entities": [],
+   "roundtrip_output": "&#x27;  \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u001c\ud835\udd04"
+  },
+  {
+   "input": "<em>'<span><a href=\"tg://user?id=7\">",
+   "text": "'",
+   "entities": [],
+   "roundtrip_output": "&#x27;"
+  },
+  {
+   "input": "<a>><a><blockquote expandable>\ud83d\ude00<i></u>&nbsp;-->&nbsp;<a></pre><code class=\"language-py\">a",
+   "text": ">\ud83d\ude00\u00a0-->\u00a0a",
+   "entities": [],
+   "roundtrip_output": "&gt;\ud83d\ude00\u00a0--&gt;\u00a0a"
+  },
+  {
+   "input": "<i>",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "text&amp;</pre></del>/<s>\ud83d\udc4d\ud83c\udffd\"<pre>--></span>\u001c\n&lt;",
+   "text": "text&/\ud83d\udc4d\ud83c\udffd\"-->\u001c\n<",
+   "entities": [],
+   "roundtrip_output": "text&amp;/\ud83d\udc4d\ud83c\udffd&quot;--&gt;\u001c\n&lt;"
+  },
+  {
+   "input": "<a href=\"tg://user?id=7\"></span><tg-emoji emoji-id=\"42\">",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "&#\ud83d\udc4d\ud83c\udffd</tg-spoiler>--><a><i><b",
+   "text": "&#\ud83d\udc4d\ud83c\udffd-->",
+   "entities": [],
+   "roundtrip_output": "&amp;#\ud83d\udc4d\ud83c\udffd--&gt;"
+  },
+  {
+   "input": "\ud83d\udc4d\ud83c\udffd<tg-emoji emoji-id=\"42\"></a>x<i>&#&nbsp;<tg-emoji emoji-id=\"42\"><del>href=</tg-spoiler>&#x1F600;&<a>",
+   "text": "\ud83d\udc4d\ud83c\udffdx&#\u00a0href=\ud83d\ude00&",
+   "entities": [],
+   "roundtrip_output": "\ud83d\udc4d\ud83c\udffdx&amp;#\u00a0href=\ud83d\ude00&amp;"
+  },
+  {
+   "input": "--></blockquote>\ud83d\udc4d\ud83c\udffd=\"\t",
+   "text": "-->\ud83d\udc4d\ud83c\udffd=\"",
+   "entities": [],
+   "roundtrip_output": "--&gt;\ud83d\udc4d\ud83c\udffd=&quot;"
+  },
+  {
+   "input": "=<!-- c -->x<a href=<a href=\"tg://user?id=7\"></del></em>'</tg-emoji></tg-emoji><a href=\"https://x.y\"></u><br/>  ",
+   "text": "=x'",
+   "entities": [],
+   "roundtrip_output": "=x&#x27;"
+  },
+  {
+   "input": "</span>\u00a0</tg-spoiler><b><del></em>\u3000</del><s>&amp;",
+   "text": "&",
+   "entities": [],
+   "roundtrip_output": "&amp;"
+  },
+  {
+   "input": "&nbsp;<b--></a></span><i>\"",
+   "text": "\"",
+   "entities": [],
+   "roundtrip_output": "&quot;"
+  },
+  {
+   "input": "</tg-spoiler></s><a>&nbsp;x\t<b<a></script>&nbsp;<blockquote><a>",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67<i><script><blockquote></b></code>",
+   "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [],
+   "roundtrip_output": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67"
+  },
+  {
+   "input": "</tg-spoiler>\t\u3000",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "<span>\">\u00a0<!-- c --></pre></i>&#x1F600;\"",
+   "text": "\">\u00a0\ud83d\ude00\"",
+   "entities": [],
+   "roundtrip_output": "&quot;&gt;\u00a0\ud83d\ude00&quot;"
+  },
+  {
+   "input": "</a>;\u00a0</s>\ud83d\ude00</s><bhref=\n\u0416",
+   "text": ";\u00a0\ud83d\ude00",
+   "entities": [],
+   "roundtrip_output": ";\u00a0\ud83d\ude00"
+  },
+  {
+   "input": "<blockquote></tg-spoiler><pre>/<!--<pre>href=&#",
+   "text": "/",
+   "entities": [],
+   "roundtrip_output": "/"
+  },
+  {
+   "input": "</u><em><!--  <del>&#<a href=\"https://x.y\"></blockquote><tg-spoiler><b</strong><del>;<a href=",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "</del>",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "x<span>",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "=<  </script></a><del>  ><b><i> ",
+   "text": "=<    >",
+   "entities": [],
+   "roundtrip_output": "=&lt;    &gt;"
+  },
+  {
+   "input": "/</tg-spoiler><em><code class=\"language-py\">",
+   "text": "/",
+   "entities": [],
+   "roundtrip_output": "/"
+  },
+  {
+   "input": "</script>",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": " </blockquote><s>&#x1F600;a\u001c",
+   "text": "\ud83d\ude00a",
+   "entities": [],
+   "roundtrip_output": "\ud83d\ude00a"
+  },
+  {
+   "input": "<br/>;&<blockquote expandable>'</i></pre></span>\u001c</code></a>",
+   "text": ";&'",
+   "entities": [],
+   "roundtrip_output": ";&amp;&#x27;"
+  },
+  {
+   "input": ";text<a href=\"tg://user?id=7\"><strong></span></pre></em>\ud83d\ude00\u001c/",
+   "text": ";text\ud83d\ude00\u001c/",
+   "entities": [],
+   "roundtrip_output": ";text\ud83d\ude00\u001c/"
+  },
+  {
+   "input": "<u>\ud83d\ude00\u001c<<br/><s>;<i>",
+   "text": "\ud83d\ude00\u001c<;",
+   "entities": [],
+   "roundtrip_output": "\ud83d\ude00\u001c&lt;;"
+  },
+  {
+   "input": "<u>",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "/<code class=\"language-py\">&\ud835\udd04>&\ud835\udd04\tx<code>",
+   "text": "/&\ud835\udd04>&\ud835\udd04\tx",
+   "entities": [],
+   "roundtrip_output": "/&amp;\ud835\udd04&gt;&amp;\ud835\udd04\tx"
+  },
+  {
+   "input": "\ud835\udd04<s>\n</code></pre><!-- c --></blockquote>\"/",
+   "text": "\ud835\udd04\n\"/",
+   "entities": [],
+   "roundtrip_output": "\ud835\udd04\n&quot;/"
+  },
+  {
+   "input": "/&amp;&#<a href=\"https://x.y\">  <i>&nbsp;<a href=\"mailto:m@x.y\">",
+   "text": "/&&#",
+   "entities": [],
+   "roundtrip_output": "/&amp;&amp;#"
+  },
+  {
+   "input": "<code></em><\u00a0<tg-spoiler><s></s>",
+   "text": "<",
+   "entities": [],
+   "roundtrip_output": "&lt;"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"42\">&#text</tg-emoji>text</strong></blockquote><blockquote expandable>><tg-spoiler><script></blockquote>\ud835\udd04",
+   "text": "&#texttext>",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 6,
+     "document_id": 42
+    }
+   ],
+   "roundtrip_output": "<tg-emoji emoji-id=\"42\">&amp;#text</tg-emoji>text&gt;"
+  },
+  {
+   "input": "</pre>href=\n\u00a0a<tg-emoji emoji-id=\"42\"><s>",
+   "text": "href=\n\u00a0a",
+   "entities": [],
+   "roundtrip_output": "href=\n\u00a0a"
+  },
+  {
+   "input": "\ud835\udd04\u001c\ud835\udd04<i></script>",
+   "text": "\ud835\udd04\u001c\ud835\udd04",
+   "entities": [],
+   "roundtrip_output": "\ud835\udd04\u001c\ud835\udd04"
+  },
+  {
+   "input": "a/></em>a</b><strong>x\t<blockquote expandable>",
+   "text": "a/>ax",
+   "entities": [],
+   "roundtrip_output": "a/&gt;ax"
+  },
+  {
+   "input": "\u00a0",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "</script>\ud83d\udc4d\ud83c\udffd<a href=\"mailto:m@x.y\">\ud83d\udc4d\ud83c\udffd<code>\u00a0<strong>  </u><br/>\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67>",
+   "text": "\ud83d\udc4d\ud83c\udffdm@x.y\u00a0  \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67>",
+   "entities": [],
+   "roundtrip_output": "\ud83d\udc4d\ud83c\udffdm@x.y\u00a0  \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67&gt;"
+  },
+  {
+   "input": "&lt;&lt;</tg-emoji><!-- c --><a href=\"tg://user?id=7\"></span></a></a>\"",
+   "text": "<<\"",
+   "entities": [],
+   "roundtrip_output": "&lt;&lt;&quot;"
+  },
+  {
+   "input": "\t  <a href=\"https://x.y\">",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "</del><blockquote expandable>a</del> \"<tg-spoiler>=<strong><code>;",
+   "text": "a \"=;",
+   "entities": [],
+   "roundtrip_output": "a &quot;=;"
+  },
+  {
+   "input": "&#x1F600;&<a href=\"mailto:m@x.y\"></script></a><blockquote expandable>--></tg-emoji><!--<u>&amp;</script>",
+   "text": "\ud83d\ude00&-->",
+   "entities": [],
+   "roundtrip_output": "\ud83d\ude00&amp;--&gt;"
+  },
+  {
+   "input": "<i><a href=\"tg://user?id=7\">  ",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "<del>\nx\u3000\u001c<s><s>",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "=x<!--<blockquote expandable>\ud83c\uddfa\ud83c\uddff<!-- c -->&nbsp;</s>>><tg-emoji emoji-id=\"42\">\ud835\udd04&lt;",
+   "text": "=x\u00a0>>\ud835\udd04<",
+   "entities": [],
+   "roundtrip_output": "=x\u00a0&gt;&gt;\ud835\udd04&lt;"
+  },
+  {
+   "input": "<a href=\"tg://user?id=7\"></script><i><u></code></del></strong></b>\ud835\udd04<!-- c --><a><!--<br/>",
+   "text": "\ud835\udd04",
+   "entities": [],
+   "roundtrip_output": "\ud835\udd04"
+  },
+  {
+   "input": "</del><strong></tg-emoji><tg-spoiler></tg-emoji>\ud83d\ude00<a href=\"tg://user?id=7\">",
+   "text": "\ud83d\ude00",
+   "entities": [],
+   "roundtrip_output": "\ud83d\ude00"
+  },
+  {
+   "input": "\ud835\udd04<a href=\"mailto:m@x.y\"></i>;<code><a><a href=\"tg://user?id=7\">=<tg-spoiler>",
+   "text": "\ud835\udd04;=",
+   "entities": [],
+   "roundtrip_output": "\ud835\udd04;="
+  },
+  {
+   "input": "<span></code><s><em>",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "\u001c</strong><script>text==",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "href=<br/>\u0416",
+   "text": "href=\u0416",
+   "entities": [],
+   "roundtrip_output": "href=\u0416"
+  },
+  {
+   "input": "<b</span></s>\u3000&lt;\"<del><i></pre>",
+   "text": "<\"",
+   "entities": [],
+   "roundtrip_output": "&lt;&quot;"
+  },
+  {
+   "input": "<script>",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "\n</strong>&</u>\u00a0a",
+   "text": "&\u00a0a",
+   "entities": [],
+   "roundtrip_output": "&amp;\u00a0a"
+  },
+  {
+   "input": "\ud835\udd04",
+   "text": "\ud835\udd04",
+   "entities": [],
+   "roundtrip_output": "\ud835\udd04"
+  },
+  {
+   "input": "</b><strong><br/></i><tg-spoiler><strong>\n</span>-->\ud835\udd04\u00a0<!-- c --><span>  ",
+   "text": "-->\ud835\udd04",
+   "entities": [],
+   "roundtrip_output": "--&gt;\ud835\udd04"
+  },
+  {
+   "input": "\u001c<strong>\t\u0416&#   \ud83d\udc4d\ud83c\udffd",
+   "text": "\u0416&#   \ud83d\udc4d\ud83c\udffd",
+   "entities": [],
+   "roundtrip_output": "\u0416&amp;#   \ud83d\udc4d\ud83c\udffd"
+  },
+  {
+   "input": "<pre>&nbsp;</code>x&lt;<a href=\"https://x.y\"></script>&lt;<code></code>",
+   "text": "x<<",
+   "entities": [],
+   "roundtrip_output": "x&lt;&lt;"
+  },
+  {
+   "input": "&nbsp;&#x1F600;</script><blockquote><!--<del>\ud83d\udc4d\ud83c\udffd<!--<u>&<tg-emoji emoji-id=\"42\">href=&x",
+   "text": "\ud83d\ude00",
+   "entities": [],
+   "roundtrip_output": "\ud83d\ude00"
+  },
+  {
+   "input": "<s><b><code><a></pre><tg-spoiler>--><em>  \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "text": "-->  \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [],
+   "roundtrip_output": "--&gt;  \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67"
+  },
+  {
+   "input": "<a href=<i><a href=\"mailto:m@x.y\"><!--></s>;&lt;",
+   "text": ";<",
+   "entities": [],
+   "roundtrip_output": ";&lt;"
+  },
+  {
+   "input": "</u>&lt;<a href=\"https://x.y\">\ud83d\ude00<code class=\"language-py\">\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67&#x1F600;</pre>&#x1F600;",
+   "text": "<\ud83d\ude00\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\ude00\ud83d\ude00",
+   "entities": [],
+   "roundtrip_output": "&lt;\ud83d\ude00\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\ude00\ud83d\ude00"
+  },
+  {
+   "input": "<code><a><i><!--\ud83d\udc4d\ud83c\udffd\t<tg-spoiler>text&#-->-->",
+   "text": "-->",
+   "entities": [],
+   "roundtrip_output": "--&gt;"
+  },
+  {
+   "input": "<pre>&lt;<u>></a><tg-spoiler>",
+   "text": "<>",
+   "entities": [],
+   "roundtrip_output": "&lt;&gt;"
+  },
+  {
+   "input": "<code>>\ud83d\udc4d\ud83c\udffd</code></tg-spoiler></u>==\n",
+   "text": ">\ud83d\udc4d\ud83c\udffd==",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 5
+    }
+   ],
+   "roundtrip_output": "<code>&gt;\ud83d\udc4d\ud83c\udffd</code>=="
+  },
+  {
+   "input": "</tg-spoiler><a>/<blockquote>\t\u001c<!--",
+   "text": "/",
+   "entities": [],
+   "roundtrip_output": "/"
+  },
+  {
+   "input": "text&#\u3000</pre><strong></i>&nbsp;  ;",
+   "text": "text&#\u3000\u00a0  ;",
+   "entities": [],
+   "roundtrip_output": "text&amp;#\u3000\u00a0  ;"
+  },
+  {
+   "input": "</del></blockquote>\u00a0</em>\u001c<!--<!-- c -->",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "\u001c<!--<b>",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67<pre></tg-emoji>&lt;;;</s>",
+   "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67<;;",
+   "entities": [],
+   "roundtrip_output": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67&lt;;;"
+  },
+  {
+   "input": ";<strong></pre>&amp;\ud835\udd04/\u001c\u001chref=<pre>\u00a0href=",
+   "text": ";&\ud835\udd04/\u001c\u001chref=\u00a0href=",
+   "entities": [],
+   "roundtrip_output": ";&amp;\ud835\udd04/\u001c\u001chref=\u00a0href="
+  },
+  {
+   "input": "<</tg-spoiler><blockquote></span>\u00a0<del><i>'&#x1F600;\t\ud83c\uddfa\ud83c\uddff<em><a href=",
+   "text": "<\u00a0'\ud83d\ude00\t\ud83c\uddfa\ud83c\uddff",
+   "entities": [],
+   "roundtrip_output": "&lt;\u00a0&#x27;\ud83d\ude00\t\ud83c\uddfa\ud83c\uddff"
+  },
+  {
+   "input": "a</strong><a href=\"mailto:m@x.y\">\"",
+   "text": "am@x.y",
+   "entities": [],
+   "roundtrip_output": "am@x.y"
+  },
+  {
+   "input": "</b><a>&amp;</a>'</del>",
+   "text": "&'",
+   "entities": [],
+   "roundtrip_output": "&amp;&#x27;"
+  },
+  {
+   "input": " <!-- c -->x<!--</tg-emoji><a href=\"https://x.y\">\"</span><br/>/",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "\ud83c\uddfa\ud83c\uddff<!--\u00a0<blockquote>",
+   "text": "\ud83c\uddfa\ud83c\uddff",
+   "entities": [],
+   "roundtrip_output": "\ud83c\uddfa\ud83c\uddff"
+  },
+  {
+   "input": "<b>",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "<a href=\"mailto:m@x.y\">\u00a0<strong>",
+   "text": "m@x.y",
+   "entities": [],
+   "roundtrip_output": "m@x.y"
+  },
+  {
+   "input": "&#href=-->\t<blockquote><blockquote>'",
+   "text": "&#href=-->\t'",
+   "entities": [],
+   "roundtrip_output": "&amp;#href=--&gt;\t&#x27;"
+  },
+  {
+   "input": "</strong></em></script><strong>\ud83d\ude00<b></tg-spoiler>\n<strong>&#<blockquote expandable>\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "text": "\ud83d\ude00\n&#\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [],
+   "roundtrip_output": "\ud83d\ude00\n&amp;#\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67"
+  },
+  {
+   "input": "<br/><span></a><code class=\"language-py\">\n&lt;",
+   "text": "<",
+   "entities": [],
+   "roundtrip_output": "&lt;"
+  },
+  {
+   "input": "\ud835\udd04<!--&#<a href=\"https://x.y\">",
+   "text": "\ud835\udd04",
+   "entities": [],
+   "roundtrip_output": "\ud835\udd04"
+  },
+  {
+   "input": "\u3000><code></span><blockquote expandable><a href=\"https://x.y\">text\"<del>\ud83d\udc4d\ud83c\udffd<!--",
+   "text": ">text\"\ud83d\udc4d\ud83c\udffd",
+   "entities": [],
+   "roundtrip_output": "&gt;text&quot;\ud83d\udc4d\ud83c\udffd"
+  },
+  {
+   "input": "</b></blockquote></code><tg-spoiler><s><u> ",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "/>\u001c><script></pre>",
+   "text": "/>\u001c>",
+   "entities": [],
+   "roundtrip_output": "/&gt;\u001c&gt;"
+  },
+  {
+   "input": "<x<blockquote expandable><tg-spoiler><!-- c --></tg-emoji><del>href=<!-- c -->\ud83d\ude00",
+   "text": "href=\ud83d\ude00",
+   "entities": [],
+   "roundtrip_output": "href=\ud83d\ude00"
+  },
+  {
+   "input": "&amp;<a href=\"mailto:m@x.y\">&nbsp;<a href=\"https://x.y\"></u>",
+   "text": "&m@x.y",
+   "entities": [],
+   "roundtrip_output": "&amp;m@x.y"
+  },
+  {
+   "input": "--><u><!-->\"\"<script></script><script>\ud83c\uddfa\ud83c\uddff</span>",
+   "text": "-->\"\"",
+   "entities": [],
+   "roundtrip_output": "--&gt;&quot;&quot;"
+  },
+  {
+   "input": "<i><<span><u>\ud83c\uddfa\ud83c\uddff\ud83c\uddfa\ud83c\uddff'<em> \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67</code>",
+   "text": "<\ud83c\uddfa\ud83c\uddff\ud83c\uddfa\ud83c\uddff' \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [],
+   "roundtrip_output": "&lt;\ud83c\uddfa\ud83c\uddff\ud83c\uddfa\ud83c\uddff&#x27; \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67"
+  },
+  {
+   "input": "</b>&amp;a<script>  <a href=\"mailto:m@x.y\"><!-- c -->=</b>a",
+   "text": "&a",
+   "entities": [],
+   "roundtrip_output": "&amp;a"
+  },
+  {
+   "input": "</i><a href=\"mailto:m@x.y\"><pre>\ud83d\udc4d\ud83c\udffdxx<s>text<code>",
+   "text": "\ud83d\udc4d\ud83c\udffdxxtext",
+   "entities": [],
+   "roundtrip_output": "\ud83d\udc4d\ud83c\udffdxxtext"
+  },
+  {
+   "input": "<span><script></del><a href=\"https://x.y\"><b;<script></blockquote>",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "&</blockquote></em>a \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67<a href=\"mailto:m@x.y\">;</strong>\u3000</b>",
+   "text": "&a \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67m@x.y",
+   "entities": [],
+   "roundtrip_output": "&amp;a \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67m@x.y"
+  },
+  {
+   "input": "</strong></span>'\thref=/<a href=\"https://x.y\"><blockquote expandable><&lt;",
+   "text": "'\thref=/<<",
+   "entities": [],
+   "roundtrip_output": "&#x27;\thref=/&lt;&lt;"
+  },
+  {
+   "input": "&\u001c&nbsp;<a><!-- c --><pre><b>",
+   "text": "&",
+   "entities": [],
+   "roundtrip_output": "&amp;"
+  },
+  {
+   "input": "<blockquote></s></b>  </strong></s><blockquote expandable><b>href=",
+   "text": "href=",
+   "entities": [],
+   "roundtrip_output": "href="
+  },
+  {
+   "input": "\t</span><u><code class=\"language-py\"><u></del>\u0416",
+   "text": "\u0416",
+   "entities": [],
+   "roundtrip_output": "\u0416"
+  },
+  {
+   "input": "<tg-spoiler>&nbsp;<!-- c --></i><i></strong>x",
+   "text": "x",
+   "entities": [],
+   "roundtrip_output": "x"
+  },
+  {
+   "input": "<i>\ud83d\ude00<em></script></a><a href=<tg-emoji emoji-id=\"42\">&amp;</b>\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67</s>",
+   "text": "\ud83d\ude00&\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [],
+   "roundtrip_output": "\ud83d\ude00&amp;\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67"
+  },
+  {
+   "input": "</u>\ud83c\uddfa\ud83c\uddffa;<b>",
+   "text": "\ud83c\uddfa\ud83c\uddffa;",
+   "entities": [],
+   "roundtrip_output": "\ud83c\uddfa\ud83c\uddffa;"
+  },
+  {
+   "input": "\"</span><code><b<a href=\"mailto:m@x.y\">\"<pre></b>\ud83d\udc4d\ud83c\udffdtext</pre>",
+   "text": "\"\"\ud83d\udc4d\ud83c\udffdtext",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 2,
+     "length": 8,
+     "language": ""
+    }
+   ],
+   "roundtrip_output": "&quot;&quot;<pre>\n    <code class='language-'>\n        \ud83d\udc4d\ud83c\udffdtext{}\n    </code>\n</pre>"
+  },
+  {
+   "input": "href=<em><b></del><tg-spoiler><a><del>a<em>\u0416<a href=</i><a href=\"mailto:m@x.y\"><",
+   "text": "href=a\u0416",
+   "entities": [],
+   "roundtrip_output": "href=a\u0416"
+  },
+  {
+   "input": "</del>;<del>=<a href=\"mailto:m@x.y\">\u0416\u00a0<b",
+   "text": ";=m@x.y",
+   "entities": [],
+   "roundtrip_output": ";=m@x.y"
+  },
+  {
+   "input": " </strong><u>\t<b></em></tg-emoji></tg-emoji>",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "&#</i></tg-spoiler>\u0416",
+   "text": "&#\u0416",
+   "entities": [],
+   "roundtrip_output": "&amp;#\u0416"
+  },
+  {
+   "input": "<b>&lt;</a>'&#x1F600;;<del>",
+   "text": "<'\ud83d\ude00;",
+   "entities": [],
+   "roundtrip_output": "&lt;&#x27;\ud83d\ude00;"
+  },
+  {
+   "input": "&#x1F600;<!-- c -->'",
+   "text": "\ud83d\ude00'",
+   "entities": [],
+   "roundtrip_output": "\ud83d\ude00&#x27;"
+  },
+  {
+   "input": "\ud83d\ude00\ud83d\ude00xhref=\n<a href=<i>",
+   "text": "\ud83d\ude00\ud83d\ude00xhref=",
+   "entities": [],
+   "roundtrip_output": "\ud83d\ude00\ud83d\ude00xhref="
+  },
+  {
+   "input": "</u></tg-emoji></script>&#x1F600;<a href=<tg-spoiler></pre>\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67</span>",
+   "text": "\ud83d\ude00\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [],
+   "roundtrip_output": "\ud83d\ude00\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67"
+  },
+  {
+   "input": "</u></strong>\ud83c\uddfa\ud83c\uddff;</b><a href=\"tg://user?id=7\"><code class=\"language-py\">\ud83c\uddfa\ud83c\uddff&#x1F600;</del>\u0416<b>",
+   "text": "\ud83c\uddfa\ud83c\uddff;\ud83c\uddfa\ud83c\uddff\ud83d\ude00\u0416",
+   "entities": [],
+   "roundtrip_output": "\ud83c\uddfa\ud83c\uddff;\ud83c\uddfa\ud83c\uddff\ud83d\ude00\u0416"
+  },
+  {
+   "input": "\ud835\udd04<del></u><span><blockquote></em>&amp;<blockquote expandable>",
+   "text": "\ud835\udd04&",
+   "entities": [],
+   "roundtrip_output": "\ud835\udd04&amp;"
+  },
+  {
+   "input": "<pre></tg-spoiler><tg-emoji emoji-id=\"42\">\ud83c\uddfa\ud83c\uddff<b><b",
+   "text": "\ud83c\uddfa\ud83c\uddff",
+   "entities": [],
+   "roundtrip_output": "\ud83c\uddfa\ud83c\uddff"
+  },
+  {
+   "input": "\n&amp;\ud83c\uddfa\ud83c\uddff<blockquote expandable></code><span></a>",
+   "text": "&\ud83c\uddfa\ud83c\uddff",
+   "entities": [],
+   "roundtrip_output": "&amp;\ud83c\uddfa\ud83c\uddff"
+  },
+  {
+   "input": "<blockquote expandable><script>\u0416  <a href=\"tg://user?id=7\">&amp;\u00a0</script>",
+   "text": "\u0416  <a href=\"tg://user?id=7\">&amp;",
+   "entities": [],
+   "roundtrip_output": "\u0416  &lt;a href=&quot;tg://user?id=7&quot;&gt;&amp;amp;"
+  },
+  {
+   "input": "<code><</code><tg-spoiler></tg-emoji>=",
+   "text": "<=",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "<code>&lt;</code>="
+  },
+  {
+   "input": "\t<b</a><span>\u00a0<em><blockquote expandable><a href=&nbsp;\t<!-- c -->",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "</a><tg-spoiler>&#x1F600;<blockquote>",
+   "text": "\ud83d\ude00",
+   "entities": [],
+   "roundtrip_output": "\ud83d\ude00"
+  },
+  {
+   "input": "</b><a href=\"mailto:m@x.y\"></em></span>&amp;",
+   "text": "&",
+   "entities": [],
+   "roundtrip_output": "&amp;"
+  },
+  {
+   "input": "'</pre><a>\ud83c\uddfa\ud83c\uddff<span><span><a href=",
+   "text": "'\ud83c\uddfa\ud83c\uddff",
+   "entities": [],
+   "roundtrip_output": "&#x27;\ud83c\uddfa\ud83c\uddff"
+  },
+  {
+   "input": "<!--\t&amp;<blockquote expandable>\"<em>",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "<span><i>\ud83d\udc4d\ud83c\udffdhref=</i><b>&<a href=x\u001c\u00a0",
+   "text": "\ud83d\udc4d\ud83c\udffdhref=&",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 9
+    }
+   ],
+   "roundtrip_output": "<em>\ud83d\udc4d\ud83c\udffdhref=</em>&amp;"
+  },
+  {
+   "input": "--><a href=\"tg://user?id=7\"><a href=\"https://x.y\"><i>&#x1F600;<b\u001c</a><del><b></span>  ",
+   "text": "-->\ud83d\ude00",
+   "entities": [],
+   "roundtrip_output": "--&gt;\ud83d\ude00"
+  },
+  {
+   "input": "<tg-spoiler>\u001c <b</strong><code>&amp;",
+   "text": "&",
+   "entities": [],
+   "roundtrip_output": "&amp;"
+  },
+  {
+   "input": "<blockquote expandable><u><u>",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "&><a href=\"mailto:m@x.y\">\ud83d\ude00&#-->&amp;'",
+   "text": "&>m@x.y",
+   "entities": [],
+   "roundtrip_output": "&amp;&gt;m@x.y"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"42\">&#<a href=\"tg://user?id=7\"></strong>&#x1F600;<!-- c --><a></tg-spoiler><!--<!-- c -->",
+   "text": "&#\ud83d\ude00",
+   "entities": [],
+   "roundtrip_output": "&amp;#\ud83d\ude00"
+  },
+  {
+   "input": "<a href=\"mailto:m@x.y\"><br/><a href=\"https://x.y\"></del>&nbsp;'",
+   "text": "m@x.y",
+   "entities": [],
+   "roundtrip_output": "m@x.y"
+  },
+  {
+   "input": "</s></span><code class=\"language-py\"><i></tg-spoiler><blockquote expandable><\ud83d\ude00",
+   "text": "<\ud83d\ude00",
+   "entities": [],
+   "roundtrip_output": "&lt;\ud83d\ude00"
+  },
+  {
+   "input": "<pre></u><b><code class=\"language-py\"><span><b><a href=\"https://x.y\">\n<a href=",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "<em><code class=\"language-py\">\ud835\udd04<a href=</script></b>'<b\ud835\udd04</code>\ud83d\udc4d\ud83c\udffd<blockquote>&lt;",
+   "text": "\ud835\udd04'\ud83d\udc4d\ud83c\udffd<",
+   "entities": [],
+   "roundtrip_output": "\ud835\udd04&#x27;\ud83d\udc4d\ud83c\udffd&lt;"
+  },
+  {
+   "input": ";;<!-- c -->\"",
+   "text": ";;\"",
+   "entities": [],
+   "roundtrip_output": ";;&quot;"
+  },
+  {
+   "input": "  &lt;'<br/>text&nbsp;href=\u0416&\t",
+   "text": "<'text\u00a0href=\u0416&",
+   "entities": [],
+   "roundtrip_output": "&lt;&#x27;text\u00a0href=\u0416&amp;"
+  },
+  {
+   "input": "\ud835\udd04text<a href=\"tg://user?id=7\">\"</tg-emoji></span><pre>href=<pre></code></i><blockquote expandable> ",
+   "text": "\ud835\udd04text\"href=",
+   "entities": [],
+   "roundtrip_output": "\ud835\udd04text&quot;href="
+  },
+  {
+   "input": "</b>&texthref=</b>a<strong><code class=\"language-py\">x\ud835\udd04<span><a href=</b>",
+   "text": "&texthref=ax\ud835\udd04",
+   "entities": [],
+   "roundtrip_output": "&amp;texthref=ax\ud835\udd04"
+  },
+  {
+   "input": "<span>&amp;\u001c&amp;",
+   "text": "&\u001c&",
+   "entities": [],
+   "roundtrip_output": "&amp;\u001c&amp;"
+  },
+  {
+   "input": "<blockquote expandable>\ud83d\ude00<blockquote expandable>&lt;<tg-spoiler>\"<pre>",
+   "text": "\ud83d\ude00<\"",
+   "entities": [],
+   "roundtrip_output": "\ud83d\ude00&lt;&quot;"
+  },
+  {
+   "input": "<br/>&#  '<</i>\ud835\udd04\u0416<a href=\"mailto:m@x.y\"></em>",
+   "text": "&#  '<\ud835\udd04\u0416",
+   "entities": [],
+   "roundtrip_output": "&amp;#  &#x27;&lt;\ud835\udd04\u0416"
+  },
+  {
+   "input": "<a href=\"https://x.y\"><tg-spoiler>\ud835\udd04",
+   "text": "\ud835\udd04",
+   "entities": [],
+   "roundtrip_output": "\ud835\udd04"
+  },
+  {
+   "input": "><a href=\"tg://user?id=7\">a",
+   "text": ">a",
+   "entities": [],
+   "roundtrip_output": "&gt;a"
+  },
+  {
+   "input": "\ud83d\udc4d\ud83c\udffd<br/>&#<b>text<tg-emoji emoji-id=\"42\">",
+   "text": "\ud83d\udc4d\ud83c\udffd&#text",
+   "entities": [],
+   "roundtrip_output": "\ud83d\udc4d\ud83c\udffd&amp;#text"
+  },
+  {
+   "input": "</b> </i>&amp;\ud83d\ude00<!--</strong>text</span>",
+   "text": "&\ud83d\ude00",
+   "entities": [],
+   "roundtrip_output": "&amp;\ud83d\ude00"
+  },
+  {
+   "input": ";&#<i><blockquote expandable><em><strong><!--<blockquote></em></blockquote>",
+   "text": ";&#",
+   "entities": [],
+   "roundtrip_output": ";&amp;#"
+  },
+  {
+   "input": "\t\ud83c\uddfa\ud83c\uddff<a href=<a href=\"https://x.y\"><b>x",
+   "text": "\ud83c\uddfa\ud83c\uddffx",
+   "entities": [],
+   "roundtrip_output": "\ud83c\uddfa\ud83c\uddffx"
+  },
+  {
+   "input": "&amp;<strong><a href=\u001c'  ",
+   "text": "&",
+   "entities": [],
+   "roundtrip_output": "&amp;"
+  },
+  {
+   "input": "<a href=\"mailto:m@x.y\"></tg-emoji>\"</i>",
+   "text": "\"",
+   "entities": [],
+   "roundtrip_output": "&quot;"
+  },
+  {
+   "input": "<a href=\"tg://user?id=7\"><del>a</span></i><tg-spoiler>\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67</em></del>",
+   "text": "a\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 0,
+     "length": 9
+    }
+   ],
+   "roundtrip_output": "<del>a\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67</del>"
+  },
+  {
+   "input": "</i></s><code>\ud83d\udc4d\ud83c\udffd\ud83d\ude00\t;</b>\u001c<strong></i><!--;",
+   "text": "\ud83d\udc4d\ud83c\udffd\ud83d\ude00\t;",
+   "entities": [],
+   "roundtrip_output": "\ud83d\udc4d\ud83c\udffd\ud83d\ude00\t;"
+  },
+  {
+   "input": "<pre>'<a href=\"tg://user?id=7\"></b>\"<code class=\"language-py\"><a href=\"mailto:m@x.y\"></blockquote></blockquote>&amp;&amp;<a href=\"tg://user?id=7\">&#x1F600;<!-- c -->",
+   "text": "'\"&&\ud83d\ude00",
+   "entities": [],
+   "roundtrip_output": "&#x27;&quot;&amp;&amp;\ud83d\ude00"
+  },
+  {
+   "input": "<a href=\"tg://user?id=7\"></code>x<a href=\"tg://user?id=7\">&lt;<s></u>",
+   "text": "x<",
+   "entities": [],
+   "roundtrip_output": "x&lt;"
+  },
+  {
+   "input": "  </tg-spoiler><a>&&nbsp;\u0416&amp;<blockquote expandable>=a<a href=\"mailto:m@x.y\">",
+   "text": "&\u00a0\u0416&=a",
+   "entities": [],
+   "roundtrip_output": "&amp;\u00a0\u0416&amp;=a"
+  },
+  {
+   "input": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67<!--\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67<a href=\"tg://user?id=7\">/\ud83d\udc4d\ud83c\udffd</code>&lt;=-->",
+   "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [],
+   "roundtrip_output": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67"
+  },
+  {
+   "input": "</s></strong>&amp;\n<a href=a",
+   "text": "&",
+   "entities": [],
+   "roundtrip_output": "&amp;"
+  },
+  {
+   "input": "<tg-emoji emoji-id=\"42\">&amp;'",
+   "text": "&'",
+   "entities": [],
+   "roundtrip_output": "&amp;&#x27;"
+  },
+  {
+   "input": "\n<!-- c --></em>><a href=\"mailto:m@x.y\"><em></span><span><span>;-->",
+   "text": ">;-->",
+   "entities": [],
+   "roundtrip_output": "&gt;;--&gt;"
+  },
+  {
+   "input": "&nbsp;\t</blockquote>\ud83d\ude00\u0416  &lt;&lt;<tg-spoiler>",
+   "text": "\ud83d\ude00\u0416  <<",
+   "entities": [],
+   "roundtrip_output": "\ud83d\ude00\u0416  &lt;&lt;"
+  },
+  {
+   "input": " </pre>\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [],
+   "roundtrip_output": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67"
+  },
+  {
+   "input": "</tg-emoji>&lt;",
+   "text": "<",
+   "entities": [],
+   "roundtrip_output": "&lt;"
+  },
+  {
+   "input": "<pre><!----></del><del>",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "<tg-spoiler>text&#x1F600;<s><blockquote><blockquote expandable></tg-emoji>\u3000",
+   "text": "text\ud83d\ude00",
+   "entities": [],
+   "roundtrip_output": "text\ud83d\ude00"
+  },
+  {
+   "input": "</a>\u00a0\u3000</em>&#x1F600;\u001cx",
+   "text": "\ud83d\ude00\u001cx",
+   "entities": [],
+   "roundtrip_output": "\ud83d\ude00\u001cx"
+  },
+  {
+   "input": "&&nbsp;",
+   "text": "&",
+   "entities": [],
+   "roundtrip_output": "&amp;"
+  },
+  {
+   "input": "\u0416<tg-spoiler>&#<!-- c -->\n<a href=\"tg://user?id=7\">\u001c</pre>",
+   "text": "\u0416&#",
+   "entities": [],
+   "roundtrip_output": "\u0416&amp;#"
+  },
+  {
+   "input": "\ud83d\udc4d\ud83c\udffd\u00a0/</tg-spoiler><</code></tg-spoiler><blockquote></pre>\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67<blockquote expandable><</strong><del>",
+   "text": "\ud83d\udc4d\ud83c\udffd\u00a0/<\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67<",
+   "entities": [],
+   "roundtrip_output": "\ud83d\udc4d\ud83c\udffd\u00a0/&lt;\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67&lt;"
+  },
+  {
+   "input": "<del><b&#</code><tg-spoiler><blockquote>  <tg-emoji emoji-id=\"42\"><a>\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\n</a><blockquote expandable>\ud83c\uddfa\ud83c\uddff",
+   "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\n\ud83c\uddfa\ud83c\uddff",
+   "entities": [],
+   "roundtrip_output": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\n\ud83c\uddfa\ud83c\uddff"
+  },
+  {
+   "input": "=<a href=\"tg://user?id=7\"><",
+   "text": "=",
+   "entities": [],
+   "roundtrip_output": "="
+  },
+  {
+   "input": "&lt;<del>&#x1F600;\ud83d\ude00</tg-spoiler></blockquote>\n\ud835\udd04</a></del><a href=\"mailto:m@x.y\"><i>",
+   "text": "<\ud83d\ude00\ud83d\ude00\n\ud835\udd04",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 1,
+     "length": 6
+    }
+   ],
+   "roundtrip_output": "&lt;<del>\ud83d\ude00\ud83d\ude00\n\ud835\udd04</del>"
+  },
+  {
+   "input": "<a href=\"mailto:m@x.y\">\"<s>\u00a0\t&nbsp;",
+   "text": "m@x.y",
+   "entities": [],
+   "roundtrip_output": "m@x.y"
+  },
+  {
+   "input": "&nbsp;<code class=\"language-py\"></del><a href=\"mailto:m@x.y\"><<br/></code>",
+   "text": "m@x.y",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 5
+    }
+   ],
+   "roundtrip_output": "<code>m@x.y</code>"
+  },
+  {
+   "input": "</tg-emoji><a href=</s></em><a href=\ud835\udd04<!-- c -->",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "<code></span><!--&amp;",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "\ud835\udd04<tg-emoji emoji-id=\"42\">\u00a0x<a>/</a>&nbsp;<s><b> /;<u>",
+   "text": "\ud835\udd04\u00a0x/\u00a0 /;",
+   "entities": [],
+   "roundtrip_output": "\ud835\udd04\u00a0x/\u00a0 /;"
+  },
+  {
+   "input": "text&lt;\n<span><code class=\"language-py\"></span>x  \ud835\udd04<br/></strong>  \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u00a0",
+   "text": "text<\nx  \ud835\udd04  \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [],
+   "roundtrip_output": "text&lt;\nx  \ud835\udd04  \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67"
+  },
+  {
+   "input": "<b>\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67text\ud835\udd04\n<a href=\"tg://user?id=7\">",
+   "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67text\ud835\udd04",
+   "entities": [],
+   "roundtrip_output": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67text\ud835\udd04"
+  },
+  {
+   "input": "<a href=\"https://x.y\">x<i>\u0416;",
+   "text": "x\u0416;",
+   "entities": [],
+   "roundtrip_output": "x\u0416;"
+  },
+  {
+   "input": "&nbsp;<b<a href=\"tg://user?id=7\">><tg-spoiler><a href=<a href=\"https://x.y\">\"<!-- c --></i>\t",
+   "text": ">\"",
+   "entities": [],
+   "roundtrip_output": "&gt;&quot;"
+  },
+  {
+   "input": "'</s><!--<strong><s><a href=\"https://x.y\">\ud835\udd04<blockquote expandable></strong><blockquote expandable></i><a href==",
+   "text": "'",
+   "entities": [],
+   "roundtrip_output": "&#x27;"
+  },
+  {
+   "input": "</em></i><b><a href=<script><del><em><s></s><blockquote>\ud83c\uddfa\ud83c\uddff<blockquote expandable>\ud83d\udc4d\ud83c\udffd",
+   "text": "\ud83c\uddfa\ud83c\uddff\ud83d\udc4d\ud83c\udffd",
+   "entities": [],
+   "roundtrip_output": "\ud83c\uddfa\ud83c\uddff\ud83d\udc4d\ud83c\udffd"
+  },
+  {
+   "input": "--><a href=\"tg://user?id=7\">text</em><a>\u3000\ud83d\ude00&amp;",
+   "text": "-->text\u3000\ud83d\ude00&",
+   "entities": [],
+   "roundtrip_output": "--&gt;text\u3000\ud83d\ude00&amp;"
+  },
+  {
+   "input": "<&#<tg-spoiler>--><tg-emoji emoji-id=\"42\"><b\ud83c\uddfa\ud83c\uddff<del><a><br/></tg-emoji><a href=\ud835\udd04<a>",
+   "text": "<&#-->",
+   "entities": [],
+   "roundtrip_output": "&lt;&amp;#--&gt;"
+  },
+  {
+   "input": "<a href=\"mailto:m@x.y\">=</em><code class=\"language-py\">  </pre></b>\u00a0</u>--><del>  ",
+   "text": "m@x.y  \u00a0-->",
+   "entities": [],
+   "roundtrip_output": "m@x.y  \u00a0--&gt;"
+  },
+  {
+   "input": "\t",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "</i></s><b",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "--></s>&nbsp;\ud83d\ude00\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc4d\ud83c\udffd&lt;\ud83d\udc4d\ud83c\udffd",
+   "text": "-->\u00a0\ud83d\ude00\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc4d\ud83c\udffd<\ud83d\udc4d\ud83c\udffd",
+   "entities": [],
+   "roundtrip_output": "--&gt;\u00a0\ud83d\ude00\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc4d\ud83c\udffd&lt;\ud83d\udc4d\ud83c\udffd"
+  },
+  {
+   "input": "</u>=<b>text<blockquote><del><blockquote expandable></s>",
+   "text": "=text",
+   "entities": [],
+   "roundtrip_output": "=text"
+  },
+  {
+   "input": "\u0416\ud83c\uddfa\ud83c\uddff</span>><em><tg-spoiler>a\ud83c\uddfa\ud83c\uddff\ud83d\ude00<br/><pre></pre>",
+   "text": "\u0416\ud83c\uddfa\ud83c\uddff>a\ud83c\uddfa\ud83c\uddff\ud83d\ude00",
+   "entities": [],
+   "roundtrip_output": "\u0416\ud83c\uddfa\ud83c\uddff&gt;a\ud83c\uddfa\ud83c\uddff\ud83d\ude00"
+  },
+  {
+   "input": "-->-->&#x1F600;/</del>a",
+   "text": "-->-->\ud83d\ude00/a",
+   "entities": [],
+   "roundtrip_output": "--&gt;--&gt;\ud83d\ude00/a"
+  },
+  {
+   "input": "<a href=/&lt;<a href=\"https://x.y\">&lt;<b",
+   "text": "<",
+   "entities": [],
+   "roundtrip_output": "&lt;"
+  },
+  {
+   "input": "</tg-spoiler></em><a href=\"https://x.y\"><code class=\"language-py\">",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "\ud83d\udc4d\ud83c\udffd&<s><b<script>a <b<b<u><blockquote expandable></a>",
+   "text": "\ud83d\udc4d\ud83c\udffd&a",
+   "entities": [],
+   "roundtrip_output": "\ud83d\udc4d\ud83c\udffd&amp;a"
+  },
+  {
+   "input": "\ud83c\uddfa\ud83c\uddff<del>\u0416<a href=\"tg://user?id=7\">\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "text": "\ud83c\uddfa\ud83c\uddff\u0416\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [],
+   "roundtrip_output": "\ud83c\uddfa\ud83c\uddff\u0416\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67"
+  },
+  {
+   "input": "text<s>\u001c&#<code class=\"language-py\">a<code>\ud83d\udc4d\ud83c\udffd&lt;&lt;\ud83d\ude00",
+   "text": "text\u001c&#a\ud83d\udc4d\ud83c\udffd<<\ud83d\ude00",
+   "entities": [],
+   "roundtrip_output": "text\u001c&amp;#a\ud83d\udc4d\ud83c\udffd&lt;&lt;\ud83d\ude00"
+  },
+  {
+   "input": "&#<blockquote expandable>&nbsp;  </pre><blockquote></b>\ud83c\uddfa\ud83c\uddff</del><b><a href=\"https://x.y\">",
+   "text": "&#\u00a0  \ud83c\uddfa\ud83c\uddff",
+   "entities": [],
+   "roundtrip_output": "&amp;#\u00a0  \ud83c\uddfa\ud83c\uddff"
+  },
+  {
+   "input": "/&<<!--\ud83d\udc4d\ud83c\udffd<i>\ud83d\udc4d\ud83c\udffdtext\u0416\u001c'",
+   "text": "/&<",
+   "entities": [],
+   "roundtrip_output": "/&amp;&lt;"
+  },
+  {
+   "input": "\ud83c\uddfa\ud83c\uddff</em></a><blockquote expandable>\ud83d\ude00&#x1F600;/",
+   "text": "\ud83c\uddfa\ud83c\uddff\ud83d\ude00\ud83d\ude00/",
+   "entities": [],
+   "roundtrip_output": "\ud83c\uddfa\ud83c\uddff\ud83d\ude00\ud83d\ude00/"
+  },
+  {
+   "input": "&nbsp;<s><i>",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "<br/> ",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "\u001c",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "\"</i><s>\t\ud83d\ude00 ",
+   "text": "\"\t\ud83d\ude00",
+   "entities": [],
+   "roundtrip_output": "&quot;\t\ud83d\ude00"
+  },
+  {
+   "input": "<!--<a href=\"https://x.y\"><blockquote>\ud835\udd04</strong><a href=</u>",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "<i>x</tg-spoiler></code>  \u0416&lt;&#x1F600;\u3000>",
+   "text": "x  \u0416<\ud83d\ude00\u3000>",
+   "entities": [],
+   "roundtrip_output": "x  \u0416&lt;\ud83d\ude00\u3000&gt;"
+  },
+  {
+   "input": "\"\ud83d\udc4d\ud83c\udffd--><code class=\"language-py\"><a href=\"mailto:m@x.y\">\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "text": "\"\ud83d\udc4d\ud83c\udffd-->m@x.y",
+   "entities": [],
+   "roundtrip_output": "&quot;\ud83d\udc4d\ud83c\udffd--&gt;m@x.y"
+  },
+  {
+   "input": "&--><strong>;<b></strong><del></s>",
+   "text": "&-->;",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 4,
+     "length": 1
+    }
+   ],
+   "roundtrip_output": "&amp;--&gt;<strong>;</strong>"
+  },
+  {
+   "input": "</tg-emoji>x<i>;&<i>&#",
+   "text": "x;&",
+   "entities": [],
+   "roundtrip_output": "x;&amp;"
+  },
+  {
+   "input": "a<s>=  <b>  a",
+   "text": "a=    a",
+   "entities": [],
+   "roundtrip_output": "a=    a"
+  },
+  {
+   "input": "=<b>>--></tg-spoiler></span></tg-spoiler><a></blockquote>",
+   "text": "=>-->",
+   "entities": [],
+   "roundtrip_output": "=&gt;--&gt;"
+  },
+  {
+   "input": "<pre>\"</b><strong>\ud835\udd04</del></span><!--</i><br/>&nbsp;<b>",
+   "text": "\"\ud835\udd04",
+   "entities": [],
+   "roundtrip_output": "&quot;\ud835\udd04"
+  },
+  {
+   "input": "</pre> </s><a href=\"mailto:m@x.y\">\u00a0\n\n<!-- c -->  <</tg-spoiler><b<em>",
+   "text": "m@x.ym@x.ym@x.y",
+   "entities": [],
+   "roundtrip_output": "m@x.ym@x.ym@x.y"
+  },
+  {
+   "input": "href=<a href=&amp;<code class=\"language-py\">",
+   "text": "href=",
+   "entities": [],
+   "roundtrip_output": "href="
+  },
+  {
+   "input": "\ud83d\ude00 <br/>'",
+   "text": "\ud83d\ude00 '",
+   "entities": [],
+   "roundtrip_output": "\ud83d\ude00 &#x27;"
+  },
+  {
+   "input": "<a><a></tg-emoji><!-- c --><span><a href=<em>\u0416",
+   "text": "\u0416",
+   "entities": [],
+   "roundtrip_output": "\u0416"
+  },
+  {
+   "input": "</script>\t<code>",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "</blockquote>&lt;<=<a href=\"mailto:m@x.y\">",
+   "text": "<<=",
+   "entities": [],
+   "roundtrip_output": "&lt;&lt;="
+  },
+  {
+   "input": "</i>",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "<i>></script><a href=\"https://x.y\">=\u001c\u0416<del><!-- c --><!-- c -->",
+   "text": ">=\u001c\u0416",
+   "entities": [],
+   "roundtrip_output": "&gt;=\u001c\u0416"
+  },
+  {
+   "input": "/</u>>&amp;",
+   "text": "/>&",
+   "entities": [],
+   "roundtrip_output": "/&gt;&amp;"
+  },
+  {
+   "input": "</script></span>&lt;  \n<b<del>\u00a0x&amp;<a href=\"https://x.y\">\u0416",
+   "text": "<  \n\u00a0x&\u0416",
+   "entities": [],
+   "roundtrip_output": "&lt;  \n\u00a0x&amp;\u0416"
+  },
+  {
+   "input": "</em><del>\t</u><i><&\u001c</b>",
+   "text": "<&",
+   "entities": [],
+   "roundtrip_output": "&lt;&amp;"
+  },
+  {
+   "input": "</i><b</b>\u001c-->\u00a0--></i>",
+   "text": "-->\u00a0-->",
+   "entities": [],
+   "roundtrip_output": "--&gt;\u00a0--&gt;"
+  },
+  {
+   "input": "<b>/</tg-emoji>a",
+   "text": "/a",
+   "entities": [],
+   "roundtrip_output": "/a"
+  },
+  {
+   "input": "<tg-spoiler>\u3000<em></del></script></a>\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67<a href=\"tg://user?id=7\"><code></em>",
+   "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 8
+    }
+   ],
+   "roundtrip_output": "<em>\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67</em>"
+  },
+  {
+   "input": "&amp;text\nhref=",
+   "text": "&text\nhref=",
+   "entities": [],
+   "roundtrip_output": "&amp;text\nhref="
+  },
+  {
+   "input": "&nbsp;",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "<script></s><a href=\"https://x.y\">\u001c<b>href=\ud83c\uddfa\ud83c\uddff<b>text <br/>",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "-->&nbsp;<script>&#<!--</pre><br/><tg-emoji emoji-id=\"42\">\"<a href=",
+   "text": "-->",
+   "entities": [],
+   "roundtrip_output": "--&gt;"
+  },
+  {
+   "input": "<a href=<em>'</del>/<em><strong>\u0416",
+   "text": "'/\u0416",
+   "entities": [],
+   "roundtrip_output": "&#x27;/\u0416"
+  },
+  {
+   "input": "</tg-spoiler>&\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67&<a href=\"mailto:m@x.y\">\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67<!-- c -->/<pre><br/>",
+   "text": "&\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67&m@x.ym@x.y",
+   "entities": [],
+   "roundtrip_output": "&amp;\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67&amp;m@x.ym@x.y"
+  },
+  {
+   "input": "</u></tg-emoji>text>",
+   "text": "text>",
+   "entities": [],
+   "roundtrip_output": "text&gt;"
+  },
+  {
+   "input": ";\ud83d\ude00<s></script>",
+   "text": ";\ud83d\ude00",
+   "entities": [],
+   "roundtrip_output": ";\ud83d\ude00"
+  },
+  {
+   "input": "text",
+   "text": "text",
+   "entities": [],
+   "roundtrip_output": "text"
+  },
+  {
+   "input": "<strong>x&nbsp;/\ud83c\uddfa\ud83c\uddff",
+   "text": "x\u00a0/\ud83c\uddfa\ud83c\uddff",
+   "entities": [],
+   "roundtrip_output": "x\u00a0/\ud83c\uddfa\ud83c\uddff"
+  },
+  {
+   "input": "</script>;</code><a>",
+   "text": ";",
+   "entities": [],
+   "roundtrip_output": ";"
+  },
+  {
+   "input": "\u0416",
+   "text": "\u0416",
+   "entities": [],
+   "roundtrip_output": "\u0416"
+  },
+  {
+   "input": "\n</script></em>/&#  \ud83c\uddfa\ud83c\uddff</u><<em>",
+   "text": "/&#  \ud83c\uddfa\ud83c\uddff<",
+   "entities": [],
+   "roundtrip_output": "/&amp;#  \ud83c\uddfa\ud83c\uddff&lt;"
+  },
+  {
+   "input": "<a href=\"tg://user?id=7\"><a href=\"https://x.y\"><pre></blockquote></blockquote></tg-emoji></del><b",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "<b>\t<pre>\n</del>",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "</i></b></tg-emoji></code> <tg-emoji emoji-id=\"42\"><s></script>",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "--></a>",
+   "text": "-->",
+   "entities": [],
+   "roundtrip_output": "--&gt;"
+  },
+  {
+   "input": "\ud835\udd04;<blockquote expandable>",
+   "text": "\ud835\udd04;",
+   "entities": [],
+   "roundtrip_output": "\ud835\udd04;"
+  },
+  {
+   "input": ";&nbsp;\t \u001c<span>\u3000\ud835\udd04<span><span><blockquote expandable>",
+   "text": ";\u00a0\t \u001c\u3000\ud835\udd04",
+   "entities": [],
+   "roundtrip_output": ";\u00a0\t \u001c\u3000\ud835\udd04"
+  },
+  {
+   "input": "</code>&#\u001c</del></script></strong><i></code>x</b><i>\ud83d\ude00<s>\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "text": "&#\u001cx\ud83d\ude00\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [],
+   "roundtrip_output": "&amp;#\u001cx\ud83d\ude00\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67"
+  },
+  {
+   "input": "<s><!-- c --></a><tg-emoji emoji-id=\"42\"><code class=\"language-py\">a&lt;=/a",
+   "text": "a<=/a",
+   "entities": [],
+   "roundtrip_output": "a&lt;=/a"
+  },
+  {
+   "input": "\ud83c\uddfa\ud83c\uddff\u001c'/</b>&nbsp;-->/<blockquote><blockquote><b",
+   "text": "\ud83c\uddfa\ud83c\uddff\u001c'/\u00a0-->/",
+   "entities": [],
+   "roundtrip_output": "\ud83c\uddfa\ud83c\uddff\u001c&#x27;/\u00a0--&gt;/"
+  },
+  {
+   "input": "\ud835\udd04x<a href=--></b>></tg-spoiler>-->",
+   "text": "\ud835\udd04x>-->",
+   "entities": [],
+   "roundtrip_output": "\ud835\udd04x&gt;--&gt;"
+  },
+  {
+   "input": "<u><i><pre><strong></tg-spoiler><code>",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "/  <pre></tg-spoiler>",
+   "text": "/",
+   "entities": [],
+   "roundtrip_output": "/"
+  },
+  {
+   "input": "<<br/><tg-spoiler></i>=</i><br/>",
+   "text": "<=",
+   "entities": [],
+   "roundtrip_output": "&lt;="
+  },
+  {
+   "input": "<!-- c --></span></tg-spoiler>&<br/><a href=\"https://x.y\"><a>  -->",
+   "text": "&  -->",
+   "entities": [],
+   "roundtrip_output": "&amp;  --&gt;"
+  },
+  {
+   "input": "\ud83d\ude00&#&lt; &#\ud83c\uddfa\ud83c\uddff&--> \u0416<del>",
+   "text": "\ud83d\ude00&#< &#\ud83c\uddfa\ud83c\uddff&--> \u0416",
+   "entities": [],
+   "roundtrip_output": "\ud83d\ude00&amp;#&lt; &amp;#\ud83c\uddfa\ud83c\uddff&amp;--&gt; \u0416"
+  },
+  {
+   "input": "=\t<span><tg-emoji emoji-id=\"42\"><a href=\"mailto:m@x.y\">;<del>a<!-- c -->=</code><a href=\"tg://user?id=7\"><u>",
+   "text": "=\tm@x.ya=",
+   "entities": [],
+   "roundtrip_output": "=\tm@x.ya="
+  },
+  {
+   "input": "<a><b\ud83c\uddfa\ud83c\uddff<code>\"<blockquote>\ud835\udd04",
+   "text": "\"\ud835\udd04",
+   "entities": [],
+   "roundtrip_output": "&quot;\ud835\udd04"
+  },
+  {
+   "input": "<blockquote expandable>\n<tg-spoiler></span>&#<br/>&amp;\u00a0=",
+   "text": "&#&\u00a0=",
+   "entities": [],
+   "roundtrip_output": "&amp;#&amp;\u00a0="
+  },
+  {
+   "input": "</del></a></tg-spoiler>",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "</tg-emoji>/</a>",
+   "text": "/",
+   "entities": [],
+   "roundtrip_output": "/"
+  },
+  {
+   "input": "/\ud83d\udc4d\ud83c\udffda",
+   "text": "/\ud83d\udc4d\ud83c\udffda",
+   "entities": [],
+   "roundtrip_output": "/\ud83d\udc4d\ud83c\udffda"
+  },
+  {
+   "input": "a  </i><br/><tg-emoji emoji-id=\"42\">",
+   "text": "a",
+   "entities": [],
+   "roundtrip_output": "a"
+  },
+  {
+   "input": "<<i><u>",
+   "text": "<",
+   "entities": [],
+   "roundtrip_output": "&lt;"
+  },
+  {
+   "input": "\";<!-- c --></span><i><i>",
+   "text": "\";",
+   "entities": [],
+   "roundtrip_output": "&quot;;"
+  },
+  {
+   "input": "<b<tg-spoiler>\ud83c\uddfa\ud83c\uddff  </tg-spoiler><blockquote>text<tg-spoiler></i>\"</u>&#x1F600;",
+   "text": "\ud83c\uddfa\ud83c\uddff  text\"\ud83d\ude00",
+   "entities": [],
+   "roundtrip_output": "\ud83c\uddfa\ud83c\uddff  text&quot;\ud83d\ude00"
+  },
+  {
+   "input": "\ud83d\udc4d\ud83c\udffd<!-- c --><b>&#'<i>\ud83d\udc4d\ud83c\udffd</b>",
+   "text": "\ud83d\udc4d\ud83c\udffd&#'\ud83d\udc4d\ud83c\udffd",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 4,
+     "length": 7
+    }
+   ],
+   "roundtrip_output": "\ud83d\udc4d\ud83c\udffd<strong>&amp;#&#x27;\ud83d\udc4d\ud83c\udffd</strong>"
+  },
+  {
+   "input": "/<a href=\"mailto:m@x.y\"><a href=\"tg://user?id=7\"><b>",
+   "text": "/",
+   "entities": [],
+   "roundtrip_output": "/"
+  },
+  {
+   "input": "<!--<a href=\"https://x.y\"></pre>",
+   "text": "",
+   "entities": [],
+   "roundtrip_output": ""
+  },
+  {
+   "input": "<strong>\u3000<!-- c --><s>&amp;<em><blockquote><tg-spoiler><em>--></tg-spoiler>",
+   "text": "&-->",
+   "entities": [],
+   "roundtrip_output": "&amp;--&gt;"
+  },
+  {
+   "input": "&#</s><b>  >&lt;<b><a href=\"https://x.y\">\ud83d\ude00a&lt;<b>;",
+   "text": "&#  ><\ud83d\ude00a<;",
+   "entities": [],
+   "roundtrip_output": "&amp;#  &gt;&lt;\ud83d\ude00a&lt;;"
+  },
+  {
+   "input": "x\ud83d\udc4d\ud83c\udffd&&nbsp;>  href=&#x1F600;&atext<script>&amp;<em>",
+   "text": "x\ud83d\udc4d\ud83c\udffd&\u00a0>  href=\ud83d\ude00&atext",
+   "entities": [],
+   "roundtrip_output": "x\ud83d\udc4d\ud83c\udffd&amp;\u00a0&gt;  href=\ud83d\ude00&amp;atext"
+  },
+  {
+   "input": "<b>></code>\u3000<b",
+   "text": ">",
+   "entities": [],
+   "roundtrip_output": "&gt;"
+  },
+  {
+   "input": "<code class=\"language-py\">href=<tg-emoji emoji-id=\"42\"></tg-spoiler><!--<code></code>>href=",
+   "text": "href=",
+   "entities": [],
+   "roundtrip_output": "href="
+  },
+  {
+   "input": "\u3000<s>&amp;<a href=><a><a href=<code class=\"language-py\"></pre>",
+   "text": "&",
+   "entities": [],
+   "roundtrip_output": "&amp;"
+  },
+  {
+   "input": "=</blockquote></s><b</pre>\ud83d\ude00&lt;href=</pre> ",
+   "text": "=\ud83d\ude00<href=",
+   "entities": [],
+   "roundtrip_output": "=\ud83d\ude00&lt;href="
+  },
+  {
+   "input": "/<a href=/\ud835\udd04<code class=\"language-py\"><blockquote>\u001c></u>&amp;</strong><script>",
+   "text": "/\u001c>&",
+   "entities": [],
+   "roundtrip_output": "/\u001c&gt;&amp;"
+  },
+  {
+   "input": "<s><a href=\"mailto:m@x.y\">\ud835\udd04text</code><i><em>></blockquote>\ud83d\udc4d\ud83c\udffdx",
+   "text": "m@x.y>\ud83d\udc4d\ud83c\udffdx",
+   "entities": [],
+   "roundtrip_output": "m@x.y&gt;\ud83d\udc4d\ud83c\udffdx"
+  },
+  {
+   "input": "<em>a</tg-emoji>&#<strong></tg-emoji></del><em>",
+   "text": "a&#",
+   "entities": [],
+   "roundtrip_output": "a&amp;#"
+  }
+ ]
+}

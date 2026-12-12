@@ -4,4 +4,4 @@
 *.session
 .env
 
-# local assistant notes
+!/fixtures/sessions/*.session

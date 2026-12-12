@@ -7,7 +7,13 @@ rust-version.workspace = true
 license.workspace = true
 publish = false
 
+[[bin]]
+name = "tl-gen"
+path = "src/main.rs"
+
 [dependencies]
+tl-parser.workspace = true
+anyhow.workspace = true
 
 [lints]
 workspace = true

@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>telegram-mcp: your Telegram account as MCP tools</title>
+<meta name="description" content="An MCP server for Telegram in a single Rust binary, with its own MTProto client and 161 tools for messages, chats, groups, media and contacts.">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#061128">
+<link rel="preload" as="image" href="img/hero.webp" type="image/webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+
+<header class="slab">
+  <div class="container slab__row">
+    <a class="wordmark" href="#top" aria-label="telegram-mcp, back to the top"><img src="img/logo.webp" alt="" width="36" height="36">telegram-mcp</a>
+    <nav aria-label="Page">
+      <ul class="slab__links">
+        <li><a href="#setup">Setup</a></li>
+        <li><a href="#why">Features</a></li>
+        <li><a href="#tools">Tools</a></li>
+        <li><a href="#questions">Questions</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn--quiet slab__action" href="https://github.com/IxtiyorXaitov/telegram-mcp-rs">Source</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__art" aria-hidden="true">
+      <img src="img/hero.webp" alt="" width="1536" height="1024" fetchpriority="high">
+    </div>
+    <div class="container hero__grid">
+      <div class="hero__text">
+        <h1 id="hero-title">Plug Telegram into your AI</h1>
+        <p class="lead">One Rust binary gives your assistant 161 tools for your chats.</p>
+        <div class="actions">
+          <a class="btn btn--primary" href="https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest">Download</a>
+          <a class="btn btn--quiet" href="#setup">See the setup</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="setup" id="setup" aria-labelledby="setup-title">
+    <div class="container setup__grid">
+      <div class="setup__text">
+        <h2 id="setup-title">Set up in the browser</h2>
+        <p class="lead">Run one command. A local page logs you in, asks which chats the assistant may see, and connects your apps.</p>
+        <div class="install panels" id="install" data-switch>
+          <div class="install__tabs" role="tablist" aria-label="Platform">
+            <button type="button" role="tab" id="t-mac" aria-controls="p-mac" aria-selected="true">macOS</button>
+            <button type="button" role="tab" id="t-linux" aria-controls="p-linux" aria-selected="false" tabindex="-1">Linux</button>
+            <button type="button" role="tab" id="t-win" aria-controls="p-win" aria-selected="false" tabindex="-1">Windows</button>
+            <button type="button" role="tab" id="t-cargo" aria-controls="p-cargo" aria-selected="false" tabindex="-1">Cargo</button>
+          </div>
+          <div class="install__body">
+            <div role="tabpanel" id="p-mac" aria-labelledby="t-mac" class="cmd">
+              <pre><code>curl -L https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-aarch64-apple-darwin.tar.gz | tar xz
+./telegram-mcp-login --web</code></pre>
+              <button type="button" class="copy" data-copy>Copy</button>
+            </div>
+            <div role="tabpanel" id="p-linux" aria-labelledby="t-linux" class="cmd" hidden>
+              <pre><code>curl -L https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-x86_64-unknown-linux-gnu.tar.gz | tar xz
+./telegram-mcp-login --web</code></pre>
+              <button type="button" class="copy" data-copy>Copy</button>
+            </div>
+            <div role="tabpanel" id="p-win" aria-labelledby="t-win" class="cmd" hidden>
+              <pre><code>curl.exe -LO https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-x86_64-pc-windows-msvc.zip
+tar -xf telegram-mcp-x86_64-pc-windows-msvc.zip
+.\telegram-mcp-login.exe --web</code></pre>
+              <button type="button" class="copy" data-copy>Copy</button>
+            </div>
+            <div role="tabpanel" id="p-cargo" aria-labelledby="t-cargo" class="cmd" hidden>
+              <pre><code>cargo install --locked --git https://github.com/IxtiyorXaitov/telegram-mcp-rs telegram-mcp telegram-mcp-login
+telegram-mcp-login --web</code></pre>
+              <button type="button" class="copy" data-copy>Copy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="screens" aria-label="The setup page">
+        <figure class="screen screen--back">
+          <img src="img/screen-qr-light.webp" alt="Setup page: log in by scanning a QR code with the Telegram app" width="720" height="1350" loading="lazy">
+        </figure>
+        <figure class="screen screen--mid">
+          <img src="img/screen-setup-light.webp" alt="Setup page: the account, and the choice of chats the assistant can use" width="720" height="1350" loading="lazy">
+        </figure>
+        <figure class="screen screen--front">
+          <img src="img/screen-picker-dark.webp" alt="Setup page at night: picking the chats the assistant may see" width="720" height="1350" loading="lazy">
+        </figure>
+      </div>
+    </div>
+    <ol class="container steps">
+      <li><img src="img/setup.webp" alt="" width="640" height="640" loading="lazy"><h3>Scan the QR code</h3><p>Or log in with your number, code and password.</p></li>
+      <li><img src="img/shield.webp" alt="" width="640" height="640" loading="lazy"><h3>Pick the chats</h3><p>Allow a few, or hide a few. Change it any time.</p></li>
+      <li><img src="img/hero.webp" alt="" width="1536" height="1024" loading="lazy" class="steps__wide"><h3>Connect your apps</h3><p>Claude, Cursor, Codex, VS Code and Windsurf in one click.</p></li>
+    </ol>
+  </section>
+
+  <section class="why" id="why" aria-labelledby="why-title">
+    <div class="container">
+      <h2 id="why-title">Small, fast and yours</h2>
+      <ul class="why__grid">
+        <li class="feature">
+          <img src="img/engine.webp" alt="" width="640" height="640" loading="lazy">
+          <h3>Its own Telegram client</h3>
+          <p>MTProto written in Rust, in one binary with no runtime to install.</p>
+        </li>
+        <li class="feature">
+          <img src="img/shield.webp" alt="" width="640" height="640" loading="lazy">
+          <h3>You choose the chats</h3>
+          <p>Everything outside your list stays out of the assistant’s reach.</p>
+        </li>
+        <li class="feature">
+          <img src="img/tools.webp" alt="" width="640" height="640" loading="lazy">
+          <h3>161 tools</h3>
+          <p>Messages, groups, media, folders, contacts, reactions and more.</p>
+        </li>
+        <li class="feature">
+          <img src="img/network.webp" alt="" width="640" height="640" loading="lazy">
+          <h3>Works where you are</h3>
+          <p>SOCKS, HTTP and MTProxy with fake-TLS. Over stdio or HTTP.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="stage stage--client" aria-labelledby="s2">
+    <div class="container">
+      <div class="headsplit">
+        <h2 id="s2">Or add it by hand</h2>
+        <p class="lead">Any MCP client that starts a command or opens a URL. The settings live in one private file.</p>
+      </div>
+      <div class="config panels" data-switch>
+        <div class="config__tabs" role="tablist" aria-label="Transport">
+          <button type="button" role="tab" id="t-stdio" aria-controls="p-stdio" aria-selected="true">Started by the client</button>
+          <button type="button" role="tab" id="t-http" aria-controls="p-http" aria-selected="false" tabindex="-1">Over HTTP</button>
+        </div>
+        <div role="tabpanel" id="p-stdio" aria-labelledby="t-stdio" class="config__body">
+          <pre><code>{
+  "mcpServers": {
+    "telegram": {
+      "command": "/usr/local/bin/telegram-mcp"
+    }
+  }
+}
+
+<span class="term__note"># ~/.config/telegram-mcp/.env, written by telegram-mcp-login --web</span>
+TELEGRAM_API_ID=123456
+TELEGRAM_API_HASH=your_api_hash
+TELEGRAM_SESSION_STRING=1BVtsOK4Bu…</code></pre>
+        </div>
+        <div role="tabpanel" id="p-http" aria-labelledby="t-http" class="config__body" hidden>
+          <pre><code><span class="term__you">$ MCP_TRANSPORT=http TELEGRAM_MCP_HTTP_TOKEN=$(openssl rand -hex 24) telegram-mcp</span>
+
+{
+  "mcpServers": {
+    "telegram": {
+      "url": "http://127.0.0.1:8765/mcp",
+      "headers": { "Authorization": "Bearer &lt;the same token&gt;" }
+    }
+  }
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage stage--ask" aria-labelledby="s3">
+    <div class="container">
+      <h2 id="s3">Ask in plain words</h2>
+      <div class="pinned">
+        <ol class="pinned__steps">
+          <li data-step="0" class="is-active">
+            <h3>Leave a draft</h3>
+            <p>It waits in the chat until you send it.</p>
+          </li>
+          <li data-step="1">
+            <h3>React to a message</h3>
+            <p>On the right message, without opening Telegram.</p>
+          </li>
+          <li data-step="2">
+            <h3>Catch up on a chat</h3>
+            <p>Read what you missed, then clear the badge.</p>
+          </li>
+        </ol>
+        <div class="pinned__visual">
+          <figure class="call is-active" data-call="0">
+            <p class="call__ask">Draft a reply to the team chat: I’ll join at ten.</p>
+            <pre class="call__req"><code>save_draft {
+  "chat_id": -1001234567890,
+  "message": "I’ll join at ten."
+}</code></pre>
+            <pre class="call__res"><code>Draft saved to chat -1001234567890. Open the chat in Telegram to see and send it.</code></pre>
+          </figure>
+          <figure class="call" data-call="1">
+            <p class="call__ask">Thumbs up on Anna’s last message in the team chat.</p>
+            <pre class="call__req"><code>send_reaction {
+  "chat_id": -1001234567890,
+  "message_id": 4812,
+  "emoji": "👍"
+}</code></pre>
+            <pre class="call__res"><code>Reaction '👍' sent to message 4812 in chat -1001234567890.</code></pre>
+          </figure>
+          <figure class="call" data-call="2">
+            <p class="call__ask">What did I miss in the team chat? Then mark it read.</p>
+            <pre class="call__req"><code>mark_as_read {
+  "chat_id": -1001234567890
+}</code></pre>
+            <pre class="call__res"><code>Marked all messages as read in chat -1001234567890.</code></pre>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="catalog" id="tools" aria-labelledby="tools-title">
+    <div class="container">
+      <div class="headsplit">
+        <h2 id="tools-title">Every tool, by name</h2>
+        <div class="catalog__search">
+          <label for="tool-q">Find a tool</label>
+          <input id="tool-q" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="draft, poll, folder">
+        </div>
+      </div>
+      <fieldset class="seg" data-areas>
+        <legend class="visually-hidden">Area</legend>
+        <input type="radio" name="area" id="a-all" value="" checked><label for="a-all">All</label>
+        <input type="radio" name="area" id="a-msg" value="Messages"><label for="a-msg">Messages</label>
+        <input type="radio" name="area" id="a-chats" value="Chats"><label for="a-chats">Chats</label>
+        <input type="radio" name="area" id="a-groups" value="Groups"><label for="a-groups">Groups</label>
+        <input type="radio" name="area" id="a-media" value="Media"><label for="a-media">Media</label>
+        <input type="radio" name="area" id="a-contacts" value="Contacts"><label for="a-contacts">Contacts</label>
+        <input type="radio" name="area" id="a-profile" value="Profile"><label for="a-profile">Profile</label>
+        <input type="radio" name="area" id="a-events" value="Events"><label for="a-events">Events</label>
+      </fieldset>
+      <table class="tools">
+        <thead><tr><th scope="col">Tool</th><th scope="col">What it does</th><th scope="col">Area</th><th scope="col">Access</th></tr></thead>
+        <tbody>
+<!-- tools:start -->
+<tr data-area="Profile"><td><code>list_accounts</code></td><td>List all configured Telegram accounts with profile info.</td><td>Profile</td><td>reads</td></tr>
+<tr data-area="Messages"><td><code>get_messages</code></td><td>Get paginated messages from a specific chat, or exact messages by ID.</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages"><td><code>send_message</code></td><td>Send a message to a specific chat.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages"><td><code>send_scheduled_message</code></td><td>Schedule a message to be sent at a future time.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>get_scheduled_messages</code></td><td>List all scheduled (pending) messages in a chat.</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages" hidden><td><code>delete_scheduled_message</code></td><td>Delete one or more scheduled (pending) messages from a chat.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>list_inline_buttons</code></td><td>List a message’s buttons (inline or reply keyboard): index for press_inline_button,</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages" hidden><td><code>press_inline_button</code></td><td>Press a callback or game button (see list_inline_buttons).</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>list_messages</code></td><td>Retrieve messages with optional filters.</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Media" hidden><td><code>transcribe_voice</code></td><td>Transcribe a voice message or video note (video circle) to text.</td><td>Media</td><td>reads</td></tr>
+<tr data-area="Messages" hidden><td><code>get_message_context</code></td><td>Retrieve context around a specific message.</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages" hidden><td><code>get_send_as</code></td><td>List Telegram’s allowed send-as peers for this destination where supported.</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages" hidden><td><code>set_default_send_as</code></td><td>Save which identity this account posts as in a supergroup.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>forward_message</code></td><td>Forward a message (or several) from a source chat to a destination chat.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>forward_messages</code></td><td>Forward messages from a source chat to a destination chat.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>edit_message</code></td><td>Edit a message you sent.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>delete_message</code></td><td>Delete a message by ID.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>delete_chat_history</code></td><td>Clear the full message history of a chat.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>delete_messages_bulk</code></td><td>Delete messages from a chat in batches of up to 100 IDs.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>pin_message</code></td><td>Pin a message in a chat.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>unpin_message</code></td><td>Unpin a message in a chat.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>unpin_all_messages</code></td><td>Unpin all pinned messages in a chat.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>send_typing</code></td><td>Show the “typing…” indicator in a chat for a number of seconds, then clear it.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>mark_as_read</code></td><td>Mark all messages as read in a chat.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>mark_messages_read</code></td><td>Mark processed incoming messages as read in one chat.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>reply_to_message</code></td><td>Reply to a specific message in a chat.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>search_messages</code></td><td>Search for messages in a chat by text.</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages" hidden><td><code>search_global</code></td><td>Search for messages across all of the account’s chats by text content.</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages" hidden><td><code>search_public_posts</code></td><td>Full-text search of posts in ALL public channels, including channels the account</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages" hidden><td><code>get_history</code></td><td>Get full chat history (up to limit).</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages" hidden><td><code>get_pinned_messages</code></td><td>Get all pinned messages in a chat.</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages" hidden><td><code>list_calls</code></td><td>List voice and video calls from the account’s call log, newest first.</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages" hidden><td><code>create_poll</code></td><td>Create a poll in a chat using Telegram’s native poll feature.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>vote_poll</code></td><td>Vote in an existing Telegram poll, replacing the current vote if allowed.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>send_reaction</code></td><td>Send a reaction to a message.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>remove_reaction</code></td><td>Remove your reaction from a message.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>get_message_reactions</code></td><td>Get the list of reactions on a message.</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages" hidden><td><code>save_draft</code></td><td>Save a draft message to a chat or channel.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>get_drafts</code></td><td>Get all draft messages across all chats.</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages" hidden><td><code>clear_draft</code></td><td>Clear/delete a draft from a specific chat.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>export_unread_messages</code></td><td>Export all unread messages from one or more chats to a JSON file.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>export_chat_history</code></td><td>Export the complete message history (or up to limit/offset_date) of one or more chats to a JSON file.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Contacts" hidden><td><code>list_contacts</code></td><td>List all contacts in your Telegram account.</td><td>Contacts</td><td>reads</td></tr>
+<tr data-area="Contacts" hidden><td><code>search_contacts</code></td><td>Search for contacts by name, username, or phone number using Telegram’s contacts search.</td><td>Contacts</td><td>reads</td></tr>
+<tr data-area="Contacts" hidden><td><code>get_contact_ids</code></td><td>Get all contact IDs in your Telegram account.</td><td>Contacts</td><td>reads</td></tr>
+<tr data-area="Contacts" hidden><td><code>get_direct_chat_by_contact</code></td><td>Find a direct chat with a specific contact by name, username, or phone.</td><td>Contacts</td><td>reads</td></tr>
+<tr data-area="Contacts" hidden><td><code>get_contact_chats</code></td><td>List all chats involving a specific contact.</td><td>Contacts</td><td>reads</td></tr>
+<tr data-area="Contacts" hidden><td><code>get_last_interaction</code></td><td>Get the most recent message with a contact.</td><td>Contacts</td><td>reads</td></tr>
+<tr data-area="Contacts" hidden><td><code>resolve_phone</code></td><td>Resolve a phone number to the Telegram user who owns it, without adding a contact.</td><td>Contacts</td><td>reads</td></tr>
+<tr data-area="Contacts" hidden><td><code>add_contact</code></td><td>Add a new contact to your Telegram account.</td><td>Contacts</td><td>changes</td></tr>
+<tr data-area="Contacts" hidden><td><code>delete_contact</code></td><td>Delete a contact by user ID.</td><td>Contacts</td><td>changes</td></tr>
+<tr data-area="Contacts" hidden><td><code>block_user</code></td><td>Block a user by user ID.</td><td>Contacts</td><td>changes</td></tr>
+<tr data-area="Contacts" hidden><td><code>unblock_user</code></td><td>Unblock a user by user ID.</td><td>Contacts</td><td>changes</td></tr>
+<tr data-area="Contacts" hidden><td><code>import_contacts</code></td><td>Import a list of contacts.</td><td>Contacts</td><td>changes</td></tr>
+<tr data-area="Contacts" hidden><td><code>export_contacts</code></td><td>Export all contacts as a JSON string.</td><td>Contacts</td><td>reads</td></tr>
+<tr data-area="Contacts" hidden><td><code>get_blocked_users</code></td><td>Get a list of blocked users.</td><td>Contacts</td><td>reads</td></tr>
+<tr data-area="Contacts" hidden><td><code>send_contact</code></td><td>Send a contact to a chat.</td><td>Contacts</td><td>changes</td></tr>
+<tr data-area="Contacts" hidden><td><code>set_contact_alias</code></td><td>Remember what the user calls someone, so any tool taking a chat_id understands it.</td><td>Contacts</td><td>changes</td></tr>
+<tr data-area="Contacts" hidden><td><code>list_contact_aliases</code></td><td>List remembered contacts, one row per person with all of their aliases.</td><td>Contacts</td><td>reads</td></tr>
+<tr data-area="Contacts" hidden><td><code>delete_contact_alias</code></td><td>Forget one remembered alias.</td><td>Contacts</td><td>changes</td></tr>
+<tr data-area="Chats" hidden><td><code>get_chats</code></td><td>Get a paginated list of chats.</td><td>Chats</td><td>reads</td></tr>
+<tr data-area="Chats" hidden><td><code>subscribe_public_channel</code></td><td>Subscribe (join) to a public channel or supergroup by username or ID.</td><td>Chats</td><td>changes</td></tr>
+<tr data-area="Chats" hidden><td><code>list_topics</code></td><td>Retrieve forum topics from a supergroup with the forum feature enabled.</td><td>Chats</td><td>reads</td></tr>
+<tr data-area="Chats" hidden><td><code>mark_topic_as_read</code></td><td>Mark all messages as read in a specific forum topic of a supergroup.</td><td>Chats</td><td>changes</td></tr>
+<tr data-area="Chats" hidden><td><code>list_forum_topic_icons</code></td><td>List the custom emoji Telegram allows as forum topic icons.</td><td>Chats</td><td>reads</td></tr>
+<tr data-area="Chats" hidden><td><code>enable_forum_topics</code></td><td>Enable Telegram forum topics for a supergroup.</td><td>Chats</td><td>changes</td></tr>
+<tr data-area="Chats" hidden><td><code>create_forum_topic</code></td><td>Create a Telegram forum topic in a forum-enabled supergroup.</td><td>Chats</td><td>changes</td></tr>
+<tr data-area="Chats" hidden><td><code>edit_forum_topic</code></td><td>Edit a forum topic in a forum-enabled supergroup.</td><td>Chats</td><td>changes</td></tr>
+<tr data-area="Chats" hidden><td><code>delete_forum_topic</code></td><td>Delete a forum topic together with all of its messages.</td><td>Chats</td><td>changes</td></tr>
+<tr data-area="Chats" hidden><td><code>list_chats</code></td><td>List available chats with metadata.</td><td>Chats</td><td>reads</td></tr>
+<tr data-area="Chats" hidden><td><code>get_chat</code></td><td>Get detailed information about a specific chat.</td><td>Chats</td><td>reads</td></tr>
+<tr data-area="Chats" hidden><td><code>search_public_chats</code></td><td>Search for public chats, channels, or bots by username or title.</td><td>Chats</td><td>reads</td></tr>
+<tr data-area="Chats" hidden><td><code>resolve_username</code></td><td>Resolve a username to a user, channel, or chat ID with structured metadata.</td><td>Chats</td><td>reads</td></tr>
+<tr data-area="Chats" hidden><td><code>get_full_chat</code></td><td>Get full info of a channel or group including description/about text.</td><td>Chats</td><td>reads</td></tr>
+<tr data-area="Chats" hidden><td><code>mute_chat</code></td><td>Mute notifications for a chat.</td><td>Chats</td><td>changes</td></tr>
+<tr data-area="Chats" hidden><td><code>unmute_chat</code></td><td>Unmute notifications for a chat.</td><td>Chats</td><td>changes</td></tr>
+<tr data-area="Chats" hidden><td><code>archive_chat</code></td><td>Archive a chat.</td><td>Chats</td><td>changes</td></tr>
+<tr data-area="Chats" hidden><td><code>unarchive_chat</code></td><td>Unarchive a chat.</td><td>Chats</td><td>changes</td></tr>
+<tr data-area="Chats" hidden><td><code>get_common_chats</code></td><td>List chats shared with a specific user.</td><td>Chats</td><td>reads</td></tr>
+<tr data-area="Chats" hidden><td><code>get_message_read_by</code></td><td>List user IDs who have read a specific message.</td><td>Chats</td><td>reads</td></tr>
+<tr data-area="Chats" hidden><td><code>get_message_link</code></td><td>Export a t.me/…</td><td>Chats</td><td>reads</td></tr>
+<tr data-area="Groups" hidden><td><code>create_group</code></td><td>Create a new group or supergroup and add users.</td><td>Groups</td><td>changes</td></tr>
+<tr data-area="Groups" hidden><td><code>invite_to_group</code></td><td>Invite users to a group or channel.</td><td>Groups</td><td>changes</td></tr>
+<tr data-area="Groups" hidden><td><code>leave_chat</code></td><td>Leave a group or channel by chat ID.</td><td>Groups</td><td>changes</td></tr>
+<tr data-area="Groups" hidden><td><code>get_participants</code></td><td>List participants in a group or channel with pagination.</td><td>Groups</td><td>reads</td></tr>
+<tr data-area="Groups" hidden><td><code>create_channel</code></td><td>Create a new channel or supergroup.</td><td>Groups</td><td>changes</td></tr>
+<tr data-area="Groups" hidden><td><code>upgrade_group_to_supergroup</code></td><td>Upgrade a basic group to a supergroup.</td><td>Groups</td><td>changes</td></tr>
+<tr data-area="Groups" hidden><td><code>edit_chat_title</code></td><td>Edit the title of a chat, group, or channel.</td><td>Groups</td><td>changes</td></tr>
+<tr data-area="Groups" hidden><td><code>edit_chat_photo</code></td><td>Edit the photo of a chat, group, or channel.</td><td>Groups</td><td>changes</td></tr>
+<tr data-area="Groups" hidden><td><code>edit_chat_about</code></td><td>Edit the description (“About”) of a chat, group, or channel.</td><td>Groups</td><td>changes</td></tr>
+<tr data-area="Groups" hidden><td><code>delete_chat_photo</code></td><td>Delete the photo of a chat, group, or channel.</td><td>Groups</td><td>changes</td></tr>
+<tr data-area="Groups" hidden><td><code>promote_admin</code></td><td>Promote a user to admin in a group/channel.</td><td>Groups</td><td>changes</td></tr>
+<tr data-area="Groups" hidden><td><code>demote_admin</code></td><td>Demote a user from admin in a group/channel.</td><td>Groups</td><td>changes</td></tr>
+<tr data-area="Groups" hidden><td><code>ban_user</code></td><td>Ban a user from a group or channel.</td><td>Groups</td><td>changes</td></tr>
+<tr data-area="Groups" hidden><td><code>unban_user</code></td><td>Unban a user from a group or channel.</td><td>Groups</td><td>changes</td></tr>
+<tr data-area="Groups" hidden><td><code>remove_user</code></td><td>Remove a user from a group or channel WITHOUT banning them.</td><td>Groups</td><td>changes</td></tr>
+<tr data-area="Groups" hidden><td><code>set_default_chat_permissions</code></td><td>Set default member permissions for a group, supergroup, or channel.</td><td>Groups</td><td>changes</td></tr>
+<tr data-area="Groups" hidden><td><code>toggle_slow_mode</code></td><td>Enable or disable slow mode for a supergroup.</td><td>Groups</td><td>changes</td></tr>
+<tr data-area="Groups" hidden><td><code>edit_admin_rights</code></td><td>Set granular admin rights for a user in a supergroup or channel.</td><td>Groups</td><td>changes</td></tr>
+<tr data-area="Groups" hidden><td><code>get_admins</code></td><td>Get all admins in a group or channel.</td><td>Groups</td><td>reads</td></tr>
+<tr data-area="Groups" hidden><td><code>get_member_admin_status</code></td><td>Get one member’s role, rank and full admin-rights map in a supergroup or channel.</td><td>Groups</td><td>reads</td></tr>
+<tr data-area="Groups" hidden><td><code>get_banned_users</code></td><td>Get all banned users in a group or channel.</td><td>Groups</td><td>reads</td></tr>
+<tr data-area="Groups" hidden><td><code>get_invite_link</code></td><td>Get the invite link for a group or channel.</td><td>Groups</td><td>changes</td></tr>
+<tr data-area="Groups" hidden><td><code>join_chat_by_link</code></td><td>Join a chat by invite link.</td><td>Groups</td><td>changes</td></tr>
+<tr data-area="Groups" hidden><td><code>export_chat_invite</code></td><td>Export a chat invite link.</td><td>Groups</td><td>changes</td></tr>
+<tr data-area="Groups" hidden><td><code>import_chat_invite</code></td><td>Import a chat invite by hash.</td><td>Groups</td><td>changes</td></tr>
+<tr data-area="Groups" hidden><td><code>get_recent_actions</code></td><td>Get recent admin actions (admin log) in a group or channel.</td><td>Groups</td><td>reads</td></tr>
+<tr data-area="Media" hidden><td><code>send_file</code></td><td>Send a file to a chat.</td><td>Media</td><td>changes</td></tr>
+<tr data-area="Media" hidden><td><code>send_album</code></td><td>Send multiple photos/videos as one Telegram media group (album).</td><td>Media</td><td>changes</td></tr>
+<tr data-area="Media" hidden><td><code>edit_message_media</code></td><td>Replace the media in one message you sent.</td><td>Media</td><td>changes</td></tr>
+<tr data-area="Media" hidden><td><code>download_media</code></td><td>Download media from a message in a chat.</td><td>Media</td><td>changes</td></tr>
+<tr data-area="Media" hidden><td><code>send_voice</code></td><td>Send a voice message to a chat.</td><td>Media</td><td>changes</td></tr>
+<tr data-area="Media" hidden><td><code>upload_file</code></td><td>Upload a local file to Telegram and return upload metadata.</td><td>Media</td><td>changes</td></tr>
+<tr data-area="Media" hidden><td><code>get_media_info</code></td><td>Get info about media in a message.</td><td>Media</td><td>reads</td></tr>
+<tr data-area="Media" hidden><td><code>get_sticker_sets</code></td><td>Get all sticker sets.</td><td>Media</td><td>reads</td></tr>
+<tr data-area="Media" hidden><td><code>send_sticker</code></td><td>Send a sticker to a chat.</td><td>Media</td><td>changes</td></tr>
+<tr data-area="Media" hidden><td><code>get_gif_search</code></td><td>Search for GIFs by query.</td><td>Media</td><td>reads</td></tr>
+<tr data-area="Media" hidden><td><code>send_gif</code></td><td>Send a GIF to a chat by Telegram GIF document ID (not a file path).</td><td>Media</td><td>changes</td></tr>
+<tr data-area="Media" hidden><td><code>list_photos</code></td><td>Index the photos of any peer as text, without transferring any image.</td><td>Media</td><td>reads</td></tr>
+<tr data-area="Media" hidden><td><code>open_photo</code></td><td>View one photo of any peer at full resolution.</td><td>Media</td><td>reads</td></tr>
+<tr data-area="Media" hidden><td><code>get_photo_sheet</code></td><td>View many photos of a peer as one labelled collage, for a single image cost.</td><td>Media</td><td>reads</td></tr>
+<tr data-area="Media" hidden><td><code>view_video</code></td><td>Look at a video, video note (video circle) or animation: still frames plus a</td><td>Media</td><td>reads</td></tr>
+<tr data-area="Media" hidden><td><code>inspect_document</code></td><td>Inspect and read the contents of a document, PDF, or image from a Telegram message</td><td>Media</td><td>reads</td></tr>
+<tr data-area="Media" hidden><td><code>prepare_upload</code></td><td>Get an upload URL for a file on the client’s machine, to send it from this server.</td><td>Media</td><td>changes</td></tr>
+<tr data-area="Profile" hidden><td><code>get_me</code></td><td>Get your own user information.</td><td>Profile</td><td>reads</td></tr>
+<tr data-area="Profile" hidden><td><code>update_profile</code></td><td>Update your profile information (name, bio).</td><td>Profile</td><td>changes</td></tr>
+<tr data-area="Profile" hidden><td><code>set_profile_photo</code></td><td>Set a new profile photo.</td><td>Profile</td><td>changes</td></tr>
+<tr data-area="Profile" hidden><td><code>delete_profile_photo</code></td><td>Delete one of your profile photos.</td><td>Profile</td><td>changes</td></tr>
+<tr data-area="Profile" hidden><td><code>get_privacy_settings</code></td><td>Get your privacy settings for last seen status.</td><td>Profile</td><td>reads</td></tr>
+<tr data-area="Profile" hidden><td><code>set_privacy_settings</code></td><td>Add per-user exceptions to a privacy setting (last seen, phone, profile photo).</td><td>Profile</td><td>changes</td></tr>
+<tr data-area="Profile" hidden><td><code>get_full_user</code></td><td>Get full profile info of a Telegram user including bio/about text,</td><td>Profile</td><td>reads</td></tr>
+<tr data-area="Profile" hidden><td><code>get_bot_info</code></td><td>Get information about a bot by username.</td><td>Profile</td><td>reads</td></tr>
+<tr data-area="Profile" hidden><td><code>set_bot_commands</code></td><td>Set bot commands for a bot you own.</td><td>Profile</td><td>changes</td></tr>
+<tr data-area="Profile" hidden><td><code>get_user_photos</code></td><td>Get profile photos of a user.</td><td>Profile</td><td>reads</td></tr>
+<tr data-area="Profile" hidden><td><code>get_user_status</code></td><td>Get the online status of a user.</td><td>Profile</td><td>reads</td></tr>
+<tr data-area="Chats" hidden><td><code>get_folder_limits</code></td><td>Read effective Premium-aware folder, explicit-chat and pin limits from app config.</td><td>Chats</td><td>reads</td></tr>
+<tr data-area="Chats" hidden><td><code>get_folder_snapshot</code></td><td>Read complete folder definitions and order without chat content or access hashes.</td><td>Chats</td><td>reads</td></tr>
+<tr data-area="Chats" hidden><td><code>update_folder</code></td><td>Patch an existing PRIVATE folder by ID, preserving every omitted field.</td><td>Chats</td><td>changes</td></tr>
+<tr data-area="Chats" hidden><td><code>list_folders</code></td><td>Get all dialog folders (filters) with their IDs, names, and emoji.</td><td>Chats</td><td>reads</td></tr>
+<tr data-area="Chats" hidden><td><code>get_folder</code></td><td>Get detailed information about a specific folder including all included chats.</td><td>Chats</td><td>reads</td></tr>
+<tr data-area="Chats" hidden><td><code>create_folder</code></td><td>Create a new dialog folder.</td><td>Chats</td><td>changes</td></tr>
+<tr data-area="Chats" hidden><td><code>add_chat_to_folder</code></td><td>Add a chat to an existing folder.</td><td>Chats</td><td>changes</td></tr>
+<tr data-area="Chats" hidden><td><code>remove_chat_from_folder</code></td><td>Remove a chat from a folder.</td><td>Chats</td><td>changes</td></tr>
+<tr data-area="Chats" hidden><td><code>delete_folder</code></td><td>Delete a folder.</td><td>Chats</td><td>changes</td></tr>
+<tr data-area="Chats" hidden><td><code>reorder_folders</code></td><td>Change the order of folders in the folder list.</td><td>Chats</td><td>changes</td></tr>
+<tr data-area="Chats" hidden><td><code>get_chatlist_invite</code></td><td>Preview a shared folder invite (t.me/addlist/&lt;slug&gt;) without joining it.</td><td>Chats</td><td>reads</td></tr>
+<tr data-area="Events" hidden><td><code>wait_for_events</code></td><td>Long-poll for new messages, for integrators that follow chats (such as</td><td>Events</td><td>reads</td></tr>
+<tr data-area="Events" hidden><td><code>get_messages_after</code></td><td>Messages of a chat newer than `after_id`, oldest first, as JSON records -</td><td>Events</td><td>reads</td></tr>
+<tr data-area="Events" hidden><td><code>get_messages_after_batch</code></td><td>Pull bounded history after caller-owned, peer-specific message IDs.</td><td>Events</td><td>reads</td></tr>
+<tr data-area="Events" hidden><td><code>wait_for_new_message</code></td><td>Block until a new incoming private message from a non-bot user arrives, then</td><td>Events</td><td>reads</td></tr>
+<tr data-area="Events" hidden><td><code>wait_for_settled_message</code></td><td>Event-driven, DEBOUNCED wait.</td><td>Events</td><td>reads</td></tr>
+<tr data-area="Events" hidden><td><code>enable_incoming_feed</code></td><td>For clients that can watch a file.</td><td>Events</td><td>changes</td></tr>
+<tr data-area="Events" hidden><td><code>disable_incoming_feed</code></td><td>Disable the incoming event feed (stops writing to the feed file).</td><td>Events</td><td>changes</td></tr>
+<tr data-area="Events" hidden><td><code>incoming_feed_status</code></td><td>Report whether the incoming event feed is enabled, its file path, and</td><td>Events</td><td>reads</td></tr>
+<tr data-area="Chats" hidden><td><code>list_communities</code></td><td>List Telegram communities this account has joined.</td><td>Chats</td><td>reads</td></tr>
+<tr data-area="Chats" hidden><td><code>get_community_chats</code></td><td>List the chats inside a Telegram community (the “Chats you are in” list</td><td>Chats</td><td>reads</td></tr>
+<tr data-area="Media" hidden><td><code>get_custom_emoji_packs</code></td><td>Browse installed or featured custom emoji packs, or search for emoji packs by query.</td><td>Media</td><td>reads</td></tr>
+<tr data-area="Media" hidden><td><code>get_custom_emoji_pack</code></td><td>Open a custom emoji pack (by short name or t.me/addemoji/…</td><td>Media</td><td>reads</td></tr>
+<tr data-area="Media" hidden><td><code>preview_custom_emoji</code></td><td>Preview or download a custom emoji by its Telegram document ID.</td><td>Media</td><td>reads</td></tr>
+<tr data-area="Profile" hidden><td><code>get_channel_stats</code></td><td>Get the statistics Telegram shows to admins of a channel or supergroup.</td><td>Profile</td><td>reads</td></tr>
+<tr data-area="Profile" hidden><td><code>get_message_stats</code></td><td>Get Telegram’s statistics for one channel post: views over time and</td><td>Profile</td><td>reads</td></tr>
+<!-- tools:end -->
+        </tbody>
+      </table>
+      <p class="catalog__foot" aria-live="polite"><span data-count>Showing 4 of 161.</span> <button type="button" class="btn btn--quiet" data-more>Show all 161</button></p>
+    </div>
+  </section>
+
+  <section class="faq" id="questions" aria-labelledby="faq-title">
+    <div class="container faq__grid">
+      <h2 id="faq-title">Before you install</h2>
+      <dl class="faq__rows">
+        <div><dt>Does it need anything else?</dt><dd>No. Only video tools use ffmpeg.</dd></div>
+        <div><dt>Can I keep chats out of reach?</dt><dd>Yes. Allow or block chats by ID.</dd></div>
+        <div><dt>Does it work behind a proxy?</dt><dd>SOCKS, HTTP and MTProxy, fake-TLS included.</dd></div>
+        <div><dt>Is the HTTP mode safe to expose?</dt><dd>It needs a bearer token. Put TLS in front.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="close" aria-labelledby="close-title">
+    <div class="container close__row">
+      <img class="close__logo" src="img/logo.webp" alt="" width="256" height="256" loading="lazy">
+      <h2 id="close-title">Run it next to your client</h2>
+      <div class="close__cmd">
+        <pre><code>telegram-mcp-login --web</code></pre>
+        <a class="btn btn--primary" href="https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest">Download</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="container">
+    <p class="foot__line">Your session stays on your machine.</p>
+    <ul class="foot__links">
+      <li><a href="https://github.com/IxtiyorXaitov/telegram-mcp-rs">Source</a></li>
+      <li><a href="https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases">Releases</a></li>
+      <li><a href="https://github.com/IxtiyorXaitov/telegram-mcp-rs/blob/main/CHANGELOG.md">Changelog</a></li>
+      <li><a href="https://github.com/IxtiyorXaitov/telegram-mcp-rs/blob/main/LICENSE">License</a></li>
+    </ul>
+    <p class="foot__legal">Apache-2.0. Not affiliated with Telegram.</p>
+  </div>
+</footer>
+
+<script src="site.js" defer></script>
+</body>
+</html>

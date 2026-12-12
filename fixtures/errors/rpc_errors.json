@@ -1,0 +1,510 @@
+{
+ "meta": {
+  "tl_layer": 237
+ },
+ "count": 52,
+ "base_errors": {
+  "303": "InvalidDCError",
+  "400": "BadRequestError",
+  "401": "UnauthorizedError",
+  "403": "ForbiddenError",
+  "404": "NotFoundError",
+  "406": "AuthKeyError",
+  "420": "FloodError",
+  "500": "ServerError",
+  "503": "TimedOutError"
+ },
+ "regex_errors": [
+  [
+   "2FA_CONFIRM_WAIT_(\\d+)",
+   "TwoFaConfirmWaitError"
+  ],
+  [
+   "EMAIL_UNCONFIRMED_(\\d+)",
+   "EmailUnconfirmedError"
+  ],
+  [
+   "FILE_MIGRATE_(\\d+)",
+   "FileMigrateError"
+  ],
+  [
+   "FILE_PART_(\\d+)_MISSING",
+   "FilePartMissingError"
+  ],
+  [
+   "FLOOD_TEST_PHONE_WAIT_(\\d+)",
+   "FloodTestPhoneWaitError"
+  ],
+  [
+   "FLOOD_WAIT_(\\d+)",
+   "FloodWaitError"
+  ],
+  [
+   "FLOOD_PREMIUM_WAIT_(\\d+)",
+   "FloodPremiumWaitError"
+  ],
+  [
+   "INTERDC_(\\d+)_CALL_ERROR",
+   "InterdcCallErrorError"
+  ],
+  [
+   "INTERDC_(\\d+)_CALL_RICH_ERROR",
+   "InterdcCallRichErrorError"
+  ],
+  [
+   "NETWORK_MIGRATE_(\\d+)",
+   "NetworkMigrateError"
+  ],
+  [
+   "PASSWORD_TOO_FRESH_(\\d+)",
+   "PasswordTooFreshError"
+  ],
+  [
+   "PHONE_MIGRATE_(\\d+)",
+   "PhoneMigrateError"
+  ],
+  [
+   "PREVIOUS_CHAT_IMPORT_ACTIVE_WAIT_(\\d+)MIN",
+   "PreviousChatImportActiveWaitMinError"
+  ],
+  [
+   "SESSION_TOO_FRESH_(\\d+)",
+   "SessionTooFreshError"
+  ],
+  [
+   "SLOWMODE_WAIT_(\\d+)",
+   "SlowModeWaitError"
+  ],
+  [
+   "STATS_MIGRATE_(\\d+)",
+   "StatsMigrateError"
+  ],
+  [
+   "TAKEOUT_INIT_DELAY_(\\d+)",
+   "TakeoutInitDelayError"
+  ],
+  [
+   "USER_MIGRATE_(\\d+)",
+   "UserMigrateError"
+  ]
+ ],
+ "exact_error_count": 515,
+ "cases": [
+  {
+   "error_code": 420,
+   "error_message": "FLOOD_WAIT_17",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "FloodWaitError",
+   "str": "A wait of 17 seconds is required (caused by help.getConfig)"
+  },
+  {
+   "error_code": 420,
+   "error_message": "FLOOD_WAIT_0",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "FloodWaitError",
+   "str": "A wait of 0 seconds is required (caused by help.getConfig)"
+  },
+  {
+   "error_code": 420,
+   "error_message": "FLOOD_WAIT_86400",
+   "request": "messages.sendMessage",
+   "is_rpc_error": true,
+   "class": "FloodWaitError",
+   "str": "A wait of 86400 seconds is required (caused by messages.sendMessage)"
+  },
+  {
+   "error_code": 420,
+   "error_message": "FLOOD_PREMIUM_WAIT_5",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "FloodPremiumWaitError",
+   "str": "A wait of 5 seconds is required in non-premium accounts (caused by help.getConfig)"
+  },
+  {
+   "error_code": 420,
+   "error_message": "FLOOD_TEST_PHONE_WAIT_30",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "FloodTestPhoneWaitError",
+   "str": "A wait of 30 seconds is required in the test servers (caused by help.getConfig)"
+  },
+  {
+   "error_code": 420,
+   "error_message": "SLOWMODE_WAIT_5",
+   "request": "messages.sendMessage",
+   "is_rpc_error": true,
+   "class": "SlowModeWaitError",
+   "str": "A wait of 5 seconds is required before sending another message in this chat (caused by messages.sendMessage)"
+  },
+  {
+   "error_code": 420,
+   "error_message": "2FA_CONFIRM_WAIT_60",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "TwoFaConfirmWaitError",
+   "str": "The account is 2FA protected so it will be deleted in a week. Otherwise it can be reset in 60 (caused by help.getConfig)"
+  },
+  {
+   "error_code": 420,
+   "error_message": "TAKEOUT_INIT_DELAY_3600",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "TakeoutInitDelayError",
+   "str": "A wait of 3600 seconds is required before being able to initiate the takeout (caused by help.getConfig)"
+  },
+  {
+   "error_code": 420,
+   "error_message": "FLOOD_WAIT_",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "FloodError",
+   "str": "Telegram error 420: FLOOD_WAIT_ (caused by help.getConfig)"
+  },
+  {
+   "error_code": 420,
+   "error_message": "FLOOD_WAIT_17_EXTRA",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "FloodWaitError",
+   "str": "A wait of 17 seconds is required (caused by help.getConfig)"
+  },
+  {
+   "error_code": 420,
+   "error_message": "flood_wait_17",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "FloodError",
+   "str": "Telegram error 420: flood_wait_17 (caused by help.getConfig)"
+  },
+  {
+   "error_code": 420,
+   "error_message": "SOME_NEW_FLOOD",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "FloodError",
+   "str": "Telegram error 420: SOME_NEW_FLOOD (caused by help.getConfig)"
+  },
+  {
+   "error_code": 303,
+   "error_message": "PHONE_MIGRATE_4",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "PhoneMigrateError",
+   "str": "The phone number a user is trying to use for authorization is associated with DC 4 (caused by help.getConfig)"
+  },
+  {
+   "error_code": 303,
+   "error_message": "USER_MIGRATE_2",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "UserMigrateError",
+   "str": "The user whose identity is being used to execute queries is associated with DC 2 (caused by help.getConfig)"
+  },
+  {
+   "error_code": 303,
+   "error_message": "FILE_MIGRATE_5",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "FileMigrateError",
+   "str": "The file to be accessed is currently stored in DC 5 (caused by help.getConfig)"
+  },
+  {
+   "error_code": 303,
+   "error_message": "NETWORK_MIGRATE_1",
+   "request": "InvokeWithLayerRequest",
+   "is_rpc_error": true,
+   "class": "NetworkMigrateError",
+   "str": "The source IP address is associated with DC 1 (caused by messages.getHistory)"
+  },
+  {
+   "error_code": 303,
+   "error_message": "STATS_MIGRATE_3",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "StatsMigrateError",
+   "str": "The channel statistics must be fetched from DC 3 (caused by help.getConfig)"
+  },
+  {
+   "error_code": 303,
+   "error_message": "UNKNOWN_SEE_OTHER",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "InvalidDCError",
+   "str": "Telegram error 303: UNKNOWN_SEE_OTHER (caused by help.getConfig)"
+  },
+  {
+   "error_code": 400,
+   "error_message": "FILE_PART_3_MISSING",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "FilePartMissingError",
+   "str": "Part 3 of the file is missing from storage (caused by help.getConfig)"
+  },
+  {
+   "error_code": 400,
+   "error_message": "FILE_PART_0_MISSING",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "FilePart0MissingError",
+   "str": "File part 0 missing (caused by help.getConfig)"
+  },
+  {
+   "error_code": 400,
+   "error_message": "EMAIL_UNCONFIRMED_6",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "EmailUnconfirmedError",
+   "str": "Email unconfirmed, the length of the code must be 6 (caused by help.getConfig)"
+  },
+  {
+   "error_code": 400,
+   "error_message": "PASSWORD_TOO_FRESH_3600",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "PasswordTooFreshError",
+   "str": "The password was added too recently and 3600 seconds must pass before using the method (caused by help.getConfig)"
+  },
+  {
+   "error_code": 400,
+   "error_message": "SESSION_TOO_FRESH_86400",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "SessionTooFreshError",
+   "str": "The session logged in too recently and 86400 seconds must pass before calling the method (caused by help.getConfig)"
+  },
+  {
+   "error_code": 400,
+   "error_message": "PREVIOUS_CHAT_IMPORT_ACTIVE_WAIT_5MIN",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "PreviousChatImportActiveWaitMinError",
+   "str": "Similar to a flood wait, must wait 5 minutes (caused by help.getConfig)"
+  },
+  {
+   "error_code": 400,
+   "error_message": "INTERDC_2_CALL_ERROR",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "InterdcCallErrorError",
+   "str": "An error occurred while communicating with DC 2 (caused by help.getConfig)"
+  },
+  {
+   "error_code": 400,
+   "error_message": "INTERDC_4_CALL_RICH_ERROR",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "InterdcCallRichErrorError",
+   "str": "A rich error occurred while communicating with DC 4 (caused by help.getConfig)"
+  },
+  {
+   "error_code": 400,
+   "error_message": "PEER_ID_INVALID",
+   "request": "messages.sendMessage",
+   "is_rpc_error": true,
+   "class": "PeerIdInvalidError",
+   "str": "An invalid Peer was used. Make sure to pass the right peer type and that the value is valid (for instance, bots cannot start conversations) (caused by messages.sendMessage)"
+  },
+  {
+   "error_code": 400,
+   "error_message": "peer_id_invalid",
+   "request": "messages.sendMessage",
+   "is_rpc_error": true,
+   "class": "PeerIdInvalidError",
+   "str": "An invalid Peer was used. Make sure to pass the right peer type and that the value is valid (for instance, bots cannot start conversations) (caused by messages.sendMessage)"
+  },
+  {
+   "error_code": 400,
+   "error_message": "USERNAME_NOT_OCCUPIED",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "UsernameNotOccupiedError",
+   "str": "The username is not in use by anyone else yet (caused by help.getConfig)"
+  },
+  {
+   "error_code": 400,
+   "error_message": "MESSAGE_TOO_LONG",
+   "request": "messages.sendMessage",
+   "is_rpc_error": true,
+   "class": "MessageTooLongError",
+   "str": "Message was too long (caused by messages.sendMessage)"
+  },
+  {
+   "error_code": 400,
+   "error_message": "CHANNEL_PRIVATE",
+   "request": "InvokeWithLayerRequest",
+   "is_rpc_error": true,
+   "class": "ChannelPrivateError",
+   "str": "The channel specified is private and you lack permission to access it. Another reason may be that you were banned from it (caused by messages.getHistory)"
+  },
+  {
+   "error_code": 400,
+   "error_message": "TOTALLY_UNKNOWN_ERROR",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "BadRequestError",
+   "str": "Telegram error 400: TOTALLY_UNKNOWN_ERROR (caused by help.getConfig)"
+  },
+  {
+   "error_code": 400,
+   "error_message": "",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "BadRequestError",
+   "str": "Telegram error 400:  (caused by help.getConfig)"
+  },
+  {
+   "error_code": 401,
+   "error_message": "AUTH_KEY_UNREGISTERED",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "AuthKeyUnregisteredError",
+   "str": "The key is not registered in the system (caused by help.getConfig)"
+  },
+  {
+   "error_code": 401,
+   "error_message": "SESSION_PASSWORD_NEEDED",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "SessionPasswordNeededError",
+   "str": "Two-steps verification is enabled and a password is required (caused by help.getConfig)"
+  },
+  {
+   "error_code": 401,
+   "error_message": "SESSION_REVOKED",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "SessionRevokedError",
+   "str": "The authorization has been invalidated, because of the user terminating all sessions (caused by help.getConfig)"
+  },
+  {
+   "error_code": 401,
+   "error_message": "SOMETHING_UNAUTHORIZED",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "UnauthorizedError",
+   "str": "Telegram error 401: SOMETHING_UNAUTHORIZED (caused by help.getConfig)"
+  },
+  {
+   "error_code": 403,
+   "error_message": "CHAT_WRITE_FORBIDDEN",
+   "request": "messages.sendMessage",
+   "is_rpc_error": true,
+   "class": "ChatWriteForbiddenError",
+   "str": "You can't write in this chat (caused by messages.sendMessage)"
+  },
+  {
+   "error_code": 403,
+   "error_message": "USER_PRIVACY_RESTRICTED",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "UserPrivacyRestrictedError",
+   "str": "The user's privacy settings do not allow you to do this (caused by help.getConfig)"
+  },
+  {
+   "error_code": 403,
+   "error_message": "NEW_FORBIDDEN_THING",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "ForbiddenError",
+   "str": "Telegram error 403: NEW_FORBIDDEN_THING (caused by help.getConfig)"
+  },
+  {
+   "error_code": 404,
+   "error_message": "NOT_FOUND_THING",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "NotFoundError",
+   "str": "Telegram error 404: NOT_FOUND_THING (caused by help.getConfig)"
+  },
+  {
+   "error_code": 406,
+   "error_message": "AUTH_KEY_DUPLICATED",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "AuthKeyDuplicatedError",
+   "str": "The authorization key (session file) was used under two different IP addresses simultaneously, and can no longer be used. Use the same session exclusively, or use different sessions (caused by help.getConfig)"
+  },
+  {
+   "error_code": 406,
+   "error_message": "UNKNOWN_406",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "AuthKeyError",
+   "str": "Telegram error 406: UNKNOWN_406 (caused by help.getConfig)"
+  },
+  {
+   "error_code": 500,
+   "error_message": "INTERNAL_SERVER_ERROR",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "ServerError",
+   "str": "Telegram error 500: INTERNAL_SERVER_ERROR (caused by help.getConfig)"
+  },
+  {
+   "error_code": 500,
+   "error_message": "RPC_CALL_FAIL",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "RpcCallFailError",
+   "str": "Telegram is having internal issues, please try again later. (caused by help.getConfig)"
+  },
+  {
+   "error_code": 500,
+   "error_message": "UNKNOWN_500",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "ServerError",
+   "str": "Telegram error 500: UNKNOWN_500 (caused by help.getConfig)"
+  },
+  {
+   "error_code": -500,
+   "error_message": "No workers running",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "ServerError",
+   "str": "Telegram error -500: No workers running (caused by help.getConfig)"
+  },
+  {
+   "error_code": -503,
+   "error_message": "Timeout",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "TimeoutError",
+   "str": "Timeout while fetching data (caused by help.getConfig)"
+  },
+  {
+   "error_code": 503,
+   "error_message": "Timeout",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "TimeoutError",
+   "str": "Timeout while fetching data (caused by help.getConfig)"
+  },
+  {
+   "error_code": -503,
+   "error_message": "TIMEOUT",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "TimeoutError",
+   "str": "Timeout while fetching data (caused by help.getConfig)"
+  },
+  {
+   "error_code": 502,
+   "error_message": "BAD_GATEWAY_UNKNOWN_CODE",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "RPCError",
+   "str": "Telegram error 502: BAD_GATEWAY_UNKNOWN_CODE (caused by help.getConfig)"
+  },
+  {
+   "error_code": 400,
+   "error_message": "FLOOD_WAIT_17",
+   "request": "help.getConfig",
+   "is_rpc_error": true,
+   "class": "FloodWaitError",
+   "str": "A wait of 17 seconds is required (caused by help.getConfig)"
+  }
+ ]
+}

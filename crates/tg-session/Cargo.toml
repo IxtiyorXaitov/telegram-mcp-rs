@@ -1,5 +1,6 @@
 [package]
 name = "tg-session"
+description = "Memory-first session state persisted in redb; session string and .session import."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -7,6 +8,24 @@ license.workspace = true
 publish = false
 
 [dependencies]
+tg-crypto.workspace = true
+tokio = { workspace = true, features = ["rt", "sync", "time", "macros"] }
+redb = { workspace = true, features = ["std"] }
+rusqlite.workspace = true
+chacha20poly1305 = { workspace = true, features = ["alloc", "zeroize"] }
+getrandom.workspace = true
+base64.workspace = true
+hashbrown.workspace = true
+parking_lot.workspace = true
+zeroize.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt", "rt-multi-thread", "sync", "time", "macros", "test-util"] }
+tempfile.workspace = true
+hex.workspace = true
+serde_json.workspace = true
 
 [lints]
 workspace = true

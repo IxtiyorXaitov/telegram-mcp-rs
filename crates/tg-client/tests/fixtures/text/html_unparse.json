@@ -1,0 +1,6333 @@
+{
+ "meta": {
+  "offsets": "UTF-16 code units"
+ },
+ "cases": [
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "abc",
+   "entities": [],
+   "output": "abc"
+  },
+  {
+   "text": "<b>&amp;",
+   "entities": [],
+   "output": "&lt;b&gt;&amp;amp;"
+  },
+  {
+   "text": "Hi Ali!",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 3,
+     "length": 3,
+     "user_id": 123456789
+    }
+   ],
+   "output": "Hi <a href=\"tg://user?id=123456789\">Ali</a>!"
+  },
+  {
+   "text": "\ud83d\ude00 ok",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 2,
+     "document_id": 5368324170671202286
+    }
+   ],
+   "output": "<tg-emoji emoji-id=\"5368324170671202286\">\ud83d\ude00</tg-emoji> ok"
+  },
+  {
+   "text": "fn main() {}",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 12,
+     "language": "rust"
+    }
+   ],
+   "output": "<pre>\n    <code class='language-rust'>\n        fn main() {}{}\n    </code>\n</pre>"
+  },
+  {
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 1,
+     "language": ""
+    }
+   ],
+   "output": "<pre>\n    <code class='language-'>\n        x{}\n    </code>\n</pre>"
+  },
+  {
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 1,
+     "language": "a\"b'<c>&\ud83d\ude00"
+    }
+   ],
+   "output": "<pre>\n    <code class='language-a\"b'<c>&\ud83d\ude00'>\n        x{}\n    </code>\n</pre>"
+  },
+  {
+   "text": "secret",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 0,
+     "length": 6
+    }
+   ],
+   "output": "secret"
+  },
+  {
+   "text": "under",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 0,
+     "length": 5
+    }
+   ],
+   "output": "<u>under</u>"
+  },
+  {
+   "text": "q",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 1,
+     "collapsed": true
+    }
+   ],
+   "output": "<blockquote expandable>q</blockquote>"
+  },
+  {
+   "text": "q",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 1,
+     "collapsed": false
+    }
+   ],
+   "output": "<blockquote>q</blockquote>"
+  },
+  {
+   "text": "q",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 1,
+     "collapsed": null
+    }
+   ],
+   "output": "<blockquote>q</blockquote>"
+  },
+  {
+   "text": "see https://a.b",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 4,
+     "length": 11
+    }
+   ],
+   "output": "see <a href=\"https://a.b\">https://a.b</a>"
+  },
+  {
+   "text": "mail me@x.y",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 5,
+     "length": 6
+    }
+   ],
+   "output": "mail <a href=\"mailto:me@x.y\">me@x.y</a>"
+  },
+  {
+   "text": "q",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "https://e.x/?a=1&b=\"2\""
+    }
+   ],
+   "output": "<a href=\"https://e.x/?a=1&amp;b=&quot;2&quot;\">q</a>"
+  },
+  {
+   "text": "q",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": ""
+    }
+   ],
+   "output": "<a href=\"\">q</a>"
+  },
+  {
+   "text": "q",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "\ud83d\ude00<>"
+    }
+   ],
+   "output": "<a href=\"\ud83d\ude00&lt;&gt;\">q</a>"
+  },
+  {
+   "text": "abcdef",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 2,
+     "length": 4
+    }
+   ],
+   "output": "<strong>ab<em>cd</strong>ef</em>"
+  },
+  {
+   "text": "abc",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 0,
+     "length": 3
+    }
+   ],
+   "output": "<strong><em><del>abc</del></em></strong>"
+  },
+  {
+   "text": "a\ud83d\ude00b",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 2,
+     "length": 2
+    }
+   ],
+   "output": "a\ud83d\ude00<strong>b</strong>"
+  },
+  {
+   "text": "a\ud83d\ude00b",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 1,
+     "length": 1
+    }
+   ],
+   "output": "a<strong>\ud83d\ude00</strong>b"
+  },
+  {
+   "text": "\ud83d\ude00b",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 1,
+     "length": 2
+    }
+   ],
+   "output": "\ufffd<strong>\ufffdb</strong>",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "\ud83d\ude00\ud83d\ude00",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 1,
+     "length": 2
+    }
+   ],
+   "output": "\ufffd<code>\ufffd\ud83d\ude00</code>",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "\ud83d\ude00\ud83d\ude00",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 1,
+     "length": 2
+    }
+   ],
+   "output": "\ufffd<a href=\"\ufffd\ufffd\">\ufffd\ud83d\ude00</a>",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "a\ud83d\ude00b",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 2,
+     "length": 2
+    }
+   ],
+   "output": "a\ud83d\ude00<a href=\"\ufffdb\">b</a>",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "a\ud83d\ude00b",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 2
+    }
+   ],
+   "output": "<a href=\"mailto:a\ufffd\">a\ud83d\ude00</a>b",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "abc",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 3,
+     "length": 0
+    }
+   ],
+   "output": "abc<code></code>"
+  },
+  {
+   "text": "abc",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 0
+    }
+   ],
+   "output": "<code></code>abc"
+  },
+  {
+   "text": "<&>\"'",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 1,
+     "length": 2
+    }
+   ],
+   "output": "&lt;<strong>&amp;&gt;</strong>&quot;&#x27;"
+  },
+  {
+   "text": "<&>\"'",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 1,
+     "length": 2
+    }
+   ],
+   "output": "&lt;<a href=\"&>\">&amp;&gt;</a>&quot;&#x27;"
+  },
+  {
+   "text": "#tag @user",
+   "entities": [
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 0,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityMention",
+     "offset": 5,
+     "length": 5
+    }
+   ],
+   "output": "#tag @user"
+  },
+  {
+   "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67!",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 8
+    }
+   ],
+   "output": "<strong>\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67</strong>!"
+  },
+  {
+   "text": "abc",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": -1,
+     "length": 1
+    }
+   ],
+   "output": "&lt;/strong&gt;ab&lt;strong&gt;&lt;/strong&gt;abc"
+  },
+  {
+   "text": "abc",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": -2,
+     "length": 5
+    }
+   ],
+   "output": "abc&lt;/stron&lt;strong&gt;&lt;/strong>"
+  },
+  {
+   "text": "abc",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 1,
+     "length": 10
+    }
+   ],
+   "output": "a<strong>bc&lt;/strong>"
+  },
+  {
+   "text": "abc",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 5,
+     "length": 2
+    }
+   ],
+   "output": "abc&lt;/<strong>strong>"
+  },
+  {
+   "text": "abc",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 2,
+     "length": -1
+    }
+   ],
+   "output": "a</strong>b<strong>c"
+  },
+  {
+   "text": "abc",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": -10,
+     "length": 2
+    }
+   ],
+   "output": "&lt;/&lt;strong&gt;strong>abc"
+  },
+  {
+   "text": "a<b>c",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": -1,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": -3,
+     "length": 2
+    }
+   ],
+   "output": "&lt;/strong&gt;a&amp;lt;b&amp;gt;&lt;strong&gt;&lt;/strong&gt;a&amp;lt;b&amp;gt;&lt;/e&lt;em&gt;m&amp;gt;c"
+  },
+  {
+   "text": "a<b>c",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": -3,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": -1,
+     "length": 1
+    }
+   ],
+   "output": "&lt;/strong&gt;a&amp;lt;b&amp;gt;&lt;strong&gt;&lt;/strong&gt;a&amp;lt;b&amp;gt;&lt;/e&lt;em&gt;m&amp;gt;c"
+  },
+  {
+   "text": "a&c\ud83d\ude00",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": -2,
+     "length": 1,
+     "url": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 2
+    }
+   ],
+   "output": "&lt;strong&gt;a&amp;amp;&lt;/strong&gt;c\ufffd&lt;/a&gt;&lt;strong&gt;a&amp;amp;&lt;/strong&gt;c&lt;a href=&quot;\ud83d\ude00&quot;&gt;\ud83d\ude00",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "abc",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "output": "<strong><strong>a</strong></strong>bc"
+  },
+  {
+   "text": "abc",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 1,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 1,
+     "length": 1
+    }
+   ],
+   "output": "<em>a<strong><code>b</code></strong>c</em>"
+  },
+  {
+   "text": "hello world",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 0,
+     "length": 5,
+     "user_id": 1
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 6,
+     "length": 5,
+     "url": "https://w"
+    }
+   ],
+   "output": "<a href=\"tg://user?id=1\">hello</a> <a href=\"https://w\">world</a>"
+  },
+  {
+   "text": "hello",
+   "entities": [
+    {
+     "_": "InputMessageEntityMentionName",
+     "offset": 0,
+     "length": 5,
+     "user_id": {
+      "_": "InputUser",
+      "user_id": 5,
+      "access_hash": -6
+     }
+    }
+   ],
+   "output": "hello"
+  },
+  {
+   "text": "hello",
+   "entities": [
+    {
+     "_": "MessageEntityBotCommand",
+     "offset": 0,
+     "length": 5
+    },
+    {
+     "_": "MessageEntityCashtag",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityPhone",
+     "offset": 1,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBankCard",
+     "offset": 2,
+     "length": 1
+    }
+   ],
+   "output": "hello"
+  },
+  {
+   "text": "a\nb",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 3,
+     "language": "x"
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 1,
+     "length": 1
+    }
+   ],
+   "output": "<pre>\n    <code class='language-x'>\n        a<strong>\n</strong>b{}\n    </code>\n</pre>"
+  },
+  {
+   "text": "*_`[",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 4
+    }
+   ],
+   "output": "<strong>*_`[</strong>"
+  },
+  {
+   "text": "**x**",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 2,
+     "length": 1
+    }
+   ],
+   "output": "**<em>x</em>**"
+  },
+  {
+   "text": "\ud83d\ude00",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 2,
+     "document_id": -1
+    }
+   ],
+   "output": "<tg-emoji emoji-id=\"-1\">\ud83d\ude00</tg-emoji>"
+  },
+  {
+   "text": "\ud83d\ude00",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 2,
+     "document_id": 9223372036854775807
+    }
+   ],
+   "output": "<tg-emoji emoji-id=\"9223372036854775807\">\ud83d\ude00</tg-emoji>"
+  },
+  {
+   "text": "x",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 0,
+     "length": 1,
+     "user_id": -9223372036854775808
+    }
+   ],
+   "output": "<a href=\"tg://user?id=-9223372036854775808\">x</a>"
+  },
+  {
+   "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 3,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 6,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 9,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 12,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 15,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 18,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 21,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 24,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 27,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 30,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 33,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 36,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 39,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 42,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 45,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 48,
+     "length": 1
+    }
+   ],
+   "output": "<strong>x</strong>xx<strong>x</strong>xx<strong>x</strong>xx<strong>x</strong>xx<strong>x</strong>xx<strong>x</strong>xx<strong>x</strong>xx<strong>x</strong>xx<strong>x</strong>xx<strong>x</strong>xx<strong>x</strong>xx<strong>x</strong>xx<strong>x</strong>xx<strong>x</strong>xx<strong>x</strong>xx<strong>x</strong>xx<strong>x</strong>x"
+  },
+  {
+   "text": "ab",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 1,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 1,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 2,
+     "collapsed": null
+    }
+   ],
+   "output": "<strong><u><code><blockquote>a</u><em><del>b</blockquote></code></del></em></strong>"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": -2,
+     "length": -2,
+     "document_id": -3
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "\ud83c\uddfa\ud83c\uddff\ud83d\ude00[>",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 1,
+     "length": 4,
+     "collapsed": false
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 7,
+     "length": 1
+    }
+   ],
+   "output": "<a href=\"mailto:\ufffd\">\ufffd</a><blockquote>\ufffd\ud83c\uddff\ud83d\ude00</blockquote>[<strong>&gt;</strong>",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "\u0416]'\u00e9bc\"&_<",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 4,
+     "length": 6
+    }
+   ],
+   "output": "\u0416]&#x27;\u00e9<em>bc&quot;&amp;_&lt;</em>"
+  },
+  {
+   "text": "\u00e9\u00e9\ud83d\ude00",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 3,
+     "length": 0
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 0,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 1,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 3,
+     "length": 0,
+     "url": "\"q\""
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 0,
+     "length": 1
+    }
+   ],
+   "output": "<del>\u00e9</del><em>\u00e9\ud83d\ude00</a></em><a href=\"&quot;q&quot;\">"
+  },
+  {
+   "text": ">",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 1,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 1,
+     "language": ""
+    }
+   ],
+   "output": "<a href=\"mailto:\"></a><pre>\n    <code class='language-'>\n        &gt;{}\n    </code>\n</pre></em><em>"
+  },
+  {
+   "text": "\ud83d\ude00\ud835\udd04a'\ud83d\udc4d\ud83c\udffd\u00e9a '",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 13,
+     "length": 0
+    }
+   ],
+   "output": "\ud83d\ude00\ud835\udd04a&#x27;\ud83d\udc4d\ud83c\udffd\u00e9a <a href=\"\"></a>&#x27;"
+  },
+  {
+   "text": "bc)\ud83d\ude00<\ud83c\uddfa\ud83c\uddff>",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 1,
+     "length": 7
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 8,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 6,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 10,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 4,
+     "length": 6
+    }
+   ],
+   "output": "b<u>c)\ud83d\ude00<u>&lt;<strong>\ud83c\uddfa</strong></u><a href=\"\ud83c\uddff>\">\ud83c\uddff</u><u>&gt;</u></a>"
+  },
+  {
+   "text": "&",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 6,
+     "length": -1,
+     "user_id": 7012345678
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 1,
+     "length": 0,
+     "url": ""
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 1,
+     "length": 0
+    }
+   ],
+   "output": "&amp;</a></a><a href=\"\"><a href=\"\">&lt;a h</a>ref=\"tg://user?id=7012345678\">"
+  },
+  {
+   "text": "\ud835\udd04\u00e9\"`(",
+   "entities": [
+    {
+     "_": "MessageEntityHashtag",
+     "offset": -4,
+     "length": 6
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 2,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 1,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 3,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 5,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 2,
+     "length": 4
+    }
+   ],
+   "output": "\ufffd<a href=\"\ufffd\u00e9\"`\">\ufffd<a href=\"\u00e9\"\"><strong>\u00e9</code><code>&quot;</a>`</a>(</strong>",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "[https://t.me&bc*>",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 0,
+     "length": 9,
+     "user_id": 1
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 15,
+     "length": 2,
+     "collapsed": true
+    }
+   ],
+   "output": "<a href=\"tg://user?id=1\">[https://</a>t.me&amp;b<blockquote expandable>c*</blockquote>&gt;"
+  },
+  {
+   "text": "\u00e9]",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 3,
+     "length": -1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 1,
+     "length": 0
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 1,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "tg://user?id=9"
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 2,
+     "length": 0
+    }
+   ],
+   "output": "<a href=\"tg://user?id=9\">\u00e9</a></del></strong><strong><del>]</del><del>"
+  },
+  {
+   "text": "<\u0416<\u00e9wordhttps://t.me\ud83d\ude00\"",
+   "entities": [],
+   "output": "&lt;\u0416&lt;\u00e9wordhttps://t.me\ud83d\ude00&quot;"
+  },
+  {
+   "text": ")",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 0,
+     "length": 1,
+     "user_id": 7012345678
+    }
+   ],
+   "output": "<a href=\"tg://user?id=7012345678\">)</a>"
+  },
+  {
+   "text": "]_a \n'(< [",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 5,
+     "length": 0,
+     "collapsed": false
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 7,
+     "length": 3,
+     "user_id": 7012345678
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 2,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 10,
+     "length": 0,
+     "language": ""
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 4,
+     "length": 2,
+     "document_id": -3
+    }
+   ],
+   "output": "]_a <tg-emoji emoji-id=\"-3\">\n<blockquote></blockquote>&#x27;</tg-emoji>(<a href=\"tg://user?id=7012345678\">&lt; [{}\n    </code>\n</pre></a><pre>\n    <code class='language-'>\n        "
+  },
+  {
+   "text": "*]\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67]https://t.mehttps://t.me>&https://t.me",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 48,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 39,
+     "length": 5,
+     "language": "c++"
+    }
+   ],
+   "output": "*]\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67]https://t.mehttps://t.me&gt;&amp;ht<pre>\n    <code class='language-c++'>\n        tps:/{}\n    </code>\n</pre>/t.m<del></del>e"
+  },
+  {
+   "text": "`(>&",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 2,
+     "length": 1,
+     "document_id": 5368324170671202286
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 2,
+     "length": 1,
+     "document_id": -3
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 1,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 1,
+     "length": 1
+    }
+   ],
+   "output": "`<strong><strong>(</strong><tg-emoji emoji-id=\"5368324170671202286\"><tg-emoji emoji-id=\"-3\">&gt;</tg-emoji></tg-emoji>&amp;</strong>"
+  },
+  {
+   "text": ")https://t.me\nword\u00e9",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 9,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 19,
+     "length": 0,
+     "language": "c++"
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 9,
+     "length": 6
+    }
+   ],
+   "output": ")https://<a href=\"mailto:t\"><em>t</a>.me\nw</em>ord\u00e9{}\n    </code>\n</pre><pre>\n    <code class='language-c++'>\n        "
+  },
+  {
+   "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67)",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 4,
+     "length": 5
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 7,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": -4,
+     "length": 7
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 7,
+     "length": 2,
+     "url": "tg://user?id=9"
+    }
+   ],
+   "output": "\ud83d\udc68\u200d\ud83d\udc69<code>\u200d\ud83d\udc67<a href=\"\ufffd\"><a href=\"tg://user?id=9\"></a>)</a></code>",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "'>",
+   "entities": [
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 2,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 2,
+     "length": 0,
+     "user_id": 777000
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 2
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": -5,
+     "length": 7
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 1,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 1,
+     "length": 1
+    }
+   ],
+   "output": "<em>&#x27;</em><em>&gt;</em></a><a href=\"tg://user?id=777000\">"
+  },
+  {
+   "text": "[\ud83d\ude00",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 1,
+     "length": 1,
+     "language": "c++"
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 2,
+     "length": 1,
+     "collapsed": false
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 1,
+     "length": 2,
+     "user_id": 777000
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": -5,
+     "length": 3
+    }
+   ],
+   "output": "[&lt;pre&gt;\n    &lt;code class=&#x27;language-c++&#x27;&gt;\n        &lt;a href=&quot;tg://user?id=777000&quot;&gt;\ud83d\ude00{}\n    &lt;/code&gt;\n&lt;/pre&gt;&lt;blockquote&gt;&lt;/a&gt;&lt;/blockquot&lt;/del&gt;&lt;pre&gt;\n    &lt;code class=&#x27;language-c++&#x27;&gt;\n        &lt;a href=&quot;tg://user?id=777000&quot;&gt;\ud83d\ude00{}\n    &lt;/code&gt;\n&lt;/pre&gt;&lt;blockquote&gt;&lt;/a&gt;&lt;/blockq&lt;del&gt;uote>"
+  },
+  {
+   "text": "\u0416word",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 4,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 2,
+     "length": 0,
+     "user_id": 777000
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 5,
+     "length": 0,
+     "collapsed": true
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 1,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 3,
+     "length": 3,
+     "document_id": -3
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 5,
+     "length": 0,
+     "language": "py"
+    }
+   ],
+   "output": "\u0416w</a><a href=\"tg://user?id=777000\">o<tg-emoji emoji-id=\"-3\">r<u>d{}\n    </code>\n</pre></blockquote><blockquote expandable><pre>\n    <code class='language-py'>\n        &lt;</tg-emoji>/u>"
+  },
+  {
+   "text": "*\ud83d\ude00)a\u00a0``\u0416",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 1,
+     "length": 4,
+     "user_id": 1
+    }
+   ],
+   "output": "*<a href=\"tg://user?id=1\">\ud83d\ude00)a</a>\u00a0``\u0416"
+  },
+  {
+   "text": "'\n\ud83c\uddfa\ud83c\uddff'\n",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": -3,
+     "length": 13
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 2,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 1,
+     "length": 7,
+     "document_id": 5368324170671202286
+    }
+   ],
+   "output": "&#x27;<tg-emoji emoji-id=\"5368324170671202286\">\n</a><a href=\"\">\ud83c\uddfa\ud83c\uddff&#x27;\n</tg-emoji>"
+  },
+  {
+   "text": "*\ud83d\ude00",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 3,
+     "length": 0,
+     "document_id": -3
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 2,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 3,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 1,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 3,
+     "length": 0,
+     "collapsed": true
+    }
+   ],
+   "output": "*<strong>\ud83d\ude00</strong></blockquote></em><tg-emoji emoji-id=\"-3\"></tg-emoji><em><blockquote expandable>"
+  },
+  {
+   "text": "`word\u00e9\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 4,
+     "length": 5
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 13,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 18,
+     "length": 14
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 3,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 13,
+     "length": 18,
+     "user_id": 777000
+    }
+   ],
+   "output": "`wo<a href=\"rd\u00e9\ufffd\">r<em>d\u00e9\ud83d\udc68</a>\u200d</em>\ud83d\udc69\u200d\ud83d\udc67<em><a href=\"tg://user?id=777000\"></em>&lt;/em<em>&gt;&lt;/a&gt;",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 2,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 6,
+     "length": 3
+    }
+   ],
+   "output": "\ud83d\udc68<del>\u200d\ud83d\udc69</del>\u200d<a href=\"\ud83d\udc67\">\ud83d\udc67&lt;/a>"
+  },
+  {
+   "text": "bc\ud835\udd04https://t.mehttps://t.me`>'\u00a0",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 17,
+     "length": 7,
+     "document_id": 5368324170671202286
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 30,
+     "length": 2,
+     "language": ""
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 17,
+     "length": 12
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 27,
+     "length": 3,
+     "user_id": 777000
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 11,
+     "length": 19,
+     "language": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 9,
+     "length": 7,
+     "user_id": 7012345678
+    }
+   ],
+   "output": "bc\ud835\udd04https<a href=\"tg://user?id=7012345678\">:/<pre>\n    <code class='language-\ud83d\ude00'>\n        /t.me</a>h<tg-emoji emoji-id=\"5368324170671202286\">ttps://</tg-emoji>t.m<a href=\"tg://user?id=777000\">e`&gt;{}\n    </code>\n</pre></a><pre>\n    <code class='language-'>\n        &#x27;\u00a0{}\n    </code>\n</pre>"
+  },
+  {
+   "text": "\ud83d\ude00\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67)\u0416>word>_\"",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 6,
+     "length": 2
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 10,
+     "length": 2
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 14,
+     "length": 4
+    }
+   ],
+   "output": "\ud83d\ude00\ud83d\udc68\u200d\ud83d\udc69<code>\u200d</code>\ud83d\udc67)\u0416&gt;word&gt;_&quot;"
+  },
+  {
+   "text": "<_\u00e9https://t.me>*_]",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 18,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 5,
+     "length": 14,
+     "user_id": 1
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 1,
+     "length": 19
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 6,
+     "length": 3,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 15,
+     "length": 12,
+     "user_id": 777000
+    }
+   ],
+   "output": "&lt;_\u00e9ht<a href=\"tg://user?id=1\">t<tg-emoji emoji-id=\"1\">ps:</tg-emoji>//t.me<a href=\"tg://user?id=777000\">&gt;*_<code>]</a></code>&lt;/a&gt;"
+  },
+  {
+   "text": "\u0416&``\n\u0416a",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 1,
+     "length": 5
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 6,
+     "length": 1,
+     "document_id": 5368324170671202286
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 2,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 4,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 5,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 4,
+     "length": 0
+    }
+   ],
+   "output": "\u0416&amp;<del>`</del>`</u><u><u>\n<a href=\"mailto:\u0416a\">\u0416</u><tg-emoji emoji-id=\"5368324170671202286\">a</a></tg-emoji>"
+  },
+  {
+   "text": "https://t.mebc",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 3,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 1,
+     "length": 3,
+     "url": ""
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": -5,
+     "length": 1
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": -2,
+     "length": 16
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 2,
+     "length": 11
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 12,
+     "length": 2
+    }
+   ],
+   "output": "h&lt;a href=&quot;&quot;&gt;t&lt;a href=&quot;mailto:tps://t.meb&quot;&gt;t&lt;a href=&quot;mailto:p&quot;&gt;p&lt;/a&gt;&lt;/a&gt;s://t.me&lt;a href=&quot;mailto:bc&quot;&gt;b&lt;/a&gt;c&lt;/a&gt;&lt;a href=&quot;&quot;&gt;t&lt;a href=&quot;mailto:tps://t.meb&quot;&gt;t&lt;a href=&quot;mailto:p&quot;&gt;p&lt;/a&gt;&lt;/a&gt;s://t.me&lt;a href=&quot;mailto:bc&quot;&gt;b&lt;/a&gt;&lt;a href=&quot;mailto:.&quot;&gt;c</a>"
+  },
+  {
+   "text": "&&\n\"wordhttps://t.me\ud83c\uddfa\ud83c\uddff[[",
+   "entities": [],
+   "output": "&amp;&amp;\n&quot;wordhttps://t.me\ud83c\uddfa\ud83c\uddff[["
+  },
+  {
+   "text": ">\n\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u0416`",
+   "entities": [],
+   "output": "&gt;\n\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u0416`"
+  },
+  {
+   "text": "\ud835\udd04'wordhttps://t.me>",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 17,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 4,
+     "length": 13,
+     "user_id": 1
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 5,
+     "length": 10
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 5,
+     "length": 8,
+     "document_id": -3
+    }
+   ],
+   "output": "\ud835\udd04&#x27;w<a href=\"tg://user?id=1\">o<tg-emoji emoji-id=\"-3\">rdhttps:</tg-emoji>//t.</a><del></del>me&gt;"
+  },
+  {
+   "text": "_<\ud83c\uddfa\ud83c\uddff[\ud83d\ude00word word[",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 19,
+     "length": 0
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 18,
+     "length": 1
+    }
+   ],
+   "output": "_&lt;\ud83c\uddfa\ud83c\uddff[\ud83d\ude00word word[<del></del>"
+  },
+  {
+   "text": "word]\ud83d\udc4d\ud83c\udffd)\u00a0",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 9,
+     "length": 1,
+     "collapsed": null
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 6,
+     "length": 5
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 12,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 3,
+     "length": 7
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 9,
+     "language": ""
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 4,
+     "length": 0
+    }
+   ],
+   "output": "<pre>\n    <code class='language-'>\n        wor<a href=\"d]\ud83d\udc4d\ud83c\udffd)\">d</em><em>]\ud83d\udc4d<a href=\"mailto:\ufffd\ud83c\udffd)\u00a0\">\ud83c\udffd{}\n    </code>\n</pre><blockquote>)</a></blockquote>\u00a0</a>&lt;<em>/em>",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 0,
+     "language": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 1,
+     "length": 1,
+     "language": ""
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "_([",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 1,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 2,
+     "length": 1,
+     "language": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 1,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 3,
+     "length": 0
+    }
+   ],
+   "output": "_<strong>(</strong><pre>\n    <code class='language-\ud83d\ude00'>\n        [{}\n    </code>\n</pre>"
+  },
+  {
+   "text": "word &",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 6,
+     "length": 0,
+     "user_id": 777000
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 5,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 2,
+     "length": 1
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 11,
+     "length": 10
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": -1,
+     "length": 4
+    }
+   ],
+   "output": "wo<code>r</code>d <a href=\"&\">&amp;<a href=\"tg://user?id=777000\"></a>&lt;/a>"
+  },
+  {
+   "text": "``\ud83d\ude00",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 1,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 1,
+     "length": 1,
+     "url": ""
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": -5,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 8,
+     "length": -2,
+     "language": ""
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 4,
+     "length": 0,
+     "user_id": 7012345678
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 3,
+     "length": 0,
+     "user_id": 7012345678
+    }
+   ],
+   "output": "`&lt;a href=&quot;`\ud83d\ude00&quot;&gt;&lt;a href=&quot;&quot;&gt;`&lt;/a&gt;\ud83d\ude00&lt;/a&gt;&lt;a href=&quot;tg://user?id=7012345678&quot;&gt;&lt;/a&gt;&lt;/a&gt;&lt;a href=&quot;tg://user?id=7012345678&quot;&gt;&amp;lt;p{}\n    &lt;/code&gt;\n&lt;/pre&gt;re&gt;\n    &lt;code class=&#x27;language-&#x27;&gt;\n     &lt;/code&gt;&lt;a href=&quot;`\ud83d\ude00&quot;&gt;&lt;a href=&quot;&quot;&gt;`&lt;/a&gt;\ud83d\ude00&lt;/a&gt;&lt;a href=&quot;tg://user?id=7012345678&quot;&gt;&lt;/a&gt;&lt;/a&gt;&lt;a href=&quot;tg://user?id=7012345678&quot;&gt;&amp;lt;p{}\n    &lt;/code&gt;\n&lt;/pre&gt;re&gt;\n    &lt;code class=&#x27;language-&#x27;&gt;\n   &lt;code&gt;     "
+  },
+  {
+   "text": "<`",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 2,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 1,
+     "length": 0,
+     "collapsed": null
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 2,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 5,
+     "length": -2
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 1,
+     "length": 1
+    }
+   ],
+   "output": "<strong>&lt;</blockquote></strong><blockquote><em>`</em></a><code></code><a href=\"mailto:\">&lt;</code>code>"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": -1,
+     "length": 5
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "https://t.me\"'__\u00e9\u00a0\ud83d\udc4d\ud83c\udffd",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 16,
+     "length": 0,
+     "language": "c++"
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 2,
+     "length": 13
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 22,
+     "length": 0,
+     "user_id": 777000
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 22,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 22,
+     "length": 0
+    }
+   ],
+   "output": "ht<code>tps://t.me&quot;&#x27;_</code>_<pre>\n    <code class='language-c++'>\n        {}\n    </code>\n</pre>\u00e9\u00a0\ud83d\udc4d\ud83c\udffd</a></code></a><a href=\"tg://user?id=777000\"><code><a href=\"\">"
+  },
+  {
+   "text": "\ud835\udd04]bc",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 2,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": -2,
+     "length": 10,
+     "url": "https://a.b/?x=1&y=2"
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 5,
+     "length": -1
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 5,
+     "length": 0
+    }
+   ],
+   "output": "&lt;em&gt;\ud835\udd04]&lt;/em&gt;b&lt;/u&gt;c&lt;u&gt;&amp;lt;/&lt;a href=&quot;https://a.b/?x=1&amp;amp;y=2&quot;&gt;&lt;em&gt;\ud835\udd04]&lt;/em&gt;b&lt;/u&gt;c&lt;u&gt;&amp;lt;/a>"
+  },
+  {
+   "text": ")\ud83d\ude00\n[(_\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67`]*",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 1,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 2,
+     "length": 10,
+     "collapsed": null
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 13
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 3,
+     "length": 5,
+     "collapsed": null
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 2,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 14,
+     "length": 2
+    }
+   ],
+   "output": "<strong>)\ud83d\ude00<blockquote><a href=\"\ufffd\"></a><blockquote>\n[(_\ud83d\udc68</blockquote>\u200d\ud83d\udc69</blockquote>\u200d</strong>\ud83d\udc67`]*",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "\ud83c\uddfa\ud83c\uddff\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud835\udd04[",
+   "entities": [],
+   "output": "\ud83c\uddfa\ud83c\uddff\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud835\udd04["
+  },
+  {
+   "text": "\ud83c\uddfa\ud83c\uddff\ud835\udd04\u00a0\ud83d\udc4d\ud83c\udffd\"\ud83d\udc4d\ud83c\udffd\u0416`",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 2,
+     "length": 15
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 2,
+     "length": 16,
+     "language": "<\"'>"
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 9,
+     "length": 7,
+     "url": "tg://user?id=9"
+    }
+   ],
+   "output": "\ud83c\uddfa<strong><pre>\n    <code class='language-<\"'>'>\n        \ud83c\uddff\ud835\udd04\u00a0\ud83d\udc4d<a href=\"tg://user?id=9\">\ud83c\udffd&quot;\ud83d\udc4d\ud83c\udffd</a>\u0416</strong>`{}\n    </code>\n</pre>"
+  },
+  {
+   "text": "<)\u0416word(\ud835\udd04\u0416\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67<>",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 18,
+     "length": 2,
+     "collapsed": null
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": -2,
+     "collapsed": null
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 6,
+     "length": 22
+    }
+   ],
+   "output": "&lt;blockquote&gt;&amp;lt;)\u0416wor&lt;strong&gt;d(\ud835\udd04\u0416\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67&lt;blockquote&gt;&amp;lt;&lt;/blockquote&gt;&amp;gt;&amp;lt;/stron&lt;/blockquote&gt;&lt;blockquote&gt;&amp;lt;)\u0416wor&lt;strong&gt;d(\ud835\udd04\u0416\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67&lt;blockquote&gt;&amp;lt;&lt;/blockquote&gt;&amp;gt;&amp;lt;/strong>"
+  },
+  {
+   "text": "\u0416\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67'<_\ud835\udd04\u00e9",
+   "entities": [],
+   "output": "\u0416\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67&#x27;&lt;_\ud835\udd04\u00e9"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 0
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "bc >\u00e9[\n)\u0416bcbc",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 11,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 4,
+     "length": 7
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 0,
+     "length": 6
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 9,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 16,
+     "length": 9
+    }
+   ],
+   "output": "<u>bc &gt;<em>\u00e9[</u>\n)\u0416</em><em>bc</em><u></u>bc&lt;/s<strong>trong&gt;"
+  },
+  {
+   "text": ">bchttps://t.me'\na]\ud83d\udc4d\ud83c\udffd\u00a0",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 17,
+     "length": 5,
+     "user_id": 777000
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 22,
+     "length": 22
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 12,
+     "length": 27,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 17,
+     "length": 7
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 7,
+     "length": 21
+    }
+   ],
+   "output": "&gt;bchttps://t<tg-emoji emoji-id=\"1\">.me&#x27;\n<a href=\"tg://user?id=777000\">a]\ud83d\udc4d\ud83c\udffd</a>\u00a0&lt;/tg-emoji&gt;"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 0,
+     "collapsed": false
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 0,
+     "language": "<\"'>"
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 0,
+     "length": 0,
+     "user_id": 777000
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 0
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "\"\ud83d\ude00\u00e9https://t.me`&",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 5,
+     "length": 11
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 10,
+     "length": 4
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 15,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 13,
+     "length": 18
+    }
+   ],
+   "output": "&quot;\ud83d\ude00\u00e9h<strong>ttps:<code>//t<code>.</code>me</strong>`&amp;&lt;/code&gt;"
+  },
+  {
+   "text": "\u0416`(\ud83d\ude00'< \u00a0",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 1,
+     "document_id": -3
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 3,
+     "length": 4
+    }
+   ],
+   "output": "<tg-emoji emoji-id=\"-3\">\u0416</tg-emoji>`(<u>\ud83d\ude00&#x27;&lt;</u> \u00a0"
+  },
+  {
+   "text": "\ud83d\ude00]\ud83d\ude00< <\u0416",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 8,
+     "length": 0
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 0,
+     "length": 8
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 10,
+     "length": -2
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 4,
+     "length": 1
+    }
+   ],
+   "output": "\ud83d\ude00]\ud83d\ude00<del></del>&lt; &lt;</a><code></code>\u0416&lt;a href=\"mailto:\">"
+  },
+  {
+   "text": "word\ud835\udd04https://t.me<",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 2,
+     "length": 1
+    }
+   ],
+   "output": "word\ud835\udd04https://t.me&lt;"
+  },
+  {
+   "text": "\ud83d\udc4d\ud83c\udffd",
+   "entities": [],
+   "output": "\ud83d\udc4d\ud83c\udffd"
+  },
+  {
+   "text": "(`a*_>",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 3,
+     "length": 3
+    }
+   ],
+   "output": "(`a*_&gt;"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 4,
+     "length": 5
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": -5,
+     "length": 3,
+     "language": "<\"'>"
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": -4,
+     "length": 3
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\ude00a",
+   "entities": [],
+   "output": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\ude00a"
+  },
+  {
+   "text": "\u00a0",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 4,
+     "length": -3,
+     "url": "https://a.b/?x=1&y=2"
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 3,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 1,
+     "length": 0,
+     "collapsed": null
+    }
+   ],
+   "output": "\u00a0</blockquote></a><blockquote>&lt;/<strong>s<a href=\"https://a.b/?x=1&amp;y=2\">trong>"
+  },
+  {
+   "text": "\n(\ud83d\ude00\u0416\u00a0(bc",
+   "entities": [],
+   "output": "\n(\ud83d\ude00\u0416\u00a0(bc"
+  },
+  {
+   "text": "\u00a0\ud83d\udc4d\ud83c\udffd",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 5,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 4,
+     "length": 0,
+     "user_id": 1
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 2,
+     "length": 2,
+     "user_id": 1
+    }
+   ],
+   "output": "\u00a0\ud83d\udc4d<a href=\"tg://user?id=1\">\ud83c\udffd</a></a><a href=\"tg://user?id=1\"><a href=\"\"></a>"
+  },
+  {
+   "text": "\ud83d\udc4d\ud83c\udffdword\ud835\udd04",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 7,
+     "length": 1,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 4,
+     "length": 3,
+     "collapsed": true
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": -1,
+     "length": 9
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 5,
+     "length": 0
+    }
+   ],
+   "output": "&lt;a href=&quot;\ufffd&quot;&gt;\ufffd&lt;/a&gt;\ufffd\ud83c\udffd&lt;blockquote expandable&gt;w&lt;/u&gt;&lt;u&gt;or&lt;/blockquote&gt;&lt;tg-emoji emoji-id=&quot;1&quot;&gt;d&lt;/strong&gt;&lt;/tg-emoji&gt;\ufffd&lt;strong&gt;&lt;a href=&quot;\ufffd&quot;&gt;\ufffd&lt;/a&gt;\ufffd\ud83c\udffd&lt;blockquote expandable&gt;w&lt;/u&gt;&lt;u&gt;or&lt;/blockquote&gt;&lt;tg-emoji emoji-id=&quot;1&quot;&gt;d&lt;/strong&gt;&lt;/tg-emoji&gt;\ud835\udd04",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "'>](bc",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 3,
+     "length": 0,
+     "language": "py"
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 7,
+     "length": 8,
+     "user_id": 7012345678
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 1,
+     "length": 0
+    }
+   ],
+   "output": "<a href=\"mailto:'\">&#x27;</a>&gt;]<pre>\n    <code class='language-py'>\n        {}\n    </code>\n</pre>(bc&lt;<a href=\"tg://user?id=7012345678\">/a&gt;"
+  },
+  {
+   "text": "'",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 1,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 1,
+     "length": 0
+    }
+   ],
+   "output": "&#x27;</em><strong></strong><em>"
+  },
+  {
+   "text": "\n[(",
+   "entities": [],
+   "output": "\n[("
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 0,
+     "length": 0
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": " <]\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud835\udd04[bc)\n",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 11,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 9,
+     "length": 5
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 11,
+     "length": 3,
+     "collapsed": true
+    }
+   ],
+   "output": " &lt;]\ud83d\udc68\u200d\ud83d\udc69\u200d<a href=\"\ud83d\udc67\ud835\udd04[\">\ud83d\udc67<blockquote expandable>\ud835\udd04[</blockquote></a>bc)\n"
+  },
+  {
+   "text": "<\u00e9",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 0,
+     "language": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 2,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 2,
+     "document_id": 5368324170671202286
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 1,
+     "length": 1,
+     "user_id": 7012345678
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 2,
+     "length": 0
+    }
+   ],
+   "output": "</a><pre>\n    <code class='language-\ud83d\ude00'>\n        {}\n    </code>\n</pre><a href=\"mailto:\"><tg-emoji emoji-id=\"5368324170671202286\">&lt;<a href=\"tg://user?id=7012345678\">\u00e9</a></a></tg-emoji></strong><strong><a href=\"mailto:\">"
+  },
+  {
+   "text": "<\ud83c\uddfa\ud83c\uddff\ud83c\uddfa\ud83c\uddff\u00a0\n)]\u0416\"",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 1,
+     "length": 12
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": -4,
+     "length": -1
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 11,
+     "length": 1,
+     "collapsed": null
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 15,
+     "length": 0,
+     "url": "https://a.b/?x=1&y=2"
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 2,
+     "length": 1,
+     "url": ""
+    }
+   ],
+   "output": "&lt;&lt;strong&gt;\ud83c\uddfa&lt;a href=&quot;&quot;&gt;&lt;/a&gt;\ud83c\uddff\ud83c\uddfa\ud83c\uddff\u00a0\n&lt;blockquote&gt;)&lt;/blockquote&gt;]&lt;/strong&gt;\u0416&amp;quot;&lt;/a&gt;&lt;a href=&quot;https://a.b/?x=1&amp;amp;y&lt;strong&gt;&lt;strong&gt;\ud83c\uddfa&lt;a href=&quot;&quot;&gt;&lt;/a&gt;\ud83c\uddff\ud83c\uddfa\ud83c\uddff\u00a0\n&lt;blockquote&gt;)&lt;/blockquote&gt;]&lt;/strong&gt;\u0416&amp;quot;&lt;/a&gt;&lt;a href=&quot;https://a.b/?x=1&amp;amp;&lt;/strong&gt;y=2\">"
+  },
+  {
+   "text": ">\n(",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 2,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 1,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 1,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 4,
+     "length": -3,
+     "user_id": 1
+    }
+   ],
+   "output": "&gt;</a><del><u>\n</u><code></code>(</del>&lt;a href=\"tg://user?id=1\">"
+  },
+  {
+   "text": "'[(`\ud83d\ude00word",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 4,
+     "length": 1
+    }
+   ],
+   "output": "&#x27;[(`<strong>\ud83d\ude00</strong>word"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 0,
+     "url": "https://a.b/?x=1&y=2"
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 0
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "\n&\ud83d\ude00bca_https://t.meword",
+   "entities": [],
+   "output": "\n&amp;\ud83d\ude00bca_https://t.meword"
+  },
+  {
+   "text": "\ud835\udd04<\ud83c\uddfa\ud83c\uddff>\ud83c\uddfa\ud83c\uddff",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 9,
+     "length": 0,
+     "url": "tg://user?id=9"
+    }
+   ],
+   "output": "\ud835\udd04&lt;\ud83c\uddfa\ud83c\uddff&gt;\ud83c\uddfa<a href=\"tg://user?id=9\"></a>\ud83c\uddff"
+  },
+  {
+   "text": "\ud83c\uddfa\ud83c\uddff>word)",
+   "entities": [],
+   "output": "\ud83c\uddfa\ud83c\uddff&gt;word)"
+  },
+  {
+   "text": "",
+   "entities": [],
+   "output": ""
+  },
+  {
+   "text": "'\u00a0>",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": -2,
+     "length": 5
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 3,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 1,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 2,
+     "length": 1,
+     "collapsed": true
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 3,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 3,
+     "length": 0
+    }
+   ],
+   "output": "&#x27;&lt;strong&gt;\u00a0&lt;blockquote expandable&gt;&amp;gt;&lt;/a&gt;&lt;/strong&gt;&lt;/blockquote&gt;&lt;/strong&gt;&lt;/a&gt;&lt;/a&gt;&lt;a href=&quot;mailto:&quot;&gt;&lt;strong&gt;&lt;a href=&quot;mailto:&lt;a href=&quot;mailto:\u00a0&gt;&quot;&gt;&lt;strong&gt;\u00a0&lt;blockquote expandable&gt;&amp;gt;&lt;/a&gt;&lt;/strong&gt;&lt;/blockquote&gt;&lt;/strong&gt;&lt;/a&gt;&lt;/a&gt;&lt;a href=&quot;mailto:&quot;&gt;&lt;strong&gt;&lt;a href=&quot;mailto:\">"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": -1,
+     "url": "tg://user?id=9"
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 0
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "]\"\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83c\uddfa\ud83c\uddff\u0416",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 8,
+     "length": 5,
+     "language": "<\"'>"
+    }
+   ],
+   "output": "]&quot;\ud83d\udc68\u200d\ud83d\udc69\u200d<pre>\n    <code class='language-<\"'>'>\n        \ud83d\udc67\ud83c\uddfa\ud83c\uddff{}\n    </code>\n</pre>\u0416"
+  },
+  {
+   "text": "*",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 4,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 1,
+     "length": 0
+    }
+   ],
+   "output": "*</a><a href=\"\">&lt;/a<a href=\"\">>"
+  },
+  {
+   "text": "\ud835\udd04`&()",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 3,
+     "length": 1,
+     "url": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 1,
+     "length": 1
+    }
+   ],
+   "output": "\ud835\udd04`<a href=\"\ud83d\ude00\">&amp;</a>()"
+  },
+  {
+   "text": "(\ud835\udd04\ud835\udd04\ud835\udd04word",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 5,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 6,
+     "length": 2,
+     "collapsed": true
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 6,
+     "length": -1
+    }
+   ],
+   "output": "(\ud835\udd04\ud835\udd04</del><strong>\ud835\udd04<blockquote expandable><del>w</blockquote></strong>ord"
+  },
+  {
+   "text": "(<\u0416\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\"*\nword*",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 1,
+     "length": 12,
+     "language": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 15,
+     "length": 3,
+     "language": "<\"'>"
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 1,
+     "length": 17,
+     "user_id": 777000
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": -1,
+     "length": -1
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 6,
+     "length": 8
+    }
+   ],
+   "output": "(&lt;pre&gt;\n    &lt;code class=&#x27;language-\ud83d\ude00&#x27;&gt;\n        &lt;a href=&quot;tg://user?id=777000&quot;&gt;&amp;lt;\u0416\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67&amp;quot;*{}\n    &lt;/code&gt;\n&lt;/pre&gt;\nw&lt;pre&gt;\n    &lt;code class=&#x27;language-&lt;&quot;&#x27;&gt;&#x27;&gt;\n        ord&lt;/a&gt;{}\n    &lt;/code&gt;\n&lt;/pre&gt;&lt;u&gt;&lt;pre&gt;\n    &lt;code class=&#x27;language-\ud83d\ude00&#x27;&gt;\n        &lt;a href=&quot;tg://user?id=777000&quot;&gt;&amp;lt;\u0416\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67&amp;quot;*{}\n    &lt;/code&gt;\n&lt;/pre&gt;\nw&lt;pre&gt;\n    &lt;code class=&#x27;language-&lt;&quot;&#x27;&gt;&#x27;&gt;\n        ord&lt;/a&gt;{}\n    &lt;/code&gt;\n&lt;/pre&lt;/u&gt;&amp;gt;*"
+  },
+  {
+   "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 7,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 3,
+     "length": 5,
+     "language": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 2,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 5,
+     "length": 3,
+     "collapsed": true
+    }
+   ],
+   "output": "<code>\ufffd</code>\ufffd\u200d<pre>\n    <code class='language-\ud83d\ude00'>\n        \ud83d\udc69<blockquote expandable>\u200d\ud83d\udc67<strong></blockquote>{}\n    </code>\n</pre></strong>",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "*\ud83c\uddfa\ud83c\uddff_>\ud83c\uddfa\ud83c\uddffhttps://t.me\n'\ud83d\udc4d\ud83c\udffd\ud83c\uddfa\ud83c\uddff",
+   "entities": [],
+   "output": "*\ud83c\uddfa\ud83c\uddff_&gt;\ud83c\uddfa\ud83c\uddffhttps://t.me\n&#x27;\ud83d\udc4d\ud83c\udffd\ud83c\uddfa\ud83c\uddff"
+  },
+  {
+   "text": "(\ud83c\uddfa\ud83c\uddff[*`word\ud83d\ude00",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 6,
+     "length": 5
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 2,
+     "length": 5,
+     "document_id": 5368324170671202286
+    }
+   ],
+   "output": "(\ud83c\uddfa<tg-emoji emoji-id=\"5368324170671202286\">\ud83c\uddff[<u>*</tg-emoji>`wor</u>d\ud83d\ude00"
+  },
+  {
+   "text": ")*bc",
+   "entities": [],
+   "output": ")*bc"
+  },
+  {
+   "text": ")\n*\ud83d\udc4d\ud83c\udffd*'__word",
+   "entities": [
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 15,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 5,
+     "length": 10
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 6,
+     "length": 3
+    }
+   ],
+   "output": ")\n*\ud83d\udc4d<u>\ud83c\udffd<em>*&#x27;</em>__word</u>"
+  },
+  {
+   "text": "\ud835\udd04https://t.mehttps://t.me \ud835\udd04",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 1,
+     "length": 22
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 9,
+     "length": -3
+    }
+   ],
+   "output": "\ufffd<del>\ufffdhttp</code>s:/<code>/t.mehttps://t</del>.me \ud835\udd04",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "\ud83d\ude00a\ud83d\ude00https://t.me\u00e9'\ud83d\udc4d\ud83c\udffd\u0416))",
+   "entities": [],
+   "output": "\ud83d\ude00a\ud83d\ude00https://t.me\u00e9&#x27;\ud83d\udc4d\ud83c\udffd\u0416))"
+  },
+  {
+   "text": "\u00a0>\ud83c\uddfa\ud83c\uddff<\"\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 9,
+     "length": 1
+    }
+   ],
+   "output": "\u00a0&gt;\ud83c\uddfa\ud83c\uddff&lt;&quot;\ud83d\udc68<code></code>\u200d\ud83d\udc69\u200d\ud83d\udc67"
+  },
+  {
+   "text": "a_([\ud83d\ude00'\ud83c\uddfa\ud83c\uddff)",
+   "entities": [],
+   "output": "a_([\ud83d\ude00&#x27;\ud83c\uddfa\ud83c\uddff)"
+  },
+  {
+   "text": "word*)\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 <",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 16,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 8,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 11,
+     "length": 3,
+     "document_id": 5368324170671202286
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 11,
+     "length": 4,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 10,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 9,
+     "length": 1,
+     "collapsed": null
+    }
+   ],
+   "output": "word*)\ud83d\udc68\u200d<blockquote>\ud83d\udc69</blockquote><del><tg-emoji emoji-id=\"5368324170671202286\"><tg-emoji emoji-id=\"1\">\u200d\ud83d\udc67</del></tg-emoji> </tg-emoji>&lt;<u></u>"
+  },
+  {
+   "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud835\udd04<<a",
+   "entities": [],
+   "output": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud835\udd04&lt;&lt;a"
+  },
+  {
+   "text": "(\ud83d\ude00``][https://t.me\u00e9a)",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 12,
+     "length": 5,
+     "language": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 19,
+     "length": 3,
+     "document_id": 5368324170671202286
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 12,
+     "length": 8
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 1,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 24,
+     "length": 18
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 18,
+     "length": 2
+    }
+   ],
+   "output": "(<a href=\"\ufffd\">\ud83d\ude00</a>``][https<pre>\n    <code class='language-\ud83d\ude00'>\n        ://t.{}\n    </code>\n</pre>m<strong>e<tg-emoji emoji-id=\"5368324170671202286\">\u00e9</strong>a)</tg-emoji>&lt;/<a href=\"mailto:\">a&gt;",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "<\u00a0\n\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67>]\u00a0\u0416\n",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 9,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 12,
+     "length": 1,
+     "user_id": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 5,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": -5,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 7,
+     "length": 18
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 14,
+     "length": 1,
+     "language": "<\"'>"
+    }
+   ],
+   "output": "&lt;\u00a0\n\ud83d\udc68&lt;strong&gt;\u200d&lt;/strong&gt;\ud83d\udc69\u200d&lt;em&gt;\ud83d\udc67&amp;gt;&lt;/em&gt;&lt;a href=&quot;tg://user?id=1&quot;&gt;]&lt;/a&gt;\u00a0&lt;pre&gt;\n    &lt;code class=&#x27;language-&lt;&quot;&#x27;&gt;&#x27;&gt;\n        \u0416{}\n    &lt;/code&gt;\n&lt;/pr&lt;/u&gt;&lt;strong&gt;\u200d&lt;/strong&gt;\ud83d\udc69\u200d&lt;em&gt;\ud83d\udc67&amp;gt;&lt;/em&gt;&lt;a href=&quot;tg://user?id=1&quot;&gt;]&lt;/a&gt;\u00a0&lt;pre&gt;\n    &lt;code class=&#x27;language-&lt;&quot;&#x27;&gt;&#x27;&gt;\n        \u0416{}\n    &lt;/code&gt;\n&lt;/&lt;u&gt;pre>\n"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 0,
+     "length": 0
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": ">>`_\n\u00e9",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 4,
+     "collapsed": true
+    }
+   ],
+   "output": "<blockquote expandable>&gt;&gt;`_</blockquote>\n\u00e9"
+  },
+  {
+   "text": "'\ud83d\ude00&\n>\ud83d\ude00",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 3,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 7,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 4,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 7,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 2,
+     "length": 2,
+     "user_id": 777000
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 6,
+     "length": 1,
+     "document_id": 5368324170671202286
+    }
+   ],
+   "output": "<tg-emoji emoji-id=\"1\">&#x27;\ud83d\ude00<a href=\"tg://user?id=777000\"></tg-emoji>&amp;</a><em>\n&gt;<tg-emoji emoji-id=\"5368324170671202286\">\ud83d\ude00</tg-emoji></em><code></code>"
+  },
+  {
+   "text": "\u00e9\u0416<https://t.me[bc`(worda",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 22,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 3,
+     "length": 22
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 12,
+     "length": 12,
+     "user_id": 777000
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 15,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 9,
+     "length": 8
+    }
+   ],
+   "output": "\u00e9\u0416&lt;https:<em>//t<a href=\"tg://user?id=777000\">.me<u>[</u>b</em>c`(wo<del>rd</a></del>a"
+  },
+  {
+   "text": "'\ud83d\udc4d\ud83c\udffd*\ud83d\udc4d\ud83c\udffd`word",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 10,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 10,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 4,
+     "length": 6,
+     "document_id": 5368324170671202286
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 6,
+     "length": 4,
+     "collapsed": true
+    }
+   ],
+   "output": "&#x27;\ud83d\udc4d\ud83c\udffd<tg-emoji emoji-id=\"5368324170671202286\">*<blockquote expandable>\ud83d\udc4d\ud83c\udffd</blockquote></tg-emoji><a href=\"mailto:`wo\"><u>`</u>wo</a>rd"
+  },
+  {
+   "text": "a)\u00e9word",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 1,
+     "length": 1,
+     "user_id": 1
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 6,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 1,
+     "length": 5
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 6,
+     "length": 1
+    }
+   ],
+   "output": "a<a href=\"tg://user?id=1\"><code>)</a>\u00e9wor</code></u><u><a href=\"mailto:d\">d</a>"
+  },
+  {
+   "text": "word( wordbc_word",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 10,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 9,
+     "length": 1,
+     "document_id": 5368324170671202286
+    }
+   ],
+   "output": "word( wor<tg-emoji emoji-id=\"5368324170671202286\">d</tg-emoji><del></del>bc_word"
+  },
+  {
+   "text": "\ud83d\ude00 &https://t.me[(\u0416",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 1,
+     "length": 15
+    }
+   ],
+   "output": "\ufffd<em>\ufffd &amp;https://t.me</em>[(\u0416",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "'\ud83d\ude00 \">",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 4,
+     "length": -1
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 6,
+     "length": 0
+    }
+   ],
+   "output": "&#x27;\ud83d\ude00</strong> <strong>&quot;&gt;</del><del>"
+  },
+  {
+   "text": ">\n",
+   "entities": [],
+   "output": "&gt;\n"
+  },
+  {
+   "text": "a\ud83c\uddfa\ud83c\uddff\u0416",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 1,
+     "length": 0
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 1,
+     "length": 3
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": -4,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 6,
+     "length": 0,
+     "url": "tg://user?id=9"
+    }
+   ],
+   "output": "a<a href=\"\"></a>\ud83c\uddfa\ud83c\uddff\u0416</a><a href=\"tg://user?id=9\">"
+  },
+  {
+   "text": "_https://t.me&&\n(",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 14,
+     "length": 0,
+     "document_id": 5368324170671202286
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 2,
+     "length": 6
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 4,
+     "length": 7,
+     "user_id": 777000
+    }
+   ],
+   "output": "_htt<a href=\"tg://user?id=777000\">ps://t.</a>me&amp;<tg-emoji emoji-id=\"5368324170671202286\"></tg-emoji>&amp;\n("
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 5,
+     "length": 0,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 0,
+     "length": 0
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 1,
+     "length": -3,
+     "language": "py"
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "`> word&\ud835\udd04`a &",
+   "entities": [],
+   "output": "`&gt; word&amp;\ud835\udd04`a &amp;"
+  },
+  {
+   "text": "word",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 1,
+     "length": 0,
+     "language": "py"
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 2,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 1,
+     "length": 2
+    }
+   ],
+   "output": "w<pre>\n    <code class='language-py'>\n        {}\n    </code>\n</pre><del>o</a><a href=\"\">r</del>d"
+  },
+  {
+   "text": "_ *https://t.me",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 15,
+     "length": 0,
+     "collapsed": null
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 8
+    }
+   ],
+   "output": "<em>_ *https</em>://t.me<blockquote></blockquote>"
+  },
+  {
+   "text": "_wordword",
+   "entities": [],
+   "output": "_wordword"
+  },
+  {
+   "text": "\u00e9\ud83d\udc4d\ud83c\udffd",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 2,
+     "length": 3,
+     "user_id": 777000
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 2,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 5,
+     "length": 5
+    }
+   ],
+   "output": "\u00e9\ud83d\udc4d<a href=\"tg://user?id=777000\">\ud83c\udffd</a><del>&lt;/del>"
+  },
+  {
+   "text": "_bc\ud83d\ude00\ud835\udd04\ud83d\udc4d\ud83c\udffd",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 2,
+     "length": 6
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 1,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 7,
+     "length": 4,
+     "language": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 2,
+     "length": 13
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 10,
+     "length": 1
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 0,
+     "length": 7
+    }
+   ],
+   "output": "_b<strong>c\ud83d\ude00\ud835\udd04<pre>\n    <code class='language-\ud83d\ude00'>\n        \ud83d\udc4d\ud83c\udffd{}\n    </code>\n</pre>&lt;/strong>"
+  },
+  {
+   "text": "\u0416\ud835\udd04word\ud83c\uddfa\ud83c\uddff&[\n`",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 12,
+     "length": 1,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 14,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 4,
+     "length": 10,
+     "user_id": 1
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": -1,
+     "length": 13,
+     "collapsed": false
+    }
+   ],
+   "output": "\u0416\ud835\udd04w&lt;a href=&quot;tg://user?id=1&quot;&gt;ord\ud83c\uddfa\ud83c\uddff&amp;amp;&lt;/blockquote&gt;&lt;tg-emoji emoji-id=&quot;1&quot;&gt;[&lt;/tg-emoji&gt;\n&lt;/a&gt;&lt;/strong&gt;&lt;strong&gt;&lt;blockquote&gt;&lt;a href=&quot;tg://user?id=1&quot;&gt;ord\ud83c\uddfa\ud83c\uddff&amp;amp;&lt;/blockquote&gt;&lt;tg-emoji emoji-id=&quot;1&quot;&gt;[&lt;/tg-emoji&gt;\n&lt;/a&gt;&lt;/strong&gt;&lt;strong&gt;`"
+  },
+  {
+   "text": "\u0416`\u00a0",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 2,
+     "length": 1
+    }
+   ],
+   "output": "\u0416`<strong>\u00a0</strong>"
+  },
+  {
+   "text": "https://t.me\u00a0\ud83d\ude00a ",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": -3,
+     "length": 4
+    }
+   ],
+   "output": "h&lt;/a&gt;ttps://t.me\u00a0\ufffd&lt;a href=&quot;&quot;&gt;&lt;/a&gt;ttps://t.me\u00a0\ud83d\ude00a ",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "&\ud83d\ude00\n'_(https://t.me)\ud83d\udc4d\ud83c\udffd",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 18,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 4,
+     "length": 0
+    }
+   ],
+   "output": "&amp;\ud83d\ude00\n&#x27;_(https://t.m<code>e)</code>\ud83d\udc4d\ud83c\udffd"
+  },
+  {
+   "text": "*<",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 2,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 4,
+     "length": 7
+    }
+   ],
+   "output": "*&lt;<u></u>&lt;/<u>u&gt;"
+  },
+  {
+   "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67https://t.me(<\ud835\udd04",
+   "entities": [],
+   "output": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67https://t.me(&lt;\ud835\udd04"
+  },
+  {
+   "text": ")\"\ud83d\ude00\"",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 1,
+     "length": 2
+    }
+   ],
+   "output": ")&quot;\ud83d\ude00&quot;"
+  },
+  {
+   "text": "\ud83d\ude00<\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 2,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 7,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": -2,
+     "length": 8
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 9,
+     "length": 0,
+     "language": "py"
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 0,
+     "length": 4
+    }
+   ],
+   "output": "&lt;del&gt;\ud83d\ude00&lt;del&gt;&amp;lt;\ud83d\udc68&lt;/del&gt;&lt;/del&gt;\u200d&lt;/strong&gt;\ud83d\udc69&lt;del&gt;\u200d{}\n    &lt;/code&gt;\n&lt;/pre&gt;&lt;/del&gt;&lt;pre&gt;\n    &lt;code class=&#x27;language-py&#x27;&gt;\n        &lt;strong&gt;&lt;del&gt;\ud83d\ude00&lt;del&gt;&amp;lt;\ud83d\udc68&lt;/del&gt;&lt;/del&gt;\u200d&lt;/strong&gt;\ud83d\udc69&lt;del&gt;\u200d{}\n    &lt;/code&gt;\n&lt;/pre&gt;&lt;/del&gt;&lt;pre&gt;\n    &lt;code class=&#x27;language-py&#x27;&gt;\n        \ud83d\udc67"
+  },
+  {
+   "text": "\u0416]`*<> \u00e9\u00a0\"",
+   "entities": [],
+   "output": "\u0416]`*&lt;&gt; \u00e9\u00a0&quot;"
+  },
+  {
+   "text": "_>[(`_",
+   "entities": [],
+   "output": "_&gt;[(`_"
+  },
+  {
+   "text": "'word(<]'\u00e9_word\u0416",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 7,
+     "length": 14
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 4,
+     "length": 7,
+     "collapsed": null
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 13,
+     "length": 0,
+     "collapsed": true
+    }
+   ],
+   "output": "<a href=\"mailto:'w\">&#x27;w</a>or<blockquote>d(&lt;<strong>]&#x27;\u00e9_</blockquote>wo</blockquote><blockquote expandable>rd\u0416&lt;/strong>"
+  },
+  {
+   "text": "\ud83c\uddfa\ud83c\uddffbchttps://t.meword",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 15,
+     "length": 4,
+     "user_id": 777000
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 14,
+     "length": 6,
+     "document_id": -3
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 4,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 20,
+     "length": 2,
+     "document_id": 5368324170671202286
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 4,
+     "length": 7,
+     "language": ""
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 13,
+     "length": 9
+    }
+   ],
+   "output": "\ud83c\uddfa\ud83c\uddff<del><pre>\n    <code class='language-'>\n        b</del>chttps{}\n    </code>\n</pre>://<tg-emoji emoji-id=\"-3\">t<a href=\"tg://user?id=777000\">.mew</a>o</tg-emoji><tg-emoji emoji-id=\"5368324170671202286\">rd</tg-emoji>"
+  },
+  {
+   "text": "bc_\ud83d\udc4d\ud83c\udffd(&\ud83d\udc4d\ud83c\udffd(",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 19,
+     "length": 19,
+     "collapsed": null
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 7,
+     "length": 2
+    }
+   ],
+   "output": "bc_\ud83d\udc4d\ud83c\udffd<del>(&amp;</del>\ud83d\udc4d\ud83c\udffd(&lt;/blo<blockquote>ckquote&gt;"
+  },
+  {
+   "text": "_bc\ud83d\udc4d\ud83c\udffd\n\ud835\udd04a]*",
+   "entities": [],
+   "output": "_bc\ud83d\udc4d\ud83c\udffd\n\ud835\udd04a]*"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 0,
+     "length": 0
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": -2,
+     "length": -1,
+     "user_id": 777000
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 0,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 0
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "&",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 0,
+     "language": "<\"'>"
+    }
+   ],
+   "output": "<pre>\n    <code class='language-<\"'>'>\n        {}\n    </code>\n</pre>&amp;"
+  },
+  {
+   "text": "a*a\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud835\udd04\ud83d\ude00",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 10,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 17,
+     "length": 9
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 2,
+     "length": 0
+    }
+   ],
+   "output": "a*a\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67<em></em>\ud835\udd04\ud83d\ude00&lt;/<code>code&gt;"
+  },
+  {
+   "text": "\ud835\udd04\ud83d\ude00]\u00a0]<",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 5,
+     "length": 2,
+     "url": "https://a.b/?x=1&y=2"
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 8,
+     "document_id": 1
+    }
+   ],
+   "output": "<tg-emoji emoji-id=\"1\">\ud835\udd04\ud83d\ude00]<a href=\"https://a.b/?x=1&amp;y=2\">\u00a0]</a>&lt;</tg-emoji>"
+  },
+  {
+   "text": " *& *\u00a0",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 5
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 1,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 1,
+     "length": 1
+    }
+   ],
+   "output": "<a href=\"mailto: *& *\"> <em><del>*</del>&amp; </em>*</a>\u00a0"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 0,
+     "collapsed": null
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 0,
+     "collapsed": true
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 0
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": ")[\u00a0)*`)\ud83d\udc4d\ud83c\udffd[<",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 13,
+     "length": 0,
+     "document_id": -3
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 8,
+     "length": 18
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 7,
+     "length": 12,
+     "collapsed": true
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 10,
+     "length": 2
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 10,
+     "length": 3
+    }
+   ],
+   "output": ")[\u00a0)*`)<blockquote expandable>\ud83d\udc4d\ud83c\udffd[&lt;<tg-emoji emoji-id=\"-3\"></tg-emoji>&lt;/blockquote>"
+  },
+  {
+   "text": "\ud835\udd04)bc",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 4,
+     "length": 0
+    }
+   ],
+   "output": "\ud835\udd04)b<a href=\"\"></a>c"
+  },
+  {
+   "text": "\u00e9\">\"bchttps://t.me*bc",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 4,
+     "length": 0,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 13,
+     "length": 17
+    }
+   ],
+   "output": "\u00e9&quot;&gt;&quot;<tg-emoji emoji-id=\"1\"></tg-emoji>bchttps:/<del>/t.me*bc&lt;/del&gt;"
+  },
+  {
+   "text": "`a'>&",
+   "entities": [],
+   "output": "`a&#x27;&gt;&amp;"
+  },
+  {
+   "text": "\ud83c\uddfa\ud83c\uddff*",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 2,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 1,
+     "length": 0
+    }
+   ],
+   "output": "\ufffd</a><a href=\"\">\ufffd<u>\ud83c\uddff</u>*",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "word\u00e9&>\")&",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 4,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 11,
+     "length": 10,
+     "url": "https://a.b/?x=1&y=2"
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 6,
+     "length": 1,
+     "user_id": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 10,
+     "length": 15
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 5,
+     "length": 5
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 6,
+     "length": 11
+    }
+   ],
+   "output": "word\u00e9<del>&amp;<a href=\"tg://user?id=1\"><strong>&gt;</a>&quot;)&amp;</del><strong>&lt;<a href=\"https://a.b/?x=1&amp;y=2\">/stron</strong>g&gt;&lt;/a>"
+  },
+  {
+   "text": "a\u00a0\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\"_bcaword]",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 14,
+     "length": 0,
+     "language": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 3,
+     "length": 16
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 9,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 1,
+     "length": 6
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 10,
+     "length": 0,
+     "url": ""
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 17,
+     "length": 1
+    }
+   ],
+   "output": "a<u>\u00a0\ud83d\udc68<del>\u200d\ud83d\udc69</u>\u200d\ud83d\udc67</a><a href=\"mailto:\"></a><a href=\"\">&quot;_bc<pre>\n    <code class='language-\ud83d\ude00'>\n        {}\n    </code>\n</pre>awo<a href=\"r\">r</a>d</del>]"
+  },
+  {
+   "text": "\ud83d\ude00\u00a0*' <\ud835\udd04>*",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 6,
+     "length": 4,
+     "language": "<\"'>"
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 8,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 8,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 9,
+     "length": 0,
+     "language": "<\"'>"
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 0,
+     "length": 0
+    }
+   ],
+   "output": "</del><del>\ud83d\ude00\u00a0*&#x27; <pre>\n    <code class='language-<\"'>'>\n        &lt;\ud835\udd04</del><code><del>{}\n    </code>\n</pre><pre>\n    <code class='language-<\"'>'>\n        &gt;</code>{}\n    </code>\n</pre>*"
+  },
+  {
+   "text": "\u0416[\u00e9)\"\u00e9",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 5,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 3,
+     "collapsed": true
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 2,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 4,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 3,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 4,
+     "length": 2,
+     "collapsed": false
+    }
+   ],
+   "output": "<blockquote expandable>\u0416[<u>\u00e9</blockquote><u>)</u><code><blockquote>&quot;</code><em>\u00e9</blockquote></u></em>"
+  },
+  {
+   "text": "'\ud83c\uddfa\ud83c\uddff)bchttps://t.mebcbc(\ud835\udd04word",
+   "entities": [
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 2,
+     "length": 14
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 5,
+     "length": 4,
+     "document_id": 5368324170671202286
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 18,
+     "length": 4,
+     "language": "c++"
+    }
+   ],
+   "output": "&#x27;\ud83c\uddfa\ud83c\uddff<tg-emoji emoji-id=\"5368324170671202286\">)bch</tg-emoji>ttps://t.<pre>\n    <code class='language-c++'>\n        mebc{}\n    </code>\n</pre>bc(\ud835\udd04word"
+  },
+  {
+   "text": "\u00e9\u00a0\"\u00e9\"bc>>\n[",
+   "entities": [],
+   "output": "\u00e9\u00a0&quot;\u00e9&quot;bc&gt;&gt;\n["
+  },
+  {
+   "text": "]`<\ud83d\udc4d\ud83c\udffd\u0416\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 14,
+     "length": 1,
+     "user_id": 7012345678
+    }
+   ],
+   "output": "]`&lt;\ud83d\udc4d\ud83c\udffd\u0416\ud83d\udc68\u200d\ud83d\udc69\u200d<a href=\"tg://user?id=7012345678\">\ud83d\udc67</a>"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 4,
+     "length": 3,
+     "collapsed": true
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "_\ud83c\uddfa\ud83c\uddff\u0416https://t.me\"\u0416\"",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 1,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 21,
+     "length": 24,
+     "url": "https://a.b/?x=1&y=2"
+    }
+   ],
+   "output": "_\ud83c\uddfa\ud83c\uddff\u0416https://t.me&quot;\u0416&quot;<a href=\"https://a.b/?x=1&amp;y=2\">&lt;/a&gt;"
+  },
+  {
+   "text": "\ud83d\ude00\"\u00e9word<>'[)]",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 2,
+     "length": 9,
+     "document_id": -3
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 2,
+     "length": 6,
+     "user_id": 777000
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 14,
+     "length": 15
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 0,
+     "length": 10
+    }
+   ],
+   "output": "\ud83d\ude00<tg-emoji emoji-id=\"-3\"><a href=\"tg://user?id=777000\">&quot;\u00e9word</a>&lt;&gt;&#x27;</tg-emoji>[)]<strong>&lt;/strong&gt;"
+  },
+  {
+   "text": "\u00a0\ud83d\ude00word\ud835\udd04",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 6,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 4,
+     "length": -1
+    }
+   ],
+   "output": "\u00a0\ud83d\ude00</code>w<code>or<a href=\"d\ud835\udd04\">d\ud835\udd04</a>"
+  },
+  {
+   "text": "&[https://t.me&\ud83d\ude00\ud835\udd04]<bc\u0416",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 7,
+     "length": 9,
+     "url": "\"q\""
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 3,
+     "length": 21
+    }
+   ],
+   "output": "&amp;[h<u>ttps<a href=\"&quot;q&quot;\">://t.me&amp;\ud83d\ude00</a>\ud835\udd04]&lt;bc\u0416</u>"
+  },
+  {
+   "text": "`\ud83d\ude00bc\u00a0[>\u00e9[<(",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 7,
+     "length": 4,
+     "url": ""
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 4,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 5,
+     "length": 7,
+     "user_id": 1
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 4,
+     "length": 5
+    }
+   ],
+   "output": "`\ud83d\ude00b<a href=\"mailto:c\u00a0\"><code>c<a href=\"tg://user?id=1\">\u00a0</a>[<a href=\"\">&gt;\u00e9</code>[&lt;</a>(</a>"
+  },
+  {
+   "text": "_\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u0416&](*word",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 17,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 5,
+     "length": 8
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 9,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 18,
+     "length": 0
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 17,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 14,
+     "length": 0,
+     "language": "\ud83d\ude00"
+    }
+   ],
+   "output": "_\ud83d\udc68\u200d\ud83d\udc69<strong>\u200d\ud83d\udc67<em>\u0416&amp;](</em></strong>*{}\n    </code>\n</pre><pre>\n    <code class='language-\ud83d\ude00'>\n        wor<del></del>d</del><del>"
+  },
+  {
+   "text": "\u00a0\ud835\udd04(\ud83d\udc4d\ud83c\udffd",
+   "entities": [],
+   "output": "\u00a0\ud835\udd04(\ud83d\udc4d\ud83c\udffd"
+  },
+  {
+   "text": "\ud835\udd04<]] \u00a0>\ud83c\uddfa\ud83c\uddff(word",
+   "entities": [],
+   "output": "\ud835\udd04&lt;]] \u00a0&gt;\ud83c\uddfa\ud83c\uddff(word"
+  },
+  {
+   "text": "word'\ud83d\ude00_",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 6,
+     "length": 13
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 9,
+     "length": 8,
+     "url": ""
+    }
+   ],
+   "output": "word&#x27;\ud83d\ude00<a href=\"\ufffd_\">_&lt;<a href=\"\">/a&gt;&lt;/a&gt;",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "word\ud83d\udc4d\ud83c\udffd) )",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 2,
+     "length": 2,
+     "url": "\"q\""
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 6,
+     "length": 5,
+     "language": "py"
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 7,
+     "length": 4,
+     "language": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 7,
+     "length": 4
+    }
+   ],
+   "output": "wo<a href=\"&quot;q&quot;\">rd</a>\ud83d\udc4d<pre>\n    <code class='language-py'>\n        \ud83c\udffd<pre>\n    <code class='language-\ud83d\ude00'>\n        <code>) )</code>{}\n    </code>\n</pre>{}\n    </code>\n</pre>"
+  },
+  {
+   "text": "\"\ud83d\udc4d\ud83c\udffd",
+   "entities": [],
+   "output": "&quot;\ud83d\udc4d\ud83c\udffd"
+  },
+  {
+   "text": "bc' \n\ud83d\udc4d\ud83c\udffd[[\u00a0\u00e9",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 10,
+     "length": 1
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 7,
+     "length": -2
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 5,
+     "length": 0,
+     "url": "\"q\""
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 5,
+     "collapsed": false
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 4,
+     "length": 5
+    }
+   ],
+   "output": "<blockquote>bc&#x27; <code>\n</blockquote></a><a href=\"&quot;q&quot;\">\ud83d\udc4d\ud83c\udffd</code>[<code>[</code>\u00a0\u00e9"
+  },
+  {
+   "text": "\u0416]>>_a\ud83d\udc4d\ud83c\udffd",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 10,
+     "length": 10
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 3,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 1,
+     "length": 5
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 8
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 5,
+     "length": 9
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 5,
+     "length": 4,
+     "collapsed": false
+    }
+   ],
+   "output": "<a href=\"mailto:\u0416]>>_a\ud83d\udc4d\">\u0416<a href=\"mailto:]>>_a\">]&gt;&gt;_<u><blockquote>a</a>\ud83d\udc4d</a>\ud83c\udffd</blockquote><a href=\"\">&lt;/a&gt;</u>"
+  },
+  {
+   "text": "https://t.mea*word\u00a0))]><",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 7,
+     "length": 5,
+     "language": "c++"
+    }
+   ],
+   "output": "https:/<pre>\n    <code class='language-c++'>\n        /t.me{}\n    </code>\n</pre>a*word\u00a0))]&gt;&lt;"
+  },
+  {
+   "text": "[<\n*(_\u00e9_\u00a0>",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 4,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 5,
+     "length": 2
+    }
+   ],
+   "output": "[&lt;\n*<del>(</del><del>_\u00e9</del>_\u00a0&gt;"
+  },
+  {
+   "text": "\u00e9https://t.me)a`]*]",
+   "entities": [],
+   "output": "\u00e9https://t.me)a`]*]"
+  },
+  {
+   "text": "\"\n\ud83d\ude00[",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 0,
+     "length": 4,
+     "user_id": 777000
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 1,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 10,
+     "length": 5,
+     "user_id": 7012345678
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 1,
+     "url": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 2,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 10,
+     "length": -2
+    }
+   ],
+   "output": "<a href=\"tg://user?id=777000\"><a href=\"\ud83d\ude00\">&quot;</a><code>\n\ud83d\ude00</a>[</code>&lt;/a</em>&gt;&lt;<a href=\"tg://user?id=7012345678\">em>"
+  },
+  {
+   "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67'\u00a0\u0416\n\u00a0\u00a0]",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 6,
+     "length": 6
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 3,
+     "length": 12,
+     "language": ""
+    }
+   ],
+   "output": "\ud83d\udc68\u200d<pre>\n    <code class='language-'>\n        \ud83d\udc69\u200d<a href=\"mailto:\ud83d\udc67'\u00a0\u0416\n\">\ud83d\udc67&#x27;\u00a0\u0416\n</a>\u00a0\u00a0]{}\n    </code>\n</pre>"
+  },
+  {
+   "text": "]_\ud83d\ude00https://t.mehttps://t.me(_bc",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 24,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 15,
+     "length": 7
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 27,
+     "length": 34,
+     "document_id": 5368324170671202286
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 28,
+     "length": 36
+    }
+   ],
+   "output": "]_\ud83d\ude00https://t.m<em>ehttps:</em>//<code>t.</code>m<tg-emoji emoji-id=\"5368324170671202286\">e<a href=\"mailto:(_bc\">(_bc&lt;/a&gt;&lt;/tg-emoji&gt;"
+  },
+  {
+   "text": "https://t.me",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": -2,
+     "length": 2,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 9,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 12,
+     "length": 0
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 16,
+     "length": -1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 16,
+     "length": 6
+    }
+   ],
+   "output": "&lt;/tg-emoji&gt;https://t&lt;a href=&quot;mailto:.m&quot;&gt;.m&lt;/a&gt;e&lt;/em&gt;&lt;em&gt;&amp;lt;/em&lt;em&gt;&amp;g&lt;tg-emoji emoji-id=&quot;1&quot;&gt;&lt;/tg-emoji&gt;https://t&lt;a href=&quot;mailto:.m&quot;&gt;.m&lt;/a&gt;e&lt;/em&gt;&lt;em&gt;&amp;lt;/em&lt;em&gt;&amp;gt;"
+  },
+  {
+   "text": "bc>*https://t.mebchttps://t.me<\ud835\udd04`",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 34,
+     "length": 28,
+     "language": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 8,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 7,
+     "length": 17
+    }
+   ],
+   "output": "bc&gt;*htt<a href=\"mailto:ps://t.mebchttps:\">p<strong>s:/</strong>/t.mebchttps:</a>//t.me&lt;\ud835\udd04`<pre>\n    <code class='language-\ud83d\ude00'>\n        {}\n    &lt;/code&gt;\n&lt;/pre&gt;"
+  },
+  {
+   "text": ">>_)",
+   "entities": [],
+   "output": "&gt;&gt;_)"
+  },
+  {
+   "text": "*<\u00e9'\ud83d\udc4d\ud83c\udffd\ud83c\uddfa\ud83c\uddff>&\ud835\udd04",
+   "entities": [],
+   "output": "*&lt;\u00e9&#x27;\ud83d\udc4d\ud83c\udffd\ud83c\uddfa\ud83c\uddff&gt;&amp;\ud835\udd04"
+  },
+  {
+   "text": "a]__\ud83d\udc4d\ud83c\udffd",
+   "entities": [],
+   "output": "a]__\ud83d\udc4d\ud83c\udffd"
+  },
+  {
+   "text": "&>word&'[`[",
+   "entities": [],
+   "output": "&amp;&gt;word&amp;&#x27;[`["
+  },
+  {
+   "text": "\u0416\ud83d\udc4d\ud83c\udffd\ud83c\uddfa\ud83c\uddff_\ud835\udd04]][`",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 5,
+     "length": 0,
+     "language": "<\"'>"
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 8,
+     "length": 4
+    }
+   ],
+   "output": "\u0416\ud83d\udc4d\ud83c\udffd<pre>\n    <code class='language-<\"'>'>\n        {}\n    </code>\n</pre>\ud83c\uddfa\ud83c\uddff_\ud835\udd04]][`"
+  },
+  {
+   "text": ")]bc**bcword>(",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 5,
+     "length": 7
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 8,
+     "length": 9
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 8,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 0,
+     "length": 13
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 6,
+     "length": 6
+    }
+   ],
+   "output": ")]bc**<a href=\"bcword\">bc<strong>word</a>&gt;(&lt;/strong>"
+  },
+  {
+   "text": "'\u00e9((\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67word",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 15,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 14,
+     "length": 2,
+     "user_id": 777000
+    }
+   ],
+   "output": "&#x27;\u00e9((\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67wo<a href=\"tg://user?id=777000\">r<em>d</a></em>"
+  },
+  {
+   "text": "[_",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 1,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 1,
+     "language": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 2,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 0,
+     "length": 2
+    }
+   ],
+   "output": "<pre>\n    <code class='language-\ud83d\ude00'>\n        <strong><u>[{}\n    </code>\n</pre>_</u></strong></strong><strong>"
+  },
+  {
+   "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67word",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 6,
+     "length": 5
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 3,
+     "length": 7
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 10,
+     "length": 2,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 5,
+     "length": 0
+    }
+   ],
+   "output": "\ud83d\udc68\u200d<strong>\ud83d\udc69</u><u>\u200d<del>\ud83d\udc67wo</strong><tg-emoji emoji-id=\"1\">r</del>d</tg-emoji>"
+  },
+  {
+   "text": ")(*https://t.me\"] _\ud835\udd04&",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 3,
+     "length": 8,
+     "language": ""
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 19,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 4,
+     "length": 12,
+     "document_id": 5368324170671202286
+    }
+   ],
+   "output": ")(*<pre>\n    <code class='language-'>\n        h<tg-emoji emoji-id=\"5368324170671202286\">ttps://{}\n    </code>\n</pre>t.me&quot;</tg-emoji>] _</em><em>\ud835\udd04&amp;"
+  },
+  {
+   "text": "\n'&",
+   "entities": [
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 1,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 2,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 1,
+     "length": 6,
+     "document_id": 5368324170671202286
+    }
+   ],
+   "output": "\n<tg-emoji emoji-id=\"5368324170671202286\">&#x27;</em><em>&amp;&lt;/tg-emoji>"
+  },
+  {
+   "text": ">\ud83d\udc4d\ud83c\udffdword",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 4,
+     "length": 3,
+     "user_id": 7012345678
+    }
+   ],
+   "output": "&gt;\ud83d\udc4d\ud83c\udffd<a href=\"tg://user?id=7012345678\">wo</a>rd"
+  },
+  {
+   "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67word&`\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67*)word*'",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 1,
+     "length": 7,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 22,
+     "length": 0,
+     "url": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 16,
+     "length": 13,
+     "collapsed": false
+    }
+   ],
+   "output": "\ufffd<tg-emoji emoji-id=\"1\">\ufffd\u200d\ud83d\udc69\u200d\ud83d\udc67</tg-emoji>word&amp;`\ud83d\udc68<blockquote>\u200d\ud83d\udc69\u200d\ud83d\udc67</a><a href=\"\ud83d\ude00\">*)word*</blockquote>&#x27;",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "bc\u0416",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 1,
+     "length": 2
+    }
+   ],
+   "output": "b<a href=\"mailto:c\u0416\">c\u0416</a>"
+  },
+  {
+   "text": ">",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 1,
+     "collapsed": true
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 6,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 1,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 1,
+     "length": 0
+    }
+   ],
+   "output": "</strong><blockquote expandable><strong><a href=\">\">&gt;</a></strong></a></blockquote><strong><a href=\"mailto:\">"
+  },
+  {
+   "text": "\ud83d\ude00a",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 2,
+     "length": -2,
+     "collapsed": false
+    }
+   ],
+   "output": "</blockquote>\ud83d\ude00<blockquote>a"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 0,
+     "length": 0
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "\n_)\ud83d\ude00\u00a0> ",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 11,
+     "length": 1
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 7,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": -4,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": -1
+    }
+   ],
+   "output": "&lt;a href=&quot;mailto:\n_)\ud83d\ude00\u00a0&gt;&quot;&gt;\n_)\ud83d\ude00\u00a0&amp;gt;&lt;/a&gt;&lt;a href=&quot;mailto:\n_)\ud83d\ude00\u00a0&gt;&quot;&gt;\n_)\ud83d\ude00\u00a0&amp;gt;&lt;&lt;a href=&quot;mailto:\ufffd\u00a0&gt;&quot;&gt;/a&amp;gt; ",
+   "raises": "UnicodeDecodeError"
+  },
+  {
+   "text": "\u0416[\u00e9\u0416\u00a0[",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 2,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 5,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 6,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 6,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 4,
+     "length": 2,
+     "document_id": -3
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 5,
+     "length": 1,
+     "language": "c++"
+    }
+   ],
+   "output": "\u0416[<strong>\u00e9\u0416<tg-emoji emoji-id=\"-3\">\u00a0</strong><em><pre>\n    <code class='language-c++'>\n        [{}\n    </code>\n</pre></tg-emoji></a></code></em><code><a href=\"mailto:\">"
+  },
+  {
+   "text": "\u0416",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 0,
+     "length": 1,
+     "user_id": 7012345678
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 2,
+     "length": -1
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 0,
+     "collapsed": true
+    }
+   ],
+   "output": "</blockquote><em><a href=\"tg://user?id=7012345678\"><blockquote expandable>\u0416</a></em>"
+  },
+  {
+   "text": ")\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67_'\u00e9\ud83c\uddfa\ud83c\uddffa",
+   "entities": [
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 9,
+     "length": 5
+    }
+   ],
+   "output": ")\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67_&#x27;\u00e9\ud83c\uddfa\ud83c\uddffa"
+  },
+  {
+   "text": "'>_ )",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 3,
+     "length": 0,
+     "url": "https://a.b/?x=1&y=2"
+    }
+   ],
+   "output": "&#x27;&gt;_<a href=\"https://a.b/?x=1&amp;y=2\"></a> )"
+  },
+  {
+   "text": "\u00e9\ud83d\ude00bc'<&",
+   "entities": [],
+   "output": "\u00e9\ud83d\ude00bc&#x27;&lt;&amp;"
+  },
+  {
+   "text": "\u0416bc'\ud83c\uddfa\ud83c\uddff\ud83d\udc4d\ud83c\udffdbc\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 16,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 14,
+     "length": 5,
+     "collapsed": false
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 19,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 15,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 1,
+     "length": 16,
+     "user_id": 1
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 3,
+     "length": 16
+    }
+   ],
+   "output": "\u0416<a href=\"tg://user?id=1\">bc<em>&#x27;\ud83c\uddfa\ud83c\uddff\ud83d\udc4d\ud83c\udffdbc<blockquote>\ud83d\udc68</code><code><a href=\"mailto:\u200d\">\u200d</a></a>\ud83d\udc69</em></blockquote>\u200d\ud83d\udc67"
+  },
+  {
+   "text": "''",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 2
+    }
+   ],
+   "output": "<strong>&#x27;&#x27;</strong>"
+  },
+  {
+   "text": "bc \ud835\udd04bc[_",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 2,
+     "collapsed": false
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 7,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": -2,
+     "length": 1,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 0,
+     "length": 2
+    }
+   ],
+   "output": "&lt;blockquote&gt;&lt;a href=&quot;bc&quot;&gt;bc&lt;/a&gt;&lt;/blockquote&gt; \ud835\udd04bc&lt;em&gt;[&lt;/em&gt;&lt;/tg-emoji&gt;&lt;blockquote&gt;&lt;a href=&quot;bc&quot;&gt;bc&lt;/a&gt;&lt;/blockquote&gt; \ud835\udd04bc&lt;em&gt;[&lt;/em&lt;tg-emoji emoji-id=&quot;1&quot;&gt;&amp;gt;_"
+  },
+  {
+   "text": "_",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 6,
+     "length": 6,
+     "collapsed": true
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": -4,
+     "length": -3
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 1,
+     "length": 0,
+     "language": "\ud83d\ude00"
+    }
+   ],
+   "output": "&lt;/a&gt;&lt;a href=&quot;&quot;&gt;_{}\n    &lt;/code&gt;\n&lt;/pre&gt;&lt;pre&gt;\n    &lt;code class=&#x27;language-\ud83d\ude00&#x27;&gt;\n        &amp;lt;/blo&lt;blockquote expandable&gt;ckqu&lt;u&gt;&lt;/a&gt;&lt;a href=&quot;&quot;&gt;_{}\n    &lt;/code&gt;\n&lt;/pre&gt;&lt;pre&gt;\n    &lt;code class=&#x27;language-\ud83d\ude00&#x27;&gt;\n        &amp;lt;/blo&lt;blockquote expandable&gt;c&lt;/u&gt;kquote>"
+  },
+  {
+   "text": "_https://t.meahttps://t.me)https://t.me (https://t.me",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 47,
+     "length": 0,
+     "url": "\"q\""
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 6,
+     "length": 39
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 43,
+     "length": 9
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 27,
+     "length": 2,
+     "collapsed": true
+    }
+   ],
+   "output": "_https<strong>://t.meahttps://t.me)<blockquote expandable>ht</blockquote>tps://t.me (http</strong>s:<a href=\"&quot;q&quot;\"></a>//t.me"
+  },
+  {
+   "text": ")\ud83d\udc4d\ud83c\udffd",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 3,
+     "length": 1,
+     "document_id": 5368324170671202286
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 5,
+     "length": 0,
+     "language": "py"
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 2,
+     "length": 0
+    }
+   ],
+   "output": ")\ud83d\udc4d</code><code><tg-emoji emoji-id=\"5368324170671202286\">\ud83c\udffd</tg-emoji>{}\n    </code>\n</pre><pre>\n    <code class='language-py'>\n        "
+  },
+  {
+   "text": ") https://t.me",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 5,
+     "length": 9,
+     "document_id": -3
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 13,
+     "length": 1,
+     "language": "<\"'>"
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 6,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 4,
+     "length": 2,
+     "language": "c++"
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 2,
+     "length": 1
+    }
+   ],
+   "output": ") ht<pre>\n    <code class='language-c++'>\n        t<tg-emoji emoji-id=\"-3\">p{}\n    </code>\n</pre><a href=\"mailto:s:\">s:</a>//t.m<pre>\n    <code class='language-<\"'>'>\n        e{}\n    </code>\n</pre></tg-emoji>"
+  },
+  {
+   "text": "`_`(\n[",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 5,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 5,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 4,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 0,
+     "length": 10
+    }
+   ],
+   "output": "<a href=\"`_`(\n[\">`_`(<del>\n<del></del><a href=\"[\">[</del>&lt;/</a>a&gt;"
+  },
+  {
+   "text": "\ud83d\ude00_",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 3,
+     "length": 0,
+     "url": "https://a.b/?x=1&y=2"
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 3,
+     "length": 0
+    }
+   ],
+   "output": "\ud83d\ude00_</a><a href=\"https://a.b/?x=1&amp;y=2\"></a><a href=\"\">"
+  },
+  {
+   "text": "*&\u00a0>\u00e9\n\u0416",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 6,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 7
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 4,
+     "length": 0
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 0,
+     "length": -3
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 7,
+     "length": 0
+    }
+   ],
+   "output": "<code>*&amp;\u00a0&gt;</code><code>\u00e9\n<del></del>\u0416</a></code><a href=\"mailto:\">"
+  },
+  {
+   "text": "abc\ud83c\uddfa\ud83c\uddff (",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 7,
+     "length": 0
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 5,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 5
+    }
+   ],
+   "output": "<code>abc\ud83c\uddfa</code>\ud83c\uddff<a href=\"\"></a> ("
+  },
+  {
+   "text": "\u00e9abc)a&https://t.me&[",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 12,
+     "length": 16
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 18,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 11,
+     "length": -3
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 8,
+     "length": 8,
+     "url": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 15,
+     "length": 5
+    }
+   ],
+   "output": "\u00e9abc)a&amp;h</u><a href=\"\ud83d\ude00\">ttp<u>s<del>://<code>t</a>.m</u><u>e&amp;</code>[&lt;/del&gt;"
+  },
+  {
+   "text": "\ud835\udd04\u0416\n",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 4,
+     "length": 0
+    }
+   ],
+   "output": "\ud835\udd04\u0416\n<strong></strong>"
+  },
+  {
+   "text": "`",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 1,
+     "length": 0,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 1,
+     "length": 0,
+     "language": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": -4,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 1,
+     "length": 0,
+     "document_id": 1
+    }
+   ],
+   "output": "&lt;/strong&gt;&lt;strong&gt;`&lt;/tg-emoji&gt;{}\n    &lt;/code&gt;\n&lt;/pre&gt;&lt;tg-emoji emoji-id=&quot;1&quot;&gt;&lt;/tg-emoji&gt;&lt;pre&gt;\n    &lt;code class=&#x27;language-\ud83d\ude00&#x27;&gt;\n        &lt;tg-emoji emoji-id=&lt;strong&gt;&lt;/strong&gt;&lt;strong&gt;`&lt;/tg-emoji&gt;{}\n    &lt;/code&gt;\n&lt;/pre&gt;&lt;tg-emoji emoji-id=&quot;1&quot;&gt;&lt;/tg-emoji&gt;&lt;pre&gt;\n    &lt;code class=&#x27;language-\ud83d\ude00&#x27;&gt;\n        &lt;tg-emoji emoji-id=&lt;/strong&gt;\"1\">"
+  },
+  {
+   "text": "\u00a0][_bcword*word\ud83c\uddfa\ud83c\uddff\"",
+   "entities": [],
+   "output": "\u00a0][_bcword*word\ud83c\uddfa\ud83c\uddff&quot;"
+  },
+  {
+   "text": "\"word`\u0416bc_\ud83c\uddfa\ud83c\uddffbc\"\u0416",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 5,
+     "length": 8,
+     "document_id": -3
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 6,
+     "length": 9,
+     "document_id": 5368324170671202286
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": -5,
+     "length": 6,
+     "collapsed": true
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 5,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": -4,
+     "length": 3,
+     "url": "https://a.b/?x=1&y=2"
+    }
+   ],
+   "output": "&quot;&lt;/blockquote&gt;word&lt;tg-emoji emoji-id=&quot;-3&quot;&gt;`&lt;tg-emoji emoji-id=&quot;5368324170671202286&quot;&gt;\u0416bc_\ud83c\uddfa\ud83c\uddff&lt;/tg-emoji&gt;b&lt;/tg-emoji&gt;c&amp;quot;&lt;/a&gt;&lt;/blockquote&gt;word&lt;tg-emoji emoji-id=&quot;-3&quot;&gt;`&lt;tg-emoji emoji-id=&quot;5368324170671202286&quot;&gt;\u0416bc_\ud83c\uddfa\ud83c\uddff&lt;/tg-emoji&gt;b&lt;/tg-emoji&gt;c&amp;qu&lt;a href=&quot;https://a.b/?x=1&amp;amp;y=2&quot;&lt;blockquote expandable&gt;&amp;gt;ot;\u0416"
+  },
+  {
+   "text": "<",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 1,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 1,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 1,
+     "length": 0,
+     "language": "\ud83d\ude00"
+    }
+   ],
+   "output": "&lt;{}\n    </code>\n</pre></del><a href=\"mailto:\"></a><del><pre>\n    <code class='language-\ud83d\ude00'>\n        "
+  },
+  {
+   "text": "']\ud83d\ude00wordhttps://t.me\n\u00a0 \ud83c\uddfa\ud83c\uddff",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 18,
+     "length": 5
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 13,
+     "length": 8,
+     "document_id": 5368324170671202286
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 6,
+     "length": 13
+    }
+   ],
+   "output": "&#x27;]\ud83d\ude00wordhttps<tg-emoji emoji-id=\"5368324170671202286\">://t.<del>me\n</tg-emoji>\u00a0 </del>\ud83c\uddfa\ud83c\uddff"
+  },
+  {
+   "text": "&[a\ud83d\ude00",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 3,
+     "length": 2
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 2,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 5
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 8,
+     "length": 5
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 2,
+     "length": 3
+    }
+   ],
+   "output": "<code>&amp;[<u>a<u>\ud83d\ude00</u></code></u>&lt;/a<a href=\"mailto:\">&gt;"
+  },
+  {
+   "text": " a[",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 1,
+     "length": 1
+    }
+   ],
+   "output": " <code>a</code>["
+  },
+  {
+   "text": "word\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 5,
+     "length": 6,
+     "url": "\"q\""
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 3,
+     "length": 8
+    }
+   ],
+   "output": "wor<em>d\ud83d\udc68<a href=\"&quot;q&quot;\">\u200d\ud83d\udc69\u200d\ud83d\udc67</em></a>"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 0,
+     "url": ""
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 3,
+     "length": -1
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 0
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "[https://t.me<wordbcword",
+   "entities": [
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 3,
+     "length": 3,
+     "user_id": 7012345678
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 11,
+     "length": 11
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 17,
+     "length": 7
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 24,
+     "length": 12
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 1,
+     "length": 11
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 19,
+     "length": 1,
+     "document_id": -3
+    }
+   ],
+   "output": "[ht<a href=\"tg://user?id=7012345678\">tps</a>://t.me&lt;wor<del>db<tg-emoji emoji-id=\"-3\">c</tg-emoji>word</del><del>&lt;/del&gt;"
+  },
+  {
+   "text": "a\ud83d\udc4d\ud83c\udffd]",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 5,
+     "length": 0,
+     "url": ""
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 4,
+     "length": 0,
+     "document_id": -3
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 6,
+     "length": 0,
+     "language": "py"
+    }
+   ],
+   "output": "a\ud83d\udc4d\ud83c\udffd</tg-emoji><tg-emoji emoji-id=\"-3\"><a href=\"\"></a>]{}\n    </code>\n</pre><pre>\n    <code class='language-py'>\n        "
+  },
+  {
+   "text": "\ud83c\uddfa\ud83c\uddff\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc4d\ud83c\udffd]\"\ud835\udd04\u00e9[_\ud83d\ude00",
+   "entities": [
+    {
+     "_": "MessageEntityBold",
+     "offset": 5,
+     "length": 14
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 10,
+     "length": -2
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 14,
+     "length": 5,
+     "url": ""
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 12,
+     "length": 7
+    }
+   ],
+   "output": "\ud83c\uddfa\ud83c\uddff\ud83d\udc68<strong>\u200d\ud83d\udc69</a>\u200d<a href=\"\">\ud83d\udc67<code>\ud83d\udc4d<a href=\"\">\ud83c\udffd]&quot;\ud835\udd04</code></a></strong>\u00e9[_\ud83d\ude00"
+  },
+  {
+   "text": "\u0416",
+   "entities": [
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 1,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 1,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 1,
+     "length": 0,
+     "collapsed": true
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 0,
+     "url": "\ud83d\ude00"
+    }
+   ],
+   "output": "</a><a href=\"\ud83d\ude00\">\u0416</blockquote></a><a href=\"\"><blockquote expandable>"
+  },
+  {
+   "text": "_https://t.mebcbc\ud83d\udc4d\ud83c\udffd[",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 21,
+     "length": 1
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 15,
+     "length": 2
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 21,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": -2,
+     "length": 18
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 3,
+     "length": 17,
+     "user_id": 777000
+    }
+   ],
+   "output": "_ht&lt;a href=&quot;tg://user?id=777000&quot;&gt;tps://t.mebcb&lt;/a&gt;c\ud83d\udc4d\ud83c\udffd&lt;/a&gt;&lt;/em&gt;&lt;code&gt;&lt;em&gt;[&lt;/cod&lt;a href=&quot;mailto:&quot;&gt;&lt;a href=&quot;tg://user?id=777000&quot;&gt;tps://t.mebcb&lt;/a&gt;c\ud83d\udc4d\ud83c\udffd&lt;/a&gt;&lt;/em&gt;&lt;code&gt;&lt;em&gt;[&lt;/code>"
+  },
+  {
+   "text": "<\n[[wordahttps://t.me",
+   "entities": [],
+   "output": "&lt;\n[[wordahttps://t.me"
+  },
+  {
+   "text": "abc",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 0,
+     "length": 3,
+     "language": ""
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 2,
+     "length": 0
+    }
+   ],
+   "output": "<del><pre>\n    <code class='language-'>\n        a</del>b</strong><strong>c{}\n    </code>\n</pre>"
+  },
+  {
+   "text": "\"\ud83d\udc4d\ud83c\udffd\u0416",
+   "entities": [
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 3,
+     "length": 11,
+     "url": "\"q\""
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 7,
+     "length": 10
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 6,
+     "length": 0
+    }
+   ],
+   "output": "&quot;\ud83d\udc4d<a href=\"&quot;q&quot;\">\ud83c\udffd\u0416&lt;<em>/em&gt;&lt;/a>"
+  },
+  {
+   "text": " (\ud83d\udc4d\ud83c\udffd>https://t.me",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 10,
+     "length": 4,
+     "collapsed": null
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 9,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 19,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 4,
+     "length": 15
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 15,
+     "length": 4
+    }
+   ],
+   "output": " (\ud83d\udc4d<a href=\"\ud83c\udffd>https://t.me\">\ud83c\udffd&gt;ht<a href=\"mailto:tps:\">t<blockquote>ps:</a>/</blockquote>/<a href=\"t.me\">t.me</a></a></a><a href=\"\">"
+  },
+  {
+   "text": ">\u0416\u00e9\ud835\udd04 &\ud83c\uddfa\ud83c\uddffword)",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 14,
+     "length": 0
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 14,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 12,
+     "length": 0,
+     "user_id": 777000
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 1,
+     "length": 15
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 13,
+     "length": 2,
+     "collapsed": false
+    }
+   ],
+   "output": "&gt;<code>\u0416\u00e9\ud835\udd04 &amp;\ud83c\uddfa\ud83c\uddffw</a><a href=\"tg://user?id=777000\">o<blockquote>r<em></em>d</blockquote>)</code>"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 0
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "_[https://t.me[>\ud83d\udc4d\ud83c\udffd<",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 2,
+     "length": 15
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 18,
+     "length": 3,
+     "language": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 16,
+     "length": 26,
+     "collapsed": true
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 14,
+     "length": 7,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 9,
+     "length": 8,
+     "document_id": -3
+    }
+   ],
+   "output": "_[<u>https:/<tg-emoji emoji-id=\"-3\">/t.me<tg-emoji emoji-id=\"1\">[&gt;<blockquote expandable>\ud83d\udc4d</tg-emoji></u><pre>\n    <code class='language-\ud83d\ude00'>\n        \ud83c\udffd&lt;</tg-emoji>{}\n    </code>\n</pre>&lt;/blockquote&gt;"
+  },
+  {
+   "text": "(\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67][",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": -5,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 0,
+     "length": 11
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 7,
+     "length": 1,
+     "collapsed": null
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 7,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 1,
+     "length": 10,
+     "user_id": 777000
+    }
+   ],
+   "output": "<code></code><a href=\"(\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67][\">(<a href=\"tg://user?id=777000\">\ud83d\udc68\u200d\ud83d\udc69\u200d</code><blockquote><code>\ud83d\udc67</blockquote>][</a></a>"
+  },
+  {
+   "text": "\" \u0416]`_ &_",
+   "entities": [
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 9,
+     "length": 0,
+     "collapsed": true
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 4,
+     "length": 4
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 6,
+     "length": 0,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 2,
+     "length": 3
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 4,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 3,
+     "length": 5,
+     "language": "py"
+    }
+   ],
+   "output": "&quot; <strong>\u0416<pre>\n    <code class='language-py'>\n        ]<u>`</strong>_</tg-emoji><tg-emoji emoji-id=\"1\"> &amp;{}\n    </code>\n</pre></u>_<blockquote expandable></blockquote>"
+  },
+  {
+   "text": "[\ud83d\ude00bca\ud835\udd04<",
+   "entities": [],
+   "output": "[\ud83d\ude00bca\ud835\udd04&lt;"
+  },
+  {
+   "text": "a`word[",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 12,
+     "length": -2
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 0,
+     "length": 7,
+     "collapsed": false
+    }
+   ],
+   "output": "<blockquote>a`word[</blockquote>&lt;em</em>&gt;"
+  },
+  {
+   "text": "(",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 1,
+     "length": 0,
+     "language": "<\"'>"
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 1,
+     "length": 0,
+     "url": "https://a.b/?x=1&y=2"
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": -5,
+     "length": -2
+    }
+   ],
+   "output": "&lt;/a&gt;&lt;a href=&quot;mailto:&quot;&gt;(&lt;/a&gt;&lt;pre&gt;\n    &lt;code class=&#x27;language-&lt;&quot;&#x27;&gt;&#x27;&gt;\n        {}\n    &lt;/code&gt;\n&lt;/pre&gt;&lt;a href=&quot;https://a.b/?x=1&amp;amp;&lt;em&gt;&lt;/a&gt;&lt;a href=&quot;mailto:&quot;&gt;(&lt;/a&gt;&lt;pre&gt;\n    &lt;code class=&#x27;language-&lt;&quot;&#x27;&gt;&#x27;&gt;\n        {}\n    &lt;/code&gt;\n&lt;/pre&gt;&lt;a href=&quot;https://a.b/?x=1&amp;am&lt;/em&gt;p;y=2\">"
+  },
+  {
+   "text": "\"bc\ud83d\ude00\u0416\ud835\udd04\ud835\udd04\ud83d\udc4d\ud83c\udffd",
+   "entities": [
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 3,
+     "length": 10
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 4,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 10,
+     "length": 2
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 4,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 13,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 17,
+     "length": 10
+    }
+   ],
+   "output": "&quot;bc\ud83d\ude00</code><code>\u0416\ud835\udd04\ud835\udd04<u>\ud83d\udc4d</u>\ud83c\udffd</del><del>"
+  },
+  {
+   "text": "[\ud835\udd04",
+   "entities": [
+    {
+     "_": "MessageEntityCode",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 3,
+     "length": 0,
+     "document_id": 5368324170671202286
+    }
+   ],
+   "output": "<code></code>[\ud835\udd04</tg-emoji><tg-emoji emoji-id=\"5368324170671202286\">"
+  },
+  {
+   "text": "\ud835\udd04",
+   "entities": [
+    {
+     "_": "MessageEntityItalic",
+     "offset": 0,
+     "length": 2
+    }
+   ],
+   "output": "<em>\ud835\udd04</em>"
+  },
+  {
+   "text": "\u00e9\ud835\udd04bc*(\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67[>\n",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 15,
+     "length": 2,
+     "language": "<\"'>"
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 2,
+     "length": 12
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 2,
+     "length": 12
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 6,
+     "length": 9,
+     "url": ""
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 4,
+     "length": 1,
+     "collapsed": true
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 13,
+     "length": 1
+    }
+   ],
+   "output": "\u00e9\ud835\udd04<em><em>b<blockquote expandable>c</blockquote>*<a href=\"\">(\ud83d\udc68\u200d\ud83d\udc69\u200d<u>\ud83d\udc67</u></em></em></a><pre>\n    <code class='language-<\"'>'>\n        [&gt;{}\n    </code>\n</pre>\n"
+  },
+  {
+   "text": "\u0416<\u00a0",
+   "entities": [
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 1,
+     "length": 0,
+     "document_id": 5368324170671202286
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 1,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": -5,
+     "length": -2
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 8,
+     "length": -2
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 0
+    }
+   ],
+   "output": "&lt;/a&gt;&lt;a href=&quot;mailto:&quot;&gt;\u0416&lt;tg-emoji emoji-id=&quot;5368324170671202286&quot;&gt;&lt;/tg-emoji&gt;&lt;em&gt;&amp;lt;&lt;/em&gt;\u00a0&amp;lt;a &lt;/a&gt;href=&quot;mail&lt;a href=&quot;mailto:&quot;&gt;&lt;/a&gt;&lt;a href=&quot;mailto:&quot;&gt;\u0416&lt;tg-emoji emoji-id=&quot;5368324170671202286&quot;&gt;&lt;/tg-emoji&gt;&lt;em&gt;&amp;lt;&lt;/em&gt;\u00a0&amp;lt;a &lt;/a&gt;href=&quot;ma&lt;/a&gt;ilto:\">"
+  },
+  {
+   "text": "",
+   "entities": [
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUnderline",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 0,
+     "length": 0,
+     "url": "\ud83d\ude00"
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 0,
+     "length": 0,
+     "document_id": 1
+    }
+   ],
+   "output": ""
+  },
+  {
+   "text": "\"\ud835\udd04\ud83d\udc4d\ud83c\udffdword[_ \u0416\u0416",
+   "entities": [
+    {
+     "_": "MessageEntityStrike",
+     "offset": 5,
+     "length": 8
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 13,
+     "length": 0
+    }
+   ],
+   "output": "&quot;\ud835\udd04\ud83d\udc4d<del>\ud83c\udffdword[_</a></del><a href=\"\"> \u0416\u0416"
+  },
+  {
+   "text": "[\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83c\uddfa\ud83c\uddff]",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 4,
+     "length": 5
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 0,
+     "length": 5,
+     "user_id": 1
+    }
+   ],
+   "output": "<a href=\"tg://user?id=1\">[\ud83d\udc68\u200d<a href=\"\ud83d\udc69\u200d\ud83d\udc67\">\ud83d\udc69</a>\u200d\ud83d\udc67</a>\ud83c\uddfa\ud83c\uddff]"
+  },
+  {
+   "text": "\ud835\udd04\nhttps://t.me)",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 21,
+     "length": 15
+    },
+    {
+     "_": "MessageEntityHashtag",
+     "offset": 12,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 19,
+     "length": -2
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 0,
+     "length": 5
+    },
+    {
+     "_": "MessageEntityCode",
+     "offset": 2,
+     "length": 6
+    },
+    {
+     "_": "MessageEntityBlockquote",
+     "offset": 12,
+     "length": 1,
+     "collapsed": null
+    }
+   ],
+   "output": "\ud835\udd04<code>\nhttps</code>://t<blockquote>.</blockquote>me)&lt;</a>/a<a href=\"\">&gt;&lt;a href=\"mailto:\">"
+  },
+  {
+   "text": ">\n",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntitySpoiler",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 1,
+     "length": 0,
+     "url": "https://a.b/?x=1&y=2"
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 0,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityTextUrl",
+     "offset": 1,
+     "length": 0,
+     "url": ""
+    },
+    {
+     "_": "MessageEntityStrike",
+     "offset": 1,
+     "length": 1
+    }
+   ],
+   "output": "</a><a href=\"mailto:\"></a><a href=\"\">&gt;</a></a><a href=\"https://a.b/?x=1&amp;y=2\"><a href=\"\"><del>\n</del>"
+  },
+  {
+   "text": "\ud83d\ude00\u0416*\ud83c\uddfa\ud83c\uddff&\ud83d\udc4d\ud83c\udffd\ud835\udd04`",
+   "entities": [
+    {
+     "_": "MessageEntityPre",
+     "offset": 14,
+     "length": 1,
+     "language": "c++"
+    },
+    {
+     "_": "MessageEntityUrl",
+     "offset": 13,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityCustomEmoji",
+     "offset": 13,
+     "length": 3,
+     "document_id": 1
+    },
+    {
+     "_": "MessageEntityPre",
+     "offset": 14,
+     "length": 1,
+     "language": ""
+    },
+    {
+     "_": "MessageEntityEmail",
+     "offset": 9,
+     "length": -2
+    }
+   ],
+   "output": "\ud83d\ude00\u0416*\ud83c\uddfa\ud83c\uddff</a>&amp;<a href=\"mailto:\">\ud83d\udc4d\ud83c\udffd</a><a href=\"\"><tg-emoji emoji-id=\"1\">\ud835\udd04<pre>\n    <code class='language-c++'>\n        <pre>\n    <code class='language-'>\n        {}\n    </code>\n</pre>{}\n    </code>\n</pre>`</tg-emoji>"
+  },
+  {
+   "text": "\ud83c\uddfa\ud83c\uddff][__(\ud83c\uddfa\ud83c\uddff",
+   "entities": [
+    {
+     "_": "MessageEntityEmail",
+     "offset": 10,
+     "length": 0
+    },
+    {
+     "_": "MessageEntityItalic",
+     "offset": 8,
+     "length": 3
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 18,
+     "length": 11,
+     "user_id": 7012345678
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 10
+    }
+   ],
+   "output": "<strong>\ud83c\uddfa\ud83c\uddff][__<em>(\ud83c\uddfa</strong><a href=\"mailto:\"></a></em>\ud83c\uddff&lt;/a&gt;&lt;a href=\"tg://user?id=7012345678\">"
+  },
+  {
+   "text": "` \ud83c\uddfa\ud83c\uddff`\"<",
+   "entities": [],
+   "output": "` \ud83c\uddfa\ud83c\uddff`&quot;&lt;"
+  },
+  {
+   "text": "bc",
+   "entities": [
+    {
+     "_": "MessageEntityUrl",
+     "offset": 1,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityBold",
+     "offset": 0,
+     "length": 1
+    },
+    {
+     "_": "MessageEntityMentionName",
+     "offset": 1,
+     "length": 0,
+     "user_id": 1
+    }
+   ],
+   "output": "<strong><strong>b</a></strong></strong><a href=\"c\"><a href=\"tg://user?id=1\">c</a>"
+  }
+ ]
+}

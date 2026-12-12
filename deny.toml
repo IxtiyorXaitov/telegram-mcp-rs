@@ -4,6 +4,12 @@ all-features = true
 [advisories]
 version = 2
 yanked = "deny"
+ignore = [
+  # ttf-parser is unmaintained (no known vulnerability). It comes in through lopdf, which
+  # pdf-extract uses to read the fonts of a PDF that inspect_document extracts text from.
+  # Revisit when lopdf moves to another font parser.
+  { id = "RUSTSEC-2026-0192", reason = "unmaintained only; pulled in by lopdf for PDF text extraction" },
+]
 
 [licenses]
 version = 2
@@ -13,6 +19,7 @@ confidence-threshold = 0.9
 [bans]
 multiple-versions = "warn"
 wildcards = "deny"
+allow-wildcard-paths = true
 deny = [
   { name = "openssl" }, { name = "openssl-sys" }, { name = "native-tls" },
 ]
