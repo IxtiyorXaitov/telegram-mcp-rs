@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.1 - 2026-12-12
+
+### Fixed
+
+- `TELEGRAM_ROOTS_TIMEOUT_SECONDS=inf` (or any value too large for a timer) no longer crashes
+  the server on the first file tool; it waits for the client's answer without a limit.
+
+### Changed
+
+- The Linux release archives are about a third of their former size: debug line tables are no
+  longer kept inside the shipped binaries. Panic backtraces still name the functions.
+- Release notes start with download links for each system and the setup command.
+- The README covers installing, the setup page, connecting each app by hand, the tools and
+  privacy; `docs/configuration.md` lists every setting with its default.
+- The site moved to https://tgmcp.github.io/; the old address redirects there. Shared links
+  show a preview card.
+
 ## 0.1.0 - 2026-12-12
 
 ### Added

@@ -152,7 +152,8 @@ MCP_TRANSPORT=http TELEGRAM_MCP_HTTP_TOKEN=$(openssl rand -hex 24) telegram-mcp 
 }
 ```
 
-The token is required. If you expose the port beyond this computer, put TLS in front of it.
+Always set the token: without it, anything that can reach the port can use your account. If
+you expose the port beyond this computer, put TLS in front of it.
 
 ## Tools
 
@@ -180,7 +181,7 @@ unset: `.env` in the working directory, then the settings file of the setup page
 |---|---|
 | `TELEGRAM_API_ID`, `TELEGRAM_API_HASH` | API credentials from [my.telegram.org](https://my.telegram.org/apps) |
 | `TELEGRAM_SESSION_STRING`, `TELEGRAM_SESSION_STRING_<NAME>` | Session strings, one per account |
-| `TELEGRAM_SESSION_NAME`, `TELEGRAM_SESSION_NAME_<NAME>` | Session files instead of strings |
+| `TELEGRAM_SESSION_NAME`, `TELEGRAM_SESSION_NAME_<NAME>` | Encrypted session files instead of strings (with `TELEGRAM_STORE_KEY_FILE`) |
 | `TELEGRAM_ALLOWED_CHAT_IDS`, `TELEGRAM_BLOCKED_CHAT_IDS` | Chats the assistant may use, or must not |
 | `TELEGRAM_PROXY_TYPE`, `TELEGRAM_PROXY_HOST`, `TELEGRAM_PROXY_PORT`, ... | SOCKS4/5, HTTP or MTProxy (fake-TLS `ee` secrets included) |
 | `MCP_TRANSPORT`, `MCP_HOST`, `MCP_PORT` | `stdio` (default) or `http` |
