@@ -1,18 +1,18 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
 
-  // The round mark at the top of the login pages; holds the project mark or a step's icon.
+  // The mark at the top of the login pages: the app icon, or a round badge with a step's icon.
   let { size = 10, tint = false, children }: { size?: number; tint?: boolean; children?: Snippet } =
     $props();
 </script>
 
-<div class="logo" class:tint style:--size="{size}rem" aria-hidden="true">
-  {#if children}
+{#if children}
+  <div class="logo" class:tint style:--size="{size}rem" aria-hidden="true">
     {@render children()}
-  {:else}
-    <svg viewBox="0 0 64 64"><path d="M19 23h26M32 23v22" /></svg>
-  {/if}
-</div>
+  </div>
+{:else}
+  <img class="icon" src="/logo.webp" alt="" width="160" height="160" style:--size="{size}rem" />
+{/if}
 
 <style>
   .logo {
@@ -33,13 +33,12 @@
     color: var(--color-primary);
   }
 
-  svg {
-    width: 100%;
-    height: 100%;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 6;
-    stroke-linecap: round;
+  .icon {
+    display: block;
+    width: var(--size);
+    height: var(--size);
+    margin: 0 auto 1.75rem;
+    filter: drop-shadow(0 0.75rem 1.5rem rgba(34, 158, 217, 0.28));
   }
 
   .logo :global(.lucide) {
