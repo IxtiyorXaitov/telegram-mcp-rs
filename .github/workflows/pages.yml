@@ -1,5 +1,8 @@
-# Publishes site/ to GitHub Pages when it changes on main (main only moves on a release, so the
-# page always describes what can be downloaded). Run it by hand from the Actions tab to republish.
+# Publishes site/ to https://tgmcp.github.io/ when it changes on main (main only moves on a
+# release, so the page always describes what can be downloaded). The site is pushed to the
+# tgmcp/tgmcp.github.io repository with a deploy key (secret SITE_DEPLOY_KEY) that can write to
+# that repository only. The repository's own Pages address keeps old links working by
+# redirecting to the new one. Run it by hand from the Actions tab to republish.
 name: Pages
 
 on:
@@ -17,11 +20,12 @@ concurrency:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
+
+env:
+  SITE_URL: https://tgmcp.github.io/
 
 jobs:
-  build:
+  site:
     timeout-minutes: 5
     runs-on: ubuntu-latest
     steps:
@@ -34,20 +38,61 @@ jobs:
       - name: Collect the files
         run: |
           mkdir -p _site
-          cp site/index.html site/site.css site/site.js site/tokens.css site/base.css site/favicon.ico site/favicon.png site/apple-touch-icon.png _site/
+          cp site/index.html site/site.css site/site.js site/tokens.css site/base.css \
+             site/favicon.ico site/favicon.png site/apple-touch-icon.png \
+             site/robots.txt site/sitemap.xml _site/
           cp -r site/img _site/img
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
-        with:
-          path: _site
+          touch _site/.nojekyll
+          cat > _site/README.md <<EOF
+          # tgmcp.github.io
 
-  deploy:
-    needs: build
+          The website of [telegram-mcp](https://github.com/${GITHUB_REPOSITORY}). Its sources are in
+          that repository under \`site/\`; this repository holds the published copy, updated on
+          each release from ${GITHUB_SHA::7}.
+          EOF
+      - name: Push to tgmcp/tgmcp.github.io
+        env:
+          DEPLOY_KEY: ${{ secrets.SITE_DEPLOY_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/site_key
+          chmod 600 ~/.ssh/site_key
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/site_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          git clone --depth 1 git@github.com:tgmcp/tgmcp.github.io.git out
+          find out -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -r _site/. out/
+          cd out
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "site unchanged"; exit 0; fi
+          git commit -q -m "Publish the site from ${GITHUB_SHA::7}"
+          git push -q origin HEAD:main
+
+  redirect:
     timeout-minutes: 5
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Redirect page
+        run: |
+          mkdir -p _redirect
+          cat > _redirect/index.html <<EOF
+          <!doctype html>
+          <meta charset="utf-8">
+          <title>telegram-mcp has moved</title>
+          <link rel="canonical" href="$SITE_URL">
+          <meta http-equiv="refresh" content="0; url=$SITE_URL">
+          <p>telegram-mcp now lives at <a href="$SITE_URL">$SITE_URL</a>.</p>
+          EOF
+          cp _redirect/index.html _redirect/404.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _redirect
       - id: deployment
         uses: actions/deploy-pages@v4
