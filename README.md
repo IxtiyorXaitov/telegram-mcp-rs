@@ -47,8 +47,10 @@ The toolchain is pinned in `rust-toolchain.toml`. The binary is `target/release/
 
 ## Configuration
 
-All settings come from environment variables. A `.env` file in the working directory fills in
-the ones the environment leaves unset:
+All settings come from environment variables. Two `.env` files fill in the ones the
+environment leaves unset: `.env` in the working directory, then the settings file that
+`telegram-mcp-login --web` writes (`~/.config/telegram-mcp/.env`, `%APPDATA%\telegram-mcp\.env`
+on Windows, or the file named by `TELEGRAM_MCP_ENV_FILE`):
 
 | Variable | Meaning |
 |---|---|
@@ -73,7 +75,20 @@ telegram-mcp                                   # stdio
 telegram-mcp --transport http --port 8000      # streamable HTTP on /mcp
 ```
 
-### Creating a session
+### Setting up in the browser
+
+```sh
+telegram-mcp-login --web
+```
+
+It opens a setup page on `127.0.0.1` where you log in (QR code, or phone number with code and
+two-step password), choose the chats the assistant may use, and add `telegram-mcp` to Claude
+Desktop, Claude Code, Cursor, Codex, VS Code or Windsurf. Everything is saved to the settings
+file above with owner-only permissions, so the client entry needs only the command. The page is
+reachable from this machine only, and only through the address printed in the terminal, which
+carries a one-time token. `--no-open` prints the address without opening a browser.
+
+### Creating a session in the terminal
 
 ```sh
 cargo run --release -p telegram-mcp-login

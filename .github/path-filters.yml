@@ -15,5 +15,7 @@ site:
   # The tool table on the page is generated from the catalog and the handler modules.
   - 'crates/tg-mcp/data/tools.json'
   - 'crates/tg-tools/src/tools/**'
+setup_page:
+  - 'crates/tg-login/ui/**'
 workflows:
   - '.github/**'
