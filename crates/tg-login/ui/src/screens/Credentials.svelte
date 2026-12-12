@@ -21,7 +21,7 @@
     error = '';
     try {
       await post('/credentials', { api_id: apiId, api_hash: apiHash });
-      ondone();
+      await ondone();
     } catch (err) {
       error = (err as Error).message;
     } finally {
@@ -32,7 +32,7 @@
 
 <AuthPage>
   <Logo />
-  <h1>telegram-mcp</h1>
+  <h1>Developer mode</h1>
   <p class="note">
     Enter the API ID and hash of your Telegram app. Create them at
     <a href="https://my.telegram.org/apps" target="_blank" rel="noreferrer">my.telegram.org</a>

@@ -46,7 +46,16 @@ jobs:
             echo "::error::tag $GITHUB_REF_NAME does not match the crate version $version"; exit 1
           fi
       - name: release build
-        run: cargo build --release --locked --target ${{ matrix.target }} -p telegram-mcp -p telegram-mcp-login
+        env:
+          TGMCP_APP_ID: ${{ secrets.TGMCP_APP_ID }}
+          TGMCP_APP_HASH: ${{ secrets.TGMCP_APP_HASH }}
+        shell: bash
+        run: |
+          if ! [[ "$TGMCP_APP_ID" =~ ^[1-9][0-9]{0,9}$ && "$TGMCP_APP_HASH" =~ ^[[:xdigit:]]{32}$ ]] || (( TGMCP_APP_ID > 2147483647 )); then
+            echo "::error::Configure valid project Telegram application credentials before releasing"
+            exit 1
+          fi
+          cargo build --release --locked --target ${{ matrix.target }} -p telegram-mcp -p telegram-mcp-login
       - name: Package
         shell: bash
         run: |

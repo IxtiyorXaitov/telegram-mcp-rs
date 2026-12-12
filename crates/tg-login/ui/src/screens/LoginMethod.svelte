@@ -4,9 +4,13 @@
   import Button from '../components/Button.svelte';
 
   let {
+    available,
+    ondeveloper,
     onchoose,
     oncancel,
   }: {
+    available: boolean;
+    ondeveloper: () => void;
     onchoose: (method: 'qr' | 'phone') => void;
     oncancel?: () => void;
   } = $props();
@@ -18,12 +22,16 @@
   <p class="note">How would you like to log in to Telegram?</p>
   <div class="methods">
     <div>
-      <Button onclick={() => onchoose('qr')}>Log in by QR code</Button>
+      <Button disabled={!available} onclick={() => onchoose('qr')}>Log in by QR code</Button>
       <p>Scan with the Telegram app on your phone.</p>
     </div>
     <div>
-      <Button variant="tint" onclick={() => onchoose('phone')}>Log in by phone number</Button>
+      <Button disabled={!available} variant="tint" onclick={() => onchoose('phone')}>Log in by phone number</Button>
       <p>Enter your number and the verification code Telegram sends you.</p>
+    </div>
+    <div>
+      <Button variant="text" onclick={ondeveloper}>Developer mode</Button>
+      <p>{available ? 'Use your own Telegram API ID and hash.' : 'This build needs an API ID and hash. Enter them here to enable login.'}</p>
     </div>
   </div>
   {#if oncancel}
