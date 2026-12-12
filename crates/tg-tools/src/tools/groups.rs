@@ -553,16 +553,46 @@ async fn create_group_on(app: &App, acc: &Account, args: &Args) -> Result<String
             ttl_period: None,
         })
         .await;
-    if let Err(e) = res {
-        let fail = Fail::from(e);
-        if fail.text("messages.createChat").contains("PEER_FLOOD") {
-            return Ok(
-                "Error: Cannot create group due to Telegram limits. Try again later.".into(),
-            );
+    let invited = match res {
+        Ok(enums::messages::InvitedUsers::InvitedUsers(r)) => Some(r),
+        Ok(_) => None,
+        Err(e) => {
+            let fail = Fail::from(e);
+            if fail.text("messages.createChat").contains("PEER_FLOOD") {
+                return Ok(
+                    "Error: Cannot create group due to Telegram limits. Try again later.".into(),
+                );
+            }
+            return Ok(reply(T, &fail));
         }
-        return Ok(reply(T, &fail));
+    };
+    let missing = invited.as_deref().map_or_else(Vec::new, missing_invitees);
+    let not_added = if missing.is_empty() {
+        String::new()
+    } else {
+        let ids: Vec<String> = missing.iter().map(ToString::to_string).collect();
+        format!(
+            " Not added, because their privacy settings do not allow it: {}. Send them the \
+             invite link (get_invite_link) instead.",
+            ids.join(", ")
+        )
+    };
+    // The answer's updates carry the new chat.
+    let created = invited.as_ref().and_then(|r| {
+        let chats = match &r.updates {
+            enums::Updates::Updates(u) => &u.chats,
+            enums::Updates::Combined(u) => &u.chats,
+            _ => return None,
+        };
+        chats.iter().find_map(|c| match c {
+            enums::Chat::Chat(c) if c.title == title => Some(-c.id),
+            _ => None,
+        })
+    });
+    if let Some(id) = created {
+        return Ok(format!("Group created with ID: {id}.{not_added}"));
     }
-    // messages.InvitedUsers carries no chat: look the new group up in the recent dialogs.
+    // Otherwise look the new group up in the recent dialogs.
     tokio::time::sleep(Duration::from_secs(1)).await;
     let params = tg_client::DialogParams {
         limit: Some(5),
@@ -571,12 +601,12 @@ async fn create_group_on(app: &App, acc: &Account, args: &Args) -> Result<String
     if let Ok(mut it) = acc.client.iter_dialogs(params).await {
         while let Ok(Some(d)) = it.next().await {
             if d.name() == title {
-                return Ok(format!("Group created with ID: {}", d.id()));
+                return Ok(format!("Group created with ID: {}.{not_added}", d.id()));
             }
         }
     }
     Ok(format!(
-        "Group created successfully. Please check your recent chats for '{}'.",
+        "Group created successfully. Please check your recent chats for '{}'.{not_added}",
         sanitize_name(&title)
     ))
 }

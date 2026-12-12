@@ -720,7 +720,7 @@ fn answer_result(a: &types::messages::BotCallbackAnswer) -> String {
     if let Some(url) = a.url.as_deref().filter(|u| !u.is_empty()) {
         meta.insert("url".into(), json!(url));
     }
-    format_tool_result(Vec::new(), Some(meta))
+    tg_core::json::dumps_value(&serde_json::Value::Object(meta))
 }
 
 #[cfg(test)]
@@ -925,7 +925,7 @@ mod tests {
         };
         assert_eq!(
             answer_result(&a),
-            r#"{"results": [], "response": "Done Telegram displayed an alert to the user.", "alert": true}"#
+            r#"{"response": "Done Telegram displayed an alert to the user.", "alert": true}"#
         );
     }
 }

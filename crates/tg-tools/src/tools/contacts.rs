@@ -377,11 +377,7 @@ async fn get_contact_ids(ctx: ToolContext<App>, args: Args) -> Result<String, To
     const TOOL: &str = "get_contact_ids";
     let app = ctx.state();
     with_account(app, account_arg(&args), true, |acc| async move {
-        let ids = match acc
-            .client
-            .invoke(&functions::contacts::GetContactIDs { hash: 0 })
-            .await
-        {
+        let ids = match contact_ids(&acc.client).await {
             Ok(ids) => ids,
             Err(e) => return Ok(rpc_reply(TOOL, e)),
         };
@@ -391,7 +387,7 @@ async fn get_contact_ids(ctx: ToolContext<App>, args: Args) -> Result<String, To
         let resolve = blocklist_has_usernames();
         let mut visible = Vec::new();
         for id in ids {
-            if contact_id_is_visible(app, &acc, i64::from(id), resolve).await {
+            if contact_id_is_visible(app, &acc, id, resolve).await {
                 visible.push(id.to_string());
             }
         }
@@ -402,6 +398,56 @@ async fn get_contact_ids(ctx: ToolContext<App>, args: Args) -> Result<String, To
         })
     })
     .await
+}
+
+/// `contacts.getContactIDs`. The schema declares `Vector<int>`, but Telegram answers with
+/// 64-bit ids now that user ids outgrew 32 bits; both widths are read.
+async fn contact_ids(client: &crate::runtime::TgClient) -> Result<Vec<i64>, tg_client::Error> {
+    use tl_api::runtime::{Identifiable as _, Serializable as _};
+    let req = functions::contacts::GetContactIDs { hash: 0 };
+    let bytes = client
+        .invoke_raw(
+            functions::contacts::GetContactIDs::CONSTRUCTOR_ID,
+            req.to_bytes(),
+            CallOpts::default(),
+        )
+        .await?;
+    parse_id_vector(&bytes).ok_or_else(|| {
+        tg_client::Error::Decode(format!(
+            "contacts.getContactIDs: {} bytes are not a vector of ids",
+            bytes.len()
+        ))
+    })
+}
+
+/// A TL `Vector` of 32- or 64-bit integers, told apart by its length.
+fn parse_id_vector(bytes: &[u8]) -> Option<Vec<i64>> {
+    const VECTOR_ID: u32 = 0x1cb5_c415;
+    let word = |at: usize| -> Option<[u8; 4]> { bytes.get(at..at + 4)?.try_into().ok() };
+    if u32::from_le_bytes(word(0)?) != VECTOR_ID {
+        return None;
+    }
+    let count = usize::try_from(u32::from_le_bytes(word(4)?)).ok()?;
+    let body = bytes.get(8..)?;
+    if body.len() == count.checked_mul(8)? {
+        Some(
+            body.as_chunks::<8>()
+                .0
+                .iter()
+                .map(|c| i64::from_le_bytes(*c))
+                .collect(),
+        )
+    } else if body.len() == count.checked_mul(4)? {
+        Some(
+            body.as_chunks::<4>()
+                .0
+                .iter()
+                .map(|c| i64::from(i32::from_le_bytes(*c)))
+                .collect(),
+        )
+    } else {
+        None
+    }
 }
 
 async fn get_direct_chat_by_contact(
@@ -1667,6 +1713,21 @@ async fn delete_contact_alias(ctx: ToolContext<App>, args: Args) -> Result<Strin
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn id_vectors_of_either_width_are_read() {
+        let mut long = vec![0x15, 0xc4, 0xb5, 0x1c, 2, 0, 0, 0];
+        long.extend_from_slice(&7_000_000_000_i64.to_le_bytes());
+        long.extend_from_slice(&5_i64.to_le_bytes());
+        assert_eq!(super::parse_id_vector(&long), Some(vec![7_000_000_000, 5]));
+        let mut int = vec![0x15, 0xc4, 0xb5, 0x1c, 2, 0, 0, 0];
+        int.extend_from_slice(&(-3_i32).to_le_bytes());
+        int.extend_from_slice(&9_i32.to_le_bytes());
+        assert_eq!(super::parse_id_vector(&int), Some(vec![-3, 9]));
+        assert_eq!(super::parse_id_vector(&int[..12]), None);
+        assert_eq!(super::parse_id_vector(&[0; 8]), None);
+    }
+
     use super::*;
 
     #[test]

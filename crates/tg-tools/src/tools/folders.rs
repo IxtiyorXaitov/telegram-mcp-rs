@@ -1402,7 +1402,10 @@ async fn folder_chats(
             Err(_) => {
                 if !hidden_unknown_peer(app, input_peer_id(peer)) {
                     let mut info = Map::new();
-                    info.insert("id".into(), Value::from(peer.reflect().pretty()));
+                    info.insert(
+                        "id".into(),
+                        input_peer_id(peer).map_or(Value::Null, Value::from),
+                    );
                     info.insert("name".into(), Value::from("Unknown"));
                     info.insert("type".into(), Value::from("Unknown"));
                     chats.push(Value::Object(info));

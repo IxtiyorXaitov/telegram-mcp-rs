@@ -11,9 +11,7 @@ use tg_core::time::isoformat_utc;
 use tg_mcp::{Args, RegistryError, ToolContext, ToolError, ToolRegistry};
 use tl_api::{enums, functions, types};
 
-use super::chats::{
-    Call, Fail, chat_marked_id, chat_title, fail_reply, generic_error, policy_entity, run,
-};
+use super::chats::{Call, Fail, chat_marked_id, chat_title, fail_reply, policy_entity, run};
 use crate::app::App;
 
 /// Registers the tools of this module.
@@ -283,7 +281,10 @@ async fn community_chats_body(c: &Call<'_>, ident: &str) -> Result<String, Fail>
     let communities = load_joined(c).await?;
     let Some((target, by_id)) = find_community(&communities, ident).map_err(|()| Fail::Generic)?
     else {
-        return Ok(generic_error(c.tool));
+        return Ok(format!(
+            "Error: No joined community matches '{}'. list_communities shows the ones you are in.",
+            tg_core::sanitize::sanitize_name(ident)
+        ));
     };
     let marked = chat_marked_id(target);
     let pe = policy_entity(&Entity::Chat(target.clone()));

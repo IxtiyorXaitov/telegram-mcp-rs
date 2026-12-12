@@ -10,7 +10,6 @@ use tg_core::policy::PolicyAction;
 use tg_core::sanitize::{NAME_MAX_LENGTH, sanitize_name_with, sanitize_user_content};
 use tg_core::{json as jsonfmt, strconv};
 use tg_mcp::{Args, RegistryError, ToolContext, ToolError, ToolRegistry};
-use tl_api::runtime::TlReflect as _;
 use tl_api::{enums, functions, types};
 
 use crate::app::{
@@ -283,11 +282,96 @@ async fn get_privacy_settings(ctx: ToolContext<App>, args: Args) -> Result<Strin
             key: enums::InputPrivacyKey::StatusTimestamp,
         };
         Ok(match acc.client.invoke(&req).await {
-            Ok(rules) => rules.reflect().pretty(),
+            Ok(enums::account::PrivacyRules::PrivacyRules(rules)) => {
+                jsonfmt::dumps_indent2(&privacy_record("last_seen", &rules)).unwrap_or_default()
+            }
+            Ok(_) => other_reply(TOOL),
             Err(e) => rpc_reply(TOOL, e),
         })
     })
     .await
+}
+
+/// One privacy setting as JSON: who sees it by default and the exceptions, users named.
+fn privacy_record(setting: &str, rules: &types::account::PrivacyRules) -> Value {
+    use enums::PrivacyRule as P;
+    let person = |id: i64| -> Value {
+        let user = rules.users.iter().find_map(|u| match u {
+            enums::User::User(u) if u.id == id => Some(u),
+            _ => None,
+        });
+        let mut out = Map::new();
+        out.insert("id".into(), Value::from(id));
+        if let Some(u) = user {
+            out.insert(
+                "name".into(),
+                Value::from(tg_core::format::person_name(
+                    u.first_name.as_deref(),
+                    u.last_name.as_deref(),
+                    u.deleted,
+                )),
+            );
+            if let Some(name) = u.username.as_deref() {
+                out.insert("username".into(), Value::from(name));
+            }
+        }
+        Value::Object(out)
+    };
+    let mut base = "everybody";
+    let (mut allow_users, mut disallow_users) = (Vec::new(), Vec::new());
+    let (mut allow_chats, mut disallow_chats) = (Vec::new(), Vec::new());
+    let mut also = Vec::new();
+    for rule in &rules.rules {
+        match rule {
+            P::PrivacyValueAllowAll => base = "everybody",
+            P::PrivacyValueAllowContacts => base = "contacts",
+            P::PrivacyValueDisallowAll => {
+                if base == "everybody" {
+                    base = "nobody";
+                }
+            }
+            P::PrivacyValueDisallowContacts => base = "nobody",
+            P::PrivacyValueAllowUsers(r) => {
+                allow_users.extend(r.users.iter().map(|&id| person(id)));
+            }
+            P::PrivacyValueDisallowUsers(r) => {
+                disallow_users.extend(r.users.iter().map(|&id| person(id)));
+            }
+            P::PrivacyValueAllowChatParticipants(r) => allow_chats.extend(r.chats.iter().copied()),
+            P::PrivacyValueDisallowChatParticipants(r) => {
+                disallow_chats.extend(r.chats.iter().copied());
+            }
+            P::PrivacyValueAllowCloseFriends => also.push("close_friends"),
+            P::PrivacyValueAllowPremium => also.push("premium_users"),
+            P::PrivacyValueAllowBots => also.push("bots"),
+            P::PrivacyValueDisallowBots => also.push("not_bots"),
+            _ => also.push("other"),
+        }
+    }
+    json!({
+        "setting": setting,
+        "visible_to": base,
+        "also_visible_to": also,
+        "allow_users": allow_users,
+        "disallow_users": disallow_users,
+        "allow_chat_members": allow_chats,
+        "disallow_chat_members": disallow_chats,
+    })
+}
+
+/// A user's online status as JSON.
+fn status_record(status: Option<&enums::UserStatus>) -> Value {
+    use enums::UserStatus as S;
+    let iso = |t: i32| tg_core::time::isoformat_utc(i64::from(t));
+    match status {
+        Some(S::Online(s)) => json!({ "status": "online", "until": iso(s.expires) }),
+        Some(S::Offline(s)) => json!({ "status": "offline", "last_seen": iso(s.was_online) }),
+        Some(S::Recently(s)) => json!({ "status": "recently", "hidden_by_me": s.by_me }),
+        Some(S::LastWeek(s)) => json!({ "status": "last_week", "hidden_by_me": s.by_me }),
+        Some(S::LastMonth(s)) => json!({ "status": "last_month", "hidden_by_me": s.by_me }),
+        Some(S::Hidden) => json!({ "status": "hidden" }),
+        None | Some(_) => json!({ "status": "unknown" }),
+    }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -988,10 +1072,9 @@ async fn get_user_status(ctx: ToolContext<App>, args: Args) -> Result<String, To
             Err(reply) => return Ok(reply),
         };
         Ok(match resolve_entity(&acc, &target).await {
-            Ok(Entity::User(u)) => u
-                .status
-                .as_ref()
-                .map_or_else(|| "None".to_owned(), |s| s.reflect().pretty()),
+            Ok(Entity::User(u)) => {
+                jsonfmt::dumps_indent2(&status_record(u.status.as_ref())).unwrap_or_default()
+            }
             // Only users have an online status.
             Ok(_) => other_reply(TOOL),
             Err(e) => error_reply(TOOL, &e),

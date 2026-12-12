@@ -46,10 +46,14 @@ fn record_error(text: &str) {
     let _ = CALL.try_with(|scope| scope.errors.borrow_mut().push(text.to_owned()));
 }
 
-/// Whether `text` is one of the error replies built during the running call.
+/// Whether `text` is an error reply: one built during the running call, a tool's own
+/// `Error: ...` refusal, or the flood gate holding the call back.
 fn is_error_reply(text: &str) -> bool {
-    CALL.try_with(|scope| scope.errors.borrow().iter().any(|e| e == text))
-        .unwrap_or(false)
+    text.starts_with("Error: ")
+        || text.starts_with(tg_core::floodgate::RATE_LIMITED_PREFIX)
+        || CALL
+            .try_with(|scope| scope.errors.borrow().iter().any(|e| e == text))
+            .unwrap_or(false)
 }
 
 fn lock(gate: &std::sync::Mutex<Floodgate>) -> std::sync::MutexGuard<'_, Floodgate> {
@@ -121,7 +125,7 @@ pub fn with_call_scope(reg: &ToolRegistry<App>) -> ToolRegistry<App> {
                 ..CallScope::default()
             };
             CALL.scope(scope, async move {
-                // A reply that is exactly an error built during the call is reported as one.
+                // Error replies are reported as errors (`isError`).
                 match handler.call(ctx, args).await {
                     Ok(ToolOutput::Text(text)) if is_error_reply(&text) => {
                         Ok(ToolOutput::Error(text))
@@ -726,6 +730,26 @@ pub fn error_reply_full(
     if let ResolveError::AskUser(payload) = e {
         return payload.clone();
     }
+    // A not-found error carries the text meant for the caller; a lost connection says so.
+    let offline;
+    let message = match (message, e) {
+        (None, ResolveError::NotFound(text)) => Some(text.as_str()),
+        (
+            None,
+            ResolveError::Rpc(
+                c @ (tg_client::Error::Connect(_)
+                | tg_client::Error::Closed(_)
+                | tg_client::Error::Dropped),
+            ),
+        ) => {
+            offline = format!(
+                "Error: Telegram cannot be reached right now ({c}). The server keeps \
+                 reconnecting; try again in a moment."
+            );
+            Some(offline.as_str())
+        }
+        (m, _) => m,
+    };
     let reply = format_error(tool, &failure_of(e), prefix, message, |_, _| String::new());
     note_flood(tool, reply.flood_wait_seconds);
     reply.text
@@ -816,6 +840,17 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn refusals_count_as_error_replies() {
+        assert!(is_error_reply("Error: chat 5 is not a basic group."));
+        assert!(is_error_reply(&tg_core::floodgate::rate_limited_message(
+            "send_message",
+            3.0
+        )));
+        assert!(!is_error_reply("Message sent successfully. message_id=1"));
+        assert!(!is_error_reply("No drafts found."));
+    }
 
     #[test]
     fn denied_resolution_reads_like_reference() {

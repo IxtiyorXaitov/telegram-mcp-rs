@@ -15,7 +15,7 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 use tg_client::{Entity, PeerRef, ResolveError};
 use tg_core::errors::{CodePrefix, ErrorCategory, Failure, format_error};
 use tg_core::json::{dumps, dumps_indent2};
@@ -947,7 +947,7 @@ fn rich_message_media(m: &types::Message) -> Vec<(i64, Option<RichMedia>)> {
             let media = if pool == "photos" {
                 rich.photos.iter().find_map(|p| match p {
                     enums::Photo::Photo(p) if p.id == id => Some(RichMedia::Photo((**p).clone())),
-                    enums::Photo::Empty(e) if e.id == id => Some(RichMedia::Empty(p.reflect())),
+                    enums::Photo::Empty(e) if e.id == id => Some(RichMedia::Empty),
                     _ => None,
                 })
             } else {
@@ -955,7 +955,7 @@ fn rich_message_media(m: &types::Message) -> Vec<(i64, Option<RichMedia>)> {
                     enums::Document::Document(d) if d.id == id => {
                         Some(RichMedia::Document((**d).clone()))
                     }
-                    enums::Document::Empty(e) if e.id == id => Some(RichMedia::Empty(d.reflect())),
+                    enums::Document::Empty(e) if e.id == id => Some(RichMedia::Empty),
                     _ => None,
                 })
             };
@@ -968,18 +968,192 @@ fn rich_message_media(m: &types::Message) -> Vec<(i64, Option<RichMedia>)> {
 enum RichMedia {
     Photo(types::Photo),
     Document(types::Document),
-    /// `photoEmpty` / `documentEmpty`, kept only for its text form.
-    Empty(tl_api::pretty::PrettyValue),
+    /// `photoEmpty` / `documentEmpty`.
+    Empty,
 }
 
 impl RichMedia {
-    fn pretty(&self) -> String {
+    fn record(&self) -> Value {
         match self {
-            Self::Photo(p) => p.reflect().pretty(),
-            Self::Document(d) => d.reflect().pretty(),
-            Self::Empty(v) => v.pretty(),
+            Self::Photo(p) => photo_record(p),
+            Self::Document(d) => document_record(d),
+            Self::Empty => json!({ "type": "unavailable" }),
         }
     }
+}
+
+/// A message's media as JSON: its kind and what a reader needs (sizes, duration, names).
+fn media_record(media: &enums::MessageMedia) -> Value {
+    use enums::MessageMedia as M;
+    let text = |t: &enums::TextWithEntities| match t {
+        enums::TextWithEntities::TextWithEntities(t) => t.text.clone(),
+        _ => String::new(),
+    };
+    let mut out = match media {
+        M::Photo(p) => {
+            let mut v = match &p.photo {
+                Some(enums::Photo::Photo(photo)) => photo_record(photo),
+                _ => json!({ "type": "photo", "available": false }),
+            };
+            if p.spoiler {
+                v["spoiler"] = json!(true);
+            }
+            if let Some(ttl) = p.ttl_seconds {
+                v["self_destruct_seconds"] = json!(ttl);
+            }
+            v
+        }
+        M::Document(d) => {
+            let mut v = match &d.document {
+                Some(enums::Document::Document(doc)) => document_record(doc),
+                _ => json!({ "type": "document", "available": false }),
+            };
+            if d.spoiler {
+                v["spoiler"] = json!(true);
+            }
+            if let Some(ttl) = d.ttl_seconds {
+                v["self_destruct_seconds"] = json!(ttl);
+            }
+            v
+        }
+        M::Contact(c) => json!({
+            "type": "contact",
+            "first_name": c.first_name,
+            "last_name": c.last_name,
+            "phone_number": c.phone_number,
+            "user_id": (c.user_id != 0).then_some(c.user_id),
+        }),
+        M::Geo(g) => geo_record("location", &g.geo),
+        M::GeoLive(g) => geo_record("live_location", &g.geo),
+        M::Venue(v) => {
+            let mut out = geo_record("venue", &v.geo);
+            out["title"] = json!(v.title);
+            out["address"] = json!(v.address);
+            out
+        }
+        M::Poll(p) => match &p.poll {
+            enums::Poll::Poll(poll) => json!({
+                "type": "poll",
+                "question": text(&poll.question),
+                "options": poll.answers.iter().filter_map(|a| match a {
+                    enums::PollAnswer::PollAnswer(a) => Some(text(&a.text)),
+                    _ => None,
+                }).collect::<Vec<_>>(),
+                "quiz": poll.quiz,
+                "multiple_choice": poll.multiple_choice,
+                "closed": poll.closed,
+            }),
+            _ => json!({ "type": "poll" }),
+        },
+        M::WebPage(w) => match &w.webpage {
+            enums::WebPage::WebPage(page) => json!({
+                "type": "link_preview",
+                "url": page.url,
+                "site_name": page.site_name,
+                "title": page.title,
+                "description": page.description,
+            }),
+            _ => json!({ "type": "link_preview" }),
+        },
+        M::Dice(d) => json!({ "type": "dice", "emoji": d.emoticon, "value": d.value }),
+        M::Game(_) => json!({ "type": "game" }),
+        M::Invoice(_) => json!({ "type": "invoice" }),
+        M::Story(_) => json!({ "type": "story" }),
+        M::Giveaway(_) | M::GiveawayResults(_) => json!({ "type": "giveaway" }),
+        M::PaidMedia(_) => json!({ "type": "paid_media" }),
+        M::ToDo(_) => json!({ "type": "checklist" }),
+        M::Unsupported => json!({ "type": "unsupported" }),
+        _ => json!({ "type": "other" }),
+    };
+    if let Value::Object(map) = &mut out {
+        map.retain(|_, v| !v.is_null());
+    }
+    out
+}
+
+fn geo_record(kind: &str, geo: &enums::GeoPoint) -> Value {
+    match geo {
+        enums::GeoPoint::GeoPoint(g) => {
+            json!({ "type": kind, "latitude": g.lat, "longitude": g.long })
+        }
+        _ => json!({ "type": kind }),
+    }
+}
+
+fn photo_record(photo: &types::Photo) -> Value {
+    let (w, h) = photo
+        .sizes
+        .iter()
+        .filter_map(|s| match s {
+            enums::PhotoSize::PhotoSize(s) => Some((s.w, s.h)),
+            enums::PhotoSize::Progressive(s) => Some((s.w, s.h)),
+            enums::PhotoSize::PhotoCachedSize(s) => Some((s.w, s.h)),
+            _ => None,
+        })
+        .max_by_key(|&(w, h)| i64::from(w) * i64::from(h))
+        .unwrap_or_default();
+    json!({
+        "type": "photo",
+        "id": photo.id,
+        "width": w,
+        "height": h,
+        "date": tg_core::time::isoformat_utc(i64::from(photo.date)),
+    })
+}
+
+fn document_record(doc: &types::Document) -> Value {
+    use enums::DocumentAttribute as A;
+    let mut out = Map::new();
+    let mut kind = "file";
+    for attr in &doc.attributes {
+        match attr {
+            A::Filename(f) => {
+                out.insert("file_name".into(), json!(f.file_name));
+            }
+            A::Video(v) => {
+                kind = if v.round_message {
+                    "video_note"
+                } else {
+                    "video"
+                };
+                out.insert("duration".into(), json!(v.duration));
+                out.insert("width".into(), json!(v.w));
+                out.insert("height".into(), json!(v.h));
+            }
+            A::Audio(a) => {
+                kind = if a.voice { "voice" } else { "audio" };
+                out.insert("duration".into(), json!(a.duration));
+                if let Some(t) = &a.title {
+                    out.insert("title".into(), json!(t));
+                }
+                if let Some(p) = &a.performer {
+                    out.insert("performer".into(), json!(p));
+                }
+            }
+            A::ImageSize(i) => {
+                out.entry("width").or_insert(json!(i.w));
+                out.entry("height").or_insert(json!(i.h));
+            }
+            A::Sticker(st) => {
+                kind = "sticker";
+                out.insert("emoji".into(), json!(st.alt));
+            }
+            A::Animated => kind = "gif",
+            A::CustomEmoji(_) => kind = "custom_emoji",
+            _ => {}
+        }
+    }
+    let mut record = Map::new();
+    record.insert("type".into(), json!(kind));
+    record.insert("id".into(), json!(doc.id));
+    record.insert("mime_type".into(), json!(doc.mime_type));
+    record.insert("size".into(), json!(doc.size));
+    record.extend(out);
+    record.insert(
+        "date".into(),
+        json!(tg_core::time::isoformat_utc(i64::from(doc.date))),
+    );
+    Value::Object(record)
 }
 
 fn walk_rich(node: &tl_api::pretty::PrettyValue, out: &mut Vec<(&'static str, i64)>) {
@@ -1350,7 +1524,7 @@ async fn download_media_inner(
         match first {
             RichMedia::Photo(p) => Some(Downloadable::Photo(p)),
             RichMedia::Document(d) => Some(Downloadable::Document(d)),
-            RichMedia::Empty(_) => None,
+            RichMedia::Empty => None,
         }
     };
     let limit = tg_core::files::max_file_bytes(TOOL).unwrap_or(u64::MAX);
@@ -1605,16 +1779,16 @@ async fn get_media_info(ctx: ToolContext<App>, args: Args) -> Result<String, Too
                     return Ok("No media found in the specified message.".to_owned());
                 };
                 if let Some(media) = &m.media {
-                    return Ok(media.reflect().pretty());
+                    return Ok(dumps_indent2(&media_record(media)).unwrap_or_default());
                 }
-                let rich: Vec<String> = rich_message_media(m)
+                let rich: Vec<Value> = rich_message_media(m)
                     .iter()
-                    .filter_map(|(_, x)| x.as_ref().map(RichMedia::pretty))
+                    .filter_map(|(_, x)| x.as_ref().map(RichMedia::record))
                     .collect();
                 if rich.is_empty() {
                     return Ok("No media found in the specified message.".to_owned());
                 }
-                Ok::<_, ResolveError>(rich.join("\n"))
+                Ok::<_, ResolveError>(dumps_indent2(&rich).unwrap_or_default())
             };
             Ok(match run.await {
                 Ok(text) => text,

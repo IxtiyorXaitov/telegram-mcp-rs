@@ -1281,7 +1281,7 @@ async fn get_chat_body(c: &Call<'_>, target: &Target) -> Result<String, Fail> {
     {
         tracing::warn!("Could not get requested dialog metadata");
     }
-    Ok(format_tool_result(Vec::new(), Some(record)))
+    Ok(tg_core::json::dumps_value(&Value::Object(record)))
 }
 
 /// Unread count, archive state and the last message of `get_chat`.
@@ -1411,6 +1411,13 @@ async fn get_full_chat_body(c: &Call<'_>, target: &Target) -> Result<String, Fai
             .policy
             .check_access(Some(target.ident()), Some(&pe), PolicyAction::Read);
         return Ok(privacy_refusal("get_full_chat", err.as_deref()));
+    }
+    if matches!(entity, Entity::User(_)) {
+        return Err(Fail::Client(ResolveError::NotFound(
+            "This chat is a person. get_full_chat describes groups and channels; use get_full_user \
+             for a person."
+                .to_owned(),
+        )));
     }
     let full = if let Entity::Chat(enums::Chat::Chat(ch)) = &entity {
         c.acc
@@ -2423,17 +2430,36 @@ async fn edit_forum_topic(ctx: ToolContext<App>, args: Args) -> Result<String, T
                 .map(|t| sanitize_user_content(Some(t), 128, false));
             let res = async {
                 let peer = entity.input_peer().ok_or(Fail::Generic)?;
-                c.acc
-                    .client
-                    .invoke(&functions::messages::EditForumTopic {
-                        peer,
-                        topic_id: to_i32(p.topic_id).ok_or(Fail::Generic)?,
-                        title: title.clone(),
-                        icon_emoji_id: p.icon_emoji_id,
-                        closed: p.closed,
-                        hidden: p.hidden,
-                    })
-                    .await?;
+                let topic_id = to_i32(p.topic_id).ok_or(Fail::Generic)?;
+                let edit =
+                    |title, icon_emoji_id, closed, hidden| functions::messages::EditForumTopic {
+                        peer: peer.clone(),
+                        topic_id,
+                        title,
+                        icon_emoji_id,
+                        closed,
+                        hidden,
+                    };
+                // Telegram wants closing and hiding in requests of their own
+                // (TOPIC_CLOSE_SEPARATELY, TOPIC_HIDE_SEPARATELY).
+                if title.is_some() || p.icon_emoji_id.is_some() {
+                    c.acc
+                        .client
+                        .invoke(&edit(title.clone(), p.icon_emoji_id, None, None))
+                        .await?;
+                }
+                if p.closed.is_some() {
+                    c.acc
+                        .client
+                        .invoke(&edit(None, None, p.closed, None))
+                        .await?;
+                }
+                if p.hidden.is_some() {
+                    c.acc
+                        .client
+                        .invoke(&edit(None, None, None, p.hidden))
+                        .await?;
+                }
                 Ok::<_, Fail>(())
             }
             .await;
@@ -2644,7 +2670,9 @@ async fn get_message_read_by(ctx: ToolContext<App>, args: Args) -> Result<String
                          are not a participant of this chat."
                         )
                     } else if rpc_is(&e, "PeerIdInvalidError") {
-                        format!("Invalid chat: {target}.")
+                        format!(
+                            "Error: Read receipts exist only in groups; {target} is not a group."
+                        )
                     } else {
                         error_reply(c.tool, &e)
                     };
