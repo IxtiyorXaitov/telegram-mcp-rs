@@ -12,6 +12,7 @@
 
 use std::io;
 use std::sync::Mutex as StdMutex;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use tg_crypto::mtp2::{self, Side};
@@ -66,6 +67,7 @@ impl FrameWrite for Write {
 struct FakeDc {
     dc: i32,
     mode: Mode,
+    down: Arc<AtomicBool>,
 }
 
 impl Connect for FakeDc {
@@ -73,9 +75,18 @@ impl Connect for FakeDc {
     type Write = Write;
 
     async fn connect(&self) -> io::Result<(Read, Write)> {
+        if self.down.load(Ordering::SeqCst) {
+            return Err(io::ErrorKind::NetworkUnreachable.into());
+        }
         let (to_client, from_server) = mpsc::channel(16);
         let (to_server, from_client) = mpsc::channel(16);
-        tokio::spawn(serve(self.dc, self.mode, from_client, to_client));
+        tokio::spawn(serve(
+            self.dc,
+            self.mode,
+            Arc::clone(&self.down),
+            from_client,
+            to_client,
+        ));
         Ok((Read(from_server), Write(to_server)))
     }
 }
@@ -87,7 +98,13 @@ fn i64_at(b: &[u8], at: usize) -> i64 {
     i64::from_le_bytes(b[at..at + 8].try_into().unwrap())
 }
 
-async fn serve(dc: i32, mode: Mode, mut rx: mpsc::Receiver<Vec<u8>>, tx: mpsc::Sender<Frame>) {
+async fn serve(
+    dc: i32,
+    mode: Mode,
+    down: Arc<AtomicBool>,
+    mut rx: mpsc::Receiver<Vec<u8>>,
+    tx: mpsc::Sender<Frame>,
+) {
     if let Mode::Status(code) = mode {
         let _ = tx.send(Frame::Status(code)).await;
         return;
@@ -95,6 +112,9 @@ async fn serve(dc: i32, mode: Mode, mut rx: mpsc::Receiver<Vec<u8>>, tx: mpsc::S
     let key = AuthKey::from_bytes(key_for(dc));
     let mut counter = 0i64;
     while let Some(packet) = rx.recv().await {
+        if down.load(Ordering::SeqCst) {
+            return;
+        }
         let plain = mtp2::decrypt_data_v2(&packet, &key, Side::Client).unwrap();
         let session_id = i64_at(&plain, 8);
         let len = u32_at(&plain, 28) as usize;
@@ -162,6 +182,8 @@ async fn serve(dc: i32, mode: Mode, mut rx: mpsc::Receiver<Vec<u8>>, tx: mpsc::S
 
 struct Net {
     modes: HashMap<i32, Mode>,
+    /// While set, connections fail and open ones drop at their next packet.
+    down: Arc<AtomicBool>,
 }
 
 impl Network for Net {
@@ -170,6 +192,7 @@ impl Network for Net {
         FakeDc {
             dc: dc_id,
             mode: self.modes.get(&dc_id).copied().unwrap_or(Mode::Echo),
+            down: Arc::clone(&self.down),
         }
     }
     fn handshake_dc(&self, dc_id: i32) -> i32 {
@@ -238,6 +261,7 @@ async fn connects_and_invokes() {
     let store = Arc::new(MemStore::with_keys(&[2]));
     let net = Net {
         modes: HashMap::new(),
+        down: Arc::default(),
     };
     let (client, _updates) = Client::connect(cfg(), net, Arc::clone(&store))
         .await
@@ -253,10 +277,41 @@ async fn connects_and_invokes() {
 }
 
 #[tokio::test]
+async fn reconnects_after_an_outage_outlasting_the_retries() {
+    let store = Arc::new(MemStore::with_keys(&[2]));
+    let down = Arc::new(AtomicBool::new(false));
+    let net = Net {
+        modes: HashMap::new(),
+        down: Arc::clone(&down),
+    };
+    let (client, _updates) = Client::connect(cfg(), net, Arc::clone(&store))
+        .await
+        .unwrap();
+    client
+        .invoke_raw(ECHO, echo(b"ping"), CallOpts::default())
+        .await
+        .unwrap();
+    down.store(true, Ordering::SeqCst);
+    assert!(
+        client
+            .invoke_raw(ECHO, echo(b"lost"), CallOpts::default())
+            .await
+            .is_err()
+    );
+    down.store(false, Ordering::SeqCst);
+    let r = client
+        .invoke_raw(ECHO, echo(b"back"), CallOpts::default())
+        .await
+        .unwrap();
+    assert_eq!(r, [b"back".as_slice(), &2i32.to_le_bytes()].concat());
+}
+
+#[tokio::test]
 async fn follows_user_migrate() {
     let store = Arc::new(MemStore::with_keys(&[2, 4]));
     let net = Net {
         modes: HashMap::from([(2, Mode::Migrate(4))]),
+        down: Arc::default(),
     };
     let (client, _updates) = Client::connect(cfg(), net, Arc::clone(&store))
         .await
@@ -275,6 +330,7 @@ async fn phone_migrate_style_errors_stop_when_authorized() {
     let store = Arc::new(MemStore::with_keys(&[2, 4]));
     let net = Net {
         modes: HashMap::from([(2, Mode::Migrate(4))]),
+        down: Arc::default(),
     };
     let (client, _updates) = Client::connect(cfg(), net, Arc::clone(&store))
         .await
@@ -294,6 +350,7 @@ async fn init_errors_fail_connect() {
     let store = Arc::new(MemStore::with_keys(&[2]));
     let net = Net {
         modes: HashMap::from([(2, Mode::InitError)]),
+        down: Arc::default(),
     };
     let err = Client::connect(cfg(), net, store).await.unwrap_err();
     assert_eq!(err.rpc().unwrap().class_name, "ApiIdInvalidError");
@@ -304,6 +361,7 @@ async fn unknown_auth_key_is_dropped() {
     let store = Arc::new(MemStore::with_keys(&[2]));
     let net = Net {
         modes: HashMap::from([(2, Mode::Status(-404))]),
+        down: Arc::default(),
     };
     let err = Client::connect(cfg(), net, Arc::clone(&store))
         .await

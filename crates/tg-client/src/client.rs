@@ -349,7 +349,7 @@ impl<N: Network, S: Store> Client<N, S> {
         let bytes = self
             .invoke_raw(R::CONSTRUCTOR_ID, req.to_bytes(), opts)
             .await?;
-        let ret = R::Return::from_bytes(&bytes)?;
+        let ret = decode::<R>(&bytes)?;
         self.absorb(&ret);
         Ok(ret)
     }
@@ -423,7 +423,7 @@ impl<N: Network, S: Store> Client<N, S> {
             CallOpts::default(),
         )
         .await?;
-        let ret = R::Return::from_bytes(&bytes)?;
+        let ret = decode::<R>(&bytes)?;
         self.absorb(&ret);
         Ok(ret)
     }
@@ -444,13 +444,39 @@ impl<N: Network, S: Store> Client<N, S> {
         }
     }
 
+    /// The home connection. One that gave up reconnecting (the network was down longer than
+    /// its retries) is opened again, so a long outage does not leave the client dead.
     async fn home(&self) -> Result<Arc<Conn>, Error> {
-        self.inner
+        let current = self
+            .inner
             .home
             .read()
             .await
             .clone()
-            .ok_or(Error::Closed(tg_mtsender::Closed::Disconnected))
+            .ok_or(Error::Closed(tg_mtsender::Closed::Disconnected))?;
+        if !matches!(
+            current.sender.state(),
+            tg_mtsender::ConnState::Closed(tg_mtsender::Closed::ConnectFailed(_))
+        ) {
+            return Ok(current);
+        }
+        let mut home = self.inner.home.write().await;
+        match home.as_ref() {
+            // Another call reopened it meanwhile.
+            Some(c) if !Arc::ptr_eq(c, &current) => return Ok(Arc::clone(c)),
+            Some(_) => {}
+            None => return Err(Error::Closed(tg_mtsender::Closed::Disconnected)),
+        }
+        tracing::info!(
+            dc = current.dc_id,
+            "reconnecting after the connection gave up"
+        );
+        let conn = self.open(current.dc_id, true).await?;
+        *home = Some(Arc::clone(&conn));
+        drop(home);
+        // Updates missed while offline are fetched as after any reconnect.
+        let _ = self.inner.updates.try_send(Incoming::Reconnected);
+        Ok(conn)
     }
 
     /// Makes `dc` the home DC (used by QR login when the token lives elsewhere).
@@ -672,3 +698,23 @@ impl<N, S> std::fmt::Debug for Client<N, S> {
 #[cfg(test)]
 #[path = "client_tests.rs"]
 mod tests;
+
+use std::fmt::Write as _;
+
+/// Decodes the answer to `R`, logging where the bytes stop matching the schema.
+fn decode<R: RemoteCall>(bytes: &[u8]) -> Result<R::Return, Error> {
+    R::Return::from_bytes(bytes).map_err(|e| {
+        let head = bytes.iter().take(32).fold(String::new(), |mut s, b| {
+            let _ = write!(s, "{b:02x}");
+            s
+        });
+        tracing::debug!(
+            request = std::any::type_name::<R>(),
+            len = bytes.len(),
+            head,
+            error = %e,
+            "answer does not match the schema"
+        );
+        Error::from(e)
+    })
+}
