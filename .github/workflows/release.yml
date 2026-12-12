@@ -1,5 +1,6 @@
 # Release: pushing a tag vX.Y.Z builds telegram-mcp and telegram-mcp-login for the four targets
-# and publishes them as a GitHub release. Asset names carry no version, so
+# and publishes them as a GitHub release, with install links and the version's CHANGELOG.md
+# section as its notes. Asset names carry no version, so
 # releases/latest/download/telegram-mcp-<target>.tar.gz (the links on the site) always points
 # at the newest build.
 name: Release
@@ -83,7 +84,13 @@ jobs:
           version="${GITHUB_REF_NAME#v}"
           awk -v v="$version" '$0 ~ "^## \\[?"v"\\]?" {on=1; next} on && /^## / {exit} on {print}' CHANGELOG.md > notes.md
           [ -s notes.md ] || echo "See CHANGELOG.md." > notes.md
+          {
+            sed "s/TAG/$GITHUB_REF_NAME/g" .github/release-head.md
+            echo "## Changes"
+            # The changelog's own headings move one level down under "Changes".
+            sed 's/^### /#### /' notes.md
+          } > body.md
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "telegram-mcp $GITHUB_REF_NAME" --notes-file body.md --verify-tag
