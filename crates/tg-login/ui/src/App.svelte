@@ -18,7 +18,7 @@
   type Screen =
     | { name: 'loading' }
     | { name: 'broken'; message: string }
-    | { name: 'credentials' }
+    | { name: 'credentials'; label: string; method: 'qr' | 'phone' }
     | { name: 'method'; label: string }
     | { name: 'login'; label: string }
     | { name: 'setup' }
@@ -50,10 +50,8 @@
         setStep(s.login);
       } else if (s.accounts.length) {
         screen = { name: 'setup' };
-      } else if (s.credentials) {
-        chooseMethod('');
       } else {
-        screen = { name: 'credentials' };
+        chooseMethod('');
       }
     } catch (err) {
       screen = { name: 'broken', message: (err as Error).message };
@@ -69,6 +67,14 @@
     clearTimeout(polling);
     editPhone = '';
     screen = { name: 'method', label };
+  }
+
+  function selectMethod(label: string, method: 'qr' | 'phone') {
+    if (info?.credentials) {
+      startLogin(label, method);
+    } else {
+      screen = { name: 'credentials', label, method };
+    }
   }
 
   async function startLogin(label: string, method: 'qr' | 'phone') {
@@ -131,10 +137,17 @@
     </div>
   </AuthPage>
 {:else if screen.name === 'credentials'}
-  <Credentials ondone={() => chooseMethod('')} />
+  <Credentials
+    ondone={() => {
+      if (screen.name === 'credentials') startLogin(screen.label, screen.method);
+    }}
+    onback={() => {
+      if (screen.name === 'credentials') chooseMethod(screen.label);
+    }}
+  />
 {:else if screen.name === 'method'}
   <LoginMethod
-    onchoose={(method) => startLogin(label, method)}
+    onchoose={(method) => selectMethod(label, method)}
     oncancel={canCancel ? cancelLogin : undefined}
   />
 {:else if screen.name === 'login'}

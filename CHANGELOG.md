@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.3 - 2026-12-12
+
+### Fixed
+
+- Fresh web setup shows the login method chooser before asking for API credentials, and
+  continues with the chosen method after credentials are entered. Users can go back to change
+  their choice.
+
 ## 0.1.2 - 2026-12-12
 
 ### Changed

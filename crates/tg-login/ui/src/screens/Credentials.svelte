@@ -5,7 +5,7 @@
   import Button from '../components/Button.svelte';
   import { post } from '../lib/api';
 
-  let { ondone }: { ondone: () => void } = $props();
+  let { ondone, onback }: { ondone: () => void; onback: () => void } = $props();
 
   let apiId = $state('');
   let apiHash = $state('');
@@ -52,6 +52,7 @@
       {#if ready}
         <Button type="submit" loading={busy}>Next</Button>
       {/if}
+      <Button variant="text" disabled={busy} onclick={onback}>Back</Button>
     </div>
   </form>
 </AuthPage>
