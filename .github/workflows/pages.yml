@@ -38,10 +38,13 @@ jobs:
       - name: Collect the files
         run: |
           mkdir -p _site
-          cp site/index.html site/site.css site/site.js site/tokens.css site/base.css \
+          cp site/index.html site/site.css site/site.js site/tokens.css \
+             site/install.sh site/install.ps1 \
              site/favicon.ico site/favicon.png site/apple-touch-icon.png \
              site/robots.txt site/sitemap.xml _site/
           cp -r site/img _site/img
+          mkdir -p _site/fonts
+          cp site/fonts/*.woff2 _site/fonts/
           touch _site/.nojekyll
           cat > _site/README.md <<EOF
           # tgmcp.github.io

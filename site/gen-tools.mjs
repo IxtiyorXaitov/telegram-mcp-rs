@@ -53,7 +53,7 @@ const tools = catalog.map((t) => ({
   summary: summary(t.description),
 }));
 
-const VISIBLE = 4;
+const VISIBLE = 8;
 const typo = (v) => v.replace(/(\w)'(\w)/g, "$1\u2019$2").replace(/"([^"]*)"/g, "\u201c$1\u201d").replace(/\.\.\./g, "\u2026");
 const escape = (v) => typo(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const rows = tools

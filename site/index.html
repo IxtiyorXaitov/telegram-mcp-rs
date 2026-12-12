@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>telegram-mcp: your Telegram account as MCP tools</title>
-<meta name="description" content="An MCP server for Telegram in a single Rust binary, with its own MTProto client and 161 tools for messages, chats, groups, media and contacts.">
+<title>telegram-mcp: plug Telegram into your AI</title>
+<meta name="description" content="An open source MCP server that connects your Telegram account to Claude, Cursor, Codex and other AI apps. One Rust binary, 161 tools, runs on your computer.">
 <link rel="canonical" href="https://tgmcp.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="telegram-mcp">
@@ -20,232 +20,217 @@
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#061128">
-<link rel="preload" as="image" href="img/hero.webp" type="image/webp">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1621" media="(prefers-color-scheme: dark)">
+<link rel="preload" href="fonts/host-grotesk-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/host-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
-<script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
 
-<header class="slab">
-  <div class="container slab__row">
-    <a class="wordmark" href="#top" aria-label="telegram-mcp, back to the top"><img src="img/logo.webp" alt="" width="36" height="36">telegram-mcp</a>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="container nav__row">
+    <a class="wordmark" href="#top" aria-label="telegram-mcp, back to the top">
+      <img src="img/logo.webp" alt="" width="32" height="32">
+      <span>telegram-mcp</span>
+    </a>
     <nav aria-label="Page">
-      <ul class="slab__links">
+      <ul class="nav__links">
         <li><a href="#setup">Setup</a></li>
-        <li><a href="#why">Features</a></li>
+        <li><a href="#examples">Examples</a></li>
         <li><a href="#tools">Tools</a></li>
-        <li><a href="#questions">Questions</a></li>
+        <li><a href="#faq">FAQ</a></li>
       </ul>
     </nav>
-    <a class="btn btn--quiet slab__action" href="https://github.com/IxtiyorXaitov/telegram-mcp-rs">Source</a>
+    <a class="nav__gh" href="https://github.com/IxtiyorXaitov/telegram-mcp-rs" aria-label="Source on GitHub">
+      <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      <span>GitHub</span>
+    </a>
   </div>
 </header>
 
-<main id="top">
+<main id="main">
 
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="hero__art" aria-hidden="true">
-      <img src="img/hero.webp" alt="" width="1536" height="1024" fetchpriority="high">
-    </div>
+  <section class="hero" id="top" aria-labelledby="hero-title">
     <div class="container hero__grid">
       <div class="hero__text">
         <h1 id="hero-title">Plug Telegram into your AI</h1>
-        <p class="lead">One Rust binary gives your assistant 161 tools for your chats.</p>
-        <div class="actions">
-          <a class="btn btn--primary" href="https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest">Download</a>
-          <a class="btn btn--quiet" href="#setup">See the setup</a>
+        <p class="hero__lead">Your assistant reads, searches and writes in the chats you choose. One program on your computer, nothing in between.</p>
+        <div class="hero__install">
+          <div class="oneliner">
+            <code data-cmd="unix">curl -fsSL https://tgmcp.github.io/install.sh | sh</code>
+            <code data-cmd="win" hidden>irm https://tgmcp.github.io/install.ps1 | iex</code>
+            <button type="button" class="copy" data-copy aria-label="Copy the install command">Copy</button>
+          </div>
+          <p class="hero__then">Then run <code>telegram-mcp-login --web</code>. <a href="#setup">Other ways to install</a></p>
+        </div>
+        <p class="hero__works">Works with Claude Desktop, Claude Code, Cursor, Codex, VS Code, Windsurf and any MCP client.</p>
+      </div>
+
+      <div class="demo" role="img" aria-label="Example: you ask your assistant what you missed in a group. It calls list_chats, get_messages and save_draft, sums up the thread, and leaves a reply draft in the Telegram chat.">
+        <div class="demo__ai" aria-hidden="true">
+          <div class="demo__bar"><span>Your AI app</span><span class="demo__conn">telegram</span></div>
+          <div class="demo__body">
+            <p class="you seq" style="--seq: 0">What did I miss in Product team? Draft a reply to Sam.</p>
+            <ol class="calls">
+              <li class="seq" style="--seq: 1"><span class="calls__tick"></span><code>list_chats</code><span class="calls__arg">“Product team”</span><span class="calls__out">1 chat</span></li>
+              <li class="seq" style="--seq: 2"><span class="calls__tick"></span><code>get_messages</code><span class="calls__arg">unread</span><span class="calls__out">24 messages</span></li>
+              <li class="seq" style="--seq: 3"><span class="calls__tick"></span><code>save_draft</code><span class="calls__arg">reply to Sam</span><span class="calls__out">saved</span></li>
+            </ol>
+            <div class="ai seq" style="--seq: 4">
+              <p>Sam moved the release to Thursday and asks who can check the Windows build. Mia has the notes; nobody has taken Windows yet.</p>
+              <p>I left a reply in the chat as a draft, so nothing is sent until you press send.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo__tg" aria-hidden="true">
+          <div class="tg__head">
+            <span class="avatar avatar--1">PT</span>
+            <span class="tg__title"><b>Product team</b><small>6 members</small></span>
+          </div>
+          <div class="tg__chat">
+            <div class="bubble">
+              <b class="bubble__name">Sam Lee</b>
+              Release moves to Thursday. Who can check the Windows build?
+              <span class="bubble__time">14:02</span>
+            </div>
+          </div>
+          <div class="tg__input">
+            <span class="tg__draft seq" style="--seq: 5">I can take the Windows build, results by Wednesday.</span>
+            <span class="tg__send"></span>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
   <section class="setup" id="setup" aria-labelledby="setup-title">
-    <div class="container setup__grid">
-      <div class="setup__text">
-        <h2 id="setup-title">Set up in the browser</h2>
-        <p class="lead">Run one command. A local page logs you in, asks which chats the assistant may see, and connects your apps.</p>
-        <div class="install panels" id="install" data-switch>
-          <div class="install__tabs" role="tablist" aria-label="Platform">
-            <button type="button" role="tab" id="t-mac" aria-controls="p-mac" aria-selected="true">macOS</button>
-            <button type="button" role="tab" id="t-linux" aria-controls="p-linux" aria-selected="false" tabindex="-1">Linux</button>
-            <button type="button" role="tab" id="t-win" aria-controls="p-win" aria-selected="false" tabindex="-1">Windows</button>
-            <button type="button" role="tab" id="t-cargo" aria-controls="p-cargo" aria-selected="false" tabindex="-1">Cargo</button>
-          </div>
-          <div class="install__body">
-            <div role="tabpanel" id="p-mac" aria-labelledby="t-mac" class="cmd">
-              <pre><code>curl -L https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-aarch64-apple-darwin.tar.gz | tar xz
-./telegram-mcp-login --web</code></pre>
-              <button type="button" class="copy" data-copy>Copy</button>
+    <div class="container">
+      <header class="head">
+        <h2 id="setup-title">Ready in three minutes</h2>
+        <p>One command installs it. A page on your own computer does the rest.</p>
+      </header>
+
+      <div class="setup__grid">
+        <ol class="steps">
+          <li>
+            <h3>Install</h3>
+            <div class="install" data-switch>
+              <div class="tabs" role="tablist" aria-label="System">
+                <button type="button" role="tab" id="t-unix" aria-controls="p-unix" aria-selected="true">macOS and Linux</button>
+                <button type="button" role="tab" id="t-win" aria-controls="p-win" aria-selected="false" tabindex="-1">Windows</button>
+                <button type="button" role="tab" id="t-cargo" aria-controls="p-cargo" aria-selected="false" tabindex="-1">Cargo</button>
+              </div>
+              <div role="tabpanel" id="p-unix" aria-labelledby="t-unix" class="code">
+                <pre><code>curl -fsSL https://tgmcp.github.io/install.sh | sh</code></pre>
+                <button type="button" class="copy" data-copy>Copy</button>
+              </div>
+              <div role="tabpanel" id="p-win" aria-labelledby="t-win" class="code" hidden>
+                <pre><code>irm https://tgmcp.github.io/install.ps1 | iex</code></pre>
+                <button type="button" class="copy" data-copy>Copy</button>
+              </div>
+              <div role="tabpanel" id="p-cargo" aria-labelledby="t-cargo" class="code" hidden>
+                <pre><code>cargo install --locked --git https://github.com/IxtiyorXaitov/telegram-mcp-rs \
+  telegram-mcp telegram-mcp-login</code></pre>
+                <button type="button" class="copy" data-copy>Copy</button>
+              </div>
             </div>
-            <div role="tabpanel" id="p-linux" aria-labelledby="t-linux" class="cmd" hidden>
-              <pre><code>curl -L https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-x86_64-unknown-linux-gnu.tar.gz | tar xz
-./telegram-mcp-login --web</code></pre>
-              <button type="button" class="copy" data-copy>Copy</button>
-            </div>
-            <div role="tabpanel" id="p-win" aria-labelledby="t-win" class="cmd" hidden>
-              <pre><code>curl.exe -LO https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-x86_64-pc-windows-msvc.zip
-tar -xf telegram-mcp-x86_64-pc-windows-msvc.zip
-.\telegram-mcp-login.exe --web</code></pre>
-              <button type="button" class="copy" data-copy>Copy</button>
-            </div>
-            <div role="tabpanel" id="p-cargo" aria-labelledby="t-cargo" class="cmd" hidden>
-              <pre><code>cargo install --locked --git https://github.com/IxtiyorXaitov/telegram-mcp-rs telegram-mcp telegram-mcp-login
-telegram-mcp-login --web</code></pre>
-              <button type="button" class="copy" data-copy>Copy</button>
-            </div>
-          </div>
+            <p class="steps__note">The script checks the download against the release’s checksums. Prefer a file? <a href="https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest">Download the archive</a> for macOS, Linux or Windows.</p>
+          </li>
+          <li>
+            <h3>Log in on the setup page</h3>
+            <div class="code code--short"><pre><code>telegram-mcp-login --web</code></pre><button type="button" class="copy" data-copy>Copy</button></div>
+            <p>A page opens in your browser. Scan the QR code with Telegram on your phone, or log in with your number. You will need an API ID from <a href="https://my.telegram.org/apps">my.telegram.org</a>; the page shows where to find it.</p>
+          </li>
+          <li>
+            <h3>Choose chats, connect apps</h3>
+            <p>Let the assistant use every chat, only the ones you pick, or all but a few. Then connect Claude Desktop, Claude Code, Cursor, Codex, VS Code or Windsurf with one click, and restart the app.</p>
+          </li>
+        </ol>
+
+        <div class="shots">
+          <figure>
+            <img src="img/screen-qr-light.webp" alt="The setup page asking you to scan a QR code with the Telegram app" width="720" height="1350" loading="lazy">
+            <figcaption>Log in with a QR code</figcaption>
+          </figure>
+          <figure>
+            <img src="img/screen-picker-dark.webp" alt="The setup page at night, with three chats chosen for the assistant" width="720" height="1350" loading="lazy">
+            <figcaption>Pick what the assistant sees</figcaption>
+          </figure>
         </div>
       </div>
-      <div class="screens" aria-label="The setup page">
-        <figure class="screen screen--back">
-          <img src="img/screen-qr-light.webp" alt="Setup page: log in by scanning a QR code with the Telegram app" width="720" height="1350" loading="lazy">
-        </figure>
-        <figure class="screen screen--mid">
-          <img src="img/screen-setup-light.webp" alt="Setup page: the account, and the choice of chats the assistant can use" width="720" height="1350" loading="lazy">
-        </figure>
-        <figure class="screen screen--front">
-          <img src="img/screen-picker-dark.webp" alt="Setup page at night: picking the chats the assistant may see" width="720" height="1350" loading="lazy">
-        </figure>
-      </div>
     </div>
-    <ol class="container steps">
-      <li><img src="img/setup.webp" alt="" width="640" height="640" loading="lazy"><h3>Scan the QR code</h3><p>Or log in with your number, code and password.</p></li>
-      <li><img src="img/shield.webp" alt="" width="640" height="640" loading="lazy"><h3>Pick the chats</h3><p>Allow a few, or hide a few. Change it any time.</p></li>
-      <li><img src="img/hero.webp" alt="" width="1536" height="1024" loading="lazy" class="steps__wide"><h3>Connect your apps</h3><p>Claude, Cursor, Codex, VS Code and Windsurf in one click.</p></li>
-    </ol>
   </section>
 
-  <section class="why" id="why" aria-labelledby="why-title">
+  <section class="examples" id="examples" aria-labelledby="examples-title">
     <div class="container">
-      <h2 id="why-title">Small, fast and yours</h2>
-      <ul class="why__grid">
-        <li class="feature">
-          <img src="img/engine.webp" alt="" width="640" height="640" loading="lazy">
-          <h3>Its own Telegram client</h3>
-          <p>MTProto written in Rust, in one binary with no runtime to install.</p>
-        </li>
-        <li class="feature">
-          <img src="img/shield.webp" alt="" width="640" height="640" loading="lazy">
-          <h3>You choose the chats</h3>
-          <p>Everything outside your list stays out of the assistant’s reach.</p>
-        </li>
-        <li class="feature">
-          <img src="img/tools.webp" alt="" width="640" height="640" loading="lazy">
-          <h3>161 tools</h3>
-          <p>Messages, groups, media, folders, contacts, reactions and more.</p>
-        </li>
-        <li class="feature">
-          <img src="img/network.webp" alt="" width="640" height="640" loading="lazy">
-          <h3>Works where you are</h3>
-          <p>SOCKS, HTTP and MTProxy with fake-TLS. Over stdio or HTTP.</p>
-        </li>
+      <header class="head">
+        <h2 id="examples-title">Ask the way you would ask a person</h2>
+        <p>The assistant picks the tools. A few requests, and what it calls to answer them:</p>
+      </header>
+      <ul class="asks">
+        <li><q>Find the PDF Anna sent last month and save it to Downloads.</q><span class="chain"><code>search_messages</code><i>then</i><code>download_media</code></span></li>
+        <li><q>Sum up the voice notes in Family since Friday.</q><span class="chain"><code>get_messages</code><i>then</i><code>transcribe_voice</code></span></li>
+        <li><q>Post ‘Standup in five minutes’ to the team at 9:55 tomorrow.</q><span class="chain"><code>send_scheduled_message</code></span></li>
+        <li><q>Put every unread channel into a folder called Later.</q><span class="chain"><code>list_chats</code><i>then</i><code>create_folder</code><i>then</i><code>add_chat_to_folder</code></span></li>
+        <li><q>Who in Design reviews has read my last message?</q><span class="chain"><code>get_messages</code><i>then</i><code>get_message_read_by</code></span></li>
+        <li><q>Let Leo pin messages in the group, and nothing else.</q><span class="chain"><code>edit_admin_rights</code></span></li>
+        <li><q>Ask Weekend hiking: Saturday or Sunday?</q><span class="chain"><code>create_poll</code></span></li>
+        <li><q>Tell me when Sam writes back, and what he says.</q><span class="chain"><code>wait_for_new_message</code></span></li>
       </ul>
     </div>
   </section>
 
-  <section class="stage stage--client" aria-labelledby="s2">
-    <div class="container">
-      <div class="headsplit">
-        <h2 id="s2">Or add it by hand</h2>
-        <p class="lead">Any MCP client that starts a command or opens a URL. The settings live in one private file.</p>
-      </div>
-      <div class="config panels" data-switch>
-        <div class="config__tabs" role="tablist" aria-label="Transport">
-          <button type="button" role="tab" id="t-stdio" aria-controls="p-stdio" aria-selected="true">Started by the client</button>
-          <button type="button" role="tab" id="t-http" aria-controls="p-http" aria-selected="false" tabindex="-1">Over HTTP</button>
-        </div>
-        <div role="tabpanel" id="p-stdio" aria-labelledby="t-stdio" class="config__body">
-          <pre><code>{
-  "mcpServers": {
-    "telegram": {
-      "command": "/usr/local/bin/telegram-mcp"
-    }
-  }
-}
-
-<span class="term__note"># ~/.config/telegram-mcp/.env, written by telegram-mcp-login --web</span>
-TELEGRAM_API_ID=123456
-TELEGRAM_API_HASH=your_api_hash
-TELEGRAM_SESSION_STRING=1BVtsOK4Bu…</code></pre>
-        </div>
-        <div role="tabpanel" id="p-http" aria-labelledby="t-http" class="config__body" hidden>
-          <pre><code><span class="term__you">$ MCP_TRANSPORT=http TELEGRAM_MCP_HTTP_TOKEN=$(openssl rand -hex 24) telegram-mcp</span>
-
-{
-  "mcpServers": {
-    "telegram": {
-      "url": "http://127.0.0.1:8765/mcp",
-      "headers": { "Authorization": "Bearer &lt;the same token&gt;" }
-    }
-  }
-}</code></pre>
-        </div>
-      </div>
+  <section class="trust" aria-labelledby="trust-title">
+    <div class="container trust__grid">
+      <header class="head head--side">
+        <h2 id="trust-title">Your account stays yours</h2>
+        <p>It logs in as you, with your own API keys, and talks to Telegram directly. Nothing about it needs trust in a third party.</p>
+      </header>
+      <dl class="facts">
+        <div><dt>Only the chats you choose</dt><dd>The allow and block lists are checked inside the server before any request leaves your computer, for reading as well as writing.</dd></div>
+        <div><dt>No relay, no telemetry</dt><dd>There is no service in the middle and no account to make. The settings file is readable by you alone.</dd></div>
+        <div><dt>Drafts before sends</dt><dd>Ask for a draft and the message waits in Telegram’s input box. Most AI apps also ask you before a tool that changes something runs.</dd></div>
+        <div><dt>Paced like a person</dt><dd>A local flood gate spaces out sends, invites and admin changes, so an eager assistant does not get the account limited.</dd></div>
+      </dl>
     </div>
   </section>
 
-  <section class="stage stage--ask" aria-labelledby="s3">
+  <section class="engine" aria-labelledby="engine-title">
     <div class="container">
-      <h2 id="s3">Ask in plain words</h2>
-      <div class="pinned">
-        <ol class="pinned__steps">
-          <li data-step="0" class="is-active">
-            <h3>Leave a draft</h3>
-            <p>It waits in the chat until you send it.</p>
-          </li>
-          <li data-step="1">
-            <h3>React to a message</h3>
-            <p>On the right message, without opening Telegram.</p>
-          </li>
-          <li data-step="2">
-            <h3>Catch up on a chat</h3>
-            <p>Read what you missed, then clear the badge.</p>
-          </li>
-        </ol>
-        <div class="pinned__visual">
-          <figure class="call is-active" data-call="0">
-            <p class="call__ask">Draft a reply to the team chat: I’ll join at ten.</p>
-            <pre class="call__req"><code>save_draft {
-  "chat_id": -1001234567890,
-  "message": "I’ll join at ten."
-}</code></pre>
-            <pre class="call__res"><code>Draft saved to chat -1001234567890. Open the chat in Telegram to see and send it.</code></pre>
-          </figure>
-          <figure class="call" data-call="1">
-            <p class="call__ask">Thumbs up on Anna’s last message in the team chat.</p>
-            <pre class="call__req"><code>send_reaction {
-  "chat_id": -1001234567890,
-  "message_id": 4812,
-  "emoji": "👍"
-}</code></pre>
-            <pre class="call__res"><code>Reaction '👍' sent to message 4812 in chat -1001234567890.</code></pre>
-          </figure>
-          <figure class="call" data-call="2">
-            <p class="call__ask">What did I miss in the team chat? Then mark it read.</p>
-            <pre class="call__req"><code>mark_as_read {
-  "chat_id": -1001234567890
-}</code></pre>
-            <pre class="call__res"><code>Marked all messages as read in chat -1001234567890.</code></pre>
-          </figure>
-        </div>
-      </div>
+      <header class="head">
+        <h2 id="engine-title">A Telegram client of its own</h2>
+        <p>Written in Rust from the protocol up: no runtime to install, no wrapper around another app.</p>
+      </header>
+      <dl class="specs">
+        <div><dt>Protocol</dt><dd>MTProto 2.0, TL layer 237, generated from the schema</dd></div>
+        <div><dt>Transports</dt><dd>Abridged, intermediate, padded and full, with obfuscation</dd></div>
+        <div><dt>Proxies</dt><dd>SOCKS4, SOCKS5, HTTP and MTProxy with fake-TLS, per account</dd></div>
+        <div><dt>MCP</dt><dd>stdio, or streamable HTTP with a bearer token</dd></div>
+        <div><dt>Accounts</dt><dd>Several side by side; every tool takes an <code>account</code></dd></div>
+        <div><dt>Sessions</dt><dd>Session strings, or encrypted files; existing <code>.session</code> files import</dd></div>
+        <div><dt>Systems</dt><dd>macOS on Apple silicon, Linux on x86_64 and ARM64, Windows</dd></div>
+        <div><dt>License</dt><dd>Apache-2.0, built in the open on GitHub</dd></div>
+      </dl>
     </div>
   </section>
 
   <section class="catalog" id="tools" aria-labelledby="tools-title">
     <div class="container">
-      <div class="headsplit">
-        <h2 id="tools-title">Every tool, by name</h2>
-        <div class="catalog__search">
-          <label for="tool-q">Find a tool</label>
-          <input id="tool-q" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="draft, poll, folder">
+      <header class="head head--split">
+        <div>
+          <h2 id="tools-title">All 161 tools</h2>
+          <p>74 only read. The other 87 change something, and are marked so your app can ask first.</p>
         </div>
-      </div>
-      <fieldset class="seg" data-areas>
+        <div class="search">
+          <label for="tool-q">Find a tool</label>
+          <input id="tool-q" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="draft, poll, folder…">
+        </div>
+      </header>
+      <fieldset class="chips">
         <legend class="visually-hidden">Area</legend>
         <input type="radio" name="area" id="a-all" value="" checked><label for="a-all">All</label>
         <input type="radio" name="area" id="a-msg" value="Messages"><label for="a-msg">Messages</label>
@@ -256,18 +241,19 @@ TELEGRAM_SESSION_STRING=1BVtsOK4Bu…</code></pre>
         <input type="radio" name="area" id="a-profile" value="Profile"><label for="a-profile">Profile</label>
         <input type="radio" name="area" id="a-events" value="Events"><label for="a-events">Events</label>
       </fieldset>
-      <table class="tools">
-        <thead><tr><th scope="col">Tool</th><th scope="col">What it does</th><th scope="col">Area</th><th scope="col">Access</th></tr></thead>
-        <tbody>
+      <div class="table-wrap">
+        <table class="tools">
+          <thead><tr><th scope="col">Tool</th><th scope="col">What it does</th><th scope="col">Area</th><th scope="col">Access</th></tr></thead>
+          <tbody>
 <!-- tools:start -->
 <tr data-area="Profile"><td><code>list_accounts</code></td><td>List all configured Telegram accounts with profile info.</td><td>Profile</td><td>reads</td></tr>
 <tr data-area="Messages"><td><code>get_messages</code></td><td>Get paginated messages from a specific chat, or exact messages by ID.</td><td>Messages</td><td>reads</td></tr>
 <tr data-area="Messages"><td><code>send_message</code></td><td>Send a message to a specific chat.</td><td>Messages</td><td>changes</td></tr>
 <tr data-area="Messages"><td><code>send_scheduled_message</code></td><td>Schedule a message to be sent at a future time.</td><td>Messages</td><td>changes</td></tr>
-<tr data-area="Messages" hidden><td><code>get_scheduled_messages</code></td><td>List all scheduled (pending) messages in a chat.</td><td>Messages</td><td>reads</td></tr>
-<tr data-area="Messages" hidden><td><code>delete_scheduled_message</code></td><td>Delete one or more scheduled (pending) messages from a chat.</td><td>Messages</td><td>changes</td></tr>
-<tr data-area="Messages" hidden><td><code>list_inline_buttons</code></td><td>List a message’s buttons (inline or reply keyboard): index for press_inline_button,</td><td>Messages</td><td>reads</td></tr>
-<tr data-area="Messages" hidden><td><code>press_inline_button</code></td><td>Press a callback or game button (see list_inline_buttons).</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages"><td><code>get_scheduled_messages</code></td><td>List all scheduled (pending) messages in a chat.</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages"><td><code>delete_scheduled_message</code></td><td>Delete one or more scheduled (pending) messages from a chat.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages"><td><code>list_inline_buttons</code></td><td>List a message’s buttons (inline or reply keyboard): index for press_inline_button,</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages"><td><code>press_inline_button</code></td><td>Press a callback or game button (see list_inline_buttons).</td><td>Messages</td><td>changes</td></tr>
 <tr data-area="Messages" hidden><td><code>list_messages</code></td><td>Retrieve messages with optional filters.</td><td>Messages</td><td>reads</td></tr>
 <tr data-area="Media" hidden><td><code>transcribe_voice</code></td><td>Transcribe a voice message or video note (video circle) to text.</td><td>Media</td><td>reads</td></tr>
 <tr data-area="Messages" hidden><td><code>get_message_context</code></td><td>Retrieve context around a specific message.</td><td>Messages</td><td>reads</td></tr>
@@ -422,31 +408,97 @@ TELEGRAM_SESSION_STRING=1BVtsOK4Bu…</code></pre>
 <tr data-area="Profile" hidden><td><code>get_channel_stats</code></td><td>Get the statistics Telegram shows to admins of a channel or supergroup.</td><td>Profile</td><td>reads</td></tr>
 <tr data-area="Profile" hidden><td><code>get_message_stats</code></td><td>Get Telegram’s statistics for one channel post: views over time and</td><td>Profile</td><td>reads</td></tr>
 <!-- tools:end -->
-        </tbody>
-      </table>
-      <p class="catalog__foot" aria-live="polite"><span data-count>Showing 4 of 161.</span> <button type="button" class="btn btn--quiet" data-more>Show all 161</button></p>
+          </tbody>
+        </table>
+      </div>
+      <p class="catalog__foot" aria-live="polite"><span data-count>Showing 8 of 161.</span> <button type="button" class="btn" data-more>Show all 161</button></p>
     </div>
   </section>
 
-  <section class="faq" id="questions" aria-labelledby="faq-title">
+  <section class="manual" id="manual" aria-labelledby="manual-title">
+    <div class="container">
+      <header class="head">
+        <h2 id="manual-title">Or connect an app by hand</h2>
+        <p>The setup page does this for you. If you would rather edit the file yourself, the entry needs only the path to <code>telegram-mcp</code>; your keys stay in the settings file.</p>
+      </header>
+      <div class="manual__box" data-switch>
+        <div class="tabs" role="tablist" aria-label="App">
+          <button type="button" role="tab" id="t-json" aria-controls="p-json" aria-selected="true">Claude Desktop, Cursor, Windsurf</button>
+          <button type="button" role="tab" id="t-vscode" aria-controls="p-vscode" aria-selected="false" tabindex="-1">VS Code</button>
+          <button type="button" role="tab" id="t-cli" aria-controls="p-cli" aria-selected="false" tabindex="-1">Claude Code, Codex</button>
+          <button type="button" role="tab" id="t-http" aria-controls="p-http" aria-selected="false" tabindex="-1">Over HTTP</button>
+        </div>
+        <div role="tabpanel" id="p-json" aria-labelledby="t-json" class="code code--block">
+          <p class="code__file">claude_desktop_config.json, ~/.cursor/mcp.json or ~/.codeium/windsurf/mcp_config.json</p>
+          <pre><code>{
+  <span class="k">"mcpServers"</span>: {
+    <span class="k">"telegram"</span>: {
+      <span class="k">"command"</span>: <span class="s">"/Users/you/.local/bin/telegram-mcp"</span>
+    }
+  }
+}</code></pre>
+        </div>
+        <div role="tabpanel" id="p-vscode" aria-labelledby="t-vscode" class="code code--block" hidden>
+          <p class="code__file">mcp.json in your VS Code user settings</p>
+          <pre><code>{
+  <span class="k">"servers"</span>: {
+    <span class="k">"telegram"</span>: { <span class="k">"type"</span>: <span class="s">"stdio"</span>, <span class="k">"command"</span>: <span class="s">"/Users/you/.local/bin/telegram-mcp"</span> }
+  }
+}</code></pre>
+        </div>
+        <div role="tabpanel" id="p-cli" aria-labelledby="t-cli" class="code code--block" hidden>
+          <p class="code__file">In a terminal</p>
+          <pre><code>claude mcp add --scope user telegram -- ~/.local/bin/telegram-mcp
+codex mcp add telegram -- ~/.local/bin/telegram-mcp</code></pre>
+        </div>
+        <div role="tabpanel" id="p-http" aria-labelledby="t-http" class="code code--block" hidden>
+          <p class="code__file">One server for several apps, or for apps that connect to a URL</p>
+          <pre><code><span class="c"># start it with a token of your own</span>
+MCP_TRANSPORT=http TELEGRAM_MCP_HTTP_TOKEN=$(openssl rand -hex 24) telegram-mcp --port 8765
+
+<span class="c"># then point the app at it</span>
+{
+  <span class="k">"mcpServers"</span>: {
+    <span class="k">"telegram"</span>: {
+      <span class="k">"url"</span>: <span class="s">"http://127.0.0.1:8765/mcp"</span>,
+      <span class="k">"headers"</span>: { <span class="k">"Authorization"</span>: <span class="s">"Bearer &lt;the same token&gt;"</span> }
+    }
+  }
+}</code></pre>
+        </div>
+      </div>
+      <p class="manual__more">Every setting, from proxies to voice transcription, is listed in the <a href="https://github.com/IxtiyorXaitov/telegram-mcp-rs/blob/main/docs/configuration.md">configuration reference</a>.</p>
+    </div>
+  </section>
+
+  <section class="faq" id="faq" aria-labelledby="faq-title">
     <div class="container faq__grid">
-      <h2 id="faq-title">Before you install</h2>
-      <dl class="faq__rows">
-        <div><dt>Does it need anything else?</dt><dd>No. Only video tools use ffmpeg.</dd></div>
-        <div><dt>Can I keep chats out of reach?</dt><dd>Yes. Allow or block chats by ID.</dd></div>
-        <div><dt>Does it work behind a proxy?</dt><dd>SOCKS, HTTP and MTProxy, fake-TLS included.</dd></div>
-        <div><dt>Is the HTTP mode safe to expose?</dt><dd>It needs a bearer token. Put TLS in front.</dd></div>
-      </dl>
-    </div>
-  </section>
-
-  <section class="close" aria-labelledby="close-title">
-    <div class="container close__row">
-      <img class="close__logo" src="img/logo.webp" alt="" width="256" height="256" loading="lazy">
-      <h2 id="close-title">Run it next to your client</h2>
-      <div class="close__cmd">
-        <pre><code>telegram-mcp-login --web</code></pre>
-        <a class="btn btn--primary" href="https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest">Download</a>
+      <h2 id="faq-title">Questions</h2>
+      <div class="faq__list">
+        <details>
+          <summary>What do I need before I start?</summary>
+          <p>A Telegram account, and an API ID and hash, which Telegram gives to any account at <a href="https://my.telegram.org/apps">my.telegram.org</a> under API development tools. The setup page asks for them once. Nothing else is required; only the video tool uses ffmpeg if it is installed.</p>
+        </details>
+        <details>
+          <summary>Can the assistant see all my chats?</summary>
+          <p>Only if you let it. On the setup page choose all chats, only the ones you pick, or all except a few. Anything outside that choice is refused inside the server, before Telegram is asked.</p>
+        </details>
+        <details>
+          <summary>Could this get my account limited?</summary>
+          <p>It uses Telegram’s official API as an ordinary client, and a local flood gate keeps the pace of sends, invites and admin changes below Telegram’s limits. Like any client, it can still be misused: mass messages to strangers get accounts limited, whoever sends them.</p>
+        </details>
+        <details>
+          <summary>Can I use more than one account?</summary>
+          <p>Yes. Add each one on the setup page under a short name. The assistant can list the accounts and every tool takes an <code>account</code> argument.</p>
+        </details>
+        <details>
+          <summary>Does it work behind a proxy?</summary>
+          <p>SOCKS4, SOCKS5, HTTP and MTProxy are built in, including fake-TLS secrets, and each account can have its own. See the <a href="https://github.com/IxtiyorXaitov/telegram-mcp-rs/blob/main/docs/configuration.md#proxies">proxy settings</a>.</p>
+        </details>
+        <details>
+          <summary>How do I remove it?</summary>
+          <p>Delete the two programs and the <code>~/.config/telegram-mcp</code> folder, remove the entry from your AI app, and end the session in Telegram under Settings, Devices.</p>
+        </details>
       </div>
     </div>
   </section>
@@ -454,15 +506,22 @@ TELEGRAM_SESSION_STRING=1BVtsOK4Bu…</code></pre>
 </main>
 
 <footer class="foot">
-  <div class="container">
-    <p class="foot__line">Your session stays on your machine.</p>
-    <ul class="foot__links">
+  <div class="container foot__grid">
+    <div class="foot__brand">
+      <a class="wordmark" href="#top"><img src="img/logo.webp" alt="" width="32" height="32" loading="lazy"><span>telegram-mcp</span></a>
+      <p>An open source MCP server for Telegram. Not affiliated with Telegram.</p>
+    </div>
+    <ul class="foot__links" aria-label="Project">
       <li><a href="https://github.com/IxtiyorXaitov/telegram-mcp-rs">Source</a></li>
       <li><a href="https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases">Releases</a></li>
       <li><a href="https://github.com/IxtiyorXaitov/telegram-mcp-rs/blob/main/CHANGELOG.md">Changelog</a></li>
-      <li><a href="https://github.com/IxtiyorXaitov/telegram-mcp-rs/blob/main/LICENSE">License</a></li>
     </ul>
-    <p class="foot__legal">Apache-2.0. Not affiliated with Telegram.</p>
+    <ul class="foot__links" aria-label="Help">
+      <li><a href="https://github.com/IxtiyorXaitov/telegram-mcp-rs#readme">Documentation</a></li>
+      <li><a href="https://github.com/IxtiyorXaitov/telegram-mcp-rs/blob/main/docs/configuration.md">Configuration</a></li>
+      <li><a href="https://github.com/IxtiyorXaitov/telegram-mcp-rs/issues">Report a problem</a></li>
+    </ul>
+    <p class="foot__legal">Apache-2.0</p>
   </div>
 </footer>
 
