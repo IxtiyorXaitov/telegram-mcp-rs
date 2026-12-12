@@ -6,6 +6,7 @@
   import Logo from './components/Logo.svelte';
   import Button from './components/Button.svelte';
   import Credentials from './screens/Credentials.svelte';
+  import LoginMethod from './screens/LoginMethod.svelte';
   import QrLogin from './screens/QrLogin.svelte';
   import PhoneLogin from './screens/PhoneLogin.svelte';
   import CodeLogin from './screens/CodeLogin.svelte';
@@ -18,6 +19,7 @@
     | { name: 'loading' }
     | { name: 'broken'; message: string }
     | { name: 'credentials' }
+    | { name: 'method'; label: string }
     | { name: 'login'; label: string }
     | { name: 'setup' }
     | { name: 'finished' };
@@ -49,7 +51,7 @@
       } else if (s.accounts.length) {
         screen = { name: 'setup' };
       } else if (s.credentials) {
-        startLogin('', 'qr');
+        chooseMethod('');
       } else {
         screen = { name: 'credentials' };
       }
@@ -63,12 +65,16 @@
     return () => clearTimeout(polling);
   });
 
+  function chooseMethod(label: string) {
+    clearTimeout(polling);
+    editPhone = '';
+    screen = { name: 'method', label };
+  }
+
   async function startLogin(label: string, method: 'qr' | 'phone') {
     clearTimeout(polling);
-    if (screen.name !== 'login' || method === 'qr') {
-      screen = { name: 'login', label };
-      step = { step: 'connecting' };
-    }
+    screen = { name: 'login', label };
+    step = { step: 'connecting' };
     try {
       setStep(await post<Step>('/login/start', { label, method }));
     } catch (err) {
@@ -106,10 +112,10 @@
     clearTimeout(polling);
     await post('/login/cancel').catch(() => undefined);
     await refresh();
-    screen = info?.accounts.length ? { name: 'setup' } : { name: 'credentials' };
+    screen = info?.accounts.length ? { name: 'setup' } : { name: 'method', label: '' };
   }
 
-  const label = $derived(screen.name === 'login' ? screen.label : '');
+  const label = $derived(screen.name === 'login' || screen.name === 'method' ? screen.label : '');
   const canCancel = $derived(!!info?.accounts.length);
 </script>
 
@@ -125,7 +131,12 @@
     </div>
   </AuthPage>
 {:else if screen.name === 'credentials'}
-  <Credentials ondone={() => startLogin('', 'qr')} />
+  <Credentials ondone={() => chooseMethod('')} />
+{:else if screen.name === 'method'}
+  <LoginMethod
+    onchoose={(method) => startLogin(label, method)}
+    oncancel={canCancel ? cancelLogin : undefined}
+  />
 {:else if screen.name === 'login'}
   {#key step.step === 'qr' || step.step === 'connecting' ? 'qr' : step.step}
     {#if step.step === 'qr' || step.step === 'connecting'}
@@ -163,7 +174,7 @@
 {:else if screen.name === 'setup' && info}
   <Setup
     {info}
-    onaddaccount={(l) => startLogin(l, 'qr')}
+    onaddaccount={chooseMethod}
     onfinish={() => (screen = { name: 'finished' })}
     onchanged={refresh}
   />
