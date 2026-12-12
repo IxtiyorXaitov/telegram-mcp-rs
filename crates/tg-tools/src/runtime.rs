@@ -543,28 +543,16 @@ pub async fn start(
     let warm_report = Arc::clone(&report);
     tokio::spawn(async move {
         let report = &warm_report;
-        let runs = warm.iter().map(|a| async move {
-            match a.client.iter_dialogs(tg_client::DialogParams::default()).await {
-                Ok(mut it) => loop {
-                    match it.next().await {
-                        Ok(Some(_)) => {}
-                        Ok(None) => break,
-                        Err(e) => {
-                            if e.to_string().contains("BOT_METHOD_INVALID") {
-                                report(&format!("Skipping entity cache pre-warm for bot client '{}' (dialogs restricted for bots).",
-                                    a.label));
-                            } else {
-                                report(&format!("Entity cache warm failed for '{}': {e}", a.label));
-                            }
-                            break;
-                        }
-                    }
-                },
-                Err(e) => report(&format!("Entity cache warm failed for '{}': {e}", a.label)),
-            }
-        });
-        futures::future::join_all(runs).await;
-        report("Entity caches warmed.");
+        let runs = warm
+            .iter()
+            .map(|a| async move { warm_entity_cache(a, report.as_ref()).await });
+        let outcomes = futures::future::join_all(runs).await;
+        // Nothing is reported when the server stopped before the warm-up finished.
+        if outcomes.iter().all(|o| *o == Warm::Done) {
+            report("Entity caches warmed.");
+        } else if outcomes.contains(&Warm::Failed) {
+            report("Entity cache warm-up finished with errors; chats are resolved on first use.");
+        }
     });
     // The update runner fetches the difference itself after every reconnect and gap, so a
     // periodic catch-up is not needed.
@@ -586,6 +574,53 @@ pub async fn start(
         }
     }
     Ok(Accounts::new(list))
+}
+
+/// How one account's entity cache warm-up ended.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Warm {
+    /// Every dialog was read (or the account is a bot, which cannot list dialogs).
+    Done,
+    /// A request failed; the failure was reported.
+    Failed,
+    /// The client was disconnected first (server shutdown).
+    Stopped,
+}
+
+/// Reads every dialog of `account` so its chats and users are cached before the first call.
+async fn warm_entity_cache(account: &Account, report: &(dyn Fn(&str) + Send + Sync)) -> Warm {
+    let fail = |e: &tg_client::ResolveError| {
+        if matches!(e, tg_client::ResolveError::Rpc(c) if c.is_disconnected()) {
+            return Warm::Stopped;
+        }
+        if e.to_string().contains("BOT_METHOD_INVALID") {
+            report(&format!(
+                "Skipping entity cache pre-warm for bot client '{}' (dialogs restricted for bots).",
+                account.label
+            ));
+            return Warm::Done;
+        }
+        report(&format!(
+            "Entity cache warm failed for '{}': {e}",
+            account.label
+        ));
+        Warm::Failed
+    };
+    let mut dialogs = match account
+        .client
+        .iter_dialogs(tg_client::DialogParams::default())
+        .await
+    {
+        Ok(it) => it,
+        Err(e) => return fail(&e),
+    };
+    loop {
+        match dialogs.next().await {
+            Ok(Some(_)) => {}
+            Ok(None) => return Warm::Done,
+            Err(e) => return fail(&e),
+        }
+    }
 }
 
 /// Shortest `TELEGRAM_CONNECTION_CHECK_INTERVAL`.

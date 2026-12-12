@@ -203,6 +203,9 @@ impl<D: DiffSource, H: UpdateHost> Runner<D, H> {
                 self.save().await;
             }
             Ok(_) => {}
+            Err(e) if e.is_disconnected() => {
+                tracing::debug!("update state not fetched: the client is shutting down");
+            }
             Err(e) => tracing::warn!(error = %e, "could not fetch the update state"),
         }
         !self.out.is_closed()
@@ -261,7 +264,11 @@ impl<D: DiffSource, H: UpdateHost> Runner<D, H> {
                     }
                 }
                 Err(e) => {
-                    tracing::warn!(error = %e, "getDifference failed");
+                    if e.is_disconnected() {
+                        tracing::debug!("getDifference stopped: the client is shutting down");
+                    } else {
+                        tracing::warn!(error = %e, "getDifference failed");
+                    }
                     self.mb.end_difference(now());
                     break;
                 }
