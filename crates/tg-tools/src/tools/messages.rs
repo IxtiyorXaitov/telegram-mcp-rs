@@ -12,6 +12,7 @@
 //! - [`insights`]: translation, unread mentions and reactions, comments, poll results, read
 //!   times, media counts and views.
 //! - [`saved`]: Saved Messages dialogs, history and tags.
+//! - [`outgoing`]: sending scheduled messages now, rescheduling, locations and dice.
 
 use tg_mcp::{RegistryError, ToolRegistry};
 
@@ -22,6 +23,7 @@ pub(crate) mod common;
 pub(crate) mod filters;
 pub(crate) mod insights;
 pub(crate) mod manage;
+pub(crate) mod outgoing;
 pub(crate) mod prefetch;
 pub(crate) mod read;
 pub(crate) mod render;
@@ -40,5 +42,6 @@ pub fn register(reg: &mut ToolRegistry<App>) -> Result<(), RegistryError> {
     manage::register(reg)?;
     insights::register(reg)?;
     saved::register(reg)?;
+    outgoing::register(reg)?;
     Ok(())
 }

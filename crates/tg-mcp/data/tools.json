@@ -11880,6 +11880,375 @@
         "idempotentHint": true,
         "openWorldHint": true
       }
+    },
+    {
+      "name": "send_scheduled_now",
+      "description": "\nSend scheduled messages right away instead of at their scheduled time.\nFind their IDs with get_scheduled_messages. The result lists the IDs of the\nmessages as sent, when Telegram returns them.\nArgs:\n    chat_id: The ID or username of the chat.\n    message_ids: IDs of the scheduled messages (1-100).\n",
+      "inputSchema": {
+        "properties": {
+          "chat_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Chat Id"
+          },
+          "message_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Message Ids",
+            "type": "array"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Account"
+          }
+        },
+        "required": [
+          "chat_id",
+          "message_ids"
+        ],
+        "title": "send_scheduled_nowArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "send_scheduled_nowOutput",
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Send Scheduled Messages Now",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "reschedule_message",
+      "description": "\nMove a scheduled message to another time and/or replace its text.\nFind scheduled message IDs with get_scheduled_messages.\nArgs:\n    chat_id: The ID or username of the chat.\n    message_id: The ID of the scheduled message.\n    schedule_date: The new time. Either an ISO-8601 string\n        (e.g. \"2026-05-01T14:30:00\" or \"2026-05-01T14:30:00Z\") or a Unix\n        timestamp (int). Naive datetimes are treated as UTC. Omit it to keep\n        the current time.\n    new_text: Optional replacement text. Omit it to keep the current text.\n    parse_mode: Formatting of new_text: 'md'/'markdown' (default), 'html' or\n        'plain'. Rich modes are not supported for scheduled messages.\nAt least one of schedule_date and new_text is required.\n",
+      "inputSchema": {
+        "properties": {
+          "chat_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Chat Id"
+          },
+          "message_id": {
+            "title": "Message Id",
+            "type": "integer"
+          },
+          "schedule_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Schedule Date"
+          },
+          "new_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "New Text"
+          },
+          "parse_mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parse Mode"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Account"
+          }
+        },
+        "required": [
+          "chat_id",
+          "message_id"
+        ],
+        "title": "reschedule_messageArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "reschedule_messageOutput",
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Reschedule Message",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "send_location",
+      "description": "\nSend a location to a chat: a map point, a venue (with title and address) or\na live location that updates for live_period seconds.\nOn success, the status line is followed by MessageIDs with the sent message's ID\n(null when Telegram's answer does not name it).\nArgs:\n    chat_id: The ID or username of the chat.\n    latitude: Latitude in degrees (-90 to 90).\n    longitude: Longitude in degrees (-180 to 180).\n    title: Optional venue name; makes the location a venue.\n    address: Optional venue address (needs title).\n    live_period: Optional; share a live location for this many seconds\n        (60-86400). Not combinable with title or address.\n    topic_id: Optional forum topic ID (from list_topics); 1 is General. Sends\n        into that topic in a forum-enabled community/supergroup.\n    silent: Send without a notification sound (default False).\n",
+      "inputSchema": {
+        "properties": {
+          "chat_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Chat Id"
+          },
+          "latitude": {
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "title": "Longitude",
+            "type": "number"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Title"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Address"
+          },
+          "live_period": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Live Period"
+          },
+          "topic_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Topic Id"
+          },
+          "silent": {
+            "default": false,
+            "title": "Silent",
+            "type": "boolean"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Account"
+          }
+        },
+        "required": [
+          "chat_id",
+          "latitude",
+          "longitude"
+        ],
+        "title": "send_locationArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "send_locationOutput",
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Send Location",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "send_dice",
+      "description": "\nSend an animated dice-style emoji whose outcome Telegram picks at random:\n🎲 dice, 🎯 darts, 🏀 basketball, ⚽ football, 🎳 bowling or 🎰 slot machine.\nThe result names the value it landed on when Telegram returns it, followed by\nMessageIDs with the sent message's ID.\nArgs:\n    chat_id: The ID or username of the chat.\n    emoji: One of 🎲 🎯 🏀 ⚽ 🎳 🎰 (default 🎲).\n    topic_id: Optional forum topic ID (from list_topics); 1 is General. Sends\n        into that topic in a forum-enabled community/supergroup.\n    silent: Send without a notification sound (default False).\n",
+      "inputSchema": {
+        "properties": {
+          "chat_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Chat Id"
+          },
+          "emoji": {
+            "default": "🎲",
+            "enum": [
+              "🎲",
+              "🎯",
+              "🏀",
+              "⚽",
+              "🎳",
+              "🎰"
+            ],
+            "title": "Emoji",
+            "type": "string"
+          },
+          "topic_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Topic Id"
+          },
+          "silent": {
+            "default": false,
+            "title": "Silent",
+            "type": "boolean"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Account"
+          }
+        },
+        "required": [
+          "chat_id"
+        ],
+        "title": "send_diceArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "send_diceOutput",
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Send Dice",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
     }
   ]
 }
