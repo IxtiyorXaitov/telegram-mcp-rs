@@ -196,8 +196,11 @@ The [website](https://tgmcp.github.io/#tools) lists every tool, with a search bo
 ## Configuration
 
 Settings come from environment variables. Two files fill in the ones the environment leaves
-unset: `.env` in the working directory, then the settings file of the setup page
-(`~/.config/telegram-mcp/.env`, or the file named by `TELEGRAM_MCP_ENV_FILE`). The most used:
+unset: the settings file of the setup page (`~/.config/telegram-mcp/.env`, or the file named by
+`TELEGRAM_MCP_ENV_FILE`), then `.env` in the working directory. While the settings file exists,
+a `.env` in the working directory cannot change accounts, credentials, chat limits, exposed
+tools, file roots or network exposure; see [docs/configuration.md](docs/configuration.md#how-values-are-loaded).
+The most used:
 
 | Variable | Meaning |
 |---|---|

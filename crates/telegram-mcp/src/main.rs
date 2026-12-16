@@ -1,8 +1,8 @@
 //! `telegram-mcp` binary: MCP server and CLI entry point.
 //!
 //! Reads the server-shell settings (CLI flags and environment, see
-//! [`tg_mcp::settings`]; `.env` in the working directory fills in what the environment leaves
-//! unset), sets up logging on stderr and serves MCP over the
+//! [`tg_mcp::settings`]; the per-user settings file and then `.env` in the working directory
+//! fill in what the environment leaves unset), sets up logging on stderr and serves MCP over the
 //! selected transport until the client disconnects or SIGINT/SIGTERM.
 
 use std::io::{IsTerminal as _, Write as _};
