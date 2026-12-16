@@ -283,3 +283,70 @@ async fn search_carries_topic_and_date_bounds() {
         .unwrap();
     assert_eq!(sent, expected.to_bytes());
 }
+
+#[tokio::test]
+async fn empty_search_checks_min_date_itself() {
+    // Telegram finds nothing for an empty query with a min_date, so it is not sent.
+    let (c, log) = client(|body: &[u8]| {
+        let ctor = u32::from_le_bytes(body[..4].try_into().unwrap());
+        if ctor != functions::messages::Search::CONSTRUCTOR_ID {
+            return Reply::Err(400, "METHOD_NOT_SCRIPTED");
+        }
+        let messages = (1..=5).rev().map(|i| msg(i, CHAT)).collect();
+        let answer = enums::messages::Messages::Messages(Box::new(types::messages::Messages {
+            messages,
+            topics: Vec::new(),
+            chats: Vec::new(),
+            users: Vec::new(),
+        }));
+        Reply::Ok(answer.to_bytes())
+    })
+    .await;
+    c.store()
+        .session()
+        .put_peer(tg_session::PeerEntry::user(CHAT, 1));
+    let p = IterParams {
+        limit: Some(10),
+        search: Some(""),
+        filter: Some(enums::MessagesFilter::InputMessagesFilterDocument),
+        // Test messages are dated with their id.
+        min_date: Some(3),
+        ..IterParams::default()
+    };
+    let got = c
+        .iter_messages(Some(PeerRef::Id(CHAT)), p)
+        .await
+        .unwrap()
+        .collect()
+        .await
+        .unwrap();
+    assert_eq!(ids(&got), [5, 4, 3]);
+    let sent = log
+        .lock()
+        .unwrap()
+        .iter()
+        .find(|b| b[..4] == functions::messages::Search::CONSTRUCTOR_ID.to_le_bytes())
+        .cloned()
+        .unwrap();
+    let expected = functions::messages::Search {
+        peer: enums::InputPeer::User(Box::new(types::InputPeerUser {
+            user_id: CHAT,
+            access_hash: 1,
+        })),
+        q: String::new(),
+        from_id: None,
+        saved_peer_id: None,
+        saved_reaction: None,
+        top_msg_id: None,
+        filter: enums::MessagesFilter::InputMessagesFilterDocument,
+        min_date: 0,
+        max_date: 0,
+        offset_id: 0,
+        add_offset: 0,
+        limit: 10,
+        max_id: 0,
+        min_id: 0,
+        hash: 0,
+    };
+    assert_eq!(sent, expected.to_bytes());
+}
