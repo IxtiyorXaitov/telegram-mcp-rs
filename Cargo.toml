@@ -87,6 +87,10 @@ fs4 = { version = "1.1.1", default-features = false, features = ["sync"] }
 socket2 = { version = "0.6.5", default-features = false }
 pdf-extract = { version = "0.12.1", default-features = false }
 image = { version = "0.25.10", default-features = false, features = ["jpeg"] }
+# system credential store (macOS keychain, Windows Credential Manager)
+keyring-core = { version = "1.1.0", default-features = false }
+apple-native-keyring-store = { version = "1.0.3", default-features = false, features = ["keychain"] }
+windows-native-keyring-store = { version = "1.1.0", default-features = false }
 
 # tests
 proptest = { version = "1.12.0", default-features = false, features = ["std"] }

@@ -19,6 +19,7 @@ use tracing_subscriber::EnvFilter;
 
 mod dotenv;
 mod exposure;
+mod keychain;
 
 #[global_allocator]
 static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
@@ -221,6 +222,13 @@ async fn run(settings: Settings) -> ExitCode {
 }
 
 fn main() -> ExitCode {
+    // Not a server: the setup page stores secrets through this binary (see `keychain`).
+    if std::env::args_os()
+        .nth(1)
+        .is_some_and(|a| a == tg_core::secrets::HELPER_FLAG)
+    {
+        return keychain::helper();
+    }
     // No MCP session exists yet, so stdout is free for this one line; nothing else is read.
     if wants_version(std::env::args_os().skip(1)) {
         let mut out = std::io::stdout().lock();

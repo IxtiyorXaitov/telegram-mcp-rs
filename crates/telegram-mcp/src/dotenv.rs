@@ -7,6 +7,8 @@
 //! [`PROTECTED`] (accounts, credentials, chat limits, exposed tools, file roots, transcription
 //! endpoints and keys, HTTP exposure, the store key). Without a settings file `./.env` is the
 //! only configuration and is read in full.
+//! Values the setup page put in the system keychain are read from there (see
+//! [`tg_core::secrets`]).
 //!
 //! The process environment cannot be changed safely once the program runs (and this workspace
 //! forbids `unsafe`), so variables found only in the files are passed on by starting the server
@@ -15,7 +17,7 @@
 use std::collections::BTreeMap;
 use std::process::{Command, ExitCode};
 
-use tg_core::envfile;
+use tg_core::{envfile, secrets};
 
 /// Set on the restarted process so `.env` is applied only once.
 const APPLIED: &str = "TELEGRAM_MCP_DOTENV_APPLIED";
@@ -81,15 +83,40 @@ fn merge(
     (vars, ignored)
 }
 
-/// Reads both files and merges them (see [`merge`]).
-fn files() -> (BTreeMap<String, String>, Vec<String>) {
+/// Reads both files and merges them (see [`merge`]). Also returns the settings file, when
+/// there is one.
+fn files() -> (
+    BTreeMap<String, String>,
+    Vec<String>,
+    Option<std::path::PathBuf>,
+) {
     let read = |path: &std::path::Path| {
         std::fs::read_to_string(path).map_or_else(|_| BTreeMap::new(), |t| envfile::parse(&t))
     };
-    let user = envfile::user_path(|k| std::env::var(k).ok())
-        .filter(|p| p.is_file())
-        .map(|p| read(&p));
-    merge(user, read(std::path::Path::new(".env")))
+    let settings = envfile::user_path(|k| std::env::var(k).ok()).filter(|p| p.is_file());
+    let user = settings.as_deref().map(read);
+    let (vars, ignored) = merge(user, read(std::path::Path::new(".env")));
+    (vars, ignored, settings)
+}
+
+/// Replaces the keychain markers in `vars` with the stored values. A value that cannot be read
+/// is left out, with a warning on stderr.
+fn resolve_secrets(vars: &mut BTreeMap<String, String>, settings: Option<&std::path::Path>) {
+    if !vars.values().any(|v| secrets::is_marker(v)) {
+        return;
+    }
+    // Without a settings file there is no item to look for.
+    let unresolved = match settings {
+        Some(path) => secrets::resolve(vars, path, &*crate::keychain::store(secrets::SERVICE)),
+        None => secrets::resolve(vars, std::path::Path::new(".env"), &secrets::NoStore),
+    };
+    for u in unresolved {
+        crate::report(&format!(
+            "Warning: {} is kept in the system keychain but cannot be read ({}). \
+             Run telegram-mcp-login --web to log in again.",
+            u.var, u.reason
+        ));
+    }
 }
 
 /// Applies `./.env` and the settings file. Returns `None` to carry on in this process (nothing to add, or already
@@ -98,7 +125,7 @@ pub(crate) fn apply() -> Option<ExitCode> {
     if std::env::var_os(APPLIED).is_some() {
         return None;
     }
-    let (vars, ignored) = files();
+    let (vars, ignored, settings) = files();
     let ignored: Vec<String> = ignored
         .into_iter()
         .filter(|k| std::env::var_os(k).is_none())
@@ -111,7 +138,8 @@ pub(crate) fn apply() -> Option<ExitCode> {
             ignored.join(", ")
         ));
     }
-    let vars = missing(vars, |k| std::env::var_os(k).is_some());
+    let mut vars = missing(vars, |k| std::env::var_os(k).is_some());
+    resolve_secrets(&mut vars, settings.as_deref());
     if vars.is_empty() {
         return None;
     }

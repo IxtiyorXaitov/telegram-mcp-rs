@@ -5,11 +5,13 @@
 
   let {
     available,
+    again = false,
     ondeveloper,
     onchoose,
     oncancel,
   }: {
     available: boolean;
+    again?: boolean;
     ondeveloper: () => void;
     onchoose: (method: 'qr' | 'phone') => void;
     oncancel?: () => void;
@@ -18,8 +20,12 @@
 
 <AuthPage>
   <Logo />
-  <h1>Choose login method</h1>
-  <p class="note">How would you like to log in to Telegram?</p>
+  <h1>{again ? 'Log in again' : 'Choose login method'}</h1>
+  <p class="note">
+    {again
+      ? 'The new session replaces the saved one. How would you like to log in to Telegram?'
+      : 'How would you like to log in to Telegram?'}
+  </p>
   <div class="methods">
     <div>
       <Button disabled={!available} onclick={() => onchoose('qr')}>Log in by QR code</Button>

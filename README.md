@@ -102,15 +102,21 @@ nothing else does. `telegram-mcp --version` prints the installed version.
 `telegram-mcp-login --web` serves a small page on `127.0.0.1`:
 
 - **Log in** by QR code, or by phone number with the code Telegram sends and your two-step
-  password. Several accounts can be added side by side, each under a short name.
+  password. Several accounts can be added side by side, each under a short name (`default` is
+  taken by the main account). A session that stopped working gets **Log in again**, and
+  removing an account logs it out on Telegram too.
 - **Choose the chats**: all of them, only the ones you pick, or all except the ones you pick.
   The assistant cannot see or touch anything outside that choice.
 - **Connect your apps**: Claude Desktop, Claude Code, Cursor, Codex, VS Code and Windsurf are
   set up with one click. An existing configuration file is backed up first (`.bak`). For any
   other app the page shows the snippet to paste.
 
-Everything is saved to one settings file only you can read: `~/.config/telegram-mcp/.env`
-(`%APPDATA%\telegram-mcp\.env` on Windows). The page is reachable from this computer only,
+Settings are saved to one file only you can read: `~/.config/telegram-mcp/.env`
+(`%APPDATA%\telegram-mcp\.env` on Windows). On macOS and Windows the session strings and the
+API hash go to the system keychain (Keychain, Credential Manager) instead, and the file holds
+only a placeholder for them; on Linux they stay in the file. **Advanced**, at the bottom of the
+page, shows the file and where the session is kept. After an update, macOS may ask once whether
+`telegram-mcp` may use its keychain items: choose **Always Allow**. The page is reachable from this computer only,
 through the address printed in the terminal, which carries a one-time token. It stops when you
 press **Finish setup**, after an hour without use, or on Ctrl-C. Add `--no-open` to print the
 address instead of opening a browser.
@@ -230,7 +236,8 @@ The most used:
   nothing.
 - **Paced.** A local flood gate spaces out sends, admin actions and channel creation, so an
   eager assistant does not get the account rate-limited.
-- **Private files.** The settings file is created readable by you only.
+- **Private files.** The settings file is created readable by you only, and on macOS and
+  Windows the session strings live in the system keychain rather than in that file.
 - **One server per session.** A lock stops two servers from using the same session at once,
   which Telegram would otherwise treat as a stolen key.
 

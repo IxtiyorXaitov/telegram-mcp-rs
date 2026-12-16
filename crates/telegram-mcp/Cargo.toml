@@ -13,6 +13,7 @@ path = "src/main.rs"
 
 [dependencies]
 mimalloc.workspace = true
+serde_json.workspace = true
 tg-core.workspace = true
 tg-mcp.workspace = true
 tg-tools.workspace = true
@@ -20,6 +21,15 @@ tokio = { workspace = true, features = ["rt-multi-thread", "signal", "macros"] }
 tokio-util.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
+
+[target.'cfg(any(target_os = "macos", windows))'.dependencies]
+keyring-core.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+apple-native-keyring-store.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-native-keyring-store.workspace = true
 
 [lints]
 workspace = true
