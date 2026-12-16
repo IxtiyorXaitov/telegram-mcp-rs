@@ -5,7 +5,7 @@
 # The archive is checked against the release's SHA256SUMS before anything is installed. The
 # programs go to %LOCALAPPDATA%\Programs\telegram-mcp, or to $env:TELEGRAM_MCP_INSTALL_DIR when
 # it is set, and that folder is added to the user's PATH. A version can be pinned with
-# $env:TELEGRAM_MCP_VERSION = 'v0.1.1'.
+# $env:TELEGRAM_MCP_VERSION = 'v0.2.0'.
 & {
   $ErrorActionPreference = 'Stop'
   $ProgressPreference = 'SilentlyContinue'

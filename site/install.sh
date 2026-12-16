@@ -5,7 +5,7 @@
 #
 # The archive is checked against the release's SHA256SUMS before anything is installed. The
 # programs go to ~/.local/bin, or to $TELEGRAM_MCP_INSTALL_DIR when it is set. A version can be
-# pinned with TELEGRAM_MCP_VERSION=v0.1.1.
+# pinned with TELEGRAM_MCP_VERSION=v0.2.0.
 set -eu
 
 repo="IxtiyorXaitov/telegram-mcp-rs"
