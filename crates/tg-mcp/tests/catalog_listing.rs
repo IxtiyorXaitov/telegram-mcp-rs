@@ -18,7 +18,7 @@ fn published() -> Vec<Value> {
 fn every_tool_serializes_exactly_as_published() {
     let catalog = Catalog::embedded().unwrap();
     let published = published();
-    assert_eq!(catalog.len(), 178);
+    assert_eq!(catalog.len(), 181);
     assert_eq!(published.len(), catalog.len());
 
     let server = TelegramMcpServer::new(
@@ -164,5 +164,5 @@ fn registry_and_exposure_are_checked_against_the_catalog() {
         .filter(|n| *n == "get_me" || *n == "list_chats")
         .collect();
     assert_eq!(names, expected);
-    assert_eq!(server.unimplemented_tools().len(), 177);
+    assert_eq!(server.unimplemented_tools().len(), 180);
 }

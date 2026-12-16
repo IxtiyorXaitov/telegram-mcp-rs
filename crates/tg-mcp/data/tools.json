@@ -12241,6 +12241,219 @@
         "idempotentHint": true,
         "openWorldHint": true
       }
+    },
+    {
+      "name": "export_folder_invite",
+      "description": "\nCreate an invite link (t.me/addlist/...) that shares a chat folder, or list\nthe folder's existing invite links. Sharing turns the folder into a shared\nfolder.\n\nArgs:\n    folder_id: The folder ID (from list_folders).\n    chat_ids: Optional chats of the folder to share. Default: every group and\n        channel in it. Only groups and channels can be shared, and only those\n        where you may invite people (public chats, or chats where you are an\n        admin who can invite).\n    title: Optional name for the link, shown only to you.\n    list_only: True to only list the folder's invite links (no new link).\n\nTelegram limits how many shared folders and folder links you can have;\nTelegram Premium raises the limits.\n",
+      "inputSchema": {
+        "properties": {
+          "folder_id": {
+            "title": "Folder Id",
+            "type": "integer"
+          },
+          "chat_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Chat Ids"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Title"
+          },
+          "list_only": {
+            "default": false,
+            "title": "List Only",
+            "type": "boolean"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Account"
+          }
+        },
+        "required": [
+          "folder_id"
+        ],
+        "title": "export_folder_inviteArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "export_folder_inviteOutput",
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Export Folder Invite",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "join_folder_invite",
+      "description": "\nAdd a shared folder from an invite link (t.me/addlist/...) and join its chats,\nor join the chats added to a shared folder you already have. Preview the\nchats first with get_chatlist_invite.\n\nArgs:\n    link: The folder slug, a https://t.me/addlist/<slug> link, or a\n        tg://addlist?slug=<slug> link.\n    chat_ids: Optional chats of the invite to join. Default: every chat you\n        have not joined yet. Chats the chat policy blocks are never joined.\n\nTelegram limits how many shared folders you can have; Telegram Premium raises\nthe limit.\n",
+      "inputSchema": {
+        "properties": {
+          "link": {
+            "title": "Link",
+            "type": "string"
+          },
+          "chat_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Chat Ids"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Account"
+          }
+        },
+        "required": [
+          "link"
+        ],
+        "title": "join_folder_inviteArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "join_folder_inviteOutput",
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Join Folder Invite",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "leave_shared_folder",
+      "description": "\nRemove a shared folder, optionally leaving the chats you joined through it.\n\nArgs:\n    folder_id: The shared folder's ID (from list_folders).\n    leave_chats: True to also leave the folder's chats that Telegram\n        suggests leaving with it. Default: stay in every chat. Chats the chat\n        policy blocks are not left.\n",
+      "inputSchema": {
+        "properties": {
+          "folder_id": {
+            "title": "Folder Id",
+            "type": "integer"
+          },
+          "leave_chats": {
+            "default": false,
+            "title": "Leave Chats",
+            "type": "boolean"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Account"
+          }
+        },
+        "required": [
+          "folder_id"
+        ],
+        "title": "leave_shared_folderArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "leave_shared_folderOutput",
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Leave Shared Folder",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
     }
   ]
 }
