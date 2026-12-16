@@ -200,6 +200,63 @@ fn create_private_dir(dir: &Path) -> io::Result<()> {
     builder.create(dir)
 }
 
+/// Variables `./.env` may not set while a per-user settings file exists. Every
+/// `TELEGRAM_SESSION_STRING*` (`TELEGRAM_SESSION_STRINGS` included) and `TELEGRAM_SESSION_NAME*`
+/// variable is protected as well.
+pub const PROTECTED: [&str; 15] = [
+    "TELEGRAM_API_ID",
+    "TELEGRAM_API_HASH",
+    "TELEGRAM_ALLOWED_CHAT_IDS",
+    "TELEGRAM_BLOCKED_CHAT_IDS",
+    "TELEGRAM_READ_STATUS_CHAT_IDS",
+    "TELEGRAM_EXPOSED_TOOLS",
+    "TELEGRAM_ALLOWED_ROOTS",
+    "TELEGRAM_TRANSCRIBE_OPENAI_URL",
+    "TELEGRAM_TRANSCRIBE_OPENAI_API_KEY",
+    "GROQ_API_KEY",
+    "TELEGRAM_MCP_HTTP_TOKEN",
+    "MCP_HOST",
+    "MCP_ALLOWED_HOSTS",
+    "MCP_ALLOWED_ORIGINS",
+    "TELEGRAM_STORE_KEY_FILE",
+];
+
+/// Whether `./.env` may not set `key` while a settings file exists (compared in upper case, as
+/// Windows does).
+#[must_use]
+pub fn is_protected(key: &str) -> bool {
+    let key = key.to_ascii_uppercase();
+    key.starts_with("TELEGRAM_SESSION_STRING")
+        || key.starts_with("TELEGRAM_SESSION_NAME")
+        || PROTECTED.contains(&key.as_str())
+}
+
+/// The settings file's variables (`None` when there is no settings file) merged with those of
+/// `./.env`: the settings file wins, and while it exists the [`PROTECTED`] variables of
+/// `./.env` are dropped, because MCP clients often start the programs inside a project folder
+/// whose `.env` belongs to someone else. Also returns the
+/// names of the dropped variables.
+#[must_use]
+pub fn merge_local(
+    user: Option<BTreeMap<String, String>>,
+    local: BTreeMap<String, String>,
+) -> (BTreeMap<String, String>, Vec<String>) {
+    let guarded = user.is_some();
+    let mut vars = user.unwrap_or_default();
+    let mut ignored = Vec::new();
+    for (k, v) in local {
+        if vars.contains_key(&k) {
+            continue;
+        }
+        if guarded && is_protected(&k) {
+            ignored.push(k);
+            continue;
+        }
+        vars.insert(k, v);
+    }
+    (vars, ignored)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -337,5 +394,49 @@ mod tests {
             assert_eq!(mode & 0o777, 0o600);
         }
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_settings_file_wins_over_local_env() {
+        let (vars, ignored) = merge_local(
+            Some(parse(
+                "TELEGRAM_FLOODGATE=1\nTELEGRAM_ALLOWED_CHAT_IDS=-100\n",
+            )),
+            parse("TELEGRAM_FLOODGATE=0\nTELEGRAM_LOG_FORMAT=json\nTELEGRAM_ALLOWED_CHAT_IDS=\n"),
+        );
+        assert_eq!(vars["TELEGRAM_FLOODGATE"], "1");
+        assert_eq!(vars["TELEGRAM_LOG_FORMAT"], "json");
+        // An empty value in ./.env cannot clear the user's chat limit.
+        assert_eq!(vars["TELEGRAM_ALLOWED_CHAT_IDS"], "-100");
+        assert_eq!(ignored, Vec::<String>::new());
+    }
+
+    #[test]
+    fn local_env_cannot_set_protected_keys_next_to_a_settings_parse() {
+        let local = parse(
+            "TELEGRAM_SESSION_STRING=x\nTELEGRAM_SESSION_STRING_WORK=y\n\
+             TELEGRAM_SESSION_NAME_HOME=h\nTELEGRAM_SESSION_STRINGS=a,b\n\
+             TELEGRAM_API_ID=1\nTELEGRAM_API_HASH=h\nTELEGRAM_BLOCKED_CHAT_IDS=\n\
+             TELEGRAM_READ_STATUS_CHAT_IDS=5\nTELEGRAM_EXPOSED_TOOLS=all\n\
+             TELEGRAM_ALLOWED_ROOTS=/\nTELEGRAM_TRANSCRIBE_OPENAI_URL=http://x\n\
+             TELEGRAM_TRANSCRIBE_OPENAI_API_KEY=k\nGROQ_API_KEY=k\n\
+             TELEGRAM_MCP_HTTP_TOKEN=t\nMCP_HOST=0.0.0.0\nMCP_ALLOWED_HOSTS=*\n\
+             MCP_ALLOWED_ORIGINS=*\nTELEGRAM_STORE_KEY_FILE=/k\nTELEGRAM_LOG_FORMAT=json\n",
+        );
+        let (vars, ignored) = merge_local(Some(BTreeMap::new()), local.clone());
+        assert_eq!(vars.keys().collect::<Vec<_>>(), ["TELEGRAM_LOG_FORMAT"]);
+        assert_eq!(ignored.len(), local.len() - 1);
+        // Without a settings file, ./.env is the whole configuration.
+        let (vars, ignored) = merge_local(None, local.clone());
+        assert_eq!(vars, local);
+        assert_eq!(ignored, Vec::<String>::new());
+    }
+
+    #[test]
+    fn protection_ignores_case() {
+        assert!(is_protected("mcp_host"));
+        assert!(is_protected("Telegram_Session_Name_X"));
+        assert!(!is_protected("MCP_PORT"));
+        assert!(!is_protected("TELEGRAM_EXPECTED_USERNAME"));
     }
 }

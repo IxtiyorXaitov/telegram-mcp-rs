@@ -47,9 +47,10 @@ impl From<term::Eof> for Stop {
     }
 }
 
-/// Process environment first, then `.env` in the working directory, then the per-user
-/// settings file (variables that are already set are not overridden). Values kept in the
-/// system keychain are read from there.
+/// Process environment first, then the per-user settings file, then `.env` in the working
+/// directory, which cannot set accounts, credentials or chat limits while a settings file
+/// exists (see [`tg_core::envfile::merge_local`]). Values kept in the system keychain are read
+/// from there.
 pub(crate) struct Env {
     dotenv: BTreeMap<String, String>,
 }
@@ -59,9 +60,20 @@ impl Env {
         let read = |path: &Path| {
             std::fs::read_to_string(path).map_or_default(|t| tg_core::envfile::parse(&t))
         };
-        let settings = tg_core::envfile::user_path(|k| std::env::var(k).ok());
-        let mut dotenv = settings.as_deref().map_or_else(BTreeMap::new, read);
-        dotenv.extend(read(Path::new(".env")));
+        let settings =
+            tg_core::envfile::user_path(|k| std::env::var(k).ok()).filter(|p| p.is_file());
+        let (mut dotenv, ignored) =
+            tg_core::envfile::merge_local(settings.as_deref().map(read), read(Path::new(".env")));
+        let ignored: Vec<String> = ignored
+            .into_iter()
+            .filter(|k| std::env::var_os(k).is_none())
+            .collect();
+        if !ignored.is_empty() {
+            eprintln!(
+                "Ignoring {} from ./.env: the per-user settings file decides these.",
+                ignored.join(", ")
+            );
+        }
         // The environment wins, so its variables need no keychain lookup.
         dotenv.retain(|k, v| !(secrets::is_marker(v) && std::env::var_os(k).is_some()));
         if dotenv.values().any(|v| secrets::is_marker(v)) {
