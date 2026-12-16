@@ -353,6 +353,8 @@ pub struct MessagesIter<'c, N> {
     last_id: i64,
     buffer: std::collections::VecDeque<Message>,
     done: bool,
+    /// Oldest date to return (unix seconds, 0 for none), checked here instead of by Telegram.
+    min_date: i32,
     /// `count` of the last answer (total number of matching messages).
     pub total: Option<i32>,
 }
@@ -399,6 +401,7 @@ impl<N: Network> Client<N, SessionStore> {
             last_id: if p.reverse { 0 } else { i64::MAX },
             buffer: std::collections::VecDeque::new(),
             done: false,
+            min_date: 0,
             total: None,
         };
         let mut offset_id = p.offset_id;
@@ -478,15 +481,23 @@ impl<N: Network> Client<N, SessionStore> {
                 } else {
                     it.from_id = None;
                 }
+                let q = p.search.unwrap_or("").to_owned();
+                let mut min_date = p.min_date.unwrap_or(0);
+                if q.is_empty() && min_date > 0 {
+                    // Telegram answers an empty query that has a `min_date` with no messages, so
+                    // the oldest date is checked while paging instead.
+                    it.min_date = min_date;
+                    min_date = 0;
+                }
                 let mut search = functions::messages::Search {
                     peer: peer.clone(),
-                    q: p.search.unwrap_or("").to_owned(),
+                    q,
                     from_id: from_user,
                     saved_peer_id: None,
                     saved_reaction: None,
                     top_msg_id: p.top_msg_id,
                     filter,
-                    min_date: p.min_date.unwrap_or(0),
+                    min_date,
                     max_date: offset_date,
                     offset_id,
                     add_offset: p.add_offset,
@@ -521,6 +532,7 @@ impl<N: Network> Client<N, SessionStore> {
                         last_id: i64::MAX,
                         buffer: std::collections::VecDeque::new(),
                         done: false,
+                        min_date: 0,
                         total: None,
                     };
                     if let Some(m) = probe.next().await? {
@@ -706,6 +718,13 @@ impl<N: Network> MessagesIter<'_, N> {
             }
             let id = i64::from(msg.id());
             if !self.in_range(id) {
+                return Ok(true);
+            }
+            if msg.date() < self.min_date {
+                // Newest first, so nothing after this one is new enough.
+                if self.reverse {
+                    continue;
+                }
                 return Ok(true);
             }
             self.last_id = id;
