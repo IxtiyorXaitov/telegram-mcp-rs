@@ -81,7 +81,7 @@ page (`telegram-mcp-login --web`) writes the ones it needs, so most people never
 | `TELEGRAM_TRANSCRIBE_TIMEOUT` | Number of seconds greater than 0 | `120` | HTTP timeout for one request to the `groq` or `openai` engine. Invalid or non-positive values give 120. |
 | `TELEGRAM_TRANSCRIBE_MAX_VOICES` | Integer | `5` | In `auto` mode, the most notes one read-tool call will transcribe. |
 | `TELEGRAM_TRANSCRIBE_MAX_SECONDS` | Integer seconds | `300` | In `auto` mode, the most total audio length one read-tool call will transcribe. |
-| `TELEGRAM_TRANSCRIPT_CACHE_DIR` | Directory path | `./data/transcripts`, or `~/.cache/telegram-mcp/transcripts` when that cannot be created | Directory for the transcript cache file `transcripts.db`. The directory is set to mode 0700 and the file to 0600. |
+| `TELEGRAM_TRANSCRIPT_CACHE_DIR` | Directory path | The per-user cache folder: `~/Library/Caches/telegram-mcp/transcripts` on macOS, `$XDG_CACHE_HOME/telegram-mcp/transcripts` or `~/.cache/telegram-mcp/transcripts` on Linux, `%LOCALAPPDATA%\telegram-mcp\transcripts` on Windows | Where the transcript cache file `transcripts.db` is kept. When set, the cache goes into a `telegram-mcp-transcripts` folder inside the given directory; the given directory itself is created if missing but its permissions are left alone. The cache folder is set to mode 0700 and the file to 0600. |
 
 ## Rate limits and timeouts
 
@@ -134,9 +134,11 @@ Each proxy variable is looked up first as `TELEGRAM_PROXY_<NAME>_<LABEL>` (label
 | `TELEGRAM_LANG_CODE` | Language code | `en` | Client language reported to Telegram. Empty values are ignored. The login tool reads it too. |
 | `TELEGRAM_SYSTEM_LANG_CODE` | Language code | `en` | System language reported to Telegram. Empty values are ignored. The login tool reads it too. |
 | `TELEGRAM_TEST_DC` | Boolean | Off | Connects to Telegram's test servers instead of production. The login tool reads it too. |
-| `HOME` | Directory | From the OS | Home directory. It is used for `~` in allowed roots, the lock directory `~/.local/state/telegram-mcp/locks`, the default alias and feed files, the transcript cache fallback, and the default settings file. |
-| `USERPROFILE` | Directory | From the OS | Used as the home directory for the lock directory and the login setup page when `HOME` is unset (mainly on Windows). |
-| `XDG_STATE_HOME` | Directory | `~/.local/state` | Base directory for the default alias file and incoming-feed file. (The lock directory always uses `~/.local/state`.) |
+| `HOME` | Directory | From the OS | Home directory. It is used for `~` in allowed roots, the lock directory `~/.local/state/telegram-mcp/locks`, the default alias, feed and audit files, the transcript cache, and the default settings file. |
+| `USERPROFILE` | Directory | From the OS | Used as the home directory when `HOME` is unset (mainly on Windows): for the lock directory, the default alias, feed and audit files, the transcript cache and the login setup page. |
+| `LOCALAPPDATA` | Directory | From the OS | On Windows, base of the transcript cache and the default audit log (`%LOCALAPPDATA%\telegram-mcp`). Also used for the default alias and feed files when neither `HOME` nor `USERPROFILE` is set. |
+| `XDG_STATE_HOME` | Directory | `~/.local/state` | Base directory for the default alias file, incoming-feed file and (outside Windows) audit log. (The lock directory always uses `~/.local/state`.) |
+| `XDG_CACHE_HOME` | Absolute directory | `~/.cache` | On Linux and other Unix systems except macOS, base directory of the transcript cache. |
 | `XDG_CONFIG_HOME` | Directory | `~/.config` | Base directory for the default settings file on non-Windows systems. The login setup page also uses it on Linux to find MCP client configuration files. |
 | `APPDATA` | Directory | From the OS | On Windows, base directory for the default settings file and for MCP client configuration files on the login setup page. |
 | `PATH` | Search path | From the OS | Searched for the `ffmpeg` and `ffprobe` programs that `view_video` needs. The login setup page also uses it to detect installed MCP client programs. |

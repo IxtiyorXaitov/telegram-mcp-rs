@@ -14,6 +14,7 @@
 //! - [`format`], [`time`], [`sanitize`], [`json`]: output formatting.
 //! - [`audit`]: the metadata-only audit log.
 //! - [`peer_text`], [`strconv`], [`unicode`]: text parsing, number formatting, Unicode rules.
+//! - [`userdirs`]: per-user home, cache and state folders.
 
 pub mod account;
 pub mod aliases;
@@ -31,6 +32,7 @@ pub mod sanitize;
 pub mod strconv;
 pub mod time;
 pub mod unicode;
+pub mod userdirs;
 pub mod validate;
 
 #[cfg(test)]

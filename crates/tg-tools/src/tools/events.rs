@@ -1214,14 +1214,8 @@ fn feed_file_path() -> PathBuf {
     if let Some(p) = env(FEED_FILE_ENV).filter(|p| !p.is_empty()) {
         return PathBuf::from(p);
     }
-    let base = env("XDG_STATE_HOME").filter(|p| !p.is_empty()).map_or_else(
-        || {
-            PathBuf::from(env("HOME").unwrap_or_default())
-                .join(".local")
-                .join("state")
-        },
-        PathBuf::from,
-    );
+    // XDG_STATE_HOME, else ~/.local/state (home from HOME or USERPROFILE), else LOCALAPPDATA.
+    let base = tg_core::userdirs::state_base(env).unwrap_or_default();
     base.join("telegram-mcp").join("incoming_feed.jsonl")
 }
 

@@ -274,7 +274,8 @@ fn engine_config_error(engine: Engine) -> Option<&'static str> {
 // SQLite cache
 // ---------------------------------------------------------------------------------------------
 
-const DEFAULT_CACHE_DIR: &str = "data/transcripts";
+/// The folder created inside `TELEGRAM_TRANSCRIPT_CACHE_DIR` for the cache.
+const CACHE_SUBDIR: &str = "telegram-mcp-transcripts";
 
 const CREATE_TABLE: &str = "
         CREATE TABLE IF NOT EXISTS transcripts (
@@ -328,24 +329,29 @@ fn chmod(path: &Path, mode: u32) {
 #[cfg(not(unix))]
 fn chmod(_path: &Path, _mode: u32) {}
 
-/// The cache directory: `TELEGRAM_TRANSCRIPT_CACHE_DIR`, else `./data/transcripts`, else
-/// `~/.cache/telegram-mcp/transcripts` when the working directory is not writable. Mode 0700.
+/// Where the cache lives: a `telegram-mcp-transcripts` folder inside `configured`
+/// (`TELEGRAM_TRANSCRIPT_CACHE_DIR`), else `transcripts` in the per-user cache folder
+/// (`user_cache`, see [`tg_core::userdirs::cache_dir`]). `None` when neither is known.
+fn cache_location(configured: Option<String>, user_cache: Option<PathBuf>) -> Option<PathBuf> {
+    match configured {
+        Some(raw) => Some(PathBuf::from(raw).join(CACHE_SUBDIR)),
+        None => user_cache.map(|d| d.join("transcripts")),
+    }
+}
+
+/// The cache directory (see [`cache_location`]), created with mode 0700. A folder given in
+/// `TELEGRAM_TRANSCRIPT_CACHE_DIR` is created if missing but its mode is left alone; only the
+/// cache's own folder inside it is made private.
 fn cache_dir() -> Result<PathBuf, CacheError> {
-    let dir = if let Some(raw) = env_nonempty("TELEGRAM_TRANSCRIPT_CACHE_DIR") {
-        let d = PathBuf::from(raw);
-        std::fs::create_dir_all(&d)?;
-        d
-    } else {
-        let d = PathBuf::from(DEFAULT_CACHE_DIR);
-        if std::fs::create_dir_all(&d).is_ok() {
-            d
-        } else {
-            let home = PathBuf::from(std::env::var_os("HOME").unwrap_or_default());
-            let d = home.join(".cache").join("telegram-mcp").join("transcripts");
-            std::fs::create_dir_all(&d)?;
-            d
-        }
-    };
+    let user_cache = tg_core::userdirs::cache_dir(|k| std::env::var(k).ok());
+    let dir = cache_location(env_nonempty("TELEGRAM_TRANSCRIPT_CACHE_DIR"), user_cache)
+        .ok_or_else(|| {
+            std::io::Error::new(
+                std::io::ErrorKind::NotFound,
+                "no per-user cache folder (HOME is not set); set TELEGRAM_TRANSCRIPT_CACHE_DIR",
+            )
+        })?;
+    std::fs::create_dir_all(&dir)?;
     chmod(&dir, 0o700);
     Ok(dir)
 }
@@ -1339,6 +1345,24 @@ async fn fetch_message(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cache_lives_in_the_user_cache_or_a_subfolder_of_the_given_one() {
+        let user = Some(PathBuf::from("cache").join("telegram-mcp"));
+        assert_eq!(
+            cache_location(None, user.clone()),
+            Some(
+                PathBuf::from("cache")
+                    .join("telegram-mcp")
+                    .join("transcripts")
+            )
+        );
+        assert_eq!(
+            cache_location(Some("shared".into()), user),
+            Some(PathBuf::from("shared").join("telegram-mcp-transcripts"))
+        );
+        assert_eq!(cache_location(None, None), None);
+    }
 
     #[test]
     fn endpoint_accepts_base_or_full_url() {

@@ -220,10 +220,12 @@ impl App {
             get("TELEGRAM_BLOCKED_CHAT_IDS").as_deref(),
             get("TELEGRAM_READ_STATUS_CHAT_IDS").as_deref(),
         );
-        let home = std::path::PathBuf::from(get("HOME").unwrap_or_default());
+        // HOME, else USERPROFILE, else LOCALAPPDATA (Windows rarely sets HOME).
+        let home = tg_core::userdirs::home_dir(&get).unwrap_or_default();
+        let state_base = tg_core::userdirs::state_base(&get).map(|p| p.display().to_string());
         let aliases = AliasStore::from_env(
             get("TELEGRAM_ALIASES_FILE").as_deref(),
-            get("XDG_STATE_HOME").as_deref(),
+            state_base.as_deref(),
             &home,
             None,
         );
