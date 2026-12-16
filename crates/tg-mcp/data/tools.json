@@ -7765,7 +7765,7 @@
     },
     {
       "name": "download_media",
-      "description": "\nDownload media from a message in a chat.\n\nTelegram-protected chats and messages, and self-destructing attachments,\ncannot be saved with this tool.\n\nArgs:\n    chat_id: The chat ID or username.\n    message_id: The message ID containing the media.\n    file_path: Optional absolute or relative path under allowed roots.\n        If omitted, saves into `<first_root>/downloads/` (or directly into\n        `<first_root>/` if the root is already a downloads directory).\n    media_id: Optional document/photo id to download when the message is a\n        rich (block-format) post with several embedded media. Get the ids\n        from the message's \"rich_media\" records, as the string shown there\n        (the ids exceed 2^53, so a JSON number would be rounded by many\n        clients). Without it, the first\n        embedded media is downloaded. Passing it for a message with\n        regular media is an error — pick the media by message instead.\n    include_metadata: Return a JSON object with the saved path, original\n        filename when supplied by Telegram, byte count, and SHA-256. It\n        also includes the signed download URL when configured.\n",
+      "description": "\nDownload media from a message in a chat.\n\nTelegram-protected chats and messages, and self-destructing attachments,\ncannot be saved with this tool.\n\nArgs:\n    chat_id: The chat ID or username.\n    message_id: The message ID containing the media.\n    file_path: Optional absolute or relative path under allowed roots.\n        If omitted, saves into `<first_root>/downloads/` (or directly into\n        `<first_root>/` if the root is already a downloads directory).\n    media_id: Optional document/photo id to download when the message is a\n        rich (block-format) post with several embedded media. Get the ids\n        from the message's \"rich_media\" records, as the string shown there\n        (the ids exceed 2^53, so a JSON number would be rounded by many\n        clients). Without it, the first\n        embedded media is downloaded. Passing it for a message with\n        regular media is an error — pick the media by message instead.\n    include_metadata: Return a JSON object with the saved path, original\n        filename when supplied by Telegram, byte count, and SHA-256. It\n        also includes the signed download URL when configured.\n    overwrite: Replace a file that already exists at file_path. Without it\n        an existing file_path is refused; without file_path a free name such\n        as \"name (1).ext\" is picked instead of replacing anything.\n",
       "inputSchema": {
         "properties": {
           "chat_id": {
@@ -7825,6 +7825,11 @@
           "include_metadata": {
             "default": false,
             "title": "Include Metadata",
+            "type": "boolean"
+          },
+          "overwrite": {
+            "default": false,
+            "title": "Overwrite",
             "type": "boolean"
           }
         },

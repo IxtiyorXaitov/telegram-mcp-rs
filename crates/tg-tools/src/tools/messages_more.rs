@@ -10,9 +10,7 @@ use tg_core::files;
 use tg_core::format::{LinkEntity, LinkKind, link_metadata_dict};
 use tg_core::json as jsonfmt;
 use tg_core::peer_text::inner_text;
-use tg_core::policy::{
-    BLOCKLIST_REDACTED_RESPONSE, ChatIdent, PolicyAction, topic_allowed, topic_limited_tool_message,
-};
+use tg_core::policy::{ChatIdent, PolicyAction, topic_allowed, topic_limited_tool_message};
 use tg_core::sanitize::{MESSAGE_BODY_MAX_LENGTH, sanitize_name, sanitize_user_content};
 use tg_core::strconv;
 use tg_core::time::isoformat_utc;
@@ -103,22 +101,18 @@ fn is_forum(e: &Entity) -> bool {
 /// A validated chat argument resolved and checked against the chat policy.
 struct Resolved {
     entity: Entity,
-    /// The write must answer with the blocklist redaction.
-    redact: bool,
 }
 
-/// Resolves a validated target, applies the chat policy and, for write tools, decides whether
-/// the reply is redacted. `Err` is the reply text.
+/// Resolves a validated target and applies the chat policy. `Err` is the reply text.
 async fn resolve_checked(
     app: &App,
     acc: &Account,
     tool: &str,
     target: &Target,
     write: bool,
-) -> Result<Resolved, (String, bool)> {
+) -> Result<Resolved, String> {
     let policy = &app.policy;
     let checked = policy.has_chat_policy();
-    let mut redact = write && checked && policy.is_blocked(Some(target.ident()), None);
     // Under an allowlist, marked variants of a bare id are not guessed.
     let lookup = match target {
         Target::Id(id) if checked && policy.allowlist_enabled() => Target::Alias {
@@ -129,29 +123,23 @@ async fn resolve_checked(
     };
     let entity = match resolve_entity(acc, &lookup).await {
         Ok(e) => e,
-        Err(e) => return Err((error_reply(tool, &e), redact)),
+        Err(e) => return Err(error_reply(tool, &e)),
     };
     if !checked {
-        return Ok(Resolved { entity, redact });
+        return Ok(Resolved { entity });
     }
     let core = core_entity(&entity);
     let resolved_id = entity.marked_id().unwrap_or(0);
     if policy.is_blocked(Some(ChatIdent::Int(resolved_id)), Some(&core))
         || policy.is_blocked(Some(target.ident()), None)
     {
-        if !write {
-            return Err((ACCESS_DENIED_DEFAULT.to_owned(), false));
-        }
-        redact = true;
+        return Err(ACCESS_DENIED_DEFAULT.to_owned());
     }
     if policy.allowlist_enabled() {
         if let Target::Id(id) | Target::Alias { id, .. } = target
             && *id != resolved_id
         {
-            return Err((
-                "Resolved Telegram peer does not match the allowed ID.".to_owned(),
-                redact,
-            ));
+            return Err("Resolved Telegram peer does not match the allowed ID.".to_owned());
         }
         let action = if write {
             PolicyAction::Write
@@ -159,23 +147,13 @@ async fn resolve_checked(
             PolicyAction::Read
         };
         if !policy.is_allowed(Some(ChatIdent::Int(resolved_id)), Some(&core), action) {
-            return Err((
+            return Err(
                 "Access to the resolved chat is restricted by TELEGRAM_ALLOWED_CHAT_IDS."
                     .to_owned(),
-                redact,
-            ));
+            );
         }
     }
-    Ok(Resolved { entity, redact })
-}
-
-/// The reply of a write tool: the blocklist redaction replaces any result.
-fn finish(redact: bool, text: String) -> String {
-    if redact {
-        BLOCKLIST_REDACTED_RESPONSE.to_owned()
-    } else {
-        text
-    }
+    Ok(Resolved { entity })
 }
 
 /// Validates and resolves the chat of a tool; `Err` is the final reply.
@@ -192,10 +170,8 @@ async fn open_chat(
         PolicyAction::Read
     };
     let target = validate_chat(app, acc, tool, chat, action).await?;
-    match resolve_checked(app, acc, tool, &target, write).await {
-        Ok(r) => Ok((target, r)),
-        Err((text, redact)) => Err(finish(redact, text)),
-    }
+    let resolved = resolve_checked(app, acc, tool, &target, write).await?;
+    Ok((target, resolved))
 }
 
 /// The input peer of a resolved entity, as `resolve_input_entity` returns it.
@@ -395,7 +371,7 @@ async fn mark_as_read(ctx: ToolContext<App>, args: Args) -> Result<String, ToolE
                 }
             }
             .await;
-            Ok(finish(r.redact, text))
+            Ok(text)
         }
     }))
     .await
@@ -425,12 +401,9 @@ async fn send_reaction(ctx: ToolContext<App>, args: Args) -> Result<String, Tool
                     .flatten()
                     .filter(|&id| id > 0);
                 let Some(document_id) = id else {
-                    let redact = app.policy.has_chat_policy()
-                        && app.policy.is_blocked(Some(target.ident()), None);
-                    return Ok(finish(
-                        redact,
+                    return Ok(
                         "Invalid custom reaction. Use custom:<positive document ID>.".to_owned(),
-                    ));
+                    );
                 };
                 enums::Reaction::CustomEmoji(Box::new(types::ReactionCustomEmoji { document_id }))
             } else {
@@ -440,7 +413,7 @@ async fn send_reaction(ctx: ToolContext<App>, args: Args) -> Result<String, Tool
             };
             let r = match resolve_checked(app, &acc, TOOL, &target, true).await {
                 Ok(r) => r,
-                Err((text, redact)) => return Ok(finish(redact, text)),
+                Err(text) => return Ok(text),
             };
             let text = async {
                 let peer = match input_of(TOOL, &r.entity) {
@@ -466,7 +439,7 @@ async fn send_reaction(ctx: ToolContext<App>, args: Args) -> Result<String, Tool
                 }
             }
             .await;
-            Ok(finish(r.redact, text))
+            Ok(text)
         }
     }))
     .await
@@ -508,7 +481,7 @@ async fn remove_reaction(ctx: ToolContext<App>, args: Args) -> Result<String, To
                 }
             }
             .await;
-            Ok(finish(r.redact, text))
+            Ok(text)
         }
     }))
     .await
@@ -637,7 +610,7 @@ async fn clear_draft(ctx: ToolContext<App>, args: Args) -> Result<String, ToolEr
                 }
             }
             .await;
-            Ok(finish(r.redact, text))
+            Ok(text)
         }
     }))
     .await
@@ -681,14 +654,8 @@ async fn vote_poll(ctx: ToolContext<App>, args: Args) -> Result<String, ToolErro
                 Ok(t) => t,
                 Err(text) => return Ok(text),
             };
-            let early_redact =
-                app.policy.has_chat_policy() && app.policy.is_blocked(Some(target.ident()), None);
             let text = vote_poll_body(app, &acc, &target, message_id, indices).await;
-            let (redact, text) = match text {
-                Ok((redact, text)) => (redact || early_redact, text),
-                Err(text) => (early_redact, text),
-            };
-            Ok(finish(redact, text))
+            Ok(text.unwrap_or_else(|e| e))
         }
     }))
     .await
@@ -700,7 +667,7 @@ async fn vote_poll_body(
     target: &Target,
     message_id: &Value,
     indices: &Value,
-) -> Result<(bool, String), String> {
+) -> Result<String, String> {
     const TOOL: &str = "vote_poll";
     let message_id = message_id
         .as_i64()
@@ -717,11 +684,8 @@ async fn vote_poll_body(
     if unique.len() != indices.len() {
         return Err("Error: option_indices must not contain duplicates.".to_owned());
     }
-    let r = resolve_checked(app, acc, TOOL, target, true)
-        .await
-        .map_err(|(text, _)| text)?;
-    let redact = r.redact;
-    let done = |text: String| Ok((redact, text));
+    let r = resolve_checked(app, acc, TOOL, target, true).await?;
+    let done = |text: String| Ok(text);
     if app.policy.allowlist_enabled()
         && !app.policy.is_allowed(
             Some(target.ident()),
@@ -911,45 +875,35 @@ async fn create_poll(ctx: ToolContext<App>, args: Args) -> Result<String, ToolEr
                 Ok(t) => t,
                 Err(text) => return Ok(text),
             };
-            let mut redact =
-                app.policy.has_chat_policy() && app.policy.is_blocked(Some(target.ident()), None);
             let question_text = match question {
                 Value::Null => String::new(),
                 v => strconv::strip(&plain_str(v)).to_owned(),
             };
             if question_text.is_empty() {
-                return Ok(finish(
-                    redact,
-                    "Error: Poll question cannot be empty.".into(),
-                ));
+                return Ok("Error: Poll question cannot be empty.".into());
             }
             if question_text.chars().count() > 300 {
-                return Ok(finish(
-                    redact,
-                    "Error: Poll question cannot exceed 300 characters.".into(),
-                ));
+                return Ok("Error: Poll question cannot exceed 300 characters.".into());
             }
             let options = match poll_options(options) {
                 Ok(o) => o,
-                Err(e) => return Ok(finish(redact, e.to_owned())),
+                Err(e) => return Ok(e.to_owned()),
             };
             let mut close = None;
             if let Some(cd) = close_date.as_deref().filter(|s| !s.is_empty()) {
                 match tg_core::time::parse_isoformat(&cd.replace('Z', "+00:00")) {
                     Some((dt, _)) => close = Some(tl_date(dt.msg_timestamp())),
                     None => {
-                        return Ok(finish(
-                            redact,
-                            "Invalid close_date format. Use YYYY-MM-DD HH:MM:SS format.".into(),
-                        ));
+                        return Ok(
+                            "Invalid close_date format. Use YYYY-MM-DD HH:MM:SS format.".into()
+                        );
                     }
                 }
             }
             let r = match resolve_checked(app, &acc, TOOL, &target, true).await {
                 Ok(r) => r,
-                Err((text, rd)) => return Ok(finish(rd || redact, text)),
+                Err(text) => return Ok(text),
             };
-            redact |= r.redact;
             if app.policy.allowlist_enabled()
                 && let Some(err) = app.policy.check_access(
                     Some(target.ident()),
@@ -957,10 +911,7 @@ async fn create_poll(ctx: ToolContext<App>, args: Args) -> Result<String, ToolEr
                     PolicyAction::Write,
                 )
             {
-                return Ok(finish(
-                    redact,
-                    tg_core::errors::privacy_refusal(TOOL, Some(&err)),
-                ));
+                return Ok(tg_core::errors::privacy_refusal(TOOL, Some(&err)));
             }
             let answers = options
                 .iter()
@@ -1005,11 +956,11 @@ async fn create_poll(ctx: ToolContext<App>, args: Args) -> Result<String, ToolEr
                 hash: 0,
             }));
             let Some(peer) = r.entity.input_peer() else {
-                return Ok(finish(redact, other_error(TOOL)));
+                return Ok(other_error(TOOL));
             };
             let reply_to = match topic_id.filter(|&t| t != 0).map(msg_id) {
                 None => None,
-                Some(None) => return Ok(finish(redact, other_error(TOOL))),
+                Some(None) => return Ok(other_error(TOOL)),
                 Some(Some(t)) => Some(reply_to_message(t, None)),
             };
             let req = functions::messages::SendMedia {
@@ -1052,7 +1003,7 @@ async fn create_poll(ctx: ToolContext<App>, args: Args) -> Result<String, ToolEr
                 }
                 Err(e) => error_reply(TOOL, &ResolveError::Rpc(e)),
             };
-            Ok(finish(redact, text))
+            Ok(text)
         }
     }))
     .await
@@ -1126,8 +1077,6 @@ async fn save_draft(ctx: ToolContext<App>, args: Args) -> Result<String, ToolErr
                 Ok(t) => t,
                 Err(text) => return Ok(text),
             };
-            let mut redact =
-                app.policy.has_chat_policy() && app.policy.is_blocked(Some(target.ident()), None);
             let mode = strconv::lower(
                 parse_mode
                     .as_deref()
@@ -1137,7 +1086,7 @@ async fn save_draft(ctx: ToolContext<App>, args: Args) -> Result<String, ToolErr
             let (text, entities) = match mode.as_str() {
                 "html" => match tg_client::text::html::parse(message) {
                     Ok((t, e)) => (t, Some(e)),
-                    Err(_) => return Ok(finish(redact, other_error(TOOL))),
+                    Err(_) => return Ok(other_error(TOOL)),
                 },
                 "md" | "markdown" => {
                     let (t, e) = tg_client::text::markdown::parse(message);
@@ -1146,37 +1095,30 @@ async fn save_draft(ctx: ToolContext<App>, args: Args) -> Result<String, ToolErr
                 "plain" => (message.clone(), None),
                 _ => {
                     let shown = parse_mode.as_deref().unwrap_or("None");
-                    return Ok(finish(
-                        redact,
-                        format!(
+                    return Ok(format!(
                             "parse_mode='{shown}' is not supported for drafts. Use 'html', 'md' or 'plain'."
-                        ),
-                    ));
+                        ));
                 }
             };
             let mut topic = topic_arg(topic_id);
             if topic.is_some_and(|t| t <= 0) {
-                return Ok(finish(
-                    redact,
-                    "Error: topic_id must be a positive integer.".into(),
-                ));
+                return Ok("Error: topic_id must be a positive integer.".into());
             }
             let r = match resolve_checked(app, &acc, TOOL, &target, true).await {
                 Ok(r) => r,
-                Err((text, rd)) => return Ok(finish(rd || redact, text)),
+                Err(text) => return Ok(text),
             };
-            redact |= r.redact;
             let reply = match reply_to_msg_id.map(msg_id) {
                 None => None,
                 Some(Some(id)) => Some(id),
-                Some(None) => return Ok(finish(redact, other_error(TOOL))),
+                Some(None) => return Ok(other_error(TOOL)),
             };
             if topic.is_none()
                 && let Some(reply) = reply
             {
                 topic = match draft_reply_topic(&acc, &r.entity, reply).await {
                     Ok(t) => t.map(i64::from),
-                    Err(e) => return Ok(finish(redact, error_reply(TOOL, &e))),
+                    Err(e) => return Ok(error_reply(TOOL, &e)),
                 };
                 if topic == Some(i64::from(GENERAL_TOPIC_ID)) {
                     topic = None;
@@ -1185,11 +1127,11 @@ async fn save_draft(ctx: ToolContext<App>, args: Args) -> Result<String, ToolErr
             let top = match topic.map(msg_id) {
                 None => None,
                 Some(Some(t)) => Some(t),
-                Some(None) => return Ok(finish(redact, other_error(TOOL))),
+                Some(None) => return Ok(other_error(TOOL)),
             };
             let reply_to = reply.or(top).map(|id| reply_to_message(id, top));
             let Some(peer) = r.entity.input_peer() else {
-                return Ok(finish(redact, other_error(TOOL)));
+                return Ok(other_error(TOOL));
             };
             let entities = entities.filter(|e| !e.is_empty());
             let req = save_draft_request(peer, text, no_webpage, reply_to, entities);
@@ -1199,7 +1141,7 @@ async fn save_draft(ctx: ToolContext<App>, args: Args) -> Result<String, ToolErr
                 ),
                 Err(e) => error_reply(TOOL, &ResolveError::Rpc(e)),
             };
-            Ok(finish(redact, reply_text))
+            Ok(reply_text)
         }
     }))
     .await
@@ -1498,7 +1440,7 @@ async fn list_calls(ctx: ToolContext<App>, args: Args) -> Result<String, ToolErr
                         Some(p) => p,
                         None => return Ok(other_error(TOOL)),
                     },
-                    Err((text, _)) => return Ok(text),
+                    Err(text) => return Ok(text),
                 },
             };
             let filter_enabled = app.policy.has_chat_policy();
@@ -1687,7 +1629,7 @@ async fn mark_messages_read_body(
     };
     let entity = match resolve_checked(app, acc, TOOL, target, false).await {
         Ok(r) => r.entity,
-        Err((text, _)) => return Err(ToolError::Failed(text)),
+        Err(text) => return Err(ToolError::Failed(text)),
     };
     if entity.marked_id() != Some(chat_id) {
         return fail("Resolved Telegram chat does not match the requested ID.");
@@ -1924,7 +1866,7 @@ async fn reply_to_message_tool(ctx: ToolContext<App>, args: Args) -> Result<Stri
                 Ok(None) => format!("Replied to message {message_id} in chat {target}."),
                 Err(e) => error_reply(TOOL, &e),
             };
-            Ok(finish(r.redact, reply))
+            Ok(reply)
         }
     }))
     .await
@@ -2033,7 +1975,7 @@ async fn search_messages(ctx: ToolContext<App>, args: Args) -> Result<String, To
                 };
             let entity = match resolve_checked(app, &acc, TOOL, &target, false).await {
                 Ok(r) => r.entity,
-                Err((text, _)) => return Ok(text),
+                Err(text) => return Ok(text),
             };
             let allowed = read::allowed_topics(app, &target, &entity);
             let effective = match render::effective_read_topics(TOOL, &target, topic_id, allowed) {
@@ -2132,7 +2074,7 @@ async fn get_history(ctx: ToolContext<App>, args: Args) -> Result<String, ToolEr
                 };
             let entity = match resolve_checked(app, &acc, TOOL, &target, false).await {
                 Ok(r) => r.entity,
-                Err((text, _)) => return Ok(text),
+                Err(text) => return Ok(text),
             };
             let allowed = read::allowed_topics(app, &target, &entity);
             let mut topic_id = topic_id.clone();

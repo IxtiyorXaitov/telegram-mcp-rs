@@ -35,9 +35,9 @@ use crate::validate::validate_arguments;
 /// `serverInfo.name` reported in `initialize`.
 pub const SERVER_NAME: &str = "telegram";
 
-/// `serverInfo.version` reported in `initialize`. It is kept fixed so that
-/// clients that log or compare it see a stable value.
-pub const SERVER_VERSION: &str = "1.30.0";
+/// The default `serverInfo.version`: this crate's version, which the whole workspace shares.
+/// The binary passes its own package version in [`ServerOptions::server_version`].
+pub const DEFAULT_SERVER_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// Extension key advertised for events support.
 pub const EVENTS_EXTENSION: &str = "io.modelcontextprotocol/events";
@@ -57,6 +57,8 @@ pub struct ServerOptions {
     /// When set, only these tools are listed and callable; the rest behave
     /// as unknown tools (`TELEGRAM_EXPOSED_TOOLS`).
     pub exposed_tools: Option<HashSet<String>>,
+    /// `serverInfo.version` in `initialize` and in the HTTP discovery probe.
+    pub server_version: String,
 }
 
 impl Default for ServerOptions {
@@ -65,6 +67,7 @@ impl Default for ServerOptions {
             tool_timeout: Some(DEFAULT_TOOL_TIMEOUT),
             events_extension: false,
             exposed_tools: None,
+            server_version: DEFAULT_SERVER_VERSION.to_owned(),
         }
     }
 }
@@ -106,7 +109,7 @@ impl<S> Clone for TelegramMcpServer<S> {
     }
 }
 
-fn server_config(events_extension: bool) -> Result<ServerConfig, ServerBuildError> {
+fn server_config(events_extension: bool, version: &str) -> Result<ServerConfig, ServerBuildError> {
     let mut capabilities = json!({
         "experimental": {},
         "prompts": {"listChanged": false},
@@ -119,7 +122,7 @@ fn server_config(events_extension: bool) -> Result<ServerConfig, ServerBuildErro
     let info = json!({
         "protocolVersion": ProtocolVersion::LATEST_WITH_INITIALIZE.as_str(),
         "capabilities": capabilities,
-        "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
+        "serverInfo": {"name": SERVER_NAME, "version": version},
     });
     serde_json::from_value::<InitializeResult>(info)
         .map_err(|e| ServerBuildError::Info(e.to_string()))
@@ -156,7 +159,7 @@ impl<S: Send + Sync + 'static> TelegramMcpServer<S> {
                 return Err(ServerBuildError::UnknownExposedTool((*name).clone()));
             }
         }
-        let info = server_config(options.events_extension)?;
+        let info = server_config(options.events_extension, &options.server_version)?;
         let listed = catalog
             .tools()
             .iter()
@@ -173,6 +176,12 @@ impl<S: Send + Sync + 'static> TelegramMcpServer<S> {
                 listed,
             }),
         })
+    }
+
+    /// The version reported to clients.
+    #[must_use]
+    pub fn version(&self) -> &str {
+        &self.inner.options.server_version
     }
 
     /// Tools served by `tools/list`, in order.

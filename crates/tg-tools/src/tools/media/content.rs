@@ -61,10 +61,13 @@ where
             Reply::Blocks(b) => to_output(b),
         };
     }
-    let runs = app.accounts.all().iter().map(|a| {
-        let fut = f(Arc::clone(a));
-        let label = a.label.clone();
+    let runs = app.accounts.entries().into_iter().map(|(label, account)| {
+        let fut = account.map(&f);
         async move {
+            let fut = match fut {
+                Ok(fut) => fut,
+                Err(reason) => return (label, Reply::Text(reason), true),
+            };
             match fut.await {
                 Ok(r) => (label, r, false),
                 Err(e) => (label, Reply::Text(e.to_string()), true),

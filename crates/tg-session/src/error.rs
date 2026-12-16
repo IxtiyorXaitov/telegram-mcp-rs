@@ -63,8 +63,8 @@ pub enum CodecError {
 pub enum KeyError {
     /// No configured key source produced a key.
     #[error(
-        "no encryption key for the session store: configure the OS keychain, \
-         TELEGRAM_STORE_KEY_FILE or TELEGRAM_STORE_PASSPHRASE"
+        "no encryption key for the session store: set TELEGRAM_STORE_KEY_FILE to a key file \
+         (it is created on first use)"
     )]
     Missing,
     /// The key file exists but could not be read.

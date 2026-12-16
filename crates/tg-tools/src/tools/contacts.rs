@@ -14,9 +14,7 @@ use tg_core::aliases::{AliasRecord, AliasStoreError, alias_key, apply_alias, is_
 use tg_core::errors::{CodePrefix, ErrorCategory, Failure, format_error};
 use tg_core::format::{LinkEntity, LinkKind, format_entity, link_metadata_dict, person_name};
 use tg_core::ids::Entity as CoreEntity;
-use tg_core::policy::{
-    BLOCKLIST_REDACTED_RESPONSE, ChatIdent, ChatKey, PolicyAction, parse_chat_list,
-};
+use tg_core::policy::{ChatIdent, ChatKey, PolicyAction, parse_chat_list};
 use tg_core::sanitize::{
     DEFAULT_MAX_LENGTH, format_tool_result, sanitize_name, sanitize_user_content,
 };
@@ -1333,28 +1331,20 @@ async fn send_contact(ctx: ToolContext<App>, args: Args) -> Result<String, ToolE
                 Ok(t) => t,
                 Err(reply) => return Ok(reply),
             };
-        // A blocklisted target is still acted on, but the reply is withheld, as for every write
-        // tool.
-        let policy = &app.policy;
-        let mut redacted =
-            policy.has_chat_policy() && policy.is_blocked(Some(target.ident()), None);
+        // resolve_entity refuses a target that resolves to a blocklisted chat.
         let entity = match resolve_entity(&acc, &target).await {
             Ok(e) => e,
-            Err(e) => return Ok(redact(redacted, error_reply(TOOL, &e))),
+            Err(e) => return Ok(error_reply(TOOL, &e)),
         };
-        if policy.has_chat_policy() {
-            let core = core_entity(&entity);
-            redacted |= policy.is_blocked(Some(ChatIdent::Int(core.marked_id())), Some(&core));
-        }
         let Some(peer) = entity.input_peer() else {
-            return Ok(redact(redacted, other_reply(TOOL)));
+            return Ok(other_reply(TOOL));
         };
         let reply_to = match topic_id.filter(|&t| t != 0) {
             None => None,
             Some(t) => {
                 // An id outside int32 cannot be serialized.
                 let Ok(reply_to_msg_id) = i32::try_from(t) else {
-                    return Ok(redact(redacted, other_reply(TOOL)));
+                    return Ok(other_reply(TOOL));
                 };
                 Some(enums::InputReplyTo::Message(Box::new(
                     types::InputReplyToMessage {
@@ -1407,18 +1397,9 @@ async fn send_contact(ctx: ToolContext<App>, args: Args) -> Result<String, ToolE
             }
             Err(e) => rpc_reply(TOOL, e),
         };
-        Ok(redact(redacted, reply))
+        Ok(reply)
     })
     .await
-}
-
-/// The reply of a writing tool whose target turned out to be blocklisted.
-fn redact(redacted: bool, reply: String) -> String {
-    if redacted {
-        BLOCKLIST_REDACTED_RESPONSE.to_owned()
-    } else {
-        reply
-    }
 }
 
 // ---------------------------------------------------------------------------------------------

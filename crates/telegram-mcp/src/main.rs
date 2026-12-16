@@ -1,8 +1,8 @@
 //! `telegram-mcp` binary: MCP server and CLI entry point.
 //!
 //! Reads the server-shell settings (CLI flags and environment, see
-//! [`tg_mcp::settings`]; `.env` in the working directory fills in what the environment leaves
-//! unset), sets up logging on stderr and serves MCP over the
+//! [`tg_mcp::settings`]; the per-user settings file and then `.env` in the working directory
+//! fill in what the environment leaves unset), sets up logging on stderr and serves MCP over the
 //! selected transport until the client disconnects or SIGINT/SIGTERM.
 
 use std::io::{IsTerminal as _, Write as _};
@@ -18,14 +18,35 @@ use tokio_util::sync::CancellationToken;
 use tracing_subscriber::EnvFilter;
 
 mod dotenv;
+mod exposure;
 
 #[global_allocator]
 static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
-const USAGE: &str = "usage: telegram-mcp [--transport {stdio,http,sse}] [--host HOST] [--port PORT] [allowed_roots ...]";
+const USAGE: &str = "usage: telegram-mcp [--version] [--transport {stdio,http,sse}] [--host HOST] [--port PORT] [allowed_roots ...]";
+
+/// Whether the command line asks for the version (`--version` or `-V` before any `--`).
+fn wants_version(args: impl IntoIterator<Item = std::ffi::OsString>) -> bool {
+    args.into_iter()
+        .take_while(|a| a != "--")
+        .any(|a| a == "--version" || a == "-V")
+}
 
 fn env(name: &str) -> Option<String> {
     std::env::var(name).ok()
+}
+
+/// Settings this build accepts but cannot honour; refused before anything connects so they do
+/// not fail later, one tool call at a time.
+fn unsupported_settings(get: impl Fn(&str) -> Option<String>) -> Result<(), String> {
+    if get("TELEGRAM_STORE_PASSPHRASE").is_some_and(|v| !v.trim().is_empty()) {
+        return Err(
+            "Error: TELEGRAM_STORE_PASSPHRASE is not supported by this build. Remove it and set \
+             TELEGRAM_STORE_KEY_FILE to a key file instead (it is created on first use)."
+                .to_owned(),
+        );
+    }
+    Ok(())
 }
 
 /// Connects the Telegram accounts the environment names.
@@ -114,6 +135,19 @@ async fn run(settings: Settings) -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
+    // A bad TELEGRAM_EXPOSED_TOOLS fails at start-up: a typo must not change the tool surface.
+    let exposed_tools =
+        match exposure::exposed_tools(&catalog, env("TELEGRAM_EXPOSED_TOOLS").as_deref()) {
+            Ok(exposed) => exposed,
+            Err(e) => {
+                report(&format!("Error: {e}"));
+                return ExitCode::FAILURE;
+            }
+        };
+    if let Err(e) = unsupported_settings(env) {
+        report(&e);
+        return ExitCode::FAILURE;
+    }
     // A bad transcription toggle fails at start-up.
     if let Err(e) = tg_tools::tools::transcription::validate_config() {
         report(&format!("Error: {e}"));
@@ -141,6 +175,8 @@ async fn run(settings: Settings) -> ExitCode {
     }
     let options = ServerOptions {
         tool_timeout: settings.tool_timeout,
+        exposed_tools,
+        server_version: env!("CARGO_PKG_VERSION").to_owned(),
         ..ServerOptions::default()
     };
     let server = match TelegramMcpServer::new(
@@ -185,6 +221,14 @@ async fn run(settings: Settings) -> ExitCode {
 }
 
 fn main() -> ExitCode {
+    // No MCP session exists yet, so stdout is free for this one line; nothing else is read.
+    if wants_version(std::env::args_os().skip(1)) {
+        let mut out = std::io::stdout().lock();
+        return match writeln!(out, "telegram-mcp {}", env!("CARGO_PKG_VERSION")) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(_) => ExitCode::FAILURE,
+        };
+    }
     // Before anything reads the environment.
     if let Some(code) = dotenv::apply() {
         return code;
@@ -216,4 +260,30 @@ fn main() -> ExitCode {
     // do not wait for them on the way out.
     runtime.shutdown_timeout(Duration::from_millis(500));
     code
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn passphrase_is_refused() {
+        let with = |v: &'static str| {
+            move |k: &str| (k == "TELEGRAM_STORE_PASSPHRASE").then(|| v.to_owned())
+        };
+        let err = unsupported_settings(with("secret")).unwrap_err();
+        assert!(err.contains("TELEGRAM_STORE_KEY_FILE"), "{err}");
+        assert!(unsupported_settings(with(" ")).is_ok());
+        assert!(unsupported_settings(|_| None).is_ok());
+    }
+
+    #[test]
+    fn version_flag() {
+        let args = |v: &[&str]| v.iter().map(std::ffi::OsString::from).collect::<Vec<_>>();
+        assert!(wants_version(args(&["--version"])));
+        assert!(wants_version(args(&["--transport", "http", "-V"])));
+        assert!(!wants_version(args(&[])));
+        assert!(!wants_version(args(&["--", "--version"])));
+        assert!(!wants_version(args(&["--verbose", "/data"])));
+    }
 }

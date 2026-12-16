@@ -53,6 +53,18 @@ pub fn path_suffix(name: &str) -> &str {
     }
 }
 
+/// `path` with ` (n)` added before its suffix: `photo.jpg` becomes `photo (2).jpg`, `notes`
+/// becomes `notes (2)`. Used to pick a free name instead of replacing a file.
+#[must_use]
+pub fn numbered_path(path: &Path, n: u32) -> PathBuf {
+    let name = path
+        .file_name()
+        .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
+    let suffix = path_suffix(&name);
+    let stem = name.get(..name.len() - suffix.len()).unwrap_or(&name);
+    path.with_file_name(format!("{stem} ({n}){suffix}"))
+}
+
 /// [`path_suffix`] of a resolved path.
 pub(crate) fn path_suffix_of(path: &Path) -> String {
     match path.components().next_back() {
@@ -323,6 +335,24 @@ mod tests {
         fs::create_dir(&root).unwrap();
         fs::create_dir(&outside).unwrap();
         (tmp, root, outside)
+    }
+
+    #[test]
+    fn numbered_paths() {
+        let dir = Path::new("dir");
+        assert_eq!(
+            numbered_path(&dir.join("photo.jpg"), 1),
+            dir.join("photo (1).jpg")
+        );
+        assert_eq!(numbered_path(&dir.join("notes"), 2), dir.join("notes (2)"));
+        assert_eq!(
+            numbered_path(&dir.join(".bashrc"), 1),
+            dir.join(".bashrc (1)")
+        );
+        assert_eq!(
+            numbered_path(&dir.join("a.tar.gz"), 3),
+            dir.join("a.tar (3).gz")
+        );
     }
 
     #[test]

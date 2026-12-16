@@ -1409,6 +1409,88 @@ fn with_suffix(path: &Path, suffix: &str) -> PathBuf {
     path.with_file_name(format!("{stem}{suffix}"))
 }
 
+/// What to do when the file to save already exists.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum SaveMode {
+    /// Replace it (`overwrite=true`).
+    Overwrite,
+    /// Refuse (an explicit `file_path`).
+    Refuse,
+    /// Save as `name (1).ext`, `name (2).ext`, ... instead (a generated name).
+    FreeName,
+}
+
+/// Why a file was not saved.
+#[derive(Debug)]
+enum SaveError {
+    /// The target exists and may not be replaced.
+    Exists(PathBuf),
+    /// Writing failed.
+    Io(std::io::Error),
+}
+
+/// The most ` (n)` names tried before giving up on a free name.
+const MAX_FREE_NAME_TRIES: u32 = 10_000;
+
+/// The reply for a target that exists and may not be replaced.
+fn exists_reply(path: &Path) -> String {
+    format!(
+        "Error: {} already exists. Pass overwrite=true to replace it, or choose another \
+         file_path.",
+        path.display()
+    )
+}
+
+/// Writes `bytes` to `path` through a temporary file in the same folder, so a reader never
+/// sees a partial file. Without [`SaveMode::Overwrite`] the file is put in place with a hard
+/// link, which fails instead of replacing a file that appeared meanwhile. Returns the path the
+/// file was saved at.
+fn save_file(bytes: &[u8], path: &Path, mode: SaveMode) -> Result<PathBuf, SaveError> {
+    let parent = path.parent().map_or_else(PathBuf::new, Path::to_path_buf);
+    let staged = parent.join(format!(".telegram-mcp-download-{}", unique_hex()));
+    std::fs::write(&staged, bytes).map_err(SaveError::Io)?;
+    let placed = place_staged(&staged, path, mode);
+    let _ = std::fs::remove_file(&staged);
+    placed
+}
+
+fn place_staged(staged: &Path, path: &Path, mode: SaveMode) -> Result<PathBuf, SaveError> {
+    if mode == SaveMode::Overwrite {
+        return std::fs::rename(staged, path)
+            .map(|()| path.to_path_buf())
+            .map_err(SaveError::Io);
+    }
+    let mut candidate = path.to_path_buf();
+    let mut n = 0;
+    loop {
+        match link_new(staged, &candidate) {
+            Ok(()) => return Ok(candidate),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+                if mode == SaveMode::Refuse {
+                    return Err(SaveError::Exists(candidate));
+                }
+                n += 1;
+                if n > MAX_FREE_NAME_TRIES {
+                    return Err(SaveError::Exists(path.to_path_buf()));
+                }
+                candidate = tg_core::files::numbered_path(path, n);
+            }
+            Err(e) => return Err(SaveError::Io(e)),
+        }
+    }
+}
+
+/// Puts `staged` at `target` without replacing an existing file: a hard link where the file
+/// system has them, else a rename after checking that `target` is free.
+fn link_new(staged: &Path, target: &Path) -> std::io::Result<()> {
+    match std::fs::hard_link(staged, target) {
+        Ok(()) => Ok(()),
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => Err(e),
+        Err(_) if target.exists() => Err(std::io::ErrorKind::AlreadyExists.into()),
+        Err(_) => std::fs::rename(staged, target),
+    }
+}
+
 async fn download_media(ctx: ToolContext<App>, args: Args) -> Result<String, ToolError> {
     const TOOL: &str = "download_media";
     let app = ctx.state();
@@ -1433,6 +1515,10 @@ async fn download_media(ctx: ToolContext<App>, args: Args) -> Result<String, Too
             let message_id: i64 = args.get("message_id")?;
             let file_path: Option<String> = args.get("file_path")?;
             let include_metadata: bool = args.get("include_metadata")?;
+            let overwrite = args
+                .raw("overwrite")
+                .and_then(Value::as_bool)
+                .unwrap_or(false);
             let media_id = match args.raw("media_id") {
                 None | Some(Value::Null) => None,
                 Some(Value::String(s)) => Some(s.clone()),
@@ -1447,9 +1533,12 @@ async fn download_media(ctx: ToolContext<App>, args: Args) -> Result<String, Too
                 &acc,
                 &target,
                 message_id,
-                file_path.as_deref(),
                 media_id.as_deref(),
-                include_metadata,
+                &Output {
+                    file_path: file_path.as_deref(),
+                    include_metadata,
+                    overwrite,
+                },
             )
             .await;
             Ok(match outcome {
@@ -1461,16 +1550,27 @@ async fn download_media(ctx: ToolContext<App>, args: Args) -> Result<String, Too
     .await
 }
 
+/// Where and how `download_media` saves the file.
+struct Output<'a> {
+    file_path: Option<&'a str>,
+    include_metadata: bool,
+    overwrite: bool,
+}
+
 async fn download_media_inner(
     ctx: &ToolContext<App>,
     acc: &Account,
     target: &Target,
     message_id: i64,
-    file_path: Option<&str>,
     media_id: Option<&str>,
-    include_metadata: bool,
+    output: &Output<'_>,
 ) -> Result<String, ResolveError> {
     const TOOL: &str = "download_media";
+    let Output {
+        file_path,
+        include_metadata,
+        overwrite,
+    } = *output;
     let app = ctx.state();
     let entity = resolve_entity(acc, target).await?;
     if app
@@ -1572,6 +1672,18 @@ async fn download_media_inner(
             Err(text) => return Ok(text),
         };
     }
+    // An explicit path is never replaced silently; a generated name moves aside instead.
+    let explicit = file_path.is_some_and(|p| !tg_core::strconv::strip(p).is_empty());
+    let mode = if overwrite {
+        SaveMode::Overwrite
+    } else if explicit {
+        SaveMode::Refuse
+    } else {
+        SaveMode::FreeName
+    };
+    if mode == SaveMode::Refuse && final_path.exists() {
+        return Ok(exists_reply(&final_path));
+    }
     let mut metadata = None;
     if include_metadata {
         let mut original_filename: Option<String> = None;
@@ -1589,20 +1701,22 @@ async fn download_media_inner(
         let mut sha = Sha256::new();
         sha.update(&bytes);
         metadata = Some(json!({
-            "path": final_path.display().to_string(),
+            "path": "",
             "original_filename": original_filename,
             "size_bytes": size_bytes,
             "sha256": sha.hexdigest(),
         }));
     }
-    let parent = final_path
-        .parent()
-        .map_or_else(PathBuf::new, Path::to_path_buf);
-    let staged = parent.join(format!(".telegram-mcp-download-{}", unique_hex()));
-    std::fs::write(&staged, &bytes).map_err(|e| local(e.to_string()))?;
-    if let Err(e) = std::fs::rename(&staged, &final_path) {
-        let _ = std::fs::remove_file(&staged);
-        return Err(local(e.to_string()));
+    let final_path = match save_file(&bytes, &final_path, mode) {
+        Ok(path) => path,
+        Err(SaveError::Exists(path)) => return Ok(exists_reply(&path)),
+        Err(SaveError::Io(e)) => return Err(local(e.to_string())),
+    };
+    if let Some(m) = metadata.as_mut().and_then(Value::as_object_mut) {
+        m.insert(
+            "path".into(),
+            Value::String(final_path.display().to_string()),
+        );
     }
     let root = crate::media_links::first_server_root();
     let url = crate::media_links::download_url(&final_path, root.as_deref(), None);
@@ -2080,6 +2194,50 @@ pub(crate) async fn download_document_bytes(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn leftovers(dir: &Path) -> Vec<String> {
+        std::fs::read_dir(dir)
+            .unwrap()
+            .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+            .filter(|n| n.starts_with(".telegram-mcp-download-"))
+            .collect()
+    }
+
+    #[test]
+    fn an_explicit_path_is_not_overwritten() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("photo.jpg");
+        assert_eq!(save_file(b"one", &path, SaveMode::Refuse).unwrap(), path);
+        assert_eq!(std::fs::read(&path).unwrap(), b"one");
+        match save_file(b"two", &path, SaveMode::Refuse) {
+            Err(SaveError::Exists(p)) => assert_eq!(p, path),
+            other => panic!("{other:?}"),
+        }
+        assert_eq!(std::fs::read(&path).unwrap(), b"one");
+        assert!(exists_reply(&path).contains("overwrite=true"));
+        // overwrite=true replaces it.
+        assert_eq!(
+            save_file(b"three", &path, SaveMode::Overwrite).unwrap(),
+            path
+        );
+        assert_eq!(std::fs::read(&path).unwrap(), b"three");
+        assert_eq!(leftovers(dir.path()), Vec::<String>::new());
+    }
+
+    #[test]
+    fn a_generated_name_moves_aside() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("photo.jpg");
+        std::fs::write(&path, b"old").unwrap();
+        std::fs::write(dir.path().join("photo (1).jpg"), b"old 1").unwrap();
+        let saved = save_file(b"new", &path, SaveMode::FreeName).unwrap();
+        assert_eq!(saved, dir.path().join("photo (2).jpg"));
+        assert_eq!(std::fs::read(&saved).unwrap(), b"new");
+        assert_eq!(std::fs::read(&path).unwrap(), b"old");
+        let free = save_file(b"x", &dir.path().join("other.png"), SaveMode::FreeName).unwrap();
+        assert_eq!(free, dir.path().join("other.png"));
+        assert_eq!(leftovers(dir.path()), Vec::<String>::new());
+    }
 
     #[test]
     fn attributes_follow_reference() {

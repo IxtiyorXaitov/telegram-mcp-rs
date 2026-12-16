@@ -6,7 +6,6 @@ use std::fmt::Write as _;
 use std::future::Future;
 use std::hash::{BuildHasher as _, Hasher as _};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
 
 use serde_json::{Map, Value, json};
 use tg_client::entity::{input_channel_of, input_user_of};
@@ -16,9 +15,7 @@ use tg_core::errors::{CodePrefix, Failure, format_error, is_peer_error, privacy_
 use tg_core::format::{LinkEntity, LinkKind, format_entity, link_metadata_dict, person_name};
 use tg_core::ids::{CHANNEL_MARK, Entity as CoreEntity, EntityKind};
 use tg_core::json as jsonfmt;
-use tg_core::policy::{
-    BLOCKLIST_REDACTED_RESPONSE, ChatIdent, PolicyAction, is_chat_param, topic_allowed,
-};
+use tg_core::policy::{ChatIdent, PolicyAction, topic_allowed};
 use tg_core::sanitize::{
     DEFAULT_MAX_LENGTH, MESSAGE_BODY_MAX_LENGTH, format_tool_result, sanitize_name,
     sanitize_name_with, sanitize_user_content,
@@ -292,7 +289,7 @@ fn random_63() -> i64 {
 }
 
 // ---------------------------------------------------------------------------------------------
-// One tool call: argument validation, resolution and the write redaction
+// One tool call: argument validation and resolution
 // ---------------------------------------------------------------------------------------------
 
 /// Why resolving or calling failed.
@@ -346,13 +343,12 @@ pub(crate) struct Call<'a> {
     pub(crate) acc: Arc<Account>,
     pub(crate) tool: &'static str,
     action: PolicyAction,
-    redact: Arc<AtomicBool>,
 }
 
 impl Call<'_> {
     /// Validates one chat or user argument and checks it against the policy.
     async fn validate(&self, param: &str, value: &Value) -> Result<Target, String> {
-        let target = validate_target(
+        validate_target(
             self.app,
             Some(&self.acc),
             self.tool,
@@ -360,17 +356,7 @@ impl Call<'_> {
             value,
             self.action,
         )
-        .await?;
-        if !is_chat_param(param) {
-            return Ok(target);
-        }
-        if self.action == PolicyAction::Write
-            && self.app.policy.has_chat_policy()
-            && self.app.policy.is_blocked(Some(target.ident()), None)
-        {
-            self.redact.store(true, Ordering::Relaxed);
-        }
-        Ok(target)
+        .await
     }
 
     /// Resolves a validated argument; `chat_param` tells whether the argument went through the
@@ -396,10 +382,7 @@ impl Call<'_> {
         if policy.is_blocked(Some(ChatIdent::Int(resolved_id)), Some(&pe))
             || policy.is_blocked(Some(target.ident()), None)
         {
-            if self.action == PolicyAction::Read {
-                return Err(Fail::Denied(None));
-            }
-            self.redact.store(true, Ordering::Relaxed);
+            return Err(Fail::Denied(None));
         }
         if allowlist_applies {
             if let Target::Id(id) | Target::Alias { id, .. } = target
@@ -476,8 +459,7 @@ async fn resolve_plain(acc: &Account, target: &Target) -> Result<Entity, Resolve
     }
 }
 
-/// Runs a tool body with the selected account, applying the blocklist redaction of write
-/// tools.
+/// Runs a tool body with the selected account.
 pub(crate) async fn run<'a, F, Fut>(
     app: &'a App,
     args: &Args,
@@ -495,23 +477,14 @@ where
         PolicyAction::Write
     };
     with_account(app, account_arg(args), readonly, |acc| {
-        let redact = Arc::new(AtomicBool::new(false));
         let call = Call {
             app,
             acc,
             tool,
             action,
-            redact: Arc::clone(&redact),
         };
         let fut = body(call);
-        async move {
-            let text = fut.await;
-            Ok(if redact.load(Ordering::Relaxed) {
-                BLOCKLIST_REDACTED_RESPONSE.to_owned()
-            } else {
-                text
-            })
-        }
+        async move { Ok(fut.await) }
     })
     .await
 }

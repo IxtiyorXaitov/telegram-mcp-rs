@@ -60,7 +60,6 @@ const PREFLIGHT_ALLOW_HEADERS: &str = "Content-Type, Accept, MCP-Protocol-Versio
 const EXPOSE_HEADERS: &str = "MCP-Protocol-Version, MCP-Session-Id";
 const DEFAULT_EXPOSE_HEADERS: &str = "*, mcp-protocol-version, mcp-session-id";
 const SERVER_NAME: &str = "telegram";
-const SERVER_VERSION: &str = "2.0.1";
 
 /// The static bearer token from `TELEGRAM_MCP_HTTP_TOKEN`.
 ///
@@ -119,6 +118,8 @@ pub struct NegotiationConfig {
     pub allowed_origins: Vec<String>,
     /// Whether bearer authentication is configured (disables the discovery probe).
     pub authenticated: bool,
+    /// The version the discovery probe reports (the server's own).
+    pub server_version: String,
 }
 
 /// State for [`guard_mcp`].
@@ -295,7 +296,7 @@ pub async fn negotiate(
         && path.trim_end_matches('/') == MCP_PATH
         && !config.authenticated
     {
-        return discovery(negotiated, origin.as_ref());
+        return discovery(negotiated, &config.server_version, origin.as_ref());
     }
 
     let mut response = next.run(request).await;
@@ -340,14 +341,14 @@ fn preflight(requested: Option<&[u8]>, origin: Option<&HeaderValue>) -> Response
     response
 }
 
-fn discovery(negotiated: &'static str, origin: Option<&HeaderValue>) -> Response {
+fn discovery(negotiated: &'static str, version: &str, origin: Option<&HeaderValue>) -> Response {
     let versions = SUPPORTED_PROTOCOL_VERSIONS
         .iter()
         .map(|v| format!("\"{v}\""))
         .collect::<Vec<_>>()
         .join(",");
     let body = format!(
-        r#"{{"name":"{SERVER_NAME}","version":"{SERVER_VERSION}","protocolVersions":[{versions}],"latestProtocolVersion":"{LATEST_PROTOCOL_VERSION}","negotiatedProtocolVersion":"{negotiated}"}}"#
+        r#"{{"name":"{SERVER_NAME}","version":"{version}","protocolVersions":[{versions}],"latestProtocolVersion":"{LATEST_PROTOCOL_VERSION}","negotiatedProtocolVersion":"{negotiated}"}}"#
     );
     let mut response = json_response(StatusCode::OK, body);
     let headers = response.headers_mut();
@@ -746,7 +747,10 @@ mod tests {
         assert_eq!(status, StatusCode::OK);
         assert_eq!(
             body,
-            r#"{"name":"telegram","version":"2.0.1","protocolVersions":["2024-11-05","2025-03-26","2025-06-18","2025-11-25","2026-07-28"],"latestProtocolVersion":"2026-07-28","negotiatedProtocolVersion":"2025-06-18"}"#
+            format!(
+                r#"{{"name":"telegram","version":"{}","protocolVersions":["2024-11-05","2025-03-26","2025-06-18","2025-11-25","2026-07-28"],"latestProtocolVersion":"2026-07-28","negotiatedProtocolVersion":"2025-06-18"}}"#,
+                env!("CARGO_PKG_VERSION")
+            )
         );
         assert_eq!(
             header_str(&headers, "mcp-protocol-version"),

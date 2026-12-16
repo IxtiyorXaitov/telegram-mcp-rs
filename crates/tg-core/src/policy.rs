@@ -3,8 +3,8 @@
 //! - `TELEGRAM_ALLOWED_CHAT_IDS` limits every operation to the listed chats. An entry is a
 //!   marked ID (kept exactly as written: allowing channel `-100123` never allows user `123`), a
 //!   username, or `<chat>:<topic>` to allow only some forum topics of a chat.
-//! - `TELEGRAM_BLOCKED_CHAT_IDS` refuses reads of the listed chats. Writes still run, but their
-//!   response is replaced (see [`BLOCKLIST_REDACTED_RESPONSE`]).
+//! - `TELEGRAM_BLOCKED_CHAT_IDS` refuses every tool call that names one of the listed chats,
+//!   reads and writes alike, before any request is sent.
 //! - `TELEGRAM_READ_STATUS_CHAT_IDS` gates the read-status tools.
 //!
 //! Matching compares marked IDs and usernames only, never an entity's bare `id`.
@@ -34,9 +34,33 @@ pub fn is_chat_param(name: &str) -> bool {
     CHAT_PARAM_NAMES.contains(&name)
 }
 
-/// The response a write tool returns instead of its own when a target chat is blocklisted.
-pub const BLOCKLIST_REDACTED_RESPONSE: &str =
-    "Action response omitted because the chat is blocklisted.";
+/// Parameters that name a user or a chat a tool acts on besides [`CHAT_PARAM_NAMES`]: members,
+/// invitees, lists of chats, the identity a message is sent as. Only the blocklist applies to
+/// them (a member of an allowed group need not be on the allowlist).
+pub const PEER_PARAM_NAMES: [&str; 9] = [
+    "user_id",
+    "user_ids",
+    "chat_ids",
+    "send_as",
+    "username",
+    "bot_username",
+    "allow_users",
+    "disallow_users",
+    "community",
+];
+
+/// Whether the blocklist applies to a parameter: one of [`CHAT_PARAM_NAMES`] or
+/// [`PEER_PARAM_NAMES`].
+#[must_use]
+pub fn is_blocklist_param(name: &str) -> bool {
+    is_chat_param(name) || PEER_PARAM_NAMES.contains(&name)
+}
+
+/// The refusal for a tool call that names a blocklisted chat.
+#[must_use]
+pub fn blocked_message(chat: &dyn fmt::Display) -> String {
+    format!("Access to chat '{chat}' is restricted by privacy policy (TELEGRAM_BLOCKED_CHAT_IDS).")
+}
 
 type FoldSet<T> = HashSet<T, foldhash::fast::RandomState>;
 
@@ -96,8 +120,9 @@ impl fmt::Display for ChatIdent<'_> {
     }
 }
 
-/// Whether the current tool call reads or writes. Read tools (and tools that return chat
-/// data) are refused for blocklisted chats; write tools run and get their response redacted.
+/// Whether the current tool call reads or writes. Both are refused for blocklisted chats; the
+/// allowlist applies to both too. Tools still say which one they do, so that a check can tell
+/// a reading call from a writing one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum PolicyAction {
     /// Read context. The default.
@@ -497,16 +522,16 @@ impl ChatPolicy {
         false
     }
 
-    /// Whether the chat may be used under the given policy action: reads of blocklisted chats
-    /// are refused, and with an allowlist the identifier, marked ID or username must be on it.
+    /// Whether the chat may be used: blocklisted chats are refused whatever the action, and
+    /// with an allowlist the identifier, marked ID or username must be on it.
     #[must_use]
     pub fn is_allowed(
         &self,
         ident: Option<ChatIdent<'_>>,
         entity: Option<&Entity>,
-        action: PolicyAction,
+        _action: PolicyAction,
     ) -> bool {
-        if action == PolicyAction::Read && self.is_blocked(ident, entity) {
+        if self.is_blocked(ident, entity) {
             return false;
         }
         let Some(allowed) = &self.allowed else {
@@ -556,11 +581,8 @@ impl ChatPolicy {
         action: PolicyAction,
     ) -> Option<String> {
         let shown = DisplayIdent(ident);
-        if action == PolicyAction::Read && self.is_blocked(ident, entity) {
-            return Some(format!(
-                "Access to chat '{shown}' is restricted by privacy policy \
-                 (TELEGRAM_BLOCKED_CHAT_IDS)."
-            ));
+        if self.is_blocked(ident, entity) {
+            return Some(blocked_message(&shown));
         }
         if !self.is_allowed(ident, entity, action) {
             return Some(format!(
@@ -759,8 +781,7 @@ mod tests {
                 "Access to chat 'nope' is restricted by privacy policy (TELEGRAM_ALLOWED_CHAT_IDS)."
             )
         );
-        // Blocked: reads are refused with the blocklist text, writes fall through to the
-        // allowlist.
+        // Blocked: reads and writes are both refused with the blocklist text.
         assert!(policy.is_blocked(Some(ChatIdent::Str("@BAD")), None));
         assert!(policy.is_blocked(Some(ChatIdent::Int(-5)), None));
         assert!(policy.is_blocked(Some(ChatIdent::Str(" -5 ")), None));
@@ -783,7 +804,20 @@ mod tests {
                 .check_access(Some(ChatIdent::Int(-5)), None, PolicyAction::Write)
                 .as_deref(),
             Some(
-                "Access to chat '-5' is restricted by privacy policy (TELEGRAM_ALLOWED_CHAT_IDS)."
+                "Access to chat '-5' is restricted by privacy policy (TELEGRAM_BLOCKED_CHAT_IDS)."
+            )
+        );
+        assert!(!policy.is_allowed(Some(ChatIdent::Int(-5)), None, PolicyAction::Write));
+        assert_eq!(
+            policy
+                .check_access(
+                    None,
+                    Some(&Entity::user(1, None, None).with_username("bad")),
+                    PolicyAction::Write
+                )
+                .as_deref(),
+            Some(
+                "Access to chat 'None' is restricted by privacy policy (TELEGRAM_BLOCKED_CHAT_IDS)."
             )
         );
         assert_eq!(
@@ -810,11 +844,27 @@ mod tests {
         let blocked_only = ChatPolicy::new(None, Some("5"), Some("5"));
         assert!(blocked_only.blocklist_enabled());
         assert!(!blocked_only.allowlist_enabled());
-        assert!(blocked_only.is_allowed(Some(ChatIdent::Int(5)), None, PolicyAction::Write));
+        assert!(!blocked_only.is_allowed(Some(ChatIdent::Int(5)), None, PolicyAction::Write));
         assert!(!blocked_only.is_allowed(Some(ChatIdent::Int(5)), None, PolicyAction::Read));
+        assert!(blocked_only.is_allowed(Some(ChatIdent::Int(6)), None, PolicyAction::Write));
+        assert_eq!(
+            blocked_only.check_access(Some(ChatIdent::Int(5)), None, PolicyAction::Write),
+            Some(blocked_message(&5))
+        );
         assert_eq!(blocked_only.read_status_error(5), None);
         assert!(is_chat_param("group_id"));
         assert!(!is_chat_param("user_id"));
+        for name in [
+            "chat_id",
+            "from_chat_id",
+            "to_chat_id",
+            "user_id",
+            "user_ids",
+            "send_as",
+        ] {
+            assert!(is_blocklist_param(name), "{name}");
+        }
+        assert!(!is_blocklist_param("message_id"));
     }
 
     #[test]

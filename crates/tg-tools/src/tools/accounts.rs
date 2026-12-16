@@ -33,10 +33,18 @@ fn status_name(s: &enums::UserStatus) -> &'static str {
 
 async fn list_accounts(ctx: ToolContext<App>, _args: Args) -> Result<String, ToolError> {
     let mut lines = String::new();
-    for (i, acc) in ctx.state().accounts.all().iter().enumerate() {
+    for (i, (label, acc)) in ctx.state().accounts.entries().into_iter().enumerate() {
         if i > 0 {
             lines.push('\n');
         }
+        let acc = match acc {
+            Ok(acc) => acc,
+            Err(reason) => {
+                let reason = reason.strip_prefix("Error: ").unwrap_or(&reason);
+                let _ = write!(lines, "{label}: not connected ({reason})");
+                continue;
+            }
+        };
         match acc.client.get_me().await {
             Ok(Some(me)) => {
                 let raw = format!(
