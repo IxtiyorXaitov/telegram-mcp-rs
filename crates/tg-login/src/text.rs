@@ -31,6 +31,12 @@ pub(crate) fn canonical_label(label: &str) -> String {
     label.trim().to_lowercase().replace('-', "_")
 }
 
+/// Whether a label names the main account: `default` is what the server calls the account of
+/// `TELEGRAM_SESSION_STRING`, so a new account must not take it.
+pub(crate) fn is_reserved_label(label: &str) -> bool {
+    canonical_label(label) == "default"
+}
+
 /// The variable the session string belongs in for a canonical label.
 pub(crate) fn env_var_name(label: &str) -> String {
     if label.is_empty() {
@@ -168,6 +174,11 @@ mod tests {
         assert_eq!(canonical_label("  My-Work "), "my_work");
         assert_eq!(env_var_name(""), "TELEGRAM_SESSION_STRING");
         assert_eq!(env_var_name("my_work"), "TELEGRAM_SESSION_STRING_MY_WORK");
+        assert!(is_reserved_label("default"));
+        assert!(is_reserved_label(" DEFAULT "));
+        assert!(is_reserved_label("Default"));
+        assert!(!is_reserved_label("defaults"));
+        assert!(!is_reserved_label(""));
     }
 
     #[test]

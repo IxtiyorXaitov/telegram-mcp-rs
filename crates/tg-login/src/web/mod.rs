@@ -485,6 +485,9 @@ struct StartIn {
     #[serde(default)]
     label: String,
     method: String,
+    /// Log in again to an account that is already saved, replacing its session.
+    #[serde(default)]
+    replace: bool,
 }
 
 async fn login_start(State(app): State<Arc<App>>, Json(input): Json<StartIn>) -> Reply {
@@ -496,6 +499,25 @@ async fn login_start(State(app): State<Arc<App>>, Json(input): Json<StartIn>) ->
         return Err(Failure::bad(
             "Use only letters, digits and _ in the account name.",
         ));
+    }
+    let saved = settings::read(&app)
+        .get(&text::env_var_name(&label))
+        .is_some_and(|v| !v.trim().is_empty());
+    if input.replace {
+        if !saved {
+            return Err(Failure::conflict(
+                "This account is no longer saved. Add it again.",
+            ));
+        }
+    } else if text::is_reserved_label(&label) {
+        return Err(Failure::bad(
+            "The name default belongs to the main account. Choose another name.",
+        ));
+    } else if saved {
+        return Err(Failure::conflict(format!(
+            "An account named {} is already saved. Use Log in again on it to replace its session.",
+            if label.is_empty() { "main" } else { &label }
+        )));
     }
     let step = login::start(&app, creds, label, input.method == "qr").await?;
     Ok(step_json(&step))
