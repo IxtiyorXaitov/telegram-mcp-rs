@@ -83,6 +83,7 @@ export interface Access {
 export interface State {
   version: string;
   settings_file: string | null;
+  secrets: 'keychain' | 'file';
   test_dc: boolean;
   credentials: { api_id: number; from: 'page' | 'saved' | 'app' } | null;
   accounts: { label: string }[];

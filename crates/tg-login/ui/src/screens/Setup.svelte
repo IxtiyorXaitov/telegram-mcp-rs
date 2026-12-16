@@ -4,11 +4,14 @@
   import AtSign from '@lucide/svelte/icons/at-sign';
   import Bookmark from '@lucide/svelte/icons/bookmark';
   import Check from '@lucide/svelte/icons/check';
+  import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import Copy from '@lucide/svelte/icons/copy';
   import FolderLock from '@lucide/svelte/icons/folder-lock';
   import Moon from '@lucide/svelte/icons/moon';
   import Phone from '@lucide/svelte/icons/phone';
   import Plus from '@lucide/svelte/icons/plus';
+  import RotateCw from '@lucide/svelte/icons/rotate-cw';
+  import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
   import Sun from '@lucide/svelte/icons/sun';
   import Terminal from '@lucide/svelte/icons/terminal';
   import Trash from '@lucide/svelte/icons/trash';
@@ -22,23 +25,35 @@
   import Spinner from '../components/Spinner.svelte';
   import { toast } from '../components/Toast.svelte';
   import ChatPicker from './ChatPicker.svelte';
-  import { get, post, type Access, type Account, type Chat, type Client, type State } from '../lib/api';
+  import {
+    ApiError,
+    get,
+    post,
+    type Access,
+    type Account,
+    type Chat,
+    type Client,
+    type State,
+  } from '../lib/api';
   import { kindText } from '../lib/chats';
   import { theme, toggleTheme } from '../lib/theme.svelte';
 
   interface Props {
     info: State;
     onaddaccount: (label: string) => void;
+    onrelogin: (label: string) => void;
     onfinish: () => void;
     onchanged: () => void;
   }
 
-  let { info, onaddaccount, onfinish, onchanged }: Props = $props();
+  let { info, onaddaccount, onrelogin, onfinish, onchanged }: Props = $props();
 
   const labels = $derived(info.accounts.map((a) => a.label));
   const main = $derived(labels.includes('') ? '' : (labels[0] ?? ''));
 
-  let accounts = $state<Record<string, Account | { error: string }>>({});
+  // An account that could not be read keeps the error and its HTTP status: 502 means Telegram
+  // or the keychain could not be reached, anything else that logging in again may help.
+  let accounts = $state<Record<string, Account | { error: string; status: number }>>({});
   let access = $state<Access>({ mode: 'all', chats: [] });
   let chats = $state<Chat[] | null>(null);
   let chatsError = $state('');
@@ -50,6 +65,9 @@
   let adding = $state(false);
   let newLabel = $state('');
   let removing = $state<string | null>(null);
+  let removeBusy = $state(false);
+  let removeFailed = $state<{ label: string; message: string } | null>(null);
+  let advanced = $state(false);
   let finishing = $state(false);
 
   $effect.pre(() => {
@@ -67,7 +85,10 @@
     try {
       accounts[label] = await post<Account>('/account', { label });
     } catch (err) {
-      accounts[label] = { error: (err as Error).message };
+      accounts[label] = {
+        error: (err as Error).message,
+        status: err instanceof ApiError ? err.status : 0,
+      };
     }
   }
 
@@ -151,15 +172,50 @@
     }
   }
 
-  async function removeAccount(label: string) {
-    removing = null;
+  async function removeAccount(label: string, local = false) {
+    removeBusy = true;
     try {
-      await post('/accounts/remove', { label });
-      toast('The account was removed from this computer.');
+      const res = await post<{ logged_out: boolean }>('/accounts/remove', { label, local });
+      toast(
+        res.logged_out
+          ? 'Logged out and removed from this computer.'
+          : 'The account was removed from this computer.',
+      );
       onchanged();
     } catch (err) {
-      toast((err as Error).message, true);
+      // Nothing was deleted: offer to remove the session here without logging it out.
+      if (!local) removeFailed = { label, message: (err as Error).message };
+      else toast((err as Error).message, true);
+    } finally {
+      removeBusy = false;
+      removing = null;
+      if (local) removeFailed = null;
     }
+  }
+
+  function canLogInAgain(label: string): boolean {
+    const a = accounts[label];
+    return !!a && 'error' in a && a.status !== 502 && a.status !== 0;
+  }
+
+  const newName = $derived(newLabel.trim().toLowerCase().replace(/-/g, '_'));
+  const newNameProblem = $derived(
+    !newName
+      ? ''
+      : !/^[a-z0-9_]+$/.test(newName)
+        ? 'Only letters, digits and _'
+        : newName === 'default'
+          ? 'Reserved for the main account'
+          : labels.includes(newName)
+            ? 'Already saved'
+            : '',
+  );
+
+  function addAccount() {
+    if (!newName || newNameProblem) return;
+    adding = false;
+    onaddaccount(newName);
+    newLabel = '';
   }
 
   async function finish() {
@@ -214,8 +270,15 @@
         <p class="status">logged in</p>
       {:else if me && 'error' in me}
         <Avatar title="?" size={7.5} />
-        <h2>Main account</h2>
+        <h2>{main ? main : 'Main account'}</h2>
         <p class="status error">{me.error}</p>
+        {#if canLogInAgain(main)}
+          <div class="relogin">
+            <Button variant="tint" size="small" onclick={() => onrelogin(main)}>
+              <RotateCw size={18} /> Log in again
+            </Button>
+          </div>
+        {/if}
       {:else}
         <div class="avatar-skeleton"></div>
         <div class="name-skeleton"></div>
@@ -369,8 +432,8 @@
         {/if}
       {/if}
       <p class="footnote">
-        Each app gets one entry named telegram that starts telegram-mcp. Your session stays in one
-        private file on this computer.
+        Each app gets one entry named telegram that starts telegram-mcp. Your session stays on this
+        computer.
       </p>
     </section>
 
@@ -380,12 +443,27 @@
         {@const a = accounts[label]}
         <ListItem
           title={accountName(label)}
-          subtitle={label ? `account name: ${label}` : 'main account'}
+          subtitle={a && 'error' in a
+            ? a.error
+            : label
+              ? `account name: ${label}`
+              : 'main account'}
         >
           {#snippet leading()}
             <Avatar title={accountName(label)} id={a && 'id' in a ? a.id : 0} size={2.625} />
           {/snippet}
           {#snippet trailing()}
+            {#if canLogInAgain(label)}
+              <Button
+                variant="text"
+                round
+                aria-label="Log in to {accountName(label)} again"
+                title="Log in again"
+                onclick={() => onrelogin(label)}
+              >
+                <RotateCw size={20} />
+              </Button>
+            {/if}
             <Button
               variant="text"
               round
@@ -402,15 +480,33 @@
       </ListItem>
     </section>
 
-    <section class="section last">
-      {#if info.settings_file}
-        <ListItem title="Settings file" subtitle={info.settings_file} multiline>
-          {#snippet icon()}<FolderLock />{/snippet}
-        </ListItem>
-      {/if}
+    <section class="section">
       <div class="finish">
         <Button onclick={finish} loading={finishing}>Finish setup</Button>
       </div>
+    </section>
+
+    <section class="section last">
+      <ListItem onclick={() => (advanced = !advanced)} title="Advanced">
+        {#snippet icon()}<SlidersHorizontal />{/snippet}
+        {#snippet trailing()}
+          <span class="chevron" class:open={advanced} aria-hidden="true"><ChevronDown size={20} /></span>
+        {/snippet}
+      </ListItem>
+      {#if advanced}
+        <div transition:slide={{ duration: 200 }}>
+          {#if info.settings_file}
+            <ListItem title="Settings file" subtitle={info.settings_file} multiline>
+              {#snippet icon()}<FolderLock />{/snippet}
+            </ListItem>
+          {/if}
+          <p class="footnote">
+            {info.secrets === 'keychain'
+              ? 'Your session is kept in the system keychain. The settings file holds only the other settings.'
+              : 'Your session is kept in a private file that only you can read.'}
+          </p>
+        </div>
+      {/if}
     </section>
   </div>
 </main>
@@ -434,43 +530,70 @@
     class="modal-form"
     onsubmit={(e) => {
       e.preventDefault();
-      adding = false;
-      onaddaccount(newLabel.trim().toLowerCase());
-      newLabel = '';
+      addAccount();
     }}
   >
     <p class="modal-text">
       Give the account a short name, such as work. The assistant uses it to tell your accounts
-      apart.
+      apart. The name default is taken by the main account.
     </p>
-    <Input label="Account name" bind:value={newLabel} autocomplete="off" spellcheck="false" />
+    <Input
+      label="Account name"
+      bind:value={newLabel}
+      error={newNameProblem}
+      autocomplete="off"
+      spellcheck="false"
+    />
   </form>
   {#snippet footer()}
     <Button variant="text" size="small" onclick={() => (adding = false)}>Cancel</Button>
-    <Button
-      variant="text"
-      size="small"
-      disabled={!/^[a-z0-9_]+$/i.test(newLabel.trim()) || labels.includes(newLabel.trim().toLowerCase())}
-      onclick={() => {
-        adding = false;
-        onaddaccount(newLabel.trim().toLowerCase());
-        newLabel = '';
-      }}
-    >
+    <Button variant="text" size="small" disabled={!newName || !!newNameProblem} onclick={addAccount}>
       Next
     </Button>
   {/snippet}
 </Modal>
 
-<Modal open={removing !== null} title="Remove account" onclose={() => (removing = null)}>
+<Modal open={removing !== null} title="Remove account" onclose={() => !removeBusy && (removing = null)}>
   <p class="modal-text">
-    Remove {removing !== null ? accountName(removing) : ''} from this computer? The session is deleted
-    from the settings file. The account itself stays as it is.
+    Log out of {removing !== null ? accountName(removing) : ''} and remove it from this computer? Telegram
+    ends this session and it is deleted here. The account itself stays as it is.
   </p>
   {#snippet footer()}
-    <Button variant="text" size="small" onclick={() => (removing = null)}>Cancel</Button>
-    <Button variant="danger-text" size="small" onclick={() => removing !== null && removeAccount(removing)}>
+    <Button variant="text" size="small" disabled={removeBusy} onclick={() => (removing = null)}>
+      Cancel
+    </Button>
+    <Button
+      variant="danger-text"
+      size="small"
+      loading={removeBusy}
+      onclick={() => removing !== null && removeAccount(removing)}
+    >
       Remove
+    </Button>
+  {/snippet}
+</Modal>
+
+<Modal
+  open={removeFailed !== null}
+  title="Could not log out"
+  onclose={() => !removeBusy && (removeFailed = null)}
+>
+  <p class="modal-text">{removeFailed?.message}</p>
+  <p class="modal-text">
+    Remove {removeFailed ? accountName(removeFailed.label) : ''} from this computer anyway? The session
+    then stays active on Telegram until you end it in the Telegram app under Settings, Devices.
+  </p>
+  {#snippet footer()}
+    <Button variant="text" size="small" disabled={removeBusy} onclick={() => (removeFailed = null)}>
+      Cancel
+    </Button>
+    <Button
+      variant="danger-text"
+      size="small"
+      loading={removeBusy}
+      onclick={() => removeFailed && removeAccount(removeFailed.label, true)}
+    >
+      Remove anyway
     </Button>
   {/snippet}
 </Modal>
@@ -633,6 +756,21 @@
 
   .finish {
     padding: 1rem 0.5rem 1.5rem;
+  }
+
+  .relogin {
+    margin-top: 0.875rem;
+  }
+
+  .chevron {
+    display: flex;
+    padding-inline-end: 0.5rem;
+    color: var(--color-text-secondary);
+    transition: transform 0.2s ease;
+  }
+
+  .chevron.open {
+    transform: rotate(180deg);
   }
 
   .section.last {

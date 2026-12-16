@@ -28,6 +28,8 @@
   let info = $state<State | null>(null);
   let step = $state<Step>({ step: 'connecting' });
   let editPhone = $state('');
+  // Logging in again to a saved account replaces its session instead of adding one.
+  let replacing = $state(false);
   let polling = 0;
 
   async function refresh() {
@@ -63,9 +65,10 @@
     return () => clearTimeout(polling);
   });
 
-  function chooseMethod(label: string) {
+  function chooseMethod(label: string, replace = false) {
     clearTimeout(polling);
     editPhone = '';
+    replacing = replace;
     screen = { name: 'method', label };
   }
 
@@ -74,7 +77,7 @@
     screen = { name: 'login', label };
     step = { step: 'connecting' };
     try {
-      setStep(await post<Step>('/login/start', { label, method }));
+      setStep(await post<Step>('/login/start', { label, method, replace: replacing }));
     } catch (err) {
       setStep({ step: 'failed', message: (err as Error).message });
     }
@@ -101,6 +104,7 @@
   }
 
   async function loggedIn(name: string) {
+    replacing = false;
     toast(`Logged in as ${name || 'your account'}`);
     await refresh();
     screen = { name: 'setup' };
@@ -110,6 +114,7 @@
     clearTimeout(polling);
     await post('/login/cancel').catch(() => undefined);
     await refresh();
+    replacing = false;
     screen = info?.accounts.length ? { name: 'setup' } : { name: 'method', label: '' };
   }
 
@@ -134,15 +139,16 @@
       if (screen.name !== 'credentials') return;
       const account = screen.label;
       await refresh();
-      chooseMethod(account);
+      chooseMethod(account, replacing);
     }}
     onback={() => {
-      if (screen.name === 'credentials') chooseMethod(screen.label);
+      if (screen.name === 'credentials') chooseMethod(screen.label, replacing);
     }}
   />
 {:else if screen.name === 'method'}
   <LoginMethod
     available={!!info?.credentials}
+    again={replacing}
     ondeveloper={() => (screen = { name: 'credentials', label })}
     onchoose={(method) => startLogin(label, method)}
     oncancel={canCancel ? cancelLogin : undefined}
@@ -184,7 +190,8 @@
 {:else if screen.name === 'setup' && info}
   <Setup
     {info}
-    onaddaccount={chooseMethod}
+    onaddaccount={(label) => chooseMethod(label)}
+    onrelogin={(label) => chooseMethod(label, true)}
     onfinish={() => (screen = { name: 'finished' })}
     onchanged={refresh}
   />
