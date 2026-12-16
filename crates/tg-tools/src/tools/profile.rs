@@ -277,17 +277,44 @@ async fn delete_profile_photo(ctx: ToolContext<App>, args: Args) -> Result<Strin
 async fn get_privacy_settings(ctx: ToolContext<App>, args: Args) -> Result<String, ToolError> {
     const TOOL: &str = "get_privacy_settings";
     let app = ctx.state();
-    with_account(app, account_arg(&args), true, |acc| async move {
-        let req = functions::account::GetPrivacy {
-            key: enums::InputPrivacyKey::StatusTimestamp,
-        };
-        Ok(match acc.client.invoke(&req).await {
-            Ok(enums::account::PrivacyRules::PrivacyRules(rules)) => {
-                jsonfmt::dumps_indent2(&privacy_record("last_seen", &rules)).unwrap_or_default()
+    let wanted = args
+        .raw("key")
+        .and_then(Value::as_str)
+        .filter(|k| !k.trim().is_empty())
+        .unwrap_or("last_seen")
+        .to_owned();
+    let keys: Vec<(&'static str, enums::InputPrivacyKey)> =
+        if strconv::lower(wanted.trim()) == "all" {
+            PRIVACY_KEY_NAMES
+                .iter()
+                .filter_map(|name| privacy_key(name))
+                .collect()
+        } else {
+            match privacy_key(&wanted) {
+                Some(k) => vec![k],
+                None => return Ok(unknown_privacy_key(&wanted)),
             }
-            Ok(_) => other_reply(TOOL),
-            Err(e) => rpc_reply(TOOL, e),
-        })
+        };
+    let all = keys.len() > 1;
+    let keys = &keys;
+    with_account(app, account_arg(&args), true, |acc| async move {
+        let mut records = Vec::with_capacity(keys.len());
+        for (name, key) in keys {
+            let req = functions::account::GetPrivacy { key: key.clone() };
+            match acc.client.invoke(&req).await {
+                Ok(enums::account::PrivacyRules::PrivacyRules(rules)) => {
+                    records.push(privacy_record(name, &rules));
+                }
+                Ok(_) => return Ok(other_reply(TOOL)),
+                Err(e) => return Ok(rpc_reply(TOOL, e)),
+            }
+        }
+        let out = if all {
+            Value::Array(records)
+        } else {
+            records.pop().unwrap_or(Value::Null)
+        };
+        Ok(jsonfmt::dumps_indent2(&out).unwrap_or_default())
     })
     .await
 }
@@ -321,6 +348,12 @@ fn privacy_record(setting: &str, rules: &types::account::PrivacyRules) -> Value 
     let (mut allow_users, mut disallow_users) = (Vec::new(), Vec::new());
     let (mut allow_chats, mut disallow_chats) = (Vec::new(), Vec::new());
     let mut also = Vec::new();
+    // Close friends is the main choice when nothing wider is allowed.
+    let close_friends_only = rules.rules.contains(&P::PrivacyValueAllowCloseFriends)
+        && !rules
+            .rules
+            .iter()
+            .any(|r| matches!(r, P::PrivacyValueAllowAll | P::PrivacyValueAllowContacts));
     for rule in &rules.rules {
         match rule {
             P::PrivacyValueAllowAll => base = "everybody",
@@ -331,6 +364,7 @@ fn privacy_record(setting: &str, rules: &types::account::PrivacyRules) -> Value 
                 }
             }
             P::PrivacyValueDisallowContacts => base = "nobody",
+            P::PrivacyValueAllowCloseFriends if close_friends_only => {}
             P::PrivacyValueAllowUsers(r) => {
                 allow_users.extend(r.users.iter().map(|&id| person(id)));
             }
@@ -347,6 +381,9 @@ fn privacy_record(setting: &str, rules: &types::account::PrivacyRules) -> Value 
             P::PrivacyValueDisallowBots => also.push("not_bots"),
             _ => also.push("other"),
         }
+    }
+    if close_friends_only {
+        base = "close_friends";
     }
     json!({
         "setting": setting,
@@ -377,14 +414,80 @@ fn status_record(status: Option<&enums::UserStatus>) -> Value {
 // ---------------------------------------------------------------------------------------------
 // set_privacy_settings
 
-/// The privacy key of a setting name (`status`, `phone`, `profile_photo`).
-fn privacy_key(key: &str) -> Option<enums::InputPrivacyKey> {
-    match key {
-        "status" => Some(enums::InputPrivacyKey::StatusTimestamp),
-        "phone" => Some(enums::InputPrivacyKey::PhoneNumber),
-        "profile_photo" => Some(enums::InputPrivacyKey::ProfilePhoto),
-        _ => None,
-    }
+/// The privacy settings by name, in the order `key='all'` lists them.
+const PRIVACY_KEY_NAMES: [&str; 14] = [
+    "last_seen",
+    "phone_number",
+    "added_by_phone",
+    "profile_photo",
+    "forwards",
+    "phone_call",
+    "phone_p2p",
+    "chat_invite",
+    "voice_messages",
+    "about",
+    "birthday",
+    "gifts_auto_save",
+    "no_paid_messages",
+    "saved_music",
+];
+
+/// The name and privacy key of a setting; older names (`status`, `phone`) still work.
+fn privacy_key(key: &str) -> Option<(&'static str, enums::InputPrivacyKey)> {
+    use enums::InputPrivacyKey as K;
+    let key = strconv::lower(key.trim()).replace(['-', ' '], "_");
+    Some(match key.as_str() {
+        "last_seen" | "status" | "status_timestamp" | "online" => ("last_seen", K::StatusTimestamp),
+        "phone_number" | "phone" => ("phone_number", K::PhoneNumber),
+        "added_by_phone" | "find_by_phone" => ("added_by_phone", K::AddedByPhone),
+        "profile_photo" | "photo" => ("profile_photo", K::ProfilePhoto),
+        "forwards" | "forwarded_messages" => ("forwards", K::Forwards),
+        "phone_call" | "calls" => ("phone_call", K::PhoneCall),
+        "phone_p2p" | "p2p" => ("phone_p2p", K::PhoneP2P),
+        "chat_invite" | "invites" => ("chat_invite", K::ChatInvite),
+        "voice_messages" | "voice" => ("voice_messages", K::VoiceMessages),
+        "about" | "bio" => ("about", K::About),
+        "birthday" => ("birthday", K::Birthday),
+        "gifts_auto_save" | "gifts" => ("gifts_auto_save", K::StarGiftsAutoSave),
+        "no_paid_messages" => ("no_paid_messages", K::NoPaidMessages),
+        "saved_music" | "music" => ("saved_music", K::SavedMusic),
+        _ => return None,
+    })
+}
+
+/// The refusal for a setting name that is not known.
+fn unknown_privacy_key(key: &str) -> String {
+    format!(
+        "Error: Unsupported privacy key '{key}'. Supported keys: {}",
+        PRIVACY_KEY_NAMES.join(", ")
+    )
+}
+
+/// The rule for the main choice of a setting (`everybody`, `contacts`, `close_friends`,
+/// `nobody`).
+fn main_privacy_rule(rule: &str) -> Option<enums::InputPrivacyRule> {
+    use enums::InputPrivacyRule as I;
+    let rule = strconv::lower(rule.trim()).replace(['-', ' '], "_");
+    Some(match rule.as_str() {
+        "everybody" | "everyone" | "all" => I::InputPrivacyValueAllowAll,
+        "contacts" | "my_contacts" => I::InputPrivacyValueAllowContacts,
+        "close_friends" => I::InputPrivacyValueAllowCloseFriends,
+        "nobody" | "none" => I::InputPrivacyValueDisallowAll,
+        _ => return None,
+    })
+}
+
+/// Whether a rule is a main choice rather than an exception.
+fn is_main_rule(rule: &enums::PrivacyRule) -> bool {
+    use enums::PrivacyRule as P;
+    matches!(
+        rule,
+        P::PrivacyValueAllowAll
+            | P::PrivacyValueAllowContacts
+            | P::PrivacyValueAllowCloseFriends
+            | P::PrivacyValueDisallowContacts
+            | P::PrivacyValueDisallowAll
+    )
 }
 
 /// A refusal whose text is safe to show.
@@ -484,6 +587,7 @@ fn merged_privacy_rules(
     current: &types::account::PrivacyRules,
     allow: Vec<(i64, enums::InputUser)>,
     disallow: Vec<(i64, enums::InputUser)>,
+    main: Option<enums::InputPrivacyRule>,
 ) -> Result<Vec<enums::InputPrivacyRule>, PrivacyRefusal> {
     let known: Vec<(i64, enums::InputUser)> = current
         .users
@@ -508,6 +612,8 @@ fn merged_privacy_rules(
         let (ids, bucket) = match rule {
             enums::PrivacyRule::PrivacyValueAllowUsers(r) => (&r.users, &mut allowed),
             enums::PrivacyRule::PrivacyValueDisallowUsers(r) => (&r.users, &mut disallowed),
+            // A new main choice replaces the old one; exceptions stay.
+            other if main.is_some() && is_main_rule(other) => continue,
             other => {
                 rest.push(input_privacy_rule(other)?);
                 continue;
@@ -549,6 +655,8 @@ fn merged_privacy_rules(
         ));
     }
     rules.extend(rest);
+    // Telegram reads the rules in order: the main choice goes last.
+    rules.extend(main);
     Ok(rules)
 }
 
@@ -575,6 +683,8 @@ async fn set_privacy_settings(ctx: ToolContext<App>, args: Args) -> Result<Strin
     let app = ctx.state();
     let key: String = args.get("key")?;
     let key = &key;
+    let rule: Option<String> = args.get("rule")?;
+    let rule = &rule;
     let args = &args;
     with_account(app, account_arg(args), false, |acc| async move {
         let allow_users =
@@ -594,18 +704,27 @@ async fn set_privacy_settings(ctx: ToolContext<App>, args: Args) -> Result<Strin
             Ok(v) => v,
             Err(reply) => return Ok(reply),
         };
-        let Some(privacy_key) = privacy_key(key) else {
-            return Ok(format!(
-                "Error: Unsupported privacy key '{key}'. Supported keys: status, phone, \
-                 profile_photo"
-            ));
+        let Some((_, privacy_key)) = privacy_key(key) else {
+            return Ok(unknown_privacy_key(key));
+        };
+        let main = match rule.as_deref().map(str::trim).filter(|r| !r.is_empty()) {
+            None => None,
+            Some(r) => match main_privacy_rule(r) {
+                Some(m) => Some(m),
+                None => {
+                    return Ok(format!(
+                        "Error: Unknown rule '{r}'. Use everybody, contacts, close_friends or \
+                         nobody."
+                    ));
+                }
+            },
         };
         let allow_users = allow_users.unwrap_or_default();
         let disallow_users = disallow_users.unwrap_or_default();
-        if allow_users.is_empty() && disallow_users.is_empty() {
+        if allow_users.is_empty() && disallow_users.is_empty() && main.is_none() {
             return Ok(
-                "Error: Pass allow_users and/or disallow_users. This tool only adds \
-                       exceptions; the main choice is changed in the Telegram app."
+                "Error: Pass rule (everybody, contacts, close_friends or nobody), allow_users \
+                 and/or disallow_users."
                     .to_owned(),
             );
         }
@@ -643,7 +762,7 @@ async fn set_privacy_settings(ctx: ToolContext<App>, args: Args) -> Result<Strin
             Ok(_) => return Ok(other_reply(TOOL)),
             Err(e) => return Ok(rpc_reply(TOOL, e)),
         };
-        let rules = match merged_privacy_rules(&current, allow, disallow) {
+        let rules = match merged_privacy_rules(&current, allow, disallow, main) {
             Ok(r) => r,
             Err(r) => return Ok(refusal(r)),
         };
@@ -1156,7 +1275,7 @@ mod tests {
             chats: vec![],
             users: vec![],
         };
-        assert!(merged_privacy_rules(&current, vec![], vec![]).is_err());
+        assert!(merged_privacy_rules(&current, vec![], vec![], None).is_err());
         let current = types::account::PrivacyRules {
             rules: vec![enums::PrivacyRule::PrivacyValueAllowContacts],
             chats: vec![],
@@ -1166,6 +1285,7 @@ mod tests {
             &current,
             vec![(1, user(1)), (2, user(2))],
             vec![(1, user(1))],
+            None,
         )
         .ok()
         .unwrap();
@@ -1185,5 +1305,97 @@ mod tests {
                 enums::InputPrivacyRule::InputPrivacyValueAllowContacts,
             ]
         );
+    }
+
+    #[test]
+    fn privacy_key_names() {
+        use enums::InputPrivacyKey as K;
+        assert_eq!(privacy_key("status"), Some(("last_seen", K::StatusTimestamp)));
+        assert_eq!(privacy_key("phone"), Some(("phone_number", K::PhoneNumber)));
+        assert_eq!(
+            privacy_key("profile_photo"),
+            Some(("profile_photo", K::ProfilePhoto))
+        );
+        assert_eq!(privacy_key("Voice Messages"), Some(("voice_messages", K::VoiceMessages)));
+        assert_eq!(privacy_key("bio"), Some(("about", K::About)));
+        assert_eq!(privacy_key("phone-p2p"), Some(("phone_p2p", K::PhoneP2P)));
+        assert_eq!(privacy_key("nope"), None);
+        for name in PRIVACY_KEY_NAMES {
+            assert_eq!(privacy_key(name).map(|(n, _)| n), Some(name));
+        }
+        assert!(unknown_privacy_key("x").contains("saved_music"));
+    }
+
+    #[test]
+    fn privacy_main_rule() {
+        use enums::{InputPrivacyRule as I, PrivacyRule as P};
+        assert_eq!(main_privacy_rule("Everybody"), Some(I::InputPrivacyValueAllowAll));
+        assert_eq!(main_privacy_rule("contacts"), Some(I::InputPrivacyValueAllowContacts));
+        assert_eq!(
+            main_privacy_rule("close friends"),
+            Some(I::InputPrivacyValueAllowCloseFriends)
+        );
+        assert_eq!(main_privacy_rule("nobody"), Some(I::InputPrivacyValueDisallowAll));
+        assert_eq!(main_privacy_rule("friends"), None);
+        // The old main choice goes, the exceptions stay, the new choice comes last.
+        let current = types::account::PrivacyRules {
+            rules: vec![
+                P::PrivacyValueDisallowUsers(Box::new(types::PrivacyValueDisallowUsers {
+                    users: vec![3],
+                })),
+                P::PrivacyValueAllowChatParticipants(Box::new(
+                    types::PrivacyValueAllowChatParticipants { chats: vec![8] },
+                )),
+                P::PrivacyValueAllowContacts,
+                P::PrivacyValueDisallowAll,
+            ],
+            chats: vec![],
+            users: vec![enums::User::User(Box::new(
+                crate::tools::test_users::user(3, "Eve", None),
+            ))],
+        };
+        let rules = merged_privacy_rules(
+            &current,
+            vec![],
+            vec![],
+            Some(I::InputPrivacyValueDisallowAll),
+        )
+        .ok()
+        .unwrap();
+        assert_eq!(rules.len(), 3);
+        assert!(matches!(rules[0], I::InputPrivacyValueDisallowUsers(_)));
+        assert!(matches!(rules[1], I::InputPrivacyValueAllowChatParticipants(_)));
+        assert_eq!(rules[2], I::InputPrivacyValueDisallowAll);
+        // Without a new main choice the old one is kept.
+        let kept = merged_privacy_rules(&current, vec![], vec![], None)
+            .ok()
+            .unwrap();
+        assert_eq!(kept.len(), 4);
+    }
+
+    #[test]
+    fn privacy_records() {
+        use enums::PrivacyRule as P;
+        let record = |rules: Vec<P>| {
+            privacy_record(
+                "about",
+                &types::account::PrivacyRules {
+                    rules,
+                    chats: vec![],
+                    users: vec![],
+                },
+            )
+        };
+        let r = record(vec![P::PrivacyValueAllowContacts, P::PrivacyValueDisallowAll]);
+        assert_eq!(r["visible_to"], json!("contacts"));
+        assert_eq!(r["setting"], json!("about"));
+        let r = record(vec![P::PrivacyValueDisallowAll]);
+        assert_eq!(r["visible_to"], json!("nobody"));
+        let r = record(vec![P::PrivacyValueAllowCloseFriends, P::PrivacyValueDisallowAll]);
+        assert_eq!(r["visible_to"], json!("close_friends"));
+        assert_eq!(r["also_visible_to"], json!([]));
+        let r = record(vec![P::PrivacyValueAllowCloseFriends, P::PrivacyValueAllowContacts]);
+        assert_eq!(r["visible_to"], json!("contacts"));
+        assert_eq!(r["also_visible_to"], json!(["close_friends"]));
     }
 }

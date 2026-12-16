@@ -9069,9 +9069,21 @@
     },
     {
       "name": "get_privacy_settings",
-      "description": "\nGet your privacy settings for last seen status.\n",
+      "description": "\nGet your privacy settings: who can see an item (everybody, contacts,\nclose_friends or nobody) and the exceptions.\n\nArgs:\n    key: The setting to read (default last_seen), or 'all' for every one:\n        last_seen (also 'status'), phone_number (also 'phone'),\n        added_by_phone (who can find you by your number), profile_photo,\n        forwards (link to your account on forwarded messages), phone_call,\n        phone_p2p (peer-to-peer calls), chat_invite (who can add you to\n        groups), voice_messages (restricting needs Telegram Premium), about\n        (your bio), birthday, gifts_auto_save (gifts shown on your profile),\n        no_paid_messages (who may message you without paying, when you charge\n        for messages) and saved_music.\n",
       "inputSchema": {
         "properties": {
+          "key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Key"
+          },
           "account": {
             "anyOf": [
               {
@@ -9111,12 +9123,24 @@
     },
     {
       "name": "set_privacy_settings",
-      "description": "\nAdd per-user exceptions to a privacy setting (last seen, phone, profile photo).\n\nThe main choice set in Telegram (everybody / my contacts / nobody) and every\nexception already there are kept. allow_users can see the item even when the main\nchoice hides it from them; disallow_users cannot see it even when the main choice\nshows it. A user named in both lists ends up in disallow_users; a user already in\nthe opposite list is moved. Nothing changes\nunless every user is found.\n\nArgs:\n    key: The privacy setting to modify ('status' for last seen, 'phone', 'profile_photo')\n    allow_users: List of user IDs or usernames to allow\n    disallow_users: List of user IDs or usernames to disallow\n",
+      "description": "\nChange a privacy setting: its main choice (who can see or do it) and per-user\nexceptions.\n\nEvery exception already there is kept, and so is the main choice unless rule\nis given. allow_users can see the item even when the main choice hides it\nfrom them; disallow_users cannot see it even when the main choice shows it. A\nuser named in both lists ends up in disallow_users; a user already in the\nopposite list is moved. Nothing changes unless every user is found.\n\nArgs:\n    key: The privacy setting to change:\n        last_seen (also 'status'), phone_number (also 'phone'),\n        added_by_phone (who can find you by your number), profile_photo,\n        forwards (link to your account on forwarded messages), phone_call,\n        phone_p2p (peer-to-peer calls), chat_invite (who can add you to\n        groups), voice_messages (restricting needs Telegram Premium), about\n        (your bio), birthday, gifts_auto_save (gifts shown on your profile),\n        no_paid_messages (who may message you without paying, when you charge\n        for messages) and saved_music.\n    rule: Optional new main choice: 'everybody', 'contacts', 'close_friends'\n        or 'nobody'. Not every setting accepts every choice (Telegram refuses\n        those it does not).\n    allow_users: List of user IDs or usernames to allow\n    disallow_users: List of user IDs or usernames to disallow\n",
       "inputSchema": {
         "properties": {
           "key": {
             "title": "Key",
             "type": "string"
+          },
+          "rule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Rule"
           },
           "allow_users": {
             "anyOf": [
