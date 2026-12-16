@@ -1482,10 +1482,15 @@ async fn pin_stories(ctx: ToolContext<App>, args: Args) -> Result<String, ToolEr
                     pinned,
                 };
                 let done = acc.client.invoke(&req).await?;
-                let summary = if pinned {
-                    format!("Kept on the profile of {}", owner.label)
+                let place = if owner.is_me() {
+                    owner.label.clone()
                 } else {
-                    format!("Removed from the profile of {}", owner.label)
+                    format!("the profile of {}", owner.label)
+                };
+                let summary = if pinned {
+                    format!("Kept on {place}")
+                } else {
+                    format!("Removed from {place}")
                 };
                 Ok::<_, ResolveError>(change_reply(
                     &summary,

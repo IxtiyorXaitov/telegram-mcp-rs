@@ -2305,6 +2305,33 @@ async fn named_chat_ids(
     Ok(Some(ids))
 }
 
+/// Why a plain folder cannot become a shared one: shared folders hold chosen chats only.
+fn folder_shareable(folder: &Folder) -> Result<(), String> {
+    let by_type = FOLDER_FLAGS
+        .iter()
+        .filter(|n| **n != "title_noanimate")
+        .any(|n| folder.flag(n).unwrap_or(false));
+    if by_type || !folder.exclude.is_empty() {
+        return Err(
+            "Error: only a folder of chosen chats can be shared. Remove its chat types \
+             (contacts, groups, channels...), filters and excluded chats first."
+                .to_owned(),
+        );
+    }
+    Ok(())
+}
+
+/// Saves `folder` as it is.
+async fn put_folder(acc: &Account, folder: &Folder) -> Result<(), Fail> {
+    acc.client
+        .invoke(&functions::messages::UpdateDialogFilter {
+            id: folder.id,
+            filter: Some(folder.to_tl()?),
+        })
+        .await?;
+    Ok(())
+}
+
 tool!(export_folder_invite, export_folder_invite_on, false);
 
 async fn export_folder_invite_on(
@@ -2372,6 +2399,21 @@ async fn export_folder_invite_on(
         ));
     }
     let count = peers.len();
+    // Telegram shares only chat-list folders: a plain folder made of chosen chats is turned
+    // into one first (and back again if the link cannot be made).
+    let converted = if folder.shared {
+        None
+    } else {
+        if let Err(why) = folder_shareable(&folder) {
+            return Ok(tg_core::errors::validation_refusal(T, &why));
+        }
+        let mut shared = folder.clone();
+        shared.shared = true;
+        if let Err(f) = put_folder(acc, &shared).await {
+            return Ok(reply(T, &f));
+        }
+        Some(folder.clone())
+    };
     let res = acc
         .client
         .invoke(&functions::chatlists::ExportChatlistInvite {
@@ -2380,6 +2422,12 @@ async fn export_folder_invite_on(
             peers,
         })
         .await;
+    if res.is_err()
+        && let Some(original) = &converted
+        && let Err(f) = put_folder(acc, original).await
+    {
+        tracing::warn!(folder_id, error = ?f, "could not turn the folder back after a failed share");
+    }
     Ok(match res {
         Ok(enums::chatlists::ExportedChatlistInvite::ExportedChatlistInvite(r)) => {
             let url = match &r.invite {
@@ -2754,6 +2802,45 @@ mod tests {
             canonical_json(&v),
             "{\"a\": \"\\u00e9\\ud83d\\ude00\\n\u{7f}\", \"b\": [1, true, null]}"
         );
+    }
+
+    #[test]
+    fn only_folders_of_chosen_chats_can_be_shared() {
+        let mut folder = Folder {
+            shared: false,
+            has_my_invites: false,
+            id: 6,
+            title: "Team".into(),
+            entities: Vec::new(),
+            emoticon: None,
+            color: None,
+            flags: [Some(false); 9],
+            pinned: Vec::new(),
+            include: vec![enums::InputPeer::Chat(Box::new(types::InputPeerChat {
+                chat_id: 5,
+            }))],
+            exclude: Vec::new(),
+        };
+        assert!(folder_shareable(&folder).is_ok());
+        // The title animation flag is not a chat type.
+        folder.flags[8] = Some(true);
+        assert!(folder_shareable(&folder).is_ok());
+        folder.flags[2] = Some(true);
+        assert!(
+            folder_shareable(&folder)
+                .unwrap_err()
+                .contains("chosen chats")
+        );
+        folder.flags[2] = Some(false);
+        folder.exclude = folder.include.clone();
+        assert!(folder_shareable(&folder).is_err());
+        // Shared, it is sent as a chat-list folder.
+        folder.exclude.clear();
+        folder.shared = true;
+        assert!(matches!(
+            folder.to_tl(),
+            Ok(enums::DialogFilter::Chatlist(_))
+        ));
     }
 
     #[test]
