@@ -981,6 +981,26 @@ fn quiz_answer(
     }))
 }
 
+/// The answers of a new poll. They are sent as `inputPollAnswer`: Telegram numbers them itself,
+/// and a quiz's correct answer is an index into this list (answers that carry their own option
+/// bytes make Telegram refuse the quiz with `QUIZ_CORRECT_ANSWER_INVALID`).
+fn poll_answers(options: &[String]) -> Vec<enums::PollAnswer> {
+    options
+        .iter()
+        .map(|text| {
+            enums::PollAnswer::InputPollAnswer(Box::new(types::InputPollAnswer {
+                text: enums::TextWithEntities::TextWithEntities(Box::new(
+                    types::TextWithEntities {
+                        text: text.clone(),
+                        entities: Vec::new(),
+                    },
+                )),
+                media: None,
+            }))
+        })
+        .collect()
+}
+
 /// The `inputMediaPoll` of a poll, with the correct answer and explanation of a quiz.
 fn poll_media(poll: enums::Poll, quiz: Option<QuizAnswer>) -> enums::InputMedia {
     let (correct_answers, solution, solution_entities) = match quiz {
@@ -1074,24 +1094,7 @@ async fn create_poll(ctx: ToolContext<App>, args: Args) -> Result<String, ToolEr
             {
                 return Ok(tg_core::errors::privacy_refusal(TOOL, Some(&err)));
             }
-            let answers = options
-                .iter()
-                .enumerate()
-                .map(|(i, text)| {
-                    enums::PollAnswer::PollAnswer(Box::new(types::PollAnswer {
-                        text: enums::TextWithEntities::TextWithEntities(Box::new(
-                            types::TextWithEntities {
-                                text: text.clone(),
-                                entities: Vec::new(),
-                            },
-                        )),
-                        option: vec![u8::try_from(i).unwrap_or(0)],
-                        media: None,
-                        added_by: None,
-                        date: None,
-                    }))
-                })
-                .collect();
+            let answers = poll_answers(&options);
             let poll = enums::Poll::Poll(Box::new(types::Poll {
                 id: random_i64(),
                 closed: false,
@@ -3643,6 +3646,17 @@ mod tests {
                 correct: 2,
                 explanation: Some("Because.".to_owned()),
             }))
+        );
+    }
+
+    #[test]
+    fn new_poll_answers_let_telegram_number_them() {
+        let answers = poll_answers(&["3".to_owned(), "4".to_owned()]);
+        assert_eq!(answers.len(), 2);
+        assert!(
+            answers
+                .iter()
+                .all(|a| matches!(a, enums::PollAnswer::InputPollAnswer(_)))
         );
     }
 
