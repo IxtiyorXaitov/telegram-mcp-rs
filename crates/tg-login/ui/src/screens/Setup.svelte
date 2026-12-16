@@ -59,6 +59,9 @@
   const me = $derived(accounts[main]);
   const chatById = $derived(new Map((chats ?? []).map((c) => [c.id, c])));
   const chosenIds = $derived(access.chats.filter((c): c is number => typeof c === 'number'));
+  // Entries such as @team or -100123:4 that were written by hand: the picker does not list
+  // them, so they are kept as they are.
+  const writtenEntries = $derived(access.chats.filter((c): c is string => typeof c === 'string'));
 
   async function loadAccount(label: string) {
     try {
@@ -93,10 +96,7 @@
     const before = access;
     access = { mode, chats: ids };
     try {
-      access = await post<Access>('/access', {
-        mode,
-        chat_ids: ids.filter((c) => typeof c === 'number'),
-      });
+      access = await post<Access>('/access', { mode, chats: ids });
       toast('Saved');
       onchanged();
     } catch (err) {
@@ -111,8 +111,8 @@
       saveAccess('all', []);
       return;
     }
-    if (chosenIds.length) {
-      saveAccess(mode, chosenIds);
+    if (access.chats.length) {
+      saveAccess(mode, access.chats);
     } else {
       access = { mode, chats: [] };
       openPicker();
@@ -425,7 +425,7 @@
   onretry={loadChats}
   onsave={(ids) => {
     picker = false;
-    saveAccess(access.mode === 'all' ? 'allow' : access.mode, ids);
+    saveAccess(access.mode === 'all' ? 'allow' : access.mode, [...ids, ...writtenEntries]);
   }}
 />
 

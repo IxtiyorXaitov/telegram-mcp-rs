@@ -6,6 +6,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
+use serde::Deserialize;
 use serde_json::{Value, json};
 use tg_core::envfile;
 use tg_core::secrets::{self, SecretStore};
@@ -14,6 +15,8 @@ use super::{App, Failure};
 
 /// Prefix of the session variables.
 const SESSION_VAR: &str = "TELEGRAM_SESSION_STRING";
+const ALLOWED: &str = "TELEGRAM_ALLOWED_CHAT_IDS";
+const BLOCKED: &str = "TELEGRAM_BLOCKED_CHAT_IDS";
 
 /// The settings file's variables as written, markers included (empty when it does not exist).
 pub(crate) fn read(app: &App) -> BTreeMap<String, String> {
@@ -128,27 +131,78 @@ pub(crate) fn accounts(vars: &BTreeMap<String, String>) -> Vec<String> {
         .collect()
 }
 
-/// Chat ids of a list variable; names and topic entries are kept as text.
-fn list(vars: &BTreeMap<String, String>, name: &str) -> Vec<Value> {
+/// Entries of a list variable, as written.
+fn entries(vars: &BTreeMap<String, String>, name: &str) -> Vec<String> {
     vars.get(name).map_or_default(|v| {
         v.split(',')
             .map(str::trim)
             .filter(|t| !t.is_empty())
-            .map(|t| t.parse::<i64>().map_or_else(|_| json!(t), |n| json!(n)))
+            .map(str::to_owned)
             .collect()
     })
 }
 
+/// Chat ids of a list variable; names and topic entries are kept as text.
+fn list(vars: &BTreeMap<String, String>, name: &str) -> Vec<Value> {
+    entries(vars, name)
+        .into_iter()
+        .map(|t| t.parse::<i64>().map_or_else(|_| json!(t), |n| json!(n)))
+        .collect()
+}
+
 /// The access rule as the page shows it.
 pub(crate) fn access(vars: &BTreeMap<String, String>) -> Value {
-    let allow = list(vars, "TELEGRAM_ALLOWED_CHAT_IDS");
-    let block = list(vars, "TELEGRAM_BLOCKED_CHAT_IDS");
+    let allow = list(vars, ALLOWED);
+    let block = list(vars, BLOCKED);
     if !allow.is_empty() {
         json!({ "mode": "allow", "chats": allow })
     } else if !block.is_empty() {
         json!({ "mode": "block", "chats": block })
     } else {
         json!({ "mode": "all", "chats": [] })
+    }
+}
+
+/// An entry of an access list: a chat id, or text such as `@team` or `-100123:4`.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(untagged)]
+pub(crate) enum Entry {
+    Id(i64),
+    Text(String),
+}
+
+/// The changes that save the access rule `mode` with `chosen`. The page shows one list (the
+/// allowlist when it has entries, else the blocklist); a blocklist kept beside a shown
+/// allowlist is left as it is.
+pub(crate) fn access_changes(
+    saved: &BTreeMap<String, String>,
+    mode: &str,
+    chosen: &[Entry],
+) -> Result<Vec<(&'static str, Option<String>)>, String> {
+    let mut list: Vec<String> = Vec::new();
+    for entry in chosen {
+        let text = match entry {
+            Entry::Id(n) => n.to_string(),
+            Entry::Text(t) => t.trim().to_owned(),
+        };
+        if text.is_empty() || text.contains(',') || text.chars().any(char::is_whitespace) {
+            return Err(format!(
+                "{text:?} is not a chat id, @username or chat:topic entry."
+            ));
+        }
+        if !list.contains(&text) {
+            list.push(text);
+        }
+    }
+    let joined = list.join(",");
+    let allow_shown = !entries(saved, ALLOWED).is_empty();
+    match mode {
+        "all" => Ok(vec![(ALLOWED, None), (BLOCKED, None)]),
+        "allow" | "block" if list.is_empty() => Err("Choose at least one chat.".to_owned()),
+        "allow" if allow_shown => Ok(vec![(ALLOWED, Some(joined))]),
+        "allow" => Ok(vec![(ALLOWED, Some(joined)), (BLOCKED, None)]),
+        "block" => Ok(vec![(ALLOWED, None), (BLOCKED, Some(joined))]),
+        _ => Err("Unknown access mode.".to_owned()),
     }
 }
 
@@ -185,6 +239,49 @@ mod tests {
             access(&BTreeMap::new()),
             json!({"mode": "all", "chats": []})
         );
+    }
+
+    fn chosen(json: Value) -> Vec<Entry> {
+        serde_json::from_value(json).unwrap()
+    }
+
+    #[test]
+    fn saving_access_keeps_written_entries() {
+        let saved = envfile::parse(
+            "TELEGRAM_ALLOWED_CHAT_IDS=-100123,@team,-100555:7\nTELEGRAM_BLOCKED_CHAT_IDS=@spam\n",
+        );
+        // Names and topics come back as the page sends them; the hidden blocklist stays.
+        assert_eq!(
+            access_changes(
+                &saved,
+                "allow",
+                &chosen(json!([-100_123, "@team", "-100555:7", 42, 42]))
+            ),
+            Ok(vec![(
+                ALLOWED,
+                Some("-100123,@team,-100555:7,42".to_owned())
+            )])
+        );
+        // Moving the shown list to the blocklist clears the allowlist.
+        assert_eq!(
+            access_changes(&saved, "block", &chosen(json!(["@team"]))),
+            Ok(vec![(ALLOWED, None), (BLOCKED, Some("@team".to_owned()))])
+        );
+        // From a shown blocklist, an allowlist replaces it.
+        let saved = envfile::parse("TELEGRAM_BLOCKED_CHAT_IDS=@spam\n");
+        assert_eq!(
+            access_changes(&saved, "allow", &chosen(json!([1]))),
+            Ok(vec![(ALLOWED, Some("1".to_owned())), (BLOCKED, None)])
+        );
+        assert_eq!(
+            access_changes(&saved, "all", &[]),
+            Ok(vec![(ALLOWED, None), (BLOCKED, None)])
+        );
+        assert!(access_changes(&saved, "allow", &[]).is_err());
+        assert!(access_changes(&saved, "other", &chosen(json!([1]))).is_err());
+        assert!(access_changes(&saved, "allow", &chosen(json!(["a,b"]))).is_err());
+        assert!(access_changes(&saved, "allow", &chosen(json!(["a b"]))).is_err());
+        assert!(access_changes(&saved, "allow", &chosen(json!([" "]))).is_err());
     }
 
     /// A keychain that holds items in memory, or refuses everything.

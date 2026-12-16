@@ -823,32 +823,17 @@ async fn chats(State(app): State<Arc<App>>, Json(input): Json<LabelIn>) -> Reply
 #[derive(Deserialize)]
 struct AccessIn {
     mode: String,
+    /// Chat ids, and entries such as `@team` or `-100123:4` as the page received them.
     #[serde(default)]
-    chat_ids: Vec<i64>,
+    chats: Vec<settings::Entry>,
 }
 
 async fn set_access(State(app): State<Arc<App>>, Json(input): Json<AccessIn>) -> Reply {
-    let list = input
-        .chat_ids
-        .iter()
-        .map(ToString::to_string)
-        .collect::<Vec<_>>()
-        .join(",");
-    let (allow, block) = match input.mode.as_str() {
-        "all" => (None, None),
-        "allow" if !list.is_empty() => (Some(list.as_str()), None),
-        "block" if !list.is_empty() => (None, Some(list.as_str())),
-        "allow" | "block" => return Err(Failure::bad("Choose at least one chat.")),
-        _ => return Err(Failure::bad("Unknown access mode.")),
-    };
-    settings::save(
-        &app,
-        &[
-            ("TELEGRAM_ALLOWED_CHAT_IDS", allow),
-            ("TELEGRAM_BLOCKED_CHAT_IDS", block),
-        ],
-    )
-    .await?;
+    let changes = settings::access_changes(&settings::read(&app), &input.mode, &input.chats)
+        .map_err(Failure::bad)?;
+    let changes: Vec<(&str, Option<&str>)> =
+        changes.iter().map(|(k, v)| (*k, v.as_deref())).collect();
+    settings::save(&app, &changes).await?;
     Ok(Json(settings::access(&settings::read(&app))))
 }
 
