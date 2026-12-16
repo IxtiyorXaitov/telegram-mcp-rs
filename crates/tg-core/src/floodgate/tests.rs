@@ -60,9 +60,11 @@ fn category_mapping_covers_the_hot_tools() {
     assert_eq!(category_for_tool("leave_chat"), "channel_lifecycle");
     assert_eq!(category_for_tool("get_chats"), "default");
     assert_eq!(category_for_tool("resolve_username"), "resolve_guard");
+    assert_eq!(category_for_tool("send_location"), "send");
+    assert_eq!(category_for_tool("get_unread_mentions"), "history");
     assert_eq!(category_for_tool("not_a_tool"), "default");
     let table = tool_categories();
-    assert_eq!(table.len(), 75);
+    assert_eq!(table.len(), 90);
     assert!(
         table.windows(2).all(|w| w[0].0 < w[1].0),
         "table must stay sorted"
