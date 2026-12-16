@@ -18,6 +18,9 @@ pub mod messages_more;
 pub mod profile;
 pub mod stats;
 pub mod transcription;
+#[cfg(test)]
+mod test_users;
+mod when;
 
 /// Registers every implemented tool.
 ///

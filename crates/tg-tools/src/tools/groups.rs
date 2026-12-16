@@ -515,6 +515,138 @@ fn participant_record(u: &types::User) -> Value {
     Value::Object(m)
 }
 
+/// The member lists `get_participants` can filter by.
+const PARTICIPANT_FILTERS: [&str; 6] = ["recent", "admins", "bots", "kicked", "banned", "contacts"];
+
+/// The `filter` and `query` of `get_participants`, checked.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+struct ParticipantQuery {
+    /// One of [`PARTICIPANT_FILTERS`].
+    filter: Option<&'static str>,
+    /// A non-empty name to search for.
+    query: Option<String>,
+}
+
+impl ParticipantQuery {
+    /// Checks the arguments; the filter is matched without regard to case.
+    fn parse(filter: Option<&str>, query: Option<&str>) -> Result<Self, String> {
+        let filter = match filter.map(str::trim).filter(|f| !f.is_empty()) {
+            None => None,
+            Some(f) => {
+                let f = tg_core::strconv::lower(f);
+                let Some(known) = PARTICIPANT_FILTERS.iter().find(|k| **k == f) else {
+                    return Err(format!(
+                        "Error: Unknown filter '{f}'. Use one of: {}.",
+                        PARTICIPANT_FILTERS.join(", ")
+                    ));
+                };
+                Some(*known)
+            }
+        };
+        let query = query
+            .map(str::trim)
+            .filter(|q| !q.is_empty())
+            .map(str::to_owned);
+        Ok(Self { filter, query })
+    }
+
+    /// Whether a filter or a query was given.
+    fn is_set(&self) -> bool {
+        self.filter.is_some() || self.query.is_some()
+    }
+
+    /// The query Telegram cannot apply to the filtered list (admins, bots).
+    fn local_query(&self) -> Option<&str> {
+        match self.filter {
+            Some("admins" | "bots") => self.query.as_deref(),
+            _ => None,
+        }
+    }
+
+    /// The filter sent for a channel or supergroup; `None` lists every member.
+    fn channel_filter(&self) -> Option<enums::ChannelParticipantsFilter> {
+        use enums::ChannelParticipantsFilter as F;
+        let q = self.query.clone().unwrap_or_default();
+        Some(match self.filter {
+            None if self.query.is_none() => return None,
+            None | Some("recent") if self.query.is_some() => {
+                F::ChannelParticipantsSearch(Box::new(types::ChannelParticipantsSearch { q }))
+            }
+            Some("admins") => F::ChannelParticipantsAdmins,
+            Some("bots") => F::ChannelParticipantsBots,
+            Some("kicked") => {
+                F::ChannelParticipantsKicked(Box::new(types::ChannelParticipantsKicked { q }))
+            }
+            Some("banned") => {
+                F::ChannelParticipantsBanned(Box::new(types::ChannelParticipantsBanned { q }))
+            }
+            Some("contacts") => {
+                F::ChannelParticipantsContacts(Box::new(types::ChannelParticipantsContacts { q }))
+            }
+            _ => F::ChannelParticipantsRecent,
+        })
+    }
+
+    /// Whether a basic group member is listed: basic groups have no ban lists, and the other
+    /// filters are applied to the member list here.
+    fn keeps_basic_member(&self, member: &enums::ChatParticipant, user: &types::User) -> bool {
+        let kept = match self.filter {
+            Some("admins") => !matches!(member, enums::ChatParticipant::ChatParticipant(_)),
+            Some("bots") => user.bot,
+            Some("contacts") => user.contact,
+            Some("kicked" | "banned") => false,
+            _ => true,
+        };
+        kept && self.query.as_deref().is_none_or(|q| name_matches(user, q))
+    }
+}
+
+/// Whether a user's name or username contains `query` (case-insensitive).
+fn name_matches(user: &types::User, query: &str) -> bool {
+    let query = tg_core::strconv::lower(query);
+    let name = person_name(user.first_name.as_deref(), user.last_name.as_deref(), false);
+    tg_core::strconv::lower(&name).contains(&query)
+        || user
+            .username
+            .as_deref()
+            .is_some_and(|u| tg_core::strconv::lower(u).contains(query.trim_start_matches('@')))
+}
+
+/// The members of a basic group that a filter or query keeps.
+async fn basic_group_members(
+    acc: &Account,
+    peer: &enums::InputPeer,
+    wanted: &ParticipantQuery,
+) -> Result<Vec<types::User>, Fail> {
+    let enums::InputPeer::Chat(chat) = peer else {
+        return Err(Fail::Other);
+    };
+    let enums::messages::ChatFull::ChatFull(full) = acc
+        .client
+        .invoke(&functions::messages::GetFullChat {
+            chat_id: chat.chat_id,
+        })
+        .await?
+    else {
+        return Err(Fail::Other);
+    };
+    let enums::ChatFull::ChatFull(info) = &full.full_chat else {
+        return Ok(Vec::new());
+    };
+    let enums::ChatParticipants::ChatParticipants(parts) = &info.participants else {
+        return Ok(Vec::new());
+    };
+    let users = users_by_id(&full.users);
+    Ok(parts
+        .participants
+        .iter()
+        .filter_map(|p| {
+            let user = users.get(&chat_participant_user(p))?;
+            wanted.keeps_basic_member(p, user).then(|| (*user).clone())
+        })
+        .collect())
+}
+
 // ---------------------------------------------------------------------------------------------
 // create_group, invite_to_group, leave_chat.
 // ---------------------------------------------------------------------------------------------
@@ -891,6 +1023,10 @@ async fn get_participants_on(app: &App, acc: &Account, args: &Args) -> Result<St
         };
         return Err(tg_core::errors::validation_refusal(T, message));
     }
+    let filter: Option<String> = args.get("filter").map_err(|e| e.to_string())?;
+    let query: Option<String> = args.get("query").map_err(|e| e.to_string())?;
+    let wanted = ParticipantQuery::parse(filter.as_deref(), query.as_deref())
+        .map_err(|m| tg_core::errors::validation_refusal(T, &m))?;
     let peer = if app.policy.blocklist_enabled() {
         resolve(app, acc, &chat).await.and_then(|e| input_peer(&e))
     } else {
@@ -902,9 +1038,20 @@ async fn get_participants_on(app: &App, acc: &Account, args: &Args) -> Result<St
     let peer = peer.map_err(|f| reply(T, &f))?;
     let skip = (page - 1).saturating_mul(page_size);
     let limit = skip.saturating_add(page_size).saturating_add(1);
-    let all = iter_participants(acc, &peer, None, Some(limit))
-        .await
-        .map_err(|f| reply(T, &f))?;
+    let all = if wanted.is_set() && matches!(peer, enums::InputPeer::Chat(_)) {
+        basic_group_members(acc, &peer, &wanted).await
+    } else if let Some(q) = wanted.local_query() {
+        // Telegram cannot search these lists by name: read them whole and match here.
+        iter_participants(acc, &peer, wanted.channel_filter(), None)
+            .await
+            .map(|mut users| {
+                users.retain(|u| name_matches(u, q));
+                users
+            })
+    } else {
+        iter_participants(acc, &peer, wanted.channel_filter(), Some(limit)).await
+    }
+    .map_err(|f| reply(T, &f))?;
     let skip = usize::try_from(skip).unwrap_or(usize::MAX);
     let size = usize::try_from(page_size).unwrap_or(usize::MAX);
     let rest: Vec<&types::User> = all.iter().skip(skip).collect();
@@ -2208,19 +2355,132 @@ async fn get_banned_users_on(app: &App, acc: &Account, args: &Args) -> Result<St
 // Invite links.
 // ---------------------------------------------------------------------------------------------
 
-/// `messages.exportChatInvite(peer).link`.
-async fn export_invite_link(acc: &Account, entity: &Entity) -> Result<String, Fail> {
+/// The settings of a new or edited invite link.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(crate) struct InviteOptions {
+    /// Unix time the link stops working; `Some(0)` removes the expiry of an edited link.
+    pub(crate) expire_date: Option<i32>,
+    /// How many people may join with it; `Some(0)` removes the limit of an edited link.
+    pub(crate) usage_limit: Option<i32>,
+    /// Whether joining needs an admin's approval.
+    pub(crate) request_needed: Option<bool>,
+    /// A label only admins see.
+    pub(crate) title: Option<String>,
+}
+
+/// Telegram's cap on an invite link's usage limit.
+const INVITE_USAGE_MAX: i64 = 99_999;
+
+/// Telegram's cap on an invite link's title, in characters.
+const INVITE_TITLE_MAX: usize = 32;
+
+impl InviteOptions {
+    /// Reads `expire_date`, `usage_limit`, `request_needed` and `title`. With `editing`, `0`
+    /// (or `"never"`) clears the expiry or the usage limit; otherwise `0` means none.
+    pub(crate) fn from_args(args: &Args, now: i64, editing: bool) -> Result<Self, String> {
+        let expire = match super::when::when_arg(&raw(args, "expire_date"), now, "expire_date")? {
+            None => None,
+            Some(super::when::When::Never) => editing.then_some(0),
+            Some(super::when::When::At(t)) => Some(
+                i32::try_from(t)
+                    .map_err(|_| "Error: expire_date is too far in the future.".to_owned())?,
+            ),
+        };
+        let usage_limit = match raw(args, "usage_limit") {
+            Value::Null => None,
+            v => match v.as_i64() {
+                Some(0) if editing => Some(0),
+                Some(0) => None,
+                Some(n) if (1..=INVITE_USAGE_MAX).contains(&n) => i32::try_from(n).ok(),
+                _ => {
+                    return Err(format!(
+                        "Error: usage_limit must be between 1 and {INVITE_USAGE_MAX}{}.",
+                        if editing { " (0 removes the limit)" } else { "" }
+                    ));
+                }
+            },
+        };
+        // A new link needs no approval unless asked; an edit can also turn approval off.
+        let request_needed = match raw(args, "request_needed") {
+            Value::Bool(true) => Some(true),
+            Value::Bool(false) if editing => Some(false),
+            _ => None,
+        };
+        if request_needed == Some(true) && usage_limit.is_some_and(|n| n > 0) {
+            return Err(
+                "Error: usage_limit cannot be combined with request_needed: a link that needs \
+                 approval has no usage limit."
+                    .to_owned(),
+            );
+        }
+        let title = match raw(args, "title") {
+            Value::String(t) => {
+                if t.chars().count() > INVITE_TITLE_MAX {
+                    return Err(format!(
+                        "Error: title must be at most {INVITE_TITLE_MAX} characters."
+                    ));
+                }
+                Some(t)
+            }
+            _ => None,
+        };
+        Ok(Self {
+            expire_date: expire,
+            usage_limit,
+            request_needed,
+            title,
+        })
+    }
+
+    /// Whether any setting was given.
+    pub(crate) fn is_set(&self) -> bool {
+        *self != Self::default()
+    }
+
+    /// The `messages.exportChatInvite` request for a new link with these settings.
+    fn export_request(&self, peer: enums::InputPeer) -> functions::messages::ExportChatInvite {
+        functions::messages::ExportChatInvite {
+            legacy_revoke_permanent: false,
+            request_needed: self.request_needed.unwrap_or(false),
+            peer,
+            expire_date: self.expire_date.filter(|t| *t != 0),
+            usage_limit: self.usage_limit.filter(|n| *n != 0),
+            title: self.title.clone().filter(|t| !t.is_empty()),
+            subscription_pricing: None,
+        }
+    }
+
+    /// The settings in words, for the reply after creating a link.
+    fn summary(&self) -> String {
+        let mut parts = Vec::new();
+        if let Some(t) = self.expire_date.filter(|t| *t != 0) {
+            parts.push(format!(
+                "expires {}",
+                tg_core::time::isoformat_utc(i64::from(t))
+            ));
+        }
+        if let Some(n) = self.usage_limit.filter(|n| *n != 0) {
+            parts.push(format!("usage limit {n}"));
+        }
+        if self.request_needed == Some(true) {
+            parts.push("joining needs admin approval".to_owned());
+        }
+        if let Some(t) = self.title.as_deref().filter(|t| !t.is_empty()) {
+            parts.push(format!("title '{}'", sanitize_name(t)));
+        }
+        parts.join(", ")
+    }
+}
+
+/// `messages.exportChatInvite(peer).link`, with the given settings.
+async fn export_invite_link(
+    acc: &Account,
+    entity: &Entity,
+    options: &InviteOptions,
+) -> Result<String, Fail> {
     let res = acc
         .client
-        .invoke(&functions::messages::ExportChatInvite {
-            legacy_revoke_permanent: false,
-            request_needed: false,
-            peer: input_peer(entity)?,
-            expire_date: None,
-            usage_limit: None,
-            title: None,
-            subscription_pricing: None,
-        })
+        .invoke(&options.export_request(input_peer(entity)?))
         .await?;
     match res {
         enums::ExportedChatInvite::ChatInviteExported(e) => Ok(e.link),
@@ -2228,17 +2488,35 @@ async fn export_invite_link(acc: &Account, entity: &Entity) -> Result<String, Fa
     }
 }
 
+/// The reply with a new link: the link, then its settings when any were given.
+fn exported_link_reply(link: String, options: &InviteOptions) -> String {
+    if options.is_set() {
+        let summary = options.summary();
+        if !summary.is_empty() {
+            return format!("{link}\n({summary})");
+        }
+    }
+    link
+}
+
 tool!(get_invite_link, get_invite_link_on, true);
 
 async fn get_invite_link_on(app: &App, acc: &Account, args: &Args) -> Result<String, ToolError> {
     const T: &str = "get_invite_link";
     let chat = arg!(app, acc, T, args, "chat_id", true);
+    let options = match InviteOptions::from_args(args, super::when::now_unix(), false) {
+        Ok(o) => o,
+        Err(m) => return Ok(tg_core::errors::validation_refusal(T, &m)),
+    };
     let entity = match resolve(app, acc, &chat).await {
         Ok(e) => e,
         Err(f) => return Ok(reply(T, &f)),
     };
-    if let Ok(link) = export_invite_link(acc, &entity).await {
-        return Ok(link);
+    match export_invite_link(acc, &entity, &options).await {
+        Ok(link) => return Ok(exported_link_reply(link, &options)),
+        // With settings asked for, the reason matters more than a fallback.
+        Err(f) if options.is_set() => return Ok(reply(T, &f)),
+        Err(_) => {}
     }
     tracing::warn!("ExportChatInviteRequest failed; trying alternative method");
     Ok("Could not retrieve invite link for this chat.".into())
@@ -2249,12 +2527,17 @@ tool!(export_chat_invite, export_chat_invite_on, true);
 async fn export_chat_invite_on(app: &App, acc: &Account, args: &Args) -> Result<String, ToolError> {
     const T: &str = "export_chat_invite";
     let chat = arg!(app, acc, T, args, "chat_id", true);
+    let options = match InviteOptions::from_args(args, super::when::now_unix(), false) {
+        Ok(o) => o,
+        Err(m) => return Ok(tg_core::errors::validation_refusal(T, &m)),
+    };
     let entity = match resolve(app, acc, &chat).await {
         Ok(e) => e,
         Err(f) => return Ok(reply(T, &f)),
     };
-    Ok(match export_invite_link(acc, &entity).await {
-        Ok(link) => link,
+    Ok(match export_invite_link(acc, &entity, &options).await {
+        Ok(link) => exported_link_reply(link, &options),
+        Err(f) if options.is_set() => reply(T, &f),
         // There is no fallback here, so the generic error is reported.
         Err(_) => other_reply(T),
     })
@@ -2487,6 +2770,7 @@ async fn get_recent_actions_on(app: &App, acc: &Account, args: &Args) -> Result<
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::tools::test_users::{UserSpec, user};
 
     #[test]
     fn rights_diff_text() {
@@ -2516,5 +2800,153 @@ mod tests {
         assert!(!truthy(&Value::from(0)));
         assert!(truthy(&Value::from("x")));
         assert!(!truthy(&Value::Null));
+    }
+
+    #[test]
+    fn participant_filters() {
+        use enums::ChannelParticipantsFilter as F;
+        let q = |f: Option<&str>, q: Option<&str>| ParticipantQuery::parse(f, q).unwrap();
+        assert_eq!(q(None, None).channel_filter(), None);
+        assert!(!q(None, Some("  ")).is_set());
+        assert_eq!(
+            q(None, Some("ann")).channel_filter(),
+            Some(F::ChannelParticipantsSearch(Box::new(
+                types::ChannelParticipantsSearch { q: "ann".into() }
+            )))
+        );
+        assert_eq!(
+            q(Some("Recent"), Some("ann")).channel_filter(),
+            q(None, Some("ann")).channel_filter()
+        );
+        assert_eq!(
+            q(Some("recent"), None).channel_filter(),
+            Some(F::ChannelParticipantsRecent)
+        );
+        assert_eq!(
+            q(Some("admins"), None).channel_filter(),
+            Some(F::ChannelParticipantsAdmins)
+        );
+        assert_eq!(
+            q(Some("bots"), Some("x")).channel_filter(),
+            Some(F::ChannelParticipantsBots)
+        );
+        assert_eq!(q(Some("bots"), Some("x")).local_query(), Some("x"));
+        assert_eq!(q(Some("kicked"), Some("x")).local_query(), None);
+        assert_eq!(
+            q(Some("kicked"), Some("x")).channel_filter(),
+            Some(F::ChannelParticipantsKicked(Box::new(
+                types::ChannelParticipantsKicked { q: "x".into() }
+            )))
+        );
+        assert_eq!(
+            q(Some("banned"), None).channel_filter(),
+            Some(F::ChannelParticipantsBanned(Box::new(
+                types::ChannelParticipantsBanned { q: String::new() }
+            )))
+        );
+        assert_eq!(
+            q(Some("contacts"), None).channel_filter(),
+            Some(F::ChannelParticipantsContacts(Box::new(
+                types::ChannelParticipantsContacts { q: String::new() }
+            )))
+        );
+        let err = ParticipantQuery::parse(Some("owners"), None).unwrap_err();
+        assert!(err.starts_with("Error: Unknown filter 'owners'"), "{err}");
+    }
+
+    #[test]
+    fn basic_group_member_filters() {
+        let plain = enums::ChatParticipant::ChatParticipant(Box::new(types::ChatParticipant {
+            user_id: 1,
+            inviter_id: 2,
+            date: 0,
+            rank: None,
+        }));
+        let admin = enums::ChatParticipant::Admin(Box::new(types::ChatParticipantAdmin {
+            user_id: 2,
+            inviter_id: 2,
+            date: 0,
+            rank: None,
+        }));
+        let bot = UserSpec {
+            id: 1,
+            first_name: "Helper",
+            username: Some("helper_bot"),
+            bot: true,
+            ..UserSpec::default()
+        }
+        .build();
+        let ann = user(2, "Ann", None);
+        let q = |f: Option<&str>, q: Option<&str>| ParticipantQuery::parse(f, q).unwrap();
+        assert!(q(Some("bots"), None).keeps_basic_member(&plain, &bot));
+        assert!(!q(Some("bots"), None).keeps_basic_member(&admin, &ann));
+        assert!(q(Some("admins"), None).keeps_basic_member(&admin, &ann));
+        assert!(!q(Some("admins"), None).keeps_basic_member(&plain, &bot));
+        assert!(!q(Some("kicked"), None).keeps_basic_member(&plain, &bot));
+        assert!(!q(Some("contacts"), None).keeps_basic_member(&plain, &bot));
+        assert!(q(None, Some("@HELPER")).keeps_basic_member(&plain, &bot));
+        assert!(q(Some("recent"), Some("an")).keeps_basic_member(&admin, &ann));
+        assert!(!q(None, Some("zed")).keeps_basic_member(&admin, &ann));
+    }
+
+    fn args(v: Value) -> Args {
+        match v {
+            Value::Object(map) => Args::from_validated(map),
+            _ => Args::default(),
+        }
+    }
+
+    #[test]
+    fn invite_link_settings() {
+        let now = 1_700_000_000;
+        let read = |v: Value, editing: bool| InviteOptions::from_args(&args(v), now, editing);
+        let none = read(serde_json::json!({"request_needed": false}), false).unwrap();
+        assert!(!none.is_set());
+        let peer = enums::InputPeer::Chat(Box::new(types::InputPeerChat { chat_id: 5 }));
+        assert_eq!(
+            none.export_request(peer.clone()),
+            functions::messages::ExportChatInvite {
+                legacy_revoke_permanent: false,
+                request_needed: false,
+                peer: peer.clone(),
+                expire_date: None,
+                usage_limit: None,
+                title: None,
+                subscription_pricing: None,
+            }
+        );
+        let set = read(
+            serde_json::json!({"expire_date": "1d", "usage_limit": 10, "title": "Team"}),
+            false,
+        )
+        .unwrap();
+        let req = set.export_request(peer.clone());
+        assert_eq!(req.expire_date, Some(1_700_086_400));
+        assert_eq!(req.usage_limit, Some(10));
+        assert_eq!(req.title.as_deref(), Some("Team"));
+        assert!(!req.request_needed);
+        assert_eq!(
+            exported_link_reply("https://t.me/+x".into(), &set),
+            "https://t.me/+x\n(expires 2023-11-15T22:13:20+00:00, usage limit 10, title 'Team')"
+        );
+        let approval = read(serde_json::json!({"request_needed": true}), false).unwrap();
+        assert!(approval.export_request(peer).request_needed);
+        assert!(
+            read(serde_json::json!({"request_needed": true, "usage_limit": 5}), false)
+                .unwrap_err()
+                .contains("cannot be combined")
+        );
+        assert!(read(serde_json::json!({"usage_limit": 100_000}), false).is_err());
+        assert!(read(serde_json::json!({"usage_limit": -1}), false).is_err());
+        assert!(read(serde_json::json!({"title": "x".repeat(33)}), false).is_err());
+        assert!(read(serde_json::json!({"expire_date": now - 10}), false).is_err());
+        // Zero means "none" for a new link and "remove" for an edited one.
+        assert!(!read(serde_json::json!({"usage_limit": 0, "expire_date": 0}), false)
+            .unwrap()
+            .is_set());
+        let cleared = read(serde_json::json!({"usage_limit": 0, "expire_date": "never"}), true)
+            .unwrap();
+        assert_eq!(cleared.usage_limit, Some(0));
+        assert_eq!(cleared.expire_date, Some(0));
     }
 }
