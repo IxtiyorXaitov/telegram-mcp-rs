@@ -139,7 +139,7 @@
     },
     {
       "name": "send_message",
-      "description": "\nSend a message to a specific chat.\nPlain, html/markdown, date-chip and custom-emoji sends end their result with\n\"message_id=<id>\", the id of the sent message; rich sends (parse_mode rich,\nrich_md, rich_markdown or rich_html) return JSON with a \"message_id\" key,\nnull when Telegram's answer does not name it.\nReuse custom_emojis from message-reading tools with parse_mode='html' and\n<tg-emoji emoji-id=\"ID\">EMOJI</tg-emoji>, using the returned id and emoji.\nHTML-escape the emoji and other literal text. Custom emoji availability is\nsubject to Telegram's account restrictions.\nformat_date renders a tappable chip (copy / add-to-calendar / reminder) over\nthe date text given verbatim: '13/09', '13/09/2026', or '13/09 17:00'.\nWithout HTML, custom_emojis turns emoji in plain text into custom emoji:\ncustom_emojis=[{\"emoji\": \"🍷\", \"id\": \"ID\"}] marks every standalone 🍷.\nArgs:\n    chat_id: The ID or username of the chat.\n    message: The message content to send.\n    format_date: Exact date text in the message to render as a tappable date chip.\n        Plain-text messages only — leave parse_mode unset.\n    custom_emojis: Entries {\"emoji\": fallback, \"id\": document ID} as returned\n        in custom_emojis by message-reading tools. Every standalone occurrence of\n        each fallback emoji in the text becomes that custom emoji; a fallback that\n        is not in the text is an error. Plain-text messages only — leave\n        parse_mode unset. Combines with format_date.\n    parse_mode: Optional formatting mode. Use 'html' for HTML tags (<b>, <i>, <code>, <pre>,\n        <a href=\"...\">), 'md' or 'markdown' for Markdown (**bold**, __italic__, `code`,\n        ```pre```), or omit for plain text. Use 'rich'/'rich_markdown' for full\n        server-side Markdown (tables, #headings, $formulas$, footnotes, collapsible\n        sections) or 'rich_html' for full HTML — rich modes REQUIRE Telegram Premium\n        on the account: without it nothing is sent and a structured\n        {\"sent\": false, \"reason\": \"telegram_premium_required\"} result tells you to\n        reformat and retry with 'md'/'html'. Premium is re-checked on every call\n        (it can expire or be bought at any time).\n    reply_to: Optional id of a message in the same chat to reply to. To post\n        in a forum topic, pass the topic id (from list_topics).\n    silent: Send without a notification sound (default False).\n",
+      "description": "\nSend a message to a specific chat.\nPlain, html/markdown, date-chip and custom-emoji sends end their result with\n\"message_id=<id>\", the id of the sent message; rich sends (parse_mode rich,\nrich_md, rich_markdown or rich_html) return JSON with a \"message_id\" key,\nnull when Telegram's answer does not name it.\nReuse custom_emojis from message-reading tools with parse_mode='html' and\n<tg-emoji emoji-id=\"ID\">EMOJI</tg-emoji>, using the returned id and emoji.\nHTML-escape the emoji and other literal text. Custom emoji availability is\nsubject to Telegram's account restrictions.\nformat_date renders a tappable chip (copy / add-to-calendar / reminder) over\nthe date text given verbatim: '13/09', '13/09/2026', or '13/09 17:00'.\nWithout HTML, custom_emojis turns emoji in plain text into custom emoji:\ncustom_emojis=[{\"emoji\": \"🍷\", \"id\": \"ID\"}] marks every standalone 🍷.\nArgs:\n    chat_id: The ID or username of the chat.\n    message: The message content to send.\n    format_date: Exact date text in the message to render as a tappable date chip.\n        Plain-text messages only — leave parse_mode unset.\n    custom_emojis: Entries {\"emoji\": fallback, \"id\": document ID} as returned\n        in custom_emojis by message-reading tools. Every standalone occurrence of\n        each fallback emoji in the text becomes that custom emoji; a fallback that\n        is not in the text is an error. Plain-text messages only — leave\n        parse_mode unset. Combines with format_date.\n    parse_mode: Optional formatting mode. Use 'html' for HTML tags (<b>, <i>, <code>, <pre>,\n        <a href=\"...\">), 'md' or 'markdown' for Markdown (**bold**, __italic__, `code`,\n        ```pre```), or omit for plain text. Use 'rich'/'rich_markdown' for full\n        server-side Markdown (tables, #headings, $formulas$, footnotes, collapsible\n        sections) or 'rich_html' for full HTML — rich modes REQUIRE Telegram Premium\n        on the account: without it nothing is sent and a structured\n        {\"sent\": false, \"reason\": \"telegram_premium_required\"} result tells you to\n        reformat and retry with 'md'/'html'. Premium is re-checked on every call\n        (it can expire or be bought at any time).\n    reply_to: Optional id of a message in the same chat to reply to. To post\n        in a forum topic, pass the topic id (from list_topics).\n    silent: Send without a notification sound (default False).\n    no_link_preview: Do not show a preview of the first link (default False).\n    protect_content: Ask Telegram to forbid forwarding and saving the message\n        (default False). Telegram decides where it applies; it may be ignored\n        for messages sent from a user account.\n    schedule_date: Optional. When set, the message is placed in the chat's\n        scheduled queue instead of being sent now, and the result names the\n        scheduled time and id. Either an ISO-8601 string\n        (e.g. \"2026-05-01T14:30:00\" or \"2026-05-01T14:30:00Z\") or a Unix\n        timestamp (int). Naive datetimes are treated as UTC.\n    send_as: Optional identity to post as (a channel ID or username) in a\n        supergroup or channel that offers it. Discover choices with get_send_as;\n        omission keeps Telegram's saved default.\n",
       "inputSchema": {
         "properties": {
           "chat_id": {
@@ -225,6 +225,46 @@
             "default": false,
             "title": "Silent",
             "type": "boolean"
+          },
+          "no_link_preview": {
+            "default": false,
+            "title": "No Link Preview",
+            "type": "boolean"
+          },
+          "protect_content": {
+            "default": false,
+            "title": "Protect Content",
+            "type": "boolean"
+          },
+          "schedule_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Schedule Date"
+          },
+          "send_as": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Send As"
           }
         },
         "required": [
@@ -1305,7 +1345,7 @@
     },
     {
       "name": "edit_message",
-      "description": "\nEdit a message you sent.\nReuse custom_emojis from message-reading tools with parse_mode='html' and\n<tg-emoji emoji-id=\"ID\">EMOJI</tg-emoji>, using the returned id and emoji.\nHTML-escape the emoji and other literal text.\nformat_date renders a tappable chip (copy / add-to-calendar / reminder) over\nthe date text given verbatim: '13/09', '13/09/2026', or '13/09 17:00'.\nWithout HTML, custom_emojis turns emoji in plain text into custom emoji:\ncustom_emojis=[{\"emoji\": \"🍷\", \"id\": \"ID\"}] marks every standalone 🍷.\nArgs:\n    chat_id: The ID or username of the chat.\n    message_id: The ID of the message to edit.\n    new_text: The replacement text.\n    format_date: Exact date text in the new_text to render as a tappable date chip.\n        Plain-text messages only — leave parse_mode unset.\n    custom_emojis: Entries {\"emoji\": fallback, \"id\": document ID} as returned\n        in custom_emojis by message-reading tools. Every standalone occurrence of\n        each fallback emoji in the text becomes that custom emoji; a fallback that\n        is not in the text is an error. Plain-text messages only — leave\n        parse_mode unset. Combines with format_date.\n    parse_mode: Optional formatting mode — same values as send_message: 'md'/'markdown',\n        'html', or 'rich'/'rich_markdown'/'rich_html' for full server-side formatting\n        (tables, headings, formulas; REQUIRES Telegram Premium — without it nothing is\n        changed and a structured telegram_premium_required result is returned).\n        Omitting it keeps the previous behavior of this tool: the client\n        default (Markdown), so **bold** in existing edits still renders.\n",
+      "description": "\nEdit a message you sent.\nReuse custom_emojis from message-reading tools with parse_mode='html' and\n<tg-emoji emoji-id=\"ID\">EMOJI</tg-emoji>, using the returned id and emoji.\nHTML-escape the emoji and other literal text.\nformat_date renders a tappable chip (copy / add-to-calendar / reminder) over\nthe date text given verbatim: '13/09', '13/09/2026', or '13/09 17:00'.\nWithout HTML, custom_emojis turns emoji in plain text into custom emoji:\ncustom_emojis=[{\"emoji\": \"🍷\", \"id\": \"ID\"}] marks every standalone 🍷.\nArgs:\n    chat_id: The ID or username of the chat.\n    message_id: The ID of the message to edit.\n    new_text: The replacement text.\n    format_date: Exact date text in the new_text to render as a tappable date chip.\n        Plain-text messages only — leave parse_mode unset.\n    custom_emojis: Entries {\"emoji\": fallback, \"id\": document ID} as returned\n        in custom_emojis by message-reading tools. Every standalone occurrence of\n        each fallback emoji in the text becomes that custom emoji; a fallback that\n        is not in the text is an error. Plain-text messages only — leave\n        parse_mode unset. Combines with format_date.\n    parse_mode: Optional formatting mode — same values as send_message: 'md'/'markdown',\n        'html', or 'rich'/'rich_markdown'/'rich_html' for full server-side formatting\n        (tables, headings, formulas; REQUIRES Telegram Premium — without it nothing is\n        changed and a structured telegram_premium_required result is returned).\n        Omitting it keeps the previous behavior of this tool: the client\n        default (Markdown), so **bold** in existing edits still renders.\n    no_link_preview: Remove the link preview from the edited message (default\n        False).\n",
       "inputSchema": {
         "properties": {
           "chat_id": {
@@ -1378,6 +1418,11 @@
             ],
             "default": null,
             "title": "Account"
+          },
+          "no_link_preview": {
+            "default": false,
+            "title": "No Link Preview",
+            "type": "boolean"
           }
         },
         "required": [
