@@ -13,7 +13,7 @@ const catalog = JSON.parse(readFileSync(join(root, "crates/tg-mcp/data/tools.jso
 const AREAS = {
   send: "Messages", read: "Messages", manage: "Messages", messages_more: "Messages", buttons: "Messages",
   chats: "Chats", communities: "Chats", folders: "Chats", chat_settings: "Chats",
-  groups: "Groups",
+  groups: "Groups", invites: "Groups",
   contacts: "Contacts",
   profile: "Profile", accounts: "Profile", stats: "Profile",
   media: "Media", custom_emoji: "Media", video: "Media", transcription: "Media",
