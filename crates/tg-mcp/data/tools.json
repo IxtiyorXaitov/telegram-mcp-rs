@@ -8885,7 +8885,7 @@
     },
     {
       "name": "update_profile",
-      "description": "\nUpdate your profile information (name, bio).\n",
+      "description": "\nUpdate your profile information (name, bio, birthday, personal channel).\n\nArgs:\n    first_name: Optional new first name.\n    last_name: Optional new last name.\n    about: Optional new bio.\n    birthday: Optional birthday as YYYY-MM-DD, or MM-DD without the year;\n        an empty string removes it. Who sees it is the 'birthday' privacy\n        setting.\n    personal_channel: Optional channel (ID or username) to show on your\n        profile; it must be a channel you own. 0 or an empty string removes\n        it.\n\nTo change your username use set_username.\n",
       "inputSchema": {
         "properties": {
           "account": {
@@ -8935,6 +8935,33 @@
             ],
             "default": null,
             "title": "About"
+          },
+          "birthday": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Birthday"
+          },
+          "personal_channel": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Personal Channel"
           }
         },
         "title": "update_profileArguments",

@@ -129,14 +129,126 @@ async fn update_profile(ctx: ToolContext<App>, args: Args) -> Result<String, Too
         last_name: args.get("last_name")?,
         about: args.get("about")?,
     };
-    let req = &req;
+    let birthday = match birthday_arg(args.raw("birthday"), super::when::now_unix()) {
+        Ok(b) => b,
+        Err(m) => return Ok(tg_core::errors::validation_refusal(TOOL, &m)),
+    };
+    let channel = args.raw("personal_channel").cloned().unwrap_or(Value::Null);
+    let names_given = req.first_name.is_some() || req.last_name.is_some() || req.about.is_some();
+    // With nothing at all to change the name request still goes out, as before.
+    let send_names = names_given || (birthday.is_none() && channel.is_null());
+    let (req, birthday, channel) = (&req, &birthday, &channel);
     with_account(app, account_arg(&args), false, |acc| async move {
-        Ok(match acc.client.invoke(req).await {
-            Ok(_) => "Profile updated.".to_owned(),
-            Err(e) => rpc_reply(TOOL, e),
-        })
+        let channel = match personal_channel_arg(app, &acc, TOOL, channel).await {
+            Ok(c) => c,
+            Err(reply) => return Ok(reply),
+        };
+        if send_names && let Err(e) = acc.client.invoke(req).await {
+            return Ok(rpc_reply(TOOL, e));
+        }
+        if let Some(birthday) = birthday {
+            let req = functions::account::UpdateBirthday {
+                birthday: birthday.clone(),
+            };
+            if let Err(e) = acc.client.invoke(&req).await {
+                return Ok(rpc_reply(TOOL, e));
+            }
+        }
+        if let Some(channel) = channel {
+            let req = functions::account::UpdatePersonalChannel { channel };
+            if let Err(e) = acc.client.invoke(&req).await {
+                return Ok(rpc_reply(TOOL, e));
+            }
+        }
+        Ok("Profile updated.".to_owned())
     })
     .await
+}
+
+/// The `birthday` argument: `None` when not given, `Some(None)` to remove the birthday.
+/// Accepts `YYYY-MM-DD`, `MM-DD` and `--MM-DD`.
+fn birthday_arg(value: Option<&Value>, now: i64) -> Result<Option<Option<enums::Birthday>>, String> {
+    let text = match value {
+        None | Some(Value::Null) => return Ok(None),
+        Some(Value::String(s)) => s.trim(),
+        Some(_) => return Err("Error: birthday must be a string such as '1990-05-17'.".to_owned()),
+    };
+    if text.is_empty() {
+        return Ok(Some(None));
+    }
+    let bad = || {
+        format!(
+            "Error: Invalid birthday '{text}'. Use YYYY-MM-DD, or MM-DD without the year; an \
+             empty string removes it."
+        )
+    };
+    let parts: Vec<&str> = text.trim_start_matches("--").split('-').collect();
+    let numbers: Vec<i32> = parts
+        .iter()
+        .map(|p| p.parse::<i32>().ok().filter(|_| !p.is_empty()))
+        .collect::<Option<_>>()
+        .ok_or_else(bad)?;
+    let (year, month, day) = match numbers.as_slice() {
+        [y, m, d] if parts.first().is_some_and(|p| p.len() == 4) => (Some(*y), *m, *d),
+        [m, d] => (None, *m, *d),
+        _ => return Err(bad()),
+    };
+    // Years from 1900 up to this one.
+    let this_year = 1970 + i32::try_from(now / 31_556_952).unwrap_or(0);
+    let leap = year.is_none_or(|y| (y % 4 == 0 && y % 100 != 0) || y % 400 == 0);
+    let days = match month {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if leap => 29,
+        2 => 28,
+        _ => return Err(bad()),
+    };
+    if !(1..=days).contains(&day) || year.is_some_and(|y| !(1900..=this_year).contains(&y)) {
+        return Err(bad());
+    }
+    Ok(Some(Some(enums::Birthday::Birthday(Box::new(
+        types::Birthday { day, month, year },
+    )))))
+}
+
+/// The `personal_channel` argument: `None` when not given, `inputChannelEmpty` for `""` or
+/// `0` (remove), else the channel, checked against the chat policy.
+async fn personal_channel_arg(
+    app: &App,
+    acc: &Account,
+    tool: &str,
+    value: &Value,
+) -> Result<Option<enums::InputChannel>, String> {
+    match value {
+        Value::Null => return Ok(None),
+        Value::String(s) if s.trim().is_empty() => return Ok(Some(enums::InputChannel::Empty)),
+        Value::Number(n) if n.as_i64() == Some(0) => {
+            return Ok(Some(enums::InputChannel::Empty));
+        }
+        _ => {}
+    }
+    let target = validate_target(
+        app,
+        Some(acc),
+        tool,
+        "personal_channel",
+        value,
+        PolicyAction::Write,
+    )
+    .await?;
+    let entity = resolve_entity(acc, &target)
+        .await
+        .map_err(|e| error_reply(tool, &e))?;
+    match &entity {
+        Entity::Chat(enums::Chat::Channel(c)) if !c.megagroup => Ok(entity
+            .input_peer()
+            .as_ref()
+            .and_then(tg_client::entity::input_channel_of)),
+        _ => Err(tg_core::errors::validation_refusal(
+            tool,
+            "Error: personal_channel must be a channel (not a group or user).",
+        )),
+    }
 }
 
 /// Avatar history is read this many photos at a time when looking for one id.
@@ -1304,6 +1416,53 @@ mod tests {
                 )),
                 enums::InputPrivacyRule::InputPrivacyValueAllowContacts,
             ]
+        );
+    }
+
+    #[test]
+    fn birthdays() {
+        let now = 1_700_000_000;
+        let day = |d: i32, m: i32, y: Option<i32>| {
+            Ok(Some(Some(enums::Birthday::Birthday(Box::new(types::Birthday {
+                day: d,
+                month: m,
+                year: y,
+            })))))
+        };
+        assert_eq!(birthday_arg(None, now), Ok(None));
+        assert_eq!(birthday_arg(Some(&json!(null)), now), Ok(None));
+        assert_eq!(birthday_arg(Some(&json!("")), now), Ok(Some(None)));
+        assert_eq!(birthday_arg(Some(&json!("1990-05-17")), now), day(17, 5, Some(1990)));
+        assert_eq!(birthday_arg(Some(&json!("05-17")), now), day(17, 5, None));
+        assert_eq!(birthday_arg(Some(&json!("--02-29")), now), day(29, 2, None));
+        assert_eq!(birthday_arg(Some(&json!("2000-02-29")), now), day(29, 2, Some(2000)));
+        for bad in ["1999-02-29", "1990-13-01", "1990-04-31", "17.05.1990", "2990-01-01", "x"] {
+            assert!(birthday_arg(Some(&json!(bad)), now).is_err(), "{bad}");
+        }
+        assert!(birthday_arg(Some(&json!(19900517)), now).is_err());
+    }
+
+    #[tokio::test]
+    async fn blocked_personal_channel_is_refused() {
+        let app = std::sync::Arc::new(App::from_env(
+            crate::runtime::Accounts::default(),
+            |k| match k {
+                "TELEGRAM_BLOCKED_CHAT_IDS" => Some("@spam".to_owned()),
+                "TELEGRAM_ALIASES_FILE" => Some("/nonexistent/aliases.json".to_owned()),
+                _ => None,
+            },
+        ));
+        let mut reg = ToolRegistry::<App>::new();
+        register(&mut reg).unwrap();
+        let wrapped = crate::app::with_call_scope(&reg);
+        let handler = wrapped.get("update_profile").unwrap();
+        let ctx = ToolContext::new(std::sync::Arc::clone(&app), "update_profile");
+        let mut map = serde_json::Map::new();
+        map.insert("personal_channel".into(), json!("@spam"));
+        let out = handler.call(ctx, Args::from_validated(map)).await.unwrap();
+        assert!(
+            matches!(&out, tg_mcp::ToolOutput::Error(t) if t.contains("TELEGRAM_BLOCKED_CHAT_IDS")),
+            "{out:?}"
         );
     }
 
