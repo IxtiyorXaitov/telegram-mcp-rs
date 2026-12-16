@@ -26,10 +26,11 @@ use axum::routing::{get, post};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use tg_client::Entity;
+use tg_core::secrets::SecretStore;
 use tl_api::{enums, functions};
 use tokio::sync::{Mutex, Notify};
 
-use crate::{Credentials, Env, TgClient, text};
+use crate::{Credentials, Env, TgClient, server_binary, text};
 
 include!(concat!(env!("OUT_DIR"), "/assets.rs"));
 
@@ -92,6 +93,10 @@ pub(crate) struct App {
     pub(crate) env: Env,
     /// The settings file, when one can be named.
     pub(crate) settings: Option<PathBuf>,
+    /// The system keychain, through the server binary.
+    pub(crate) secrets: Arc<dyn SecretStore>,
+    /// Whether the keychain answered at start.
+    pub(crate) keychain: bool,
     pub(crate) setup: Mutex<Setup>,
     last_seen: AtomicU64,
     stop: Notify,
@@ -140,11 +145,18 @@ async fn serve(env: Env, open: bool) -> ExitCode {
     }
     let token = hex::encode(raw);
     let settings = tg_core::envfile::user_path(|k| std::env::var(k).ok());
+    let secrets: Arc<dyn SecretStore> = Arc::new(crate::keychain::Helper::new(server_binary()));
+    let probe = Arc::clone(&secrets);
+    let keychain = tokio::task::spawn_blocking(move || probe.available())
+        .await
+        .unwrap_or(false);
     let app = Arc::new(App {
         token: token.clone(),
         port,
         env,
         settings,
+        secrets,
+        keychain,
         setup: Mutex::new(Setup::default()),
         last_seen: AtomicU64::new(now_secs()),
         stop: Notify::new(),
@@ -373,15 +385,6 @@ fn bundled_credentials(id: Option<&str>, hash: Option<&str>) -> Option<Credentia
     })
 }
 
-/// The telegram-mcp binary next to this one.
-fn server_binary() -> PathBuf {
-    let name = format!("telegram-mcp{}", std::env::consts::EXE_SUFFIX);
-    std::env::current_exe()
-        .ok()
-        .and_then(|p| p.parent().map(|d| d.join(&name)))
-        .unwrap_or_else(|| PathBuf::from(name))
-}
-
 /// Variables a client entry needs besides the command: the settings file, when it is not the
 /// default one.
 fn client_env(app: &App) -> Vec<(String, String)> {
@@ -420,6 +423,7 @@ async fn state(State(app): State<Arc<App>>) -> Reply {
     Ok(Json(json!({
         "version": env!("CARGO_PKG_VERSION"),
         "settings_file": app.settings.as_ref().map(|p| p.display().to_string()),
+        "secrets": settings::backend(&app, &saved),
         "test_dc": tg_net::DcEnvironment::from_flag(app.env.get("TELEGRAM_TEST_DC").as_deref()) == tg_net::DcEnvironment::Test,
         "credentials": creds.as_ref().map(|(c, from)| json!({ "api_id": c.api_id, "from": from })),
         "accounts": accounts,
@@ -593,7 +597,7 @@ struct LabelIn {
 
 async fn remove_account(State(app): State<Arc<App>>, Json(input): Json<LabelIn>) -> Reply {
     let var = text::env_var_name(&text::canonical_label(&input.label));
-    settings::save(&app, &[(var.as_str(), None)])?;
+    settings::save(&app, &[(var.as_str(), None)]).await?;
     let mut setup = app.setup.lock().await;
     if setup
         .chats
@@ -606,6 +610,11 @@ async fn remove_account(State(app): State<Arc<App>>, Json(input): Json<LabelIn>)
     Ok(Json(Value::Null))
 }
 
+/// Reads and drops the updates of a client that does not need them.
+fn drain(mut incoming: tokio::sync::mpsc::Receiver<tg_mtsender::Incoming>) {
+    tokio::spawn(async move { while incoming.recv().await.is_some() {} });
+}
+
 // ---------------------------------------------------------------------------------------------
 // Chats and access
 
@@ -616,20 +625,26 @@ async fn chat_client(app: &Arc<App>, label: &str) -> Result<Arc<TgClient>, Failu
     {
         return Ok(Arc::clone(c));
     }
-    let saved = settings::read(app);
-    let session = saved
-        .get(&text::env_var_name(label))
-        .cloned()
-        .ok_or_else(|| Failure::conflict("Log in first."))?;
+    let session = match settings::value(app, &text::env_var_name(label)).await {
+        Ok(Some(s)) => zeroize::Zeroizing::new(s),
+        Ok(None) => return Err(Failure::conflict("Log in first.")),
+        Err(settings::Unreadable::Missing) => {
+            return Err(Failure::conflict(
+                "The saved session is missing from the system keychain. Log in again.",
+            ));
+        }
+        Err(settings::Unreadable::Failed(e)) => {
+            return Err(Failure::unavailable(format!(
+                "The session could not be read from the system keychain: {e}"
+            )));
+        }
+    };
     let (creds, _) = credentials(app)
         .await
         .ok_or_else(|| Failure::bad("Enter your API ID and hash first."))?;
     let (client, incoming) = login::connect(app, &creds, label, Some(&session)).await?;
     // Updates are not needed here.
-    tokio::spawn(async move {
-        let mut incoming = incoming;
-        while incoming.recv().await.is_some() {}
-    });
+    drain(incoming);
     match client.get_me().await {
         Ok(Some(_)) => {}
         Ok(None) => {
@@ -730,7 +745,8 @@ async fn set_access(State(app): State<Arc<App>>, Json(input): Json<AccessIn>) ->
             ("TELEGRAM_ALLOWED_CHAT_IDS", allow),
             ("TELEGRAM_BLOCKED_CHAT_IDS", block),
         ],
-    )?;
+    )
+    .await?;
     Ok(Json(settings::access(&settings::read(&app))))
 }
 

@@ -443,6 +443,7 @@ async fn finish_inner(app: &App, id: u64) -> Result<Account, String> {
             (var.as_str(), Some(session.as_str())),
         ],
     )
+    .await
     .map_err(|e| e.message)?;
     // The page keeps using this client to list chats.
     app.setup.lock().await.chats = Some((label.clone(), Arc::clone(&client)));
