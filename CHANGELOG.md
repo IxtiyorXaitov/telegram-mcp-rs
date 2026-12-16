@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.5 - 2026-12-16
+
+### Changed
+
+- Every tool now states all four MCP hints (`readOnlyHint`, `destructiveHint`,
+  `idempotentHint`, `openWorldHint`) instead of leaving some to their defaults, so clients and
+  tool directories that read them literally see what each tool does. No tool changed whether it
+  counts as read-only.
+
 ## 0.1.4 - 2026-12-12
 
 - Official builds use project credentials for QR and phone login. Developer mode accepts a custom Telegram application.
