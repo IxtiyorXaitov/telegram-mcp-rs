@@ -670,8 +670,7 @@ fn too_large(size: u64, limit: u64, cfg: &HttpEngineConfig) -> Outcome {
     Outcome::Error {
         error: format!(
             "recording is {:.1} MB, above the {:.0} MB {label} upload limit. Transcribe it with \
-             engine='telegram' or engine='whisper', or raise {} if the {label} endpoint accepts \
-             larger uploads.",
+             engine='telegram', or raise {} if the {label} endpoint accepts larger uploads.",
             size as f64 / MIB,
             limit as f64 / MIB,
             cfg.max_mb_env,
@@ -1467,7 +1466,7 @@ mod tests {
         assert_eq!(
             error,
             "recording is 28.6 MB, above the 25 MB Groq upload limit. Transcribe it with \
-             engine='telegram' or engine='whisper', or raise TELEGRAM_TRANSCRIBE_GROQ_MAX_MB if \
+             engine='telegram', or raise TELEGRAM_TRANSCRIBE_GROQ_MAX_MB if \
              the Groq endpoint accepts larger uploads."
         );
     }
