@@ -848,6 +848,86 @@ fn tl_date(ts: i64) -> i32 {
     (ts as u32) as i32
 }
 
+/// The correct answer of a quiz and its optional explanation.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct QuizAnswer {
+    correct: i32,
+    explanation: Option<String>,
+}
+
+/// Telegram's limit on a quiz explanation, in characters.
+const QUIZ_EXPLANATION_MAX: usize = 200;
+
+/// Validates the quiz arguments: `Ok(None)` for a regular poll, `Err` is the reply.
+fn quiz_answer(
+    quiz: bool,
+    correct_option: Option<i64>,
+    explanation: Option<&str>,
+    option_count: usize,
+) -> Result<Option<QuizAnswer>, String> {
+    let explanation = explanation
+        .map(strconv::strip)
+        .filter(|e| !e.is_empty())
+        .map(str::to_owned);
+    if !quiz {
+        if correct_option.is_some() || explanation.is_some() {
+            return Err(
+                "Error: correct_option and explanation are only for quizzes; set quiz_mode=true."
+                    .to_owned(),
+            );
+        }
+        return Ok(None);
+    }
+    let Some(correct) = correct_option else {
+        return Err(
+            "Error: A quiz needs correct_option, the zero-based index of the right answer."
+                .to_owned(),
+        );
+    };
+    let count = i64::try_from(option_count).unwrap_or(i64::MAX);
+    let Some(correct) = (0..count)
+        .contains(&correct)
+        .then(|| i32::try_from(correct).ok())
+        .flatten()
+    else {
+        return Err(format!(
+            "Error: correct_option must be between 0 and {} (indices are zero-based).",
+            count - 1
+        ));
+    };
+    if explanation
+        .as_ref()
+        .is_some_and(|e| e.chars().count() > QUIZ_EXPLANATION_MAX)
+    {
+        return Err(format!(
+            "Error: explanation cannot exceed {QUIZ_EXPLANATION_MAX} characters."
+        ));
+    }
+    Ok(Some(QuizAnswer {
+        correct,
+        explanation,
+    }))
+}
+
+/// The `inputMediaPoll` of a poll, with the correct answer and explanation of a quiz.
+fn poll_media(poll: enums::Poll, quiz: Option<QuizAnswer>) -> enums::InputMedia {
+    let (correct_answers, solution, solution_entities) = match quiz {
+        Some(q) => {
+            let entities = q.explanation.as_ref().map(|_| Vec::new());
+            (Some(vec![q.correct]), q.explanation, entities)
+        }
+        None => (None, None, None),
+    };
+    enums::InputMedia::Poll(Box::new(types::InputMediaPoll {
+        poll,
+        correct_answers,
+        attached_media: None,
+        solution,
+        solution_entities,
+        solution_media: None,
+    }))
+}
+
 async fn create_poll(ctx: ToolContext<App>, args: Args) -> Result<String, ToolError> {
     const TOOL: &str = "create_poll";
     let app = ctx.state();
@@ -869,8 +949,11 @@ async fn create_poll(ctx: ToolContext<App>, args: Args) -> Result<String, ToolEr
     let close_date: Option<String> = args.get("close_date")?;
     let topic_id = int_arg(&args, "topic_id");
     let silent = args.raw("silent").and_then(Value::as_bool).unwrap_or(false);
+    let correct_option: Option<i64> = args.get("correct_option")?;
+    let explanation: Option<String> = args.get("explanation")?;
     Box::pin(with_account(app, account_arg(&args), false, |acc| {
         let (chat, question, options, close_date) = (&chat, &question, &options, &close_date);
+        let explanation = &explanation;
         async move {
             let target = match validate_chat(app, &acc, TOOL, chat, PolicyAction::Write).await {
                 Ok(t) => t,
@@ -890,6 +973,11 @@ async fn create_poll(ctx: ToolContext<App>, args: Args) -> Result<String, ToolEr
                 Ok(o) => o,
                 Err(e) => return Ok(e.to_owned()),
             };
+            let quiz_answer =
+                match quiz_answer(quiz, correct_option, explanation.as_deref(), options.len()) {
+                    Ok(q) => q,
+                    Err(e) => return Ok(e),
+                };
             let mut close = None;
             if let Some(cd) = close_date.as_deref().filter(|s| !s.is_empty()) {
                 match tg_core::time::parse_isoformat(&cd.replace('Z', "+00:00")) {
@@ -974,14 +1062,7 @@ async fn create_poll(ctx: ToolContext<App>, args: Args) -> Result<String, ToolEr
                 allow_paid_floodskip: false,
                 peer,
                 reply_to,
-                media: enums::InputMedia::Poll(Box::new(types::InputMediaPoll {
-                    poll,
-                    correct_answers: None,
-                    attached_media: None,
-                    solution: None,
-                    solution_entities: None,
-                    solution_media: None,
-                })),
+                media: poll_media(poll, quiz_answer),
                 message: String::new(),
                 random_id: random_i64(),
                 reply_markup: None,
@@ -3459,5 +3540,90 @@ mod tests {
         assert!(global_filters(Some("nope"), None, None, None).is_err());
         assert!(global_filters(None, None, None, Some("bots")).is_err());
         assert!(global_filters(None, Some("x"), None, None).is_err());
+    }
+
+    #[test]
+    fn quiz_arguments() {
+        assert_eq!(quiz_answer(false, None, None, 3), Ok(None));
+        assert_eq!(quiz_answer(false, None, Some("  "), 3), Ok(None));
+        assert!(quiz_answer(false, Some(1), None, 3).is_err());
+        assert!(quiz_answer(false, None, Some("why"), 3).is_err());
+        assert_eq!(
+            quiz_answer(true, None, None, 3),
+            Err(
+                "Error: A quiz needs correct_option, the zero-based index of the right answer."
+                    .to_owned()
+            )
+        );
+        assert_eq!(
+            quiz_answer(true, Some(3), None, 3),
+            Err(
+                "Error: correct_option must be between 0 and 2 (indices are zero-based)."
+                    .to_owned()
+            )
+        );
+        assert!(quiz_answer(true, Some(-1), None, 3).is_err());
+        assert!(quiz_answer(true, Some(0), Some(&"x".repeat(201)), 3).is_err());
+        let q = quiz_answer(true, Some(2), Some(" Because. "), 3);
+        assert_eq!(
+            q,
+            Ok(Some(QuizAnswer {
+                correct: 2,
+                explanation: Some("Because.".to_owned()),
+            }))
+        );
+    }
+
+    #[test]
+    fn quiz_media() {
+        let poll = || {
+            enums::Poll::Poll(Box::new(types::Poll {
+                id: 1,
+                closed: false,
+                public_voters: false,
+                multiple_choice: false,
+                quiz: true,
+                open_answers: false,
+                revoting_disabled: false,
+                shuffle_answers: false,
+                hide_results_until_close: false,
+                creator: false,
+                subscribers_only: false,
+                question: enums::TextWithEntities::TextWithEntities(Box::new(
+                    types::TextWithEntities {
+                        text: "q".into(),
+                        entities: Vec::new(),
+                    },
+                )),
+                answers: Vec::new(),
+                close_period: None,
+                close_date: None,
+                countries_iso2: None,
+                hash: 0,
+            }))
+        };
+        let quiz = QuizAnswer {
+            correct: 1,
+            explanation: Some("why".into()),
+        };
+        let enums::InputMedia::Poll(m) = poll_media(poll(), Some(quiz)) else {
+            panic!("not a poll");
+        };
+        assert_eq!(m.correct_answers, Some(vec![1]));
+        assert_eq!(m.solution.as_deref(), Some("why"));
+        assert_eq!(m.solution_entities, Some(Vec::new()));
+        let quiz = QuizAnswer {
+            correct: 0,
+            explanation: None,
+        };
+        let enums::InputMedia::Poll(m) = poll_media(poll(), Some(quiz)) else {
+            panic!("not a poll");
+        };
+        assert_eq!(m.correct_answers, Some(vec![0]));
+        assert!(m.solution.is_none() && m.solution_entities.is_none());
+        let enums::InputMedia::Poll(m) = poll_media(poll(), None) else {
+            panic!("not a poll");
+        };
+        assert!(m.correct_answers.is_none() && m.solution.is_none());
     }
 }

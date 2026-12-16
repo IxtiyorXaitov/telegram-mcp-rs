@@ -2673,7 +2673,7 @@
     },
     {
       "name": "create_poll",
-      "description": "\nCreate a poll in a chat using Telegram's native poll feature.\nOn success, the status line is followed by MessageIDs with the sent message's ID\n(null when Telegram's answer does not name it).\n\nArgs:\n    chat_id: The ID or username of the chat to send the poll to.\n    question: The poll question.\n    options: List of answer options (2-10 options). Can be a list of strings\n        or option objects, or a JSON string / comma-separated string.\n    multiple_choice: Whether users can select multiple answers.\n    quiz_mode: Whether this is a quiz (has correct answer).\n    public_votes: Whether votes are public.\n    close_date: Optional close date in ISO format (YYYY-MM-DD HH:MM:SS).\n    topic_id: Optional forum topic ID (from list_topics); 1 is General. Creates\n        the poll in that topic in a forum-enabled community/supergroup.\n    account: Account name to use (optional).\n    silent: Send without a notification sound (default False).\n",
+      "description": "\nCreate a poll in a chat using Telegram's native poll feature.\nOn success, the status line is followed by MessageIDs with the sent message's ID\n(null when Telegram's answer does not name it).\n\nArgs:\n    chat_id: The ID or username of the chat to send the poll to.\n    question: The poll question.\n    options: List of answer options (2-10 options). Can be a list of strings\n        or option objects, or a JSON string / comma-separated string.\n    multiple_choice: Whether users can select multiple answers.\n    quiz_mode: Whether this is a quiz (has correct answer). Requires\n        correct_option.\n    public_votes: Whether votes are public.\n    close_date: Optional close date in ISO format (YYYY-MM-DD HH:MM:SS).\n    topic_id: Optional forum topic ID (from list_topics); 1 is General. Creates\n        the poll in that topic in a forum-enabled community/supergroup.\n    account: Account name to use (optional).\n    silent: Send without a notification sound (default False).\n    correct_option: Zero-based index of the right answer. Required with\n        quiz_mode, not allowed without it.\n    explanation: Optional text shown after a wrong answer in a quiz (up to 200\n        characters).\n",
       "inputSchema": {
         "properties": {
           "chat_id": {
@@ -2767,6 +2767,30 @@
             "default": false,
             "title": "Silent",
             "type": "boolean"
+          },
+          "correct_option": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Correct Option"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Explanation"
           }
         },
         "required": [
