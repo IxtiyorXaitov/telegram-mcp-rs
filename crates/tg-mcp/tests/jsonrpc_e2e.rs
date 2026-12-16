@@ -173,7 +173,7 @@ async fn initialize_reports_identity_and_capabilities() {
             "tools": {"listChanged": false},
             "extensions": {"io.modelcontextprotocol/events": {}}
         },
-        "serverInfo": {"name": "telegram", "version": "1.30.0"}
+        "serverInfo": {"name": "telegram", "version": env!("CARGO_PKG_VERSION")}
     });
 
     let mut client = Client::start(server(ServerOptions {

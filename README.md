@@ -95,7 +95,7 @@ cargo install --locked --git https://github.com/IxtiyorXaitov/telegram-mcp-rs te
 
 Keep both programs in the same folder: the setup page points your apps at the `telegram-mcp`
 next to it. The video tool (`view_video`) also needs `ffmpeg` and `ffprobe` on the `PATH`;
-nothing else does.
+nothing else does. `telegram-mcp --version` prints the installed version.
 
 ## The setup page
 
@@ -174,8 +174,9 @@ MCP_TRANSPORT=http TELEGRAM_MCP_HTTP_TOKEN=$(openssl rand -hex 24) telegram-mcp 
 }
 ```
 
-Always set the token: without it, anything that can reach the port can use your account. If
-you expose the port beyond this computer, put TLS in front of it.
+Always set the token: without it, anything that can reach the port can use your account. The
+server refuses to bind to anything but a loopback address (`127.0.0.1`, `::1`, `localhost`)
+unless the token is set. If you expose the port beyond this computer, put TLS in front of it.
 
 ## Tools
 
@@ -223,7 +224,10 @@ The most used:
 - **Local only.** The server talks to Telegram's servers directly. There is no relay, no
   telemetry and no account with anyone else.
 - **Your choice of chats.** The allow and block lists are enforced inside the server, before
-  any request reaches Telegram, for reading as well as writing.
+  any request reaches Telegram, for reading as well as writing: a blocked chat cannot be read,
+  written to, forwarded from or to, or invited into.
+- **Your choice of tools.** `TELEGRAM_EXPOSED_TOOLS=read-only` offers only tools that change
+  nothing.
 - **Paced.** A local flood gate spaces out sends, admin actions and channel creation, so an
   eager assistant does not get the account rate-limited.
 - **Private files.** The settings file is created readable by you only.

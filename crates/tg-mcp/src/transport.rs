@@ -124,6 +124,7 @@ pub fn http_router_with_routes<S: Send + Sync + 'static>(
     extra_routes: axum::Router,
     shutdown: &CancellationToken,
 ) -> axum::Router {
+    let server_version = server.version().to_owned();
     let config = StreamableHttpServerConfig::default()
         .with_legacy_session_mode(false)
         .with_json_response(false)
@@ -142,6 +143,7 @@ pub fn http_router_with_routes<S: Send + Sync + 'static>(
     let negotiation = Arc::new(NegotiationConfig {
         allowed_origins: options.allowed_origins.clone(),
         authenticated: options.http_token.is_some(),
+        server_version,
     });
     let mcp = axum::Router::new().route_service("/mcp", service).layer(
         axum::middleware::from_fn_with_state(guard, http_security::guard_mcp),

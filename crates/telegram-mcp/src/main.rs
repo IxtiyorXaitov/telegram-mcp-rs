@@ -23,7 +23,14 @@ mod exposure;
 #[global_allocator]
 static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
-const USAGE: &str = "usage: telegram-mcp [--transport {stdio,http,sse}] [--host HOST] [--port PORT] [allowed_roots ...]";
+const USAGE: &str = "usage: telegram-mcp [--version] [--transport {stdio,http,sse}] [--host HOST] [--port PORT] [allowed_roots ...]";
+
+/// Whether the command line asks for the version (`--version` or `-V` before any `--`).
+fn wants_version(args: impl IntoIterator<Item = std::ffi::OsString>) -> bool {
+    args.into_iter()
+        .take_while(|a| a != "--")
+        .any(|a| a == "--version" || a == "-V")
+}
 
 fn env(name: &str) -> Option<String> {
     std::env::var(name).ok()
@@ -152,6 +159,7 @@ async fn run(settings: Settings) -> ExitCode {
     let options = ServerOptions {
         tool_timeout: settings.tool_timeout,
         exposed_tools,
+        server_version: env!("CARGO_PKG_VERSION").to_owned(),
         ..ServerOptions::default()
     };
     let server = match TelegramMcpServer::new(
@@ -196,6 +204,14 @@ async fn run(settings: Settings) -> ExitCode {
 }
 
 fn main() -> ExitCode {
+    // No MCP session exists yet, so stdout is free for this one line; nothing else is read.
+    if wants_version(std::env::args_os().skip(1)) {
+        let mut out = std::io::stdout().lock();
+        return match writeln!(out, "telegram-mcp {}", env!("CARGO_PKG_VERSION")) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(_) => ExitCode::FAILURE,
+        };
+    }
     // Before anything reads the environment.
     if let Some(code) = dotenv::apply() {
         return code;
@@ -227,4 +243,19 @@ fn main() -> ExitCode {
     // do not wait for them on the way out.
     runtime.shutdown_timeout(Duration::from_millis(500));
     code
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn version_flag() {
+        let args = |v: &[&str]| v.iter().map(std::ffi::OsString::from).collect::<Vec<_>>();
+        assert!(wants_version(args(&["--version"])));
+        assert!(wants_version(args(&["--transport", "http", "-V"])));
+        assert!(!wants_version(args(&[])));
+        assert!(!wants_version(args(&["--", "--version"])));
+        assert!(!wants_version(args(&["--verbose", "/data"])));
+    }
 }

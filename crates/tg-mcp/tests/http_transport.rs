@@ -84,7 +84,7 @@ async fn initialize_over_http_is_stateless() {
     let result = &messages.last().unwrap()["result"];
     assert_eq!(
         result["serverInfo"],
-        json!({"name": "telegram", "version": "1.30.0"})
+        json!({"name": "telegram", "version": env!("CARGO_PKG_VERSION")})
     );
     assert_eq!(result["protocolVersion"], json!("2025-06-18"));
 }
