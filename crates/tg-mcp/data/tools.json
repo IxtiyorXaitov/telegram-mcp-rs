@@ -1107,7 +1107,7 @@
     },
     {
       "name": "forward_message",
-      "description": "\nForward a message (or several) from a source chat to a destination chat.\n\nWhen forwarding a single int message_id, the server automatically detects\nTelegram albums (multi-photo/video posts sharing a `grouped_id`) and\nforwards the ENTIRE album as one grouped batch — so the destination\nreceives the album intact with \"Forwarded from <source>\", not a single\ndetached photo. This is the desired behavior in almost all cases.\n\nSet expand_album=False to forward only the exact message you specified\n(useful if you really want one photo out of an album).\n\nTo forward a specific set of unrelated messages, pass a list of ints.\nAlbum expansion is not applied to list inputs — the list is treated as\nthe explicit batch.\n\nArgs:\n    from_chat_id: Source chat (id or @username).\n    message_id: A single message id (int) OR a list of ids. Single ints\n        are auto-expanded to the full album when applicable.\n    to_chat_id: Destination chat (id or @username).\n    account: Optional account label for multi-account mode.\n    expand_album: If True (default) and message_id is a single int, the\n        server expands albums automatically. No effect on list inputs.\n    topic_id: Positive forum topic ID (top_msg_id), where supported; omitted\n        by default. This is not a monoforum reply_to target.\n    send_as: Sender ID or username allowed for this destination. Discover\n        choices with get_send_as. Omission keeps Telegram's saved default,\n        which is not necessarily your user identity.\n    drop_author: Hide forward attribution (default False), retaining media\n        and captions. Does not bypass Telegram's forwarding restrictions.\n    silent: Send without a notification sound (default False).\n\nTelegram validates sender and topic permissions; errors never fall back to\nanother sender or topic. Discovery is opt-in and does not change defaults.\n\nWhen topic_id, send_as, drop_author or silent is used, the result also lists\nthe destination message IDs Telegram returned for this request, or says\nthat none were returned.\n",
+      "description": "\nForward a message (or several) from a source chat to a destination chat.\n\nWhen forwarding a single int message_id, the server automatically detects\nTelegram albums (multi-photo/video posts sharing a `grouped_id`) and\nforwards the ENTIRE album as one grouped batch — so the destination\nreceives the album intact with \"Forwarded from <source>\", not a single\ndetached photo. This is the desired behavior in almost all cases.\n\nSet expand_album=False to forward only the exact message you specified\n(useful if you really want one photo out of an album).\n\nTo forward a specific set of unrelated messages, pass a list of ints.\nAlbum expansion is not applied to list inputs — the list is treated as\nthe explicit batch.\n\nArgs:\n    from_chat_id: Source chat (id or @username).\n    message_id: A single message id (int) OR a list of ids. Single ints\n        are auto-expanded to the full album when applicable.\n    to_chat_id: Destination chat (id or @username).\n    account: Optional account label for multi-account mode.\n    expand_album: If True (default) and message_id is a single int, the\n        server expands albums automatically. No effect on list inputs.\n    topic_id: Positive forum topic ID (top_msg_id), where supported; omitted\n        by default. This is not a monoforum reply_to target.\n    send_as: Sender ID or username allowed for this destination. Discover\n        choices with get_send_as. Omission keeps Telegram's saved default,\n        which is not necessarily your user identity.\n    drop_author: Hide forward attribution (default False), retaining media\n        and captions. Does not bypass Telegram's forwarding restrictions.\n    silent: Send without a notification sound (default False).\n    drop_captions: Remove media captions from the copies (default False).\n        Implies drop_author.\n    protect_content: Ask Telegram to forbid forwarding and saving the copies\n        (default False).\n    schedule_date: Optional. When set, the copies go to the destination's\n        scheduled queue instead of being sent now. Either an ISO-8601 string\n        (e.g. \"2026-05-01T14:30:00Z\") or a Unix timestamp (int). Naive\n        datetimes are treated as UTC.\n\nTelegram validates sender and topic permissions; errors never fall back to\nanother sender or topic. Discovery is opt-in and does not change defaults.\n\nWhen topic_id, send_as, drop_author, silent, drop_captions, protect_content or\nschedule_date is used, the result also lists the destination message IDs\nTelegram returned for this request, or says that none were returned.\n",
       "inputSchema": {
         "properties": {
           "from_chat_id": {
@@ -1199,6 +1199,31 @@
             "default": false,
             "title": "Silent",
             "type": "boolean"
+          },
+          "drop_captions": {
+            "default": false,
+            "title": "Drop Captions",
+            "type": "boolean"
+          },
+          "protect_content": {
+            "default": false,
+            "title": "Protect Content",
+            "type": "boolean"
+          },
+          "schedule_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Schedule Date"
           }
         },
         "required": [
@@ -1232,7 +1257,7 @@
     },
     {
       "name": "forward_messages",
-      "description": "\nForward messages from a source chat to a destination chat.\n\nTelegram accepts up to 100 IDs per request. For a longer list, the tool\nverifies the IDs and keeps selected siblings of each album in the same\nrequest, ordered by the first occurrence of the album in the list.\nBatches can take effect separately. After a failure, check the destination\nbefore repeating any unconfirmed request.\n\nFor exactly one message, you may use either this tool with a one-item\nlist or `forward_message` with an int.\n\nArgs:\n    from_chat_id: Source chat (id or @username).\n    message_ids: List of message ids to forward, in any order\n        (e.g. [12345, 12346]). Must contain at least one id.\n    to_chat_id: Destination chat (id or @username).\n    account: Optional account label for multi-account mode.\n    silent: Send without a notification sound (default False).\n    topic_id: Optional positive forum topic ID (from list_topics) in the destination\n        chat to forward the batch into.\n    send_as: Sender ID or username allowed for this destination. Discover\n        choices with get_send_as. Omission keeps Telegram's saved default,\n        which is not necessarily your user identity.\n    drop_author: Hide forward attribution (default False), retaining media\n        and captions. Does not bypass Telegram's forwarding restrictions.\n\nTelegram validates sender and topic permissions; errors never fall back to\nanother sender or topic.\n\nWhen topic_id, send_as or drop_author is used, the result also lists the\ndestination message IDs Telegram returned for this request, or says that\nnone were returned.\n",
+      "description": "\nForward messages from a source chat to a destination chat.\n\nTelegram accepts up to 100 IDs per request. For a longer list, the tool\nverifies the IDs and keeps selected siblings of each album in the same\nrequest, ordered by the first occurrence of the album in the list.\nBatches can take effect separately. After a failure, check the destination\nbefore repeating any unconfirmed request.\n\nFor exactly one message, you may use either this tool with a one-item\nlist or `forward_message` with an int.\n\nArgs:\n    from_chat_id: Source chat (id or @username).\n    message_ids: List of message ids to forward, in any order\n        (e.g. [12345, 12346]). Must contain at least one id.\n    to_chat_id: Destination chat (id or @username).\n    account: Optional account label for multi-account mode.\n    silent: Send without a notification sound (default False).\n    topic_id: Optional positive forum topic ID (from list_topics) in the destination\n        chat to forward the batch into.\n    send_as: Sender ID or username allowed for this destination. Discover\n        choices with get_send_as. Omission keeps Telegram's saved default,\n        which is not necessarily your user identity.\n    drop_author: Hide forward attribution (default False), retaining media\n        and captions. Does not bypass Telegram's forwarding restrictions.\n    drop_captions: Remove media captions from the copies (default False).\n        Implies drop_author.\n    protect_content: Ask Telegram to forbid forwarding and saving the copies\n        (default False).\n    schedule_date: Optional. When set, the copies go to the destination's\n        scheduled queue instead of being sent now. Either an ISO-8601 string\n        (e.g. \"2026-05-01T14:30:00Z\") or a Unix timestamp (int). Naive\n        datetimes are treated as UTC.\n\nTelegram validates sender and topic permissions; errors never fall back to\nanother sender or topic.\n\nWhen topic_id, send_as, drop_author, drop_captions, protect_content or\nschedule_date is used, the result also lists the destination message IDs\nTelegram returned for this request, or says that none were returned.\n",
       "inputSchema": {
         "properties": {
           "from_chat_id": {
@@ -1312,6 +1337,31 @@
             "default": false,
             "title": "Drop Author",
             "type": "boolean"
+          },
+          "drop_captions": {
+            "default": false,
+            "title": "Drop Captions",
+            "type": "boolean"
+          },
+          "protect_content": {
+            "default": false,
+            "title": "Protect Content",
+            "type": "boolean"
+          },
+          "schedule_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Schedule Date"
           }
         },
         "required": [
