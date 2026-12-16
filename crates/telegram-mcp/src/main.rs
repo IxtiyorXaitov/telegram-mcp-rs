@@ -18,6 +18,7 @@ use tokio_util::sync::CancellationToken;
 use tracing_subscriber::EnvFilter;
 
 mod dotenv;
+mod keychain;
 
 #[global_allocator]
 static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
@@ -185,6 +186,13 @@ async fn run(settings: Settings) -> ExitCode {
 }
 
 fn main() -> ExitCode {
+    // Not a server: the setup page stores secrets through this binary (see `keychain`).
+    if std::env::args_os()
+        .nth(1)
+        .is_some_and(|a| a == tg_core::secrets::HELPER_FLAG)
+    {
+        return keychain::helper();
+    }
     // Before anything reads the environment.
     if let Some(code) = dotenv::apply() {
         return code;
