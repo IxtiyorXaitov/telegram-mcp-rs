@@ -1,13 +1,15 @@
 //! Metadata-only audit log for destructive message operations.
 //!
 //! Each event is one JSON line appended to `TELEGRAM_AUDIT_LOG` (or `telegram_audit.log` in
-//! the install directory). Message text is never written. A failure to write the log never
-//! fails the tool.
+//! the per-user state folder). Message text is never written. On Unix the file is created
+//! readable by its owner only. A failure to write the log never fails the tool; the first one
+//! is logged as a warning.
 
 use std::fs::{self, OpenOptions};
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use serde_json::{Map, Value};
 
@@ -15,7 +17,7 @@ use crate::json;
 use crate::strconv;
 use crate::time::DateTime;
 
-/// Default file name next to the installation.
+/// Default file name in the default folder.
 pub const DEFAULT_AUDIT_FILE: &str = "telegram_audit.log";
 
 /// The stripped `TELEGRAM_AUDIT_LOG` made absolute, or
@@ -91,6 +93,8 @@ impl AuditEvent<'_> {
 pub struct AuditLog {
     path: PathBuf,
     lock: Mutex<()>,
+    /// Whether a failed write was already reported.
+    warned: AtomicBool,
 }
 
 impl AuditLog {
@@ -100,6 +104,7 @@ impl AuditLog {
         Self {
             path,
             lock: Mutex::new(()),
+            warned: AtomicBool::new(false),
         }
     }
 
@@ -109,29 +114,59 @@ impl AuditLog {
         &self.path
     }
 
-    /// Appends one event. Errors are swallowed (and logged at debug level) so that the audit
-    /// log can never break a tool.
+    /// Appends one event. Errors are swallowed so that the audit log can never break a tool;
+    /// the first failure of this log is a warning, later ones are logged at debug level.
     pub fn record(&self, event: &AuditEvent<'_>, now: DateTime) {
         if let Err(err) = self.try_record(event, now) {
-            tracing::debug!(error = %err, "audit log write failed");
+            if self.first_failure() {
+                tracing::warn!(
+                    path = %self.path.display(),
+                    error = %err,
+                    "cannot write the audit log; deletions are not being recorded (set \
+                     TELEGRAM_AUDIT_LOG to a writable file)"
+                );
+            } else {
+                tracing::debug!(error = %err, "audit log write failed");
+            }
         }
+    }
+
+    /// Whether this is the first failed write (marks it seen).
+    fn first_failure(&self) -> bool {
+        !self.warned.swap(true, Ordering::Relaxed)
     }
 
     fn try_record(&self, event: &AuditEvent<'_>, now: DateTime) -> std::io::Result<()> {
         if let Some(parent) = self.path.parent().filter(|p| !p.as_os_str().is_empty()) {
-            fs::create_dir_all(parent)?;
+            create_private_dir(parent)?;
         }
         let line = event.to_line(now);
         let _guard = self
             .lock
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
-        let mut file = OpenOptions::new()
-            .create(true)
-            .append(true)
-            .open(&self.path)?;
+        let mut opts = OpenOptions::new();
+        opts.create(true).append(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt as _;
+            opts.mode(0o600);
+        }
+        let mut file = opts.open(&self.path)?;
         file.write_all(line.as_bytes())
     }
+}
+
+/// Creates a folder and its missing parents; on Unix the ones created are owner-only.
+fn create_private_dir(dir: &Path) -> std::io::Result<()> {
+    let mut builder = fs::DirBuilder::new();
+    builder.recursive(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::DirBuilderExt as _;
+        builder.mode(0o700);
+    }
+    builder.create(dir)
 }
 
 #[cfg(test)]
@@ -190,9 +225,19 @@ mod tests {
         assert_eq!(text.lines().count(), 2);
         assert_eq!(log.path(), path);
 
-        // A directory in the way of the file: the write fails quietly.
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt as _;
+            let mode = |p: &Path| fs::metadata(p).unwrap().permissions().mode() & 0o777;
+            assert_eq!(mode(&path), 0o600);
+            assert_eq!(mode(&dir.path().join("nested")), 0o700);
+        }
+
+        // A directory in the way of the file: the write fails quietly, warning once.
         let blocked = AuditLog::new(dir.path().to_path_buf());
         blocked.record(&event, DateTime::utc(0, 0));
+        assert!(!blocked.first_failure());
+        assert!(AuditLog::new(path).first_failure());
     }
 
     #[test]

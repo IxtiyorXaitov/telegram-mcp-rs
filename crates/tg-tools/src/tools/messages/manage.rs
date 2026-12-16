@@ -195,13 +195,19 @@ fn record_audit(
     revoke: Option<bool>,
     extra: Option<Map<String, Value>>,
 ) {
-    let env = std::env::var("TELEGRAM_AUDIT_LOG").ok();
-    let default_dir = std::env::current_exe()
-        .ok()
-        .and_then(|p| p.parent().map(std::path::Path::to_path_buf))
-        .or_else(|| std::env::current_dir().ok())
-        .unwrap_or_default();
-    let log = AuditLog::new(audit_log_path(env.as_deref(), &default_dir));
+    // One log for the process, so a write failure is reported once.
+    static LOG: std::sync::OnceLock<AuditLog> = std::sync::OnceLock::new();
+    let log = LOG.get_or_init(|| {
+        let get = |k: &str| std::env::var(k).ok();
+        // The per-user state folder; the working directory only when there is no home at all.
+        let default_dir = tg_core::userdirs::state_dir(get)
+            .or_else(|| std::env::current_dir().ok())
+            .unwrap_or_default();
+        AuditLog::new(audit_log_path(
+            get("TELEGRAM_AUDIT_LOG").as_deref(),
+            &default_dir,
+        ))
+    });
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap_or_default();
