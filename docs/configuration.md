@@ -7,6 +7,8 @@ page (`telegram-mcp-login --web`) writes the ones it needs, so most people never
 
 - At start-up, `telegram-mcp` reads `./.env` (the working directory) and the per-user settings file (see `TELEGRAM_MCP_ENV_FILE`). If either file sets a variable the environment does not, the server restarts itself once with those variables added. A variable that is already in the environment always wins. `./.env` wins over the settings file.
 - `telegram-mcp-login` uses the same order: process environment first, then `./.env`, then the settings file.
+- A file value of `@keychain` means the real value is in the system credential store; see [Secrets in the system keychain](#secrets-in-the-system-keychain). Both programs read it from there, so the rest of this page applies unchanged.
+- In a double-quoted value, `\\`, `\"`, `\n` and `\r` stand for a backslash, a quote, a newline and a carriage return. Any other backslash is kept as written, so `"C:\Users\me"` reads as typed. Single-quoted and unquoted values are taken literally, and an unquoted value ends at ` #`.
 - Boolean variables accept `1`, `true`, `yes`, `on`, in any case and with surrounding spaces. Anything else counts as false, unless a row below says otherwise.
 - "Empty" means the variable is set to an empty string. Most variables treat empty the same as unset. The rows below note where they do not.
 - `<LABEL>` is an account label. A label is the variable-name suffix, trimmed, lowercased, with `-` changed to `_`. For example, `TELEGRAM_SESSION_STRING_My-Work` defines the account `my_work`. Variables that take a per-account suffix use the label in upper case (`..._MY_WORK`). The unlabelled account is called `default`, so `..._DEFAULT` suffixes also work for it.
@@ -26,7 +28,20 @@ page (`telegram-mcp-login --web`) writes the ones it needs, so most people never
 | `TELEGRAM_STORE_PASSPHRASE` | Any non-empty string | Unset | Meant for deriving the store key from a passphrase, but this build does not support it. When no key file is configured, setting it makes opening a file-backed session fail with "key source ... is not supported by this build". |
 | `TELEGRAM_EXPECTED_USERNAME` | Username, with or without `@`, any case | Unset | If set, start-up fails when the logged-in account's username (or one of its active usernames) is different. Applies to every account that has no per-label value. |
 | `TELEGRAM_EXPECTED_USERNAME_<LABEL>` | Same as above | Unset | Per-account version of `TELEGRAM_EXPECTED_USERNAME`. It is checked first. |
-| `TELEGRAM_MCP_ENV_FILE` | File path | `$XDG_CONFIG_HOME/telegram-mcp/.env`, or `~/.config/telegram-mcp/.env` when `XDG_CONFIG_HOME` is unset. On Windows: `%APPDATA%\telegram-mcp\.env` | Path of the per-user settings file. The server and the login tool read it, and the login setup page writes it. It must be set in the real process environment, because the server reads it before it loads any `.env` file. |
+| `TELEGRAM_MCP_ENV_FILE` | File path | `$XDG_CONFIG_HOME/telegram-mcp/.env`, or `~/.config/telegram-mcp/.env` when `XDG_CONFIG_HOME` is unset. On Windows: `%APPDATA%\telegram-mcp\.env` | Path of the per-user settings file. The server and the login tool read it, and the login setup page writes it. It must be set in the real process environment, because the server reads it before it loads any `.env` file. Keychain items are named after this path, so a second settings file never shares secrets with the default one. |
+
+## Secrets in the system keychain
+
+The setup page keeps `TELEGRAM_API_HASH`, `TELEGRAM_SESSION_STRING` and every `TELEGRAM_SESSION_STRING_<LABEL>` out of the settings file when it can:
+
+- **macOS**: in the login keychain. **Windows**: in Credential Manager. Each item has the service `telegram-mcp` and the account `<VARIABLE>@<settings file path>`.
+- The settings file then holds `@keychain` for that variable, next to the settings that are not secret. Removing an account on the page deletes its item as well.
+- **Linux**, and any system where the store cannot be used (locked, refused, or `telegram-mcp` missing next to `telegram-mcp-login`): the value stays in the settings file as before, readable by you only. The page shows which one is in use under **Advanced**.
+- A settings file written before this keeps working. The next time the page saves anything, plain secrets in it move to the keychain.
+- At start-up the server replaces each `@keychain` value with the stored one. When an item cannot be read, it prints a warning on stderr and leaves that variable unset. A variable set in the real environment wins and is never looked up.
+- Only the `telegram-mcp` binary opens the keychain. The setup page asks it to store or read items (`telegram-mcp --keychain-helper`, a request on stdin), so macOS sees one program that writes and reads its own items and does not ask for permission at every start.
+- **After an update on macOS**, the system may ask once whether `telegram-mcp` may use each stored item, because the new build is a different program to the keychain. Choose **Always Allow**. The question can come up while an AI app starts the server, so if the server seems stuck, look for the dialog.
+- The keychain keeps the secrets out of the file, so they are not copied by backups, sync tools or a stray `cat`. It does not protect them from other programs that run as you: any of them can run `telegram-mcp` too.
 
 ## Chat access
 
