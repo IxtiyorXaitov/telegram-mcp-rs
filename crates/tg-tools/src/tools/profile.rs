@@ -509,7 +509,7 @@ fn privacy_record(setting: &str, rules: &types::account::PrivacyRules) -> Value 
 }
 
 /// A user's online status as JSON.
-fn status_record(status: Option<&enums::UserStatus>) -> Value {
+pub(crate) fn status_record(status: Option<&enums::UserStatus>) -> Value {
     use enums::UserStatus as S;
     let iso = |t: i32| tg_core::time::isoformat_utc(i64::from(t));
     match status {
