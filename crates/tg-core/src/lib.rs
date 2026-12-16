@@ -13,6 +13,7 @@
 //! - [`errors`]: error codes and error replies.
 //! - [`format`], [`time`], [`sanitize`], [`json`]: output formatting.
 //! - [`audit`]: the metadata-only audit log.
+//! - [`envfile`], [`secrets`]: the settings file and the secrets kept in the credential store.
 //! - [`peer_text`], [`strconv`], [`unicode`]: text parsing, number formatting, Unicode rules.
 
 pub mod account;
@@ -28,6 +29,7 @@ pub mod json;
 pub mod peer_text;
 pub mod policy;
 pub mod sanitize;
+pub mod secrets;
 pub mod strconv;
 pub mod time;
 pub mod unicode;
