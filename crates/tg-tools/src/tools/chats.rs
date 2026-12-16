@@ -1847,6 +1847,15 @@ async fn set_chat_muted(
     let tool = if muted { "mute_chat" } else { "unmute_chat" };
     let chat_id = raw_arg(&args, "chat_id");
     let chat_id = &chat_id;
+    let mute = if muted {
+        match MuteSettings::from_args(&args, super::when::now_unix()) {
+            Ok(m) => m,
+            Err(m) => return Ok(tg_core::errors::validation_refusal(tool, &m)),
+        }
+    } else {
+        MuteSettings::unmuted()
+    };
+    let mute = &mute;
     run(ctx.state(), &args, tool, false, |c| async move {
         let target = match c.validate("chat_id", chat_id).await {
             Ok(t) => t,
@@ -1861,28 +1870,128 @@ async fn set_chat_muted(
                     peer: enums::InputNotifyPeer::InputNotifyPeer(Box::new(
                         types::InputNotifyPeer { peer },
                     )),
-                    settings: enums::InputPeerNotifySettings::InputPeerNotifySettings(Box::new(
-                        types::InputPeerNotifySettings {
-                            show_previews: None,
-                            silent: None,
-                            mute_until: Some(if muted { i32::MAX } else { 0 }),
-                            sound: None,
-                            stories_muted: None,
-                            stories_hide_sender: None,
-                            stories_sound: None,
-                        },
-                    )),
+                    settings: mute.input_settings(),
                 })
                 .await?;
             Ok::<_, Fail>(())
         }
         .await;
         match res {
-            Ok(()) => format!("Chat {target} {}.", if muted { "muted" } else { "unmuted" }),
+            Ok(()) => mute.done_message(&target),
             Err(e) => fail_reply(tool, &e),
         }
     })
     .await
+}
+
+/// The notification change `mute_chat` / `unmute_chat` makes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct MuteSettings {
+    /// Unix time notifications come back; `i32::MAX` is forever, `0` unmutes.
+    mute_until: i32,
+    /// Whether message previews show in notifications; `None` leaves it as it is.
+    show_previews: Option<bool>,
+}
+
+impl MuteSettings {
+    fn unmuted() -> Self {
+        Self {
+            mute_until: 0,
+            show_previews: None,
+        }
+    }
+
+    /// Reads `mute_for` (forever when null) and `show_previews`.
+    fn from_args(args: &Args, now: i64) -> Result<Self, String> {
+        use super::when::{Span, span_arg};
+        let mute_until = match span_arg(&raw_arg(args, "mute_for"), "mute_for")? {
+            None | Some(Span::Forever) => i32::MAX,
+            Some(Span::Seconds(s)) if s <= 0 => {
+                return Err(
+                    "Error: mute_for must be positive; use unmute_chat to unmute.".to_owned(),
+                );
+            }
+            Some(Span::Seconds(s)) => i32::try_from(now.saturating_add(s)).unwrap_or(i32::MAX),
+        };
+        let show_previews = args.raw("show_previews").and_then(Value::as_bool);
+        Ok(Self {
+            mute_until,
+            show_previews,
+        })
+    }
+
+    fn input_settings(self) -> enums::InputPeerNotifySettings {
+        enums::InputPeerNotifySettings::InputPeerNotifySettings(Box::new(
+            types::InputPeerNotifySettings {
+                show_previews: self.show_previews,
+                silent: None,
+                mute_until: Some(self.mute_until),
+                sound: None,
+                stories_muted: None,
+                stories_hide_sender: None,
+                stories_sound: None,
+            },
+        ))
+    }
+
+    fn done_message(self, target: &Target) -> String {
+        let mut text = match self.mute_until {
+            0 => format!("Chat {target} unmuted."),
+            i32::MAX => format!("Chat {target} muted."),
+            t => format!("Chat {target} muted until {}.", isoformat_utc(i64::from(t))),
+        };
+        match self.show_previews {
+            Some(true) => text.push_str(" Message previews are shown."),
+            Some(false) => text.push_str(" Message previews are hidden."),
+            None => {}
+        }
+        text
+    }
+}
+
+#[cfg(test)]
+mod mute_tests {
+    use super::*;
+
+    fn args(v: Value) -> Args {
+        match v {
+            Value::Object(map) => Args::from_validated(map),
+            _ => Args::default(),
+        }
+    }
+
+    #[test]
+    fn mute_settings() {
+        let now = 1_700_000_000;
+        let read = |v: Value| MuteSettings::from_args(&args(v), now);
+        let forever = read(json!({"mute_for": null, "show_previews": null})).unwrap();
+        assert_eq!(forever.mute_until, i32::MAX);
+        assert_eq!(forever.show_previews, None);
+        assert_eq!(forever.done_message(&Target::Id(5)), "Chat 5 muted.");
+        assert_eq!(read(json!({"mute_for": "forever"})).unwrap(), forever);
+        let hours = read(json!({"mute_for": "8h", "show_previews": false})).unwrap();
+        assert_eq!(hours.mute_until, 1_700_028_800);
+        assert_eq!(
+            hours.done_message(&Target::Id(5)),
+            "Chat 5 muted until 2023-11-15T06:13:20+00:00. Message previews are hidden."
+        );
+        let enums::InputPeerNotifySettings::InputPeerNotifySettings(sent) = hours.input_settings()
+        else {
+            panic!("unexpected settings");
+        };
+        assert_eq!(sent.mute_until, Some(1_700_028_800));
+        assert_eq!(sent.show_previews, Some(false));
+        assert_eq!(
+            read(json!({"mute_for": 60})).unwrap().mute_until,
+            1_700_000_060
+        );
+        assert!(read(json!({"mute_for": 0})).is_err());
+        assert!(read(json!({"mute_for": "later"})).is_err());
+        assert_eq!(
+            MuteSettings::unmuted().done_message(&Target::Id(5)),
+            "Chat 5 unmuted."
+        );
+    }
 }
 
 async fn mute_chat(ctx: ToolContext<App>, args: Args) -> Result<String, ToolError> {

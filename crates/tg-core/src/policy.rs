@@ -39,7 +39,7 @@ pub fn is_chat_param(name: &str) -> bool {
 /// Parameters that name a user or a chat a tool acts on besides [`CHAT_PARAM_NAMES`]: members,
 /// invitees, lists of chats, the identity a message is sent as. Only the blocklist applies to
 /// them (a member of an allowed group need not be on the allowlist).
-pub const PEER_PARAM_NAMES: [&str; 10] = [
+pub const PEER_PARAM_NAMES: [&str; 12] = [
     "user_id",
     "user_ids",
     "chat_ids",
@@ -50,6 +50,8 @@ pub const PEER_PARAM_NAMES: [&str; 10] = [
     "disallow_users",
     "community",
     "from_user",
+    "admin_id",
+    "personal_channel",
 ];
 
 /// Whether the blocklist applies to a parameter: one of [`CHAT_PARAM_NAMES`] or

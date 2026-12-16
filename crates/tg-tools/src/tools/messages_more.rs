@@ -494,8 +494,18 @@ async fn get_message_reactions(ctx: ToolContext<App>, args: Args) -> Result<Stri
     let chat = raw_arg(&args, "chat_id");
     let message_id = int_arg(&args, "message_id").unwrap_or(0);
     let limit = int_arg(&args, "limit").unwrap_or(50);
+    let reaction = match reaction_filter(args.raw("reaction")) {
+        Ok(r) => r,
+        Err(m) => return Ok(tg_core::errors::validation_refusal(TOOL, &m)),
+    };
+    let offset = args
+        .raw("offset")
+        .and_then(Value::as_str)
+        .filter(|o| !o.is_empty())
+        .map(str::to_owned);
     Box::pin(with_account(app, account_arg(&args), true, |acc| {
         let chat = &chat;
+        let (reaction, offset) = (&reaction, &offset);
         async move {
             let (target, r) = match open_chat(app, &acc, TOOL, chat, false).await {
                 Ok(v) => v,
@@ -538,8 +548,8 @@ async fn get_message_reactions(ctx: ToolContext<App>, args: Args) -> Result<Stri
             let req = functions::messages::GetMessageReactionsList {
                 peer,
                 id,
-                reaction: None,
-                offset: None,
+                reaction: reaction.clone(),
+                offset: offset.clone(),
                 limit,
             };
             let list = match acc.client.invoke(&req).await {
@@ -572,16 +582,78 @@ async fn get_message_reactions(ctx: ToolContext<App>, args: Args) -> Result<Stri
                 }));
             }
             let count = data.len();
-            let payload = json!({
+            let mut payload = json!({
                 "message_id": message_id,
                 "chat_id": chat_str,
                 "reactions": data,
                 "count": count,
             });
+            // The cursor for the next page, when Telegram has more.
+            if let (Some(next), Value::Object(map)) = (list.next_offset.as_ref(), &mut payload) {
+                map.insert("next_offset".into(), Value::from(next.as_str()));
+            }
             Ok(jsonfmt::dumps_indent2(&payload).unwrap_or_default())
         }
     }))
     .await
+}
+
+/// The `reaction` filter of `get_message_reactions`: an emoji, or `custom:<document id>` for a
+/// custom emoji (the form the results use). Null or empty lists every reaction.
+fn reaction_filter(value: Option<&Value>) -> Result<Option<enums::Reaction>, String> {
+    let text = match value {
+        None | Some(Value::Null) => return Ok(None),
+        Some(Value::String(s)) => s.trim(),
+        Some(_) => return Err("Error: reaction must be an emoji string.".to_owned()),
+    };
+    if text.is_empty() {
+        return Ok(None);
+    }
+    if let Some(id) = text.strip_prefix("custom:") {
+        let Ok(document_id) = id.trim().parse::<i64>() else {
+            return Err(format!(
+                "Error: Invalid custom emoji reaction '{text}'. Use custom:<document id>."
+            ));
+        };
+        return Ok(Some(enums::Reaction::CustomEmoji(Box::new(
+            types::ReactionCustomEmoji { document_id },
+        ))));
+    }
+    Ok(Some(enums::Reaction::Emoji(Box::new(
+        types::ReactionEmoji {
+            emoticon: text.to_owned(),
+        },
+    ))))
+}
+
+#[cfg(test)]
+mod reaction_filter_tests {
+    use super::*;
+
+    #[test]
+    fn reaction_filters() {
+        assert_eq!(reaction_filter(None), Ok(None));
+        assert_eq!(reaction_filter(Some(&json!(null))), Ok(None));
+        assert_eq!(reaction_filter(Some(&json!(" "))), Ok(None));
+        assert_eq!(
+            reaction_filter(Some(&json!("\u{1f44d}"))),
+            Ok(Some(enums::Reaction::Emoji(Box::new(
+                types::ReactionEmoji {
+                    emoticon: "\u{1f44d}".into()
+                }
+            ))))
+        );
+        assert_eq!(
+            reaction_filter(Some(&json!("custom:5368324170671202286"))),
+            Ok(Some(enums::Reaction::CustomEmoji(Box::new(
+                types::ReactionCustomEmoji {
+                    document_id: 5_368_324_170_671_202_286
+                }
+            ))))
+        );
+        assert!(reaction_filter(Some(&json!("custom:abc"))).is_err());
+        assert!(reaction_filter(Some(&json!(5))).is_err());
+    }
 }
 
 // ---------------------------------------------------------------------------------------------
