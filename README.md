@@ -211,6 +211,7 @@ The most used:
 | `TELEGRAM_PROXY_TYPE`, `TELEGRAM_PROXY_HOST`, `TELEGRAM_PROXY_PORT`, ... | SOCKS4/5, HTTP or MTProxy (fake-TLS `ee` secrets included) |
 | `MCP_TRANSPORT`, `MCP_HOST`, `MCP_PORT` | `stdio` (default) or `http` |
 | `TELEGRAM_MCP_HTTP_TOKEN` | Bearer token for the HTTP transport |
+| `TELEGRAM_EXPOSED_TOOLS` | Which tools are offered: `all` (default), `read-only`, or a list such as `none+get_me,list_chats` |
 | `TELEGRAM_ALLOWED_ROOTS` | Folders the file tools may read and write |
 | `TELEGRAM_TRANSCRIBE`, `TELEGRAM_TRANSCRIBE_ENGINE` | Voice transcription: off, on demand or automatic |
 | `TELEGRAM_FLOODGATE` | Local pacing that keeps the account clear of Telegram's limits (on) |

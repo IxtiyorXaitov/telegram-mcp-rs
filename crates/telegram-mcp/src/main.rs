@@ -18,6 +18,7 @@ use tokio_util::sync::CancellationToken;
 use tracing_subscriber::EnvFilter;
 
 mod dotenv;
+mod exposure;
 
 #[global_allocator]
 static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
@@ -114,6 +115,15 @@ async fn run(settings: Settings) -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
+    // A bad TELEGRAM_EXPOSED_TOOLS fails at start-up: a typo must not change the tool surface.
+    let exposed_tools =
+        match exposure::exposed_tools(&catalog, env("TELEGRAM_EXPOSED_TOOLS").as_deref()) {
+            Ok(exposed) => exposed,
+            Err(e) => {
+                report(&format!("Error: {e}"));
+                return ExitCode::FAILURE;
+            }
+        };
     // A bad transcription toggle fails at start-up.
     if let Err(e) = tg_tools::tools::transcription::validate_config() {
         report(&format!("Error: {e}"));
@@ -141,6 +151,7 @@ async fn run(settings: Settings) -> ExitCode {
     }
     let options = ServerOptions {
         tool_timeout: settings.tool_timeout,
+        exposed_tools,
         ..ServerOptions::default()
     };
     let server = match TelegramMcpServer::new(
