@@ -41,6 +41,32 @@ fn every_tool_serializes_exactly_as_published() {
 }
 
 #[test]
+fn every_tool_states_all_four_hints() {
+    // Clients and directories read the hints literally, so none is left to its default.
+    for tool in published() {
+        let name = tool["name"].as_str().unwrap();
+        for hint in [
+            "readOnlyHint",
+            "destructiveHint",
+            "idempotentHint",
+            "openWorldHint",
+        ] {
+            assert!(
+                tool["annotations"][hint].is_boolean(),
+                "{name} has no boolean {hint}"
+            );
+        }
+        if tool["annotations"]["readOnlyHint"] == Value::Bool(true) {
+            assert_eq!(
+                tool["annotations"]["destructiveHint"],
+                Value::Bool(false),
+                "{name} reads only, so it cannot be destructive"
+            );
+        }
+    }
+}
+
+#[test]
 fn catalog_metadata_is_derived_from_the_document() {
     let catalog = Catalog::embedded().unwrap();
     let send_message = catalog.get("send_message").unwrap();
