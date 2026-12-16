@@ -1,6 +1,6 @@
 //! Media tools: sending, downloading and viewing files, photos and videos.
 
-mod caption;
+pub(crate) mod caption;
 pub(crate) mod content;
 mod document;
 pub(crate) mod files;
@@ -117,7 +117,10 @@ fn privacy_reply(tool: &str, message: &str) -> String {
 }
 
 /// The input peer of a resolved entity.
-async fn input_peer_of(acc: &Account, entity: &Entity) -> Result<enums::InputPeer, ResolveError> {
+pub(crate) async fn input_peer_of(
+    acc: &Account,
+    entity: &Entity,
+) -> Result<enums::InputPeer, ResolveError> {
     if let Some(p) = entity.input_peer() {
         return Ok(p);
     }
@@ -915,7 +918,7 @@ async fn edit_message_media(ctx: ToolContext<App>, args: Args) -> Result<String,
 // ---------------------------------------------------------------------------------------------
 
 /// Something `download_media` can fetch: a message's media or a rich post's photo/document.
-enum Downloadable {
+pub(crate) enum Downloadable {
     Photo(types::Photo),
     Document(types::Document),
 }
@@ -1345,7 +1348,7 @@ async fn download_bytes(
     Ok(Some((bytes, ext)))
 }
 
-fn message_downloadable(media: &enums::MessageMedia) -> Option<Downloadable> {
+pub(crate) fn message_downloadable(media: &enums::MessageMedia) -> Option<Downloadable> {
     match media {
         enums::MessageMedia::Photo(p) => match &p.photo {
             Some(enums::Photo::Photo(p)) => Some(Downloadable::Photo((**p).clone())),
@@ -1377,7 +1380,7 @@ fn media_ttl(media: &enums::MessageMedia) -> i32 {
     }
 }
 
-fn entity_noforwards(entity: &Entity) -> bool {
+pub(crate) fn entity_noforwards(entity: &Entity) -> bool {
     match entity {
         Entity::Chat(enums::Chat::Chat(c)) => c.noforwards,
         Entity::Chat(enums::Chat::Channel(c)) => c.noforwards,
@@ -1385,7 +1388,7 @@ fn entity_noforwards(entity: &Entity) -> bool {
     }
 }
 
-fn unique_hex() -> String {
+pub(crate) fn unique_hex() -> String {
     format!(
         "{:016x}{:016x}",
         random_long().cast_unsigned(),
@@ -1393,7 +1396,7 @@ fn unique_hex() -> String {
     )
 }
 
-fn unix_now() -> u64 {
+pub(crate) fn unix_now() -> u64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs())
@@ -1551,10 +1554,10 @@ async fn download_media(ctx: ToolContext<App>, args: Args) -> Result<String, Too
 }
 
 /// Where and how `download_media` saves the file.
-struct Output<'a> {
-    file_path: Option<&'a str>,
-    include_metadata: bool,
-    overwrite: bool,
+pub(crate) struct Output<'a> {
+    pub(crate) file_path: Option<&'a str>,
+    pub(crate) include_metadata: bool,
+    pub(crate) overwrite: bool,
 }
 
 async fn download_media_inner(
@@ -1566,11 +1569,6 @@ async fn download_media_inner(
     output: &Output<'_>,
 ) -> Result<String, ResolveError> {
     const TOOL: &str = "download_media";
-    let Output {
-        file_path,
-        include_metadata,
-        overwrite,
-    } = *output;
     let app = ctx.state();
     let entity = resolve_entity(acc, target).await?;
     if app
@@ -1627,28 +1625,49 @@ async fn download_media_inner(
             RichMedia::Empty => None,
         }
     };
-    let limit = tg_core::files::max_file_bytes(TOOL).unwrap_or(u64::MAX);
-    let too_large = format!("Media is too large for download_media (limit: {limit} bytes).");
-    if let Some(size) = downloadable.as_ref().and_then(Downloadable::declared_size)
-        && u64::try_from(size).unwrap_or(0) > limit
-    {
-        return Ok(too_large);
-    }
     let default_name = format!(
         "telegram_{target}_{message_id}_{}_{}",
         unix_now(),
         unique_hex()
     );
-    let out_path = match files::writable(ctx, file_path, &default_name, TOOL).await {
+    let failed = format!("Download failed for message {message_id}.");
+    save_download(ctx, acc, downloadable, output, &default_name, &failed, TOOL).await
+}
+
+/// Downloads `downloadable` and saves it under the allowed roots with the size limit, path
+/// checks and no-overwrite rule of `download_media`; `failed` is the reply when there is
+/// nothing to download. Also used by `download_story_media`.
+pub(crate) async fn save_download(
+    ctx: &ToolContext<App>,
+    acc: &Account,
+    downloadable: Option<Downloadable>,
+    output: &Output<'_>,
+    default_name: &str,
+    failed: &str,
+    tool: &str,
+) -> Result<String, ResolveError> {
+    let Output {
+        file_path,
+        include_metadata,
+        overwrite,
+    } = *output;
+    let limit = tg_core::files::max_file_bytes(tool).unwrap_or(u64::MAX);
+    let too_large = format!("Media is too large for {tool} (limit: {limit} bytes).");
+    if let Some(size) = downloadable.as_ref().and_then(Downloadable::declared_size)
+        && u64::try_from(size).unwrap_or(0) > limit
+    {
+        return Ok(too_large);
+    }
+    let out_path = match files::writable(ctx, file_path, default_name, tool).await {
         Ok(p) => p,
         Err(text) => return Ok(text),
     };
     let Some(target_media) = downloadable else {
-        return Ok(format!("Download failed for message {message_id}."));
+        return Ok(failed.to_owned());
     };
     let (bytes, ext) = match download_bytes(&acc.client, &target_media, Some(limit)).await {
         Ok(Some(x)) => x,
-        Ok(None) => return Ok(format!("Download failed for message {message_id}.")),
+        Ok(None) => return Ok(failed.to_owned()),
         Err(DownloadError::TooLarge) => return Ok(too_large),
         Err(DownloadError::Failed(e)) => return Err(e),
     };
@@ -1660,17 +1679,12 @@ async fn download_media_inner(
     let mut final_path = out_path.clone();
     if !ext.is_empty() {
         let with_ext = with_suffix(&out_path, &ext);
-        final_path = match files::writable(
-            ctx,
-            Some(&with_ext.to_string_lossy()),
-            &default_name,
-            TOOL,
-        )
-        .await
-        {
-            Ok(p) => p,
-            Err(text) => return Ok(text),
-        };
+        final_path =
+            match files::writable(ctx, Some(&with_ext.to_string_lossy()), default_name, tool).await
+            {
+                Ok(p) => p,
+                Err(text) => return Ok(text),
+            };
     }
     // An explicit path is never replaced silently; a generated name moves aside instead.
     let explicit = file_path.is_some_and(|p| !tg_core::strconv::strip(p).is_empty());
