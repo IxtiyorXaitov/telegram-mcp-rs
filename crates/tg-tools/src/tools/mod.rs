@@ -18,6 +18,7 @@ pub mod media;
 pub mod messages;
 pub mod messages_more;
 pub mod profile;
+pub mod sessions;
 pub mod stats;
 pub mod transcription;
 #[cfg(test)]
@@ -43,6 +44,7 @@ pub fn register(reg: &mut ToolRegistry<App>) -> Result<(), RegistryError> {
     messages::register(reg)?;
     messages_more::register(reg)?;
     profile::register(reg)?;
+    sessions::register(reg)?;
     stats::register(reg)?;
     transcription::register(reg)?;
     Ok(())
@@ -73,6 +75,6 @@ mod tests {
         let unknown: Vec<&&str> = registered.difference(&published).collect();
         assert!(missing.is_empty(), "no handler: {missing:?}");
         assert!(unknown.is_empty(), "not in the catalog: {unknown:?}");
-        assert_eq!(registered.len(), 172);
+        assert_eq!(registered.len(), 175);
     }
 }
