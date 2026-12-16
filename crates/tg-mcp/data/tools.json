@@ -5166,7 +5166,7 @@
     },
     {
       "name": "mute_chat",
-      "description": "\nMute notifications for a chat.\n",
+      "description": "\nMute notifications for a chat.\n\nArgs:\n    chat_id: The chat ID or username.\n    mute_for: How long to mute: seconds, or a duration such as '30m', '8h',\n        '2d', '1w' or 'forever'. Default: forever.\n    show_previews: Optional: True to show message text in notifications,\n        False to hide it. Default: left as it is.\n",
       "inputSchema": {
         "properties": {
           "chat_id": {
@@ -5179,6 +5179,33 @@
               }
             ],
             "title": "Chat Id"
+          },
+          "mute_for": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Mute For"
+          },
+          "show_previews": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Show Previews"
           },
           "account": {
             "anyOf": [
