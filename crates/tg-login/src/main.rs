@@ -10,7 +10,7 @@ mod term;
 mod text;
 mod web;
 
-use std::collections::HashMap;
+use std::collections::BTreeMap;
 use std::path::Path;
 use std::process::ExitCode;
 use std::sync::Arc;
@@ -48,15 +48,16 @@ impl From<term::Eof> for Stop {
 /// Process environment first, then `.env` in the working directory, then the per-user
 /// settings file (variables that are already set are not overridden).
 pub(crate) struct Env {
-    dotenv: HashMap<String, String>,
+    dotenv: BTreeMap<String, String>,
 }
 
 impl Env {
     fn load() -> Self {
-        let read =
-            |path: &Path| std::fs::read_to_string(path).map_or_default(|t| text::parse_dotenv(&t));
+        let read = |path: &Path| {
+            std::fs::read_to_string(path).map_or_default(|t| tg_core::envfile::parse(&t))
+        };
         let mut dotenv = tg_core::envfile::user_path(|k| std::env::var(k).ok())
-            .map_or_else(HashMap::new, |p| read(&p));
+            .map_or_else(BTreeMap::new, |p| read(&p));
         dotenv.extend(read(Path::new(".env")));
         Self { dotenv }
     }

@@ -1,7 +1,6 @@
-//! Pure helpers: the texts the generator prints, label and variable names, `.env` handling and
+//! Pure helpers: the texts the generator prints, label and variable names, `.env` updates and
 //! QR expiry arithmetic.
 
-use std::collections::HashMap;
 use std::time::Duration;
 
 use tg_auth::CodeDelivery;
@@ -134,47 +133,6 @@ pub(crate) fn qr_text(url: &str, expires: i64) -> String {
     )
 }
 
-/// Parses simple `.env` text: `KEY=VALUE` lines, optional
-/// `export `, `#` comments, single or double quotes around the value.
-pub(crate) fn parse_dotenv(text: &str) -> HashMap<String, String> {
-    let mut out = HashMap::new();
-    for line in text.lines() {
-        let line = line.trim();
-        if line.is_empty() || line.starts_with('#') {
-            continue;
-        }
-        let line = line.strip_prefix("export ").unwrap_or(line).trim_start();
-        let Some((key, value)) = line.split_once('=') else {
-            continue;
-        };
-        let key = key.trim();
-        if key.is_empty() {
-            continue;
-        }
-        out.insert(key.to_owned(), dotenv_value(value.trim()));
-    }
-    out
-}
-
-fn dotenv_value(raw: &str) -> String {
-    for quote in ['"', '\''] {
-        if let Some(inner) = raw.strip_prefix(quote)
-            && let Some(end) = inner.find(quote)
-        {
-            let inner = inner.get(..end).unwrap_or_default();
-            return if quote == '"' {
-                inner.replace("\\n", "\n").replace("\\\"", "\"")
-            } else {
-                inner.to_owned()
-            };
-        }
-    }
-    match raw.find(" #") {
-        Some(i) => raw.get(..i).unwrap_or(raw).trim_end().to_owned(),
-        None => raw.to_owned(),
-    }
-}
-
 /// `.env` contents with `var=value` replacing the first line that sets `var`, or appended.
 pub(crate) fn update_env_contents(contents: &str, var: &str, value: &str) -> String {
     let prefix = format!("{var}=");
@@ -247,22 +205,6 @@ mod tests {
         assert!(text.contains('\u{2588}'), "the QR code is drawn");
         assert!(text.contains("Settings > Devices > Link Desktop Device"));
         assert!(text.ends_with("Expires at: 00:00:00\nWaiting for you to scan..."));
-    }
-
-    #[test]
-    fn dotenv() {
-        let env = parse_dotenv(
-            "# comment\nTELEGRAM_API_ID=123\nexport TELEGRAM_API_HASH = \"ab#c\" \n\
-             X='y z'\nY=plain # note\nbroken\n=v\n",
-        );
-        assert_eq!(env.get("TELEGRAM_API_ID").map(String::as_str), Some("123"));
-        assert_eq!(
-            env.get("TELEGRAM_API_HASH").map(String::as_str),
-            Some("ab#c")
-        );
-        assert_eq!(env.get("X").map(String::as_str), Some("y z"));
-        assert_eq!(env.get("Y").map(String::as_str), Some("plain"));
-        assert_eq!(env.len(), 4);
     }
 
     #[test]

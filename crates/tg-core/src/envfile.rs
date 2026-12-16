@@ -39,22 +39,46 @@ fn split_line(line: &str) -> Option<(&str, &str)> {
 }
 
 fn value_of(raw: &str) -> String {
-    for quote in ['"', '\''] {
-        if let Some(inner) = raw.strip_prefix(quote)
-            && let Some(end) = inner.find(quote)
-        {
-            let inner = inner.get(..end).unwrap_or_default();
-            return if quote == '"' {
-                inner.replace("\\n", "\n").replace("\\\"", "\"")
-            } else {
-                inner.to_owned()
-            };
-        }
+    if let Some(inner) = raw.strip_prefix('"')
+        && let Some(value) = unescape(inner)
+    {
+        return value;
+    }
+    if let Some(inner) = raw.strip_prefix('\'')
+        && let Some(end) = inner.find('\'')
+    {
+        return inner.get(..end).unwrap_or_default().to_owned();
     }
     match raw.find(" #") {
         Some(i) => raw.get(..i).unwrap_or(raw).trim_end().to_owned(),
         None => raw.to_owned(),
     }
+}
+
+/// The text of a double-quoted value up to its closing quote, with `\\`, `\"`, `\n` and `\r`
+/// turned back into the characters they stand for. Other backslashes are kept as they are, so a
+/// hand-written `"C:\Users"` reads unchanged. `None` when the closing quote is missing.
+fn unescape(inner: &str) -> Option<String> {
+    let mut out = String::with_capacity(inner.len());
+    let mut chars = inner.chars();
+    while let Some(c) = chars.next() {
+        match c {
+            '"' => return Some(out),
+            '\\' => match chars.next() {
+                Some('\\') => out.push('\\'),
+                Some('"') => out.push('"'),
+                Some('n') => out.push('\n'),
+                Some('r') => out.push('\r'),
+                Some(other) => {
+                    out.push('\\');
+                    out.push(other);
+                }
+                None => return None,
+            },
+            other => out.push(other),
+        }
+    }
+    None
 }
 
 /// A value as written to a file: quoted when it would not read back unchanged.
@@ -73,6 +97,7 @@ fn quoted(value: &str) -> String {
                 .replace('\\', "\\\\")
                 .replace('"', "\\\"")
                 .replace('\n', "\\n")
+                .replace('\r', "\\r")
         )
     }
 }
@@ -225,6 +250,50 @@ mod tests {
                 "{text}"
             );
         }
+    }
+
+    #[test]
+    fn escapes_read_back_unchanged() {
+        for value in [
+            r"back\slash",
+            r"C:\Users\me\.env",
+            r"trailing\",
+            r"\\server\share",
+            r#"quote " inside"#,
+            r#"escaped \" quote"#,
+            r#""starts with a quote"#,
+            "hash # after a space",
+            "hash#without space",
+            "#leading hash",
+            "  spaces around  ",
+            r"literal \n is not a newline",
+            "real\nnewline and \r return",
+            r#"all \ of " them # here \n"#,
+        ] {
+            let text = set("", &[("V", Some(value))]);
+            assert_eq!(
+                parse(&text).get("V").map(String::as_str),
+                Some(value),
+                "{text}"
+            );
+            // A line written after it is not swallowed by the escapes.
+            let text = set(&text, &[("W", Some("next"))]);
+            let back = parse(&text);
+            assert_eq!(back.get("V").map(String::as_str), Some(value), "{text}");
+            assert_eq!(back.get("W").map(String::as_str), Some("next"), "{text}");
+        }
+    }
+
+    #[test]
+    fn hand_written_quotes_and_backslashes() {
+        let env = parse(
+            "A=\"C:\\Users\\me\"\nB=\"say \\\"hi\\\"\" # note\nC=\"C:\\temp\"\nD='x\\\\y'\nE=\"open\n",
+        );
+        assert_eq!(env.get("A").map(String::as_str), Some(r"C:\Users\me"));
+        assert_eq!(env.get("B").map(String::as_str), Some(r#"say "hi""#));
+        assert_eq!(env.get("C").map(String::as_str), Some(r"C:\temp"));
+        assert_eq!(env.get("D").map(String::as_str), Some(r"x\\y"));
+        assert_eq!(env.get("E").map(String::as_str), Some("\"open"));
     }
 
     #[test]
