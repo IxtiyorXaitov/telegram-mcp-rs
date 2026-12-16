@@ -235,3 +235,51 @@ async fn sender_id_rules() {
     assert_eq!(m.chat_id(), Some(CHAT));
     assert_eq!(m.text(), "m2");
 }
+
+#[tokio::test]
+async fn search_carries_topic_and_date_bounds() {
+    let (c, log) = cached_client(3).await;
+    let p = IterParams {
+        limit: Some(5),
+        search: Some("hi"),
+        filter: Some(enums::MessagesFilter::InputMessagesFilterPhotos),
+        offset_date: Some(2_000),
+        min_date: Some(1_000),
+        top_msg_id: Some(42),
+        ..IterParams::default()
+    };
+    let _ = c
+        .iter_messages(Some(PeerRef::Id(CHAT)), p)
+        .await
+        .unwrap()
+        .collect()
+        .await;
+    let expected = functions::messages::Search {
+        peer: enums::InputPeer::User(Box::new(types::InputPeerUser {
+            user_id: CHAT,
+            access_hash: 1,
+        })),
+        q: "hi".into(),
+        from_id: None,
+        saved_peer_id: None,
+        saved_reaction: None,
+        top_msg_id: Some(42),
+        filter: enums::MessagesFilter::InputMessagesFilterPhotos,
+        min_date: 1_000,
+        max_date: 2_000,
+        offset_id: 0,
+        add_offset: 0,
+        limit: 5,
+        max_id: 0,
+        min_id: 0,
+        hash: 0,
+    };
+    let sent = log
+        .lock()
+        .unwrap()
+        .iter()
+        .find(|b| b[..4] == functions::messages::Search::CONSTRUCTOR_ID.to_le_bytes())
+        .cloned()
+        .unwrap();
+    assert_eq!(sent, expected.to_bytes());
+}

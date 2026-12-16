@@ -287,6 +287,11 @@ pub struct IterParams<'a> {
     pub reply_to: Option<i32>,
     /// Oldest first.
     pub reverse: bool,
+    /// `min_date` of a `messages.search` (unix seconds; search requests only).
+    pub min_date: Option<i32>,
+    /// `top_msg_id` of a `messages.search`: the forum topic to search in (search requests
+    /// only; `reply_to` reads a thread without searching).
+    pub top_msg_id: Option<i32>,
 }
 
 enum Req {
@@ -479,9 +484,9 @@ impl<N: Network> Client<N, SessionStore> {
                     from_id: from_user,
                     saved_peer_id: None,
                     saved_reaction: None,
-                    top_msg_id: None,
+                    top_msg_id: p.top_msg_id,
                     filter,
-                    min_date: 0,
+                    min_date: p.min_date.unwrap_or(0),
                     max_date: offset_date,
                     offset_id,
                     add_offset: p.add_offset,

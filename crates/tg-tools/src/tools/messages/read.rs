@@ -11,7 +11,8 @@ use tg_core::sanitize::{format_tool_result, sanitize_user_content};
 use tg_mcp::{Args, RegistryError, ToolContext, ToolError, ToolRegistry};
 use tl_api::{enums, functions};
 
-use super::common::{chat_arg, raw_arg};
+use super::common::{chat_arg, opt_peer_arg, raw_arg};
+use super::filters::{self, DayEnd};
 use super::render::{
     self, Topics, collect_allowed_topics, custom_emoji_metadata, dumps, effective_read_topics,
     format_message_line, in_allowed_topics, is_forum, keep_allowed_topics, links_line_part,
@@ -139,6 +140,11 @@ async fn get_messages_body(
         Ok(t) => t,
         Err(reply) => return Ok(reply),
     };
+    let offset_date =
+        match filters::opt_date(str_arg(args, "offset_date"), "offset_date", DayEnd::End) {
+            Ok(d) => d,
+            Err(reply) => return Ok(reply),
+        };
     let wanted: Vec<i64> = args
         .raw("message_ids")
         .and_then(Value::as_array)
@@ -149,6 +155,7 @@ async fn get_messages_body(
             limit: Some(page_size),
             add_offset: i32::try_from(offset).unwrap_or(i32::MAX),
             reply_to: topic_thread(&entity, &effective),
+            offset_date,
             ..IterParams::default()
         };
         let msgs = cl
@@ -277,7 +284,28 @@ async fn list_messages(ctx: ToolContext<App>, args: Args) -> Result<String, Tool
             Ok(t) => t,
             Err(reply) => return Ok(reply),
         };
-        Ok(list_messages_body(app, &acc, args, &target)
+        let filter = match filters::filter_arg(str_arg(args, "filter")) {
+            Ok(f) => f,
+            Err(reply) => return Ok(reply),
+        };
+        let sender = match opt_peer_arg(
+            app,
+            &acc,
+            TOOL,
+            "from_user",
+            &raw_arg(args, "from_user"),
+            PolicyAction::Read,
+        )
+        .await
+        {
+            Ok(s) => s,
+            Err(reply) => return Ok(reply),
+        };
+        let narrow = Narrow {
+            filter,
+            sender: sender.as_ref().map(entity_ref),
+        };
+        Ok(list_messages_body(app, &acc, args, &target, narrow)
             .await
             .unwrap_or_else(|e| error_reply(TOOL, &e)))
     })
@@ -290,11 +318,26 @@ fn str_arg<'a>(args: &'a Args, name: &str) -> Option<&'a str> {
         .filter(|s| !s.is_empty())
 }
 
+/// The search-only narrowing of `list_messages`: a media filter and a sender.
+struct Narrow {
+    filter: Option<enums::MessagesFilter>,
+    sender: Option<PeerRef<'static>>,
+}
+
+impl Narrow {
+    /// Whether the listing needs `messages.search`.
+    const fn is_search(&self) -> bool {
+        self.filter.is_some() || self.sender.is_some()
+    }
+}
+
+#[allow(clippy::too_many_lines)]
 async fn list_messages_body(
     app: &App,
     acc: &Account,
     args: &Args,
     target: &Target,
+    narrow: Narrow,
 ) -> Result<String, ResolveError> {
     const TOOL: &str = "list_messages";
     let cl = &acc.client;
@@ -325,10 +368,15 @@ async fn list_messages_body(
     let peer = entity_ref(&entity);
     let to_i32 = |t: i64| i32::try_from(t).ok();
     let full = |found: &Vec<Message>| found.len() >= want.max(1);
-    let messages: Vec<Message> = if let Some(query) = str_arg(args, "search_query") {
+    let query = str_arg(args, "search_query");
+    let messages: Vec<Message> = if query.is_some() || narrow.is_search() {
         let params = IterParams {
-            search: Some(query),
+            search: query,
+            filter: narrow.filter,
+            from_user: narrow.sender,
             offset_date: to_end.and_then(to_i32),
+            min_date: from_ts.and_then(to_i32),
+            top_msg_id: thread,
             ..IterParams::default()
         };
         let mut it = cl.iter_messages(Some(peer), params).await?;

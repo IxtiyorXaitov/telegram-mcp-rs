@@ -62,9 +62,11 @@ fn category_mapping_covers_the_hot_tools() {
     assert_eq!(category_for_tool("resolve_username"), "resolve_guard");
     assert_eq!(category_for_tool("post_story"), "send");
     assert_eq!(category_for_tool("get_stories"), "history");
+    assert_eq!(category_for_tool("send_location"), "send");
+    assert_eq!(category_for_tool("get_unread_mentions"), "history");
     assert_eq!(category_for_tool("not_a_tool"), "default");
     let table = tool_categories();
-    assert_eq!(table.len(), 84);
+    assert_eq!(table.len(), 99);
     assert!(
         table.windows(2).all(|w| w[0].0 < w[1].0),
         "table must stay sorted"

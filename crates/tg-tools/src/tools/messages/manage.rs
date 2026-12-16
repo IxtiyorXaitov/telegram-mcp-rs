@@ -235,7 +235,7 @@ fn random_id() -> i64 {
 }
 
 /// The update the runner should see for a `messages.affected*` answer.
-fn affected_update(channel: Option<i64>, pts: i32, pts_count: i32) -> enums::Updates {
+pub(crate) fn affected_update(channel: Option<i64>, pts: i32, pts_count: i32) -> enums::Updates {
     let update = match channel {
         Some(channel_id) => {
             enums::Update::DeleteChannelMessages(Box::new(types::UpdateDeleteChannelMessages {
@@ -394,11 +394,76 @@ async fn send_as_peer(acc: &Account, value: &Value) -> Result<Option<enums::Inpu
 }
 
 /// Options of a routed forward request.
+#[derive(Default)]
+#[allow(clippy::struct_excessive_bools)]
 struct RouteOpts {
     silent: bool,
     topic_id: Option<i32>,
     send_as: Option<enums::InputPeer>,
     drop_author: bool,
+    drop_captions: bool,
+    noforwards: bool,
+    schedule_date: Option<i32>,
+}
+
+/// The forward options of `drop_captions`, `protect_content` and `schedule_date`.
+#[derive(Default)]
+struct CopyOpts {
+    drop_captions: bool,
+    noforwards: bool,
+    schedule_date: Option<i32>,
+}
+
+impl CopyOpts {
+    /// Reads the arguments; `Err` is the reply for a bad `schedule_date`.
+    fn parse(args: &Args) -> Result<Self, String> {
+        let schedule = super::send::opt_schedule(&raw_arg(args, "schedule_date"))?;
+        Ok(Self {
+            drop_captions: args.get("drop_captions").unwrap_or(false),
+            noforwards: args.get("protect_content").unwrap_or(false),
+            schedule_date: schedule.map(|d| i32::try_from(d.msg_timestamp()).unwrap_or(i32::MAX)),
+        })
+    }
+
+    /// Whether any option is set (the forward then needs a routed request).
+    const fn any(&self) -> bool {
+        self.drop_captions || self.noforwards || self.schedule_date.is_some()
+    }
+}
+
+/// The `messages.forwardMessages` request of a routed forward. Dropping captions also drops
+/// the author, as Telegram only strips captions from copies.
+fn forward_request(
+    from_peer: enums::InputPeer,
+    to_peer: enums::InputPeer,
+    id: Vec<i32>,
+    random_id: Vec<i64>,
+    opts: &RouteOpts,
+) -> functions::messages::ForwardMessages {
+    functions::messages::ForwardMessages {
+        silent: opts.silent,
+        background: false,
+        with_my_score: false,
+        drop_author: opts.drop_author || opts.drop_captions,
+        drop_media_captions: opts.drop_captions,
+        noforwards: opts.noforwards,
+        allow_paid_floodskip: false,
+        from_ephemeral: false,
+        from_peer,
+        id,
+        random_id,
+        to_peer,
+        top_msg_id: opts.topic_id,
+        reply_to: None,
+        schedule_date: opts.schedule_date,
+        schedule_repeat_period: None,
+        send_as: opts.send_as.clone(),
+        quick_reply_shortcut: None,
+        effect: None,
+        video_timestamp: None,
+        allow_paid_stars: None,
+        suggested_post: None,
+    }
 }
 
 /// One forward request; the new IDs Telegram returned for its random IDs, in request order.
@@ -410,30 +475,13 @@ async fn forward_with_options(
     opts: &RouteOpts,
 ) -> Result<Vec<i64>, Fail> {
     let random: Vec<i64> = batch.iter().map(|_| random_id()).collect();
-    let req = functions::messages::ForwardMessages {
-        silent: opts.silent,
-        background: false,
-        with_my_score: false,
-        drop_author: opts.drop_author,
-        drop_media_captions: false,
-        noforwards: false,
-        allow_paid_floodskip: false,
-        from_ephemeral: false,
-        from_peer: input_of(from)?,
-        id: tl_ids(batch)?,
-        random_id: random.clone(),
-        to_peer: input_of(to)?,
-        top_msg_id: opts.topic_id,
-        reply_to: None,
-        schedule_date: None,
-        schedule_repeat_period: None,
-        send_as: opts.send_as.clone(),
-        quick_reply_shortcut: None,
-        effect: None,
-        video_timestamp: None,
-        allow_paid_stars: None,
-        suggested_post: None,
-    };
+    let req = forward_request(
+        input_of(from)?,
+        input_of(to)?,
+        tl_ids(batch)?,
+        random.clone(),
+        opts,
+    );
     let result = acc.client.invoke(&req).await?;
     acc.client.feed_own_updates(&result);
     let updates: &[enums::Update] = match &result {
@@ -508,6 +556,10 @@ async fn forward_message_body(
     let drop_author: bool = args.get("drop_author").unwrap_or(false);
     let silent: bool = args.get("silent").unwrap_or(false);
     let send_as = raw_arg(args, "send_as");
+    let copy = match CopyOpts::parse(args) {
+        Ok(c) => c,
+        Err(reply) => return Ok(reply),
+    };
     let (from_entity, to_entity) = forward_entities(app, acc, from, to).await?;
 
     let mut ids: Vec<i64> = match message_id {
@@ -542,12 +594,15 @@ async fn forward_message_body(
     }
 
     let mut destination_note = String::new();
-    if topic_id.is_some() || !send_as.is_null() || drop_author || silent {
+    if topic_id.is_some() || !send_as.is_null() || drop_author || silent || copy.any() {
         let opts = RouteOpts {
             silent,
             topic_id,
             send_as: send_as_peer(acc, &send_as).await?,
             drop_author,
+            drop_captions: copy.drop_captions,
+            noforwards: copy.noforwards,
+            schedule_date: copy.schedule_date,
         };
         let dest = forward_with_options(acc, &from_entity, &to_entity, &ids, &opts).await?;
         destination_note = format!(" Destination message IDs: {}.", ids_or_not_returned(&dest));
@@ -719,14 +774,21 @@ async fn forward_messages_body(
     let silent: bool = args.get("silent").unwrap_or(false);
     let drop_author: bool = args.get("drop_author").unwrap_or(false);
     let send_as = raw_arg(args, "send_as");
+    let copy = match CopyOpts::parse(args) {
+        Ok(c) => c,
+        Err(reply) => return Ok(reply),
+    };
     let (from_entity, to_entity) = forward_entities(app, acc, from, to).await?;
 
-    let routed = topic_id.is_some() || !send_as.is_null() || drop_author;
+    let routed = topic_id.is_some() || !send_as.is_null() || drop_author || copy.any();
     let opts = RouteOpts {
         silent,
         topic_id,
         send_as: send_as_peer(acc, &send_as).await?,
         drop_author,
+        drop_captions: copy.drop_captions,
+        noforwards: copy.noforwards,
+        schedule_date: copy.schedule_date,
     };
     let batches = forward_batches(acc, &from_entity, ids).await?;
     for batch in batches {
@@ -1450,5 +1512,57 @@ mod tests {
         assert_eq!(typing_plan(4.0), (1, 4.0));
         assert_eq!(typing_plan(0.5), (1, 0.5));
         assert_eq!(typing_plan(45.0).0, 12);
+    }
+
+    fn args(v: &serde_json::Value) -> Args {
+        Args::from_validated(v.as_object().cloned().unwrap_or_default())
+    }
+
+    #[test]
+    fn copy_options() {
+        let none = CopyOpts::parse(&args(&serde_json::json!({}))).unwrap();
+        assert!(!none.any());
+        let copy = CopyOpts::parse(&args(&serde_json::json!({
+            "drop_captions": true,
+            "protect_content": true,
+            "schedule_date": 1_893_456_000_i64,
+        })))
+        .unwrap();
+        assert!(copy.any());
+        assert!(copy.drop_captions && copy.noforwards);
+        assert_eq!(copy.schedule_date, Some(1_893_456_000));
+        let past = CopyOpts::parse(&args(&serde_json::json!({"schedule_date": "2001-01-01"})));
+        assert!(past.is_err());
+    }
+
+    #[test]
+    fn routed_forward_request() {
+        let opts = RouteOpts {
+            drop_captions: true,
+            noforwards: true,
+            schedule_date: Some(1_900_000_000),
+            topic_id: Some(7),
+            ..RouteOpts::default()
+        };
+        let req = forward_request(
+            enums::InputPeer::InputPeerSelf,
+            enums::InputPeer::Empty,
+            vec![1, 2],
+            vec![10, 20],
+            &opts,
+        );
+        assert!(req.drop_author && req.drop_media_captions && req.noforwards);
+        assert_eq!(req.schedule_date, Some(1_900_000_000));
+        assert_eq!(req.top_msg_id, Some(7));
+        assert_eq!((req.id, req.random_id), (vec![1, 2], vec![10, 20]));
+        let plain = forward_request(
+            enums::InputPeer::InputPeerSelf,
+            enums::InputPeer::Empty,
+            vec![1],
+            vec![10],
+            &RouteOpts::default(),
+        );
+        assert!(!plain.drop_author && !plain.drop_media_captions && !plain.noforwards);
+        assert_eq!(plain.schedule_date, None);
     }
 }

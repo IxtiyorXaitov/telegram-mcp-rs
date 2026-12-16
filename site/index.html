@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>telegram-mcp: plug Telegram into your AI</title>
-<meta name="description" content="An open source MCP server that connects your Telegram account to Claude, Cursor, Codex and other AI apps. One Rust binary, 171 tools, runs on your computer.">
+<meta name="description" content="An open source MCP server that connects your Telegram account to Claude, Cursor, Codex and other AI apps. One Rust binary, 161 tools, runs on your computer.">
 <link rel="canonical" href="https://tgmcp.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="telegram-mcp">
 <meta property="og:url" content="https://tgmcp.github.io/">
 <meta property="og:title" content="telegram-mcp: plug Telegram into your AI">
-<meta property="og:description" content="Connect your Telegram account to Claude, Cursor, Codex and any MCP client. One Rust binary, 171 tools, runs on your computer.">
+<meta property="og:description" content="Connect your Telegram account to Claude, Cursor, Codex and any MCP client. One Rust binary, 161 tools, runs on your computer.">
 <meta property="og:image" content="https://tgmcp.github.io/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="telegram-mcp: plug Telegram into your AI">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"telegram-mcp","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","description":"An MCP server that connects a Telegram account to AI assistants, with 171 tools.","url":"https://tgmcp.github.io/","downloadUrl":"https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest","codeRepository":"https://github.com/IxtiyorXaitov/telegram-mcp-rs","license":"https://www.apache.org/licenses/LICENSE-2.0","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"telegram-mcp","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","description":"An MCP server that connects a Telegram account to AI assistants, with 161 tools.","url":"https://tgmcp.github.io/","downloadUrl":"https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest","codeRepository":"https://github.com/IxtiyorXaitov/telegram-mcp-rs","license":"https://www.apache.org/licenses/LICENSE-2.0","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -222,7 +222,7 @@
     <div class="container">
       <header class="head head--split">
         <div>
-          <h2 id="tools-title">All 171 tools</h2>
+          <h2 id="tools-title">All 161 tools</h2>
           <p>74 only read. The other 87 change something, and are marked so your app can ask first.</p>
         </div>
         <div class="search">
@@ -417,11 +417,26 @@
 <tr data-area="Media" hidden><td><code>get_story_viewers</code></td><td>List who viewed one of your stories, with each viewer’s reaction.</td><td>Media</td><td>reads</td></tr>
 <tr data-area="Media" hidden><td><code>react_to_story</code></td><td>React to a story, or remove your reaction.</td><td>Media</td><td>changes</td></tr>
 <tr data-area="Media" hidden><td><code>mark_stories_read</code></td><td>Mark the stories of a user or channel as seen, up to a story ID.</td><td>Media</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>translate_messages</code></td><td>Translate messages of a chat, or a piece of text, with Telegram’s translator.</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages" hidden><td><code>get_unread_mentions</code></td><td>List the messages that mention you and that you have not read in a chat, newest first.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>get_unread_reactions</code></td><td>List the your messages with reactions you have not seen in a chat, newest first.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>get_post_comments</code></td><td>List the comments under a channel post, newest first.</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages" hidden><td><code>get_poll_results</code></td><td>Show the current results of a poll: the question, each option with its vote</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages" hidden><td><code>get_message_read_time</code></td><td>Tell when the other person read a message you sent in a private chat.</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages" hidden><td><code>get_media_counts</code></td><td>Count the shared media of a chat by kind in one request: photos, videos,</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages" hidden><td><code>get_message_views</code></td><td>Get the view, forward and reply counts of messages without counting a view.</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages" hidden><td><code>list_saved_dialogs</code></td><td>List the chats you saved messages from: Saved Messages grouped by origin,</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages" hidden><td><code>get_saved_history</code></td><td>Read the messages you saved from one chat, newest first.</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages" hidden><td><code>list_saved_tags</code></td><td>List the reaction tags you use to organize Saved Messages, with their titles</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages" hidden><td><code>send_scheduled_now</code></td><td>Send scheduled messages right away instead of at their scheduled time.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>reschedule_message</code></td><td>Move a scheduled message to another time and/or replace its text.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>send_location</code></td><td>Send a location to a chat: a map point, a venue (with title and address) or</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>send_dice</code></td><td>Send an animated dice-style emoji whose outcome Telegram picks at random:</td><td>Messages</td><td>changes</td></tr>
 <!-- tools:end -->
           </tbody>
         </table>
       </div>
-      <p class="catalog__foot" aria-live="polite"><span data-count>Showing 8 of 171.</span> <button type="button" class="btn" data-more>Show all 171</button></p>
+      <p class="catalog__foot" aria-live="polite"><span data-count>Showing 8 of 161.</span> <button type="button" class="btn" data-more>Show all 161</button></p>
     </div>
   </section>
 
