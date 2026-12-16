@@ -16,7 +16,7 @@ const AREAS = {
   groups: "Groups",
   contacts: "Contacts",
   profile: "Profile", accounts: "Profile", stats: "Profile",
-  media: "Media", custom_emoji: "Media", video: "Media", transcription: "Media",
+  media: "Media", custom_emoji: "Media", video: "Media", transcription: "Media", stories: "Media",
   events: "Events",
 };
 
@@ -34,7 +34,10 @@ const sources = rustFiles(join(root, "crates/tg-tools/src/tools"))
   }));
 
 function areaOf(name) {
-  const hit = sources.find((s) => s.text.includes(`"${name}"`));
+  // The module that registers the tool; a name can also appear elsewhere (an admin right, say).
+  const hit =
+    sources.find((s) => s.text.includes(`reg.register("${name}"`)) ??
+    sources.find((s) => s.text.includes(`"${name}"`));
   const area = hit && AREAS[hit.module];
   if (!area) throw new Error(`no area for ${name} (module ${hit ? hit.module : "not found"})`);
   return area;
