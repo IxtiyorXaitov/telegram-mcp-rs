@@ -8,6 +8,7 @@
 //! - [`send`]: sending and editing text, scheduled messages, send-as.
 //! - [`buttons`]: inline keyboards.
 //! - [`manage`]: forwarding, deleting, pinning, typing.
+//! - [`filters`]: media filters and date bounds of the search tools.
 
 use tg_mcp::{RegistryError, ToolRegistry};
 
@@ -15,6 +16,7 @@ use crate::app::App;
 
 pub(crate) mod buttons;
 pub(crate) mod common;
+pub(crate) mod filters;
 pub(crate) mod manage;
 pub(crate) mod prefetch;
 pub(crate) mod read;
