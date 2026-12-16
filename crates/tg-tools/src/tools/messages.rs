@@ -9,6 +9,8 @@
 //! - [`buttons`]: inline keyboards.
 //! - [`manage`]: forwarding, deleting, pinning, typing.
 //! - [`filters`]: media filters and date bounds of the search tools.
+//! - [`insights`]: translation, unread mentions and reactions, comments, poll results, read
+//!   times, media counts and views.
 
 use tg_mcp::{RegistryError, ToolRegistry};
 
@@ -17,6 +19,7 @@ use crate::app::App;
 pub(crate) mod buttons;
 pub(crate) mod common;
 pub(crate) mod filters;
+pub(crate) mod insights;
 pub(crate) mod manage;
 pub(crate) mod prefetch;
 pub(crate) mod read;
@@ -33,5 +36,6 @@ pub fn register(reg: &mut ToolRegistry<App>) -> Result<(), RegistryError> {
     send::register(reg)?;
     buttons::register(reg)?;
     manage::register(reg)?;
+    insights::register(reg)?;
     Ok(())
 }

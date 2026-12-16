@@ -66,6 +66,6 @@ mod tests {
         let unknown: Vec<&&str> = registered.difference(&published).collect();
         assert!(missing.is_empty(), "no handler: {missing:?}");
         assert!(unknown.is_empty(), "not in the catalog: {unknown:?}");
-        assert_eq!(registered.len(), 161);
+        assert_eq!(registered.len(), 169);
     }
 }
