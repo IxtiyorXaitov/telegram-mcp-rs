@@ -38,6 +38,9 @@ include!(concat!(env!("OUT_DIR"), "/assets.rs"));
 const IDLE_LIMIT: Duration = Duration::from_hours(1);
 /// Most dialogs listed for the chat picker.
 const DIALOG_LIMIT: i64 = 1000;
+/// How long connecting and logging out may each take before the page offers to remove the
+/// account locally.
+const LOGOUT_LIMIT: Duration = Duration::from_secs(15);
 
 /// A failed request: HTTP status and a message for the user.
 #[derive(Debug)]
@@ -595,19 +598,96 @@ struct LabelIn {
     label: String,
 }
 
-async fn remove_account(State(app): State<Arc<App>>, Json(input): Json<LabelIn>) -> Reply {
-    let var = text::env_var_name(&text::canonical_label(&input.label));
-    settings::save(&app, &[(var.as_str(), None)]).await?;
-    let mut setup = app.setup.lock().await;
-    if setup
-        .chats
-        .as_ref()
-        .is_some_and(|(l, _)| *l == text::canonical_label(&input.label))
-        && let Some((_, client)) = setup.chats.take()
-    {
+#[derive(Deserialize)]
+struct RemoveIn {
+    #[serde(default)]
+    label: String,
+    /// Only delete the session here, without logging it out on Telegram.
+    #[serde(default)]
+    local: bool,
+}
+
+/// Logs the account out on Telegram, then deletes its session from the settings file and the
+/// keychain. When Telegram cannot be reached nothing is deleted, and the page offers `local`.
+async fn remove_account(State(app): State<Arc<App>>, Json(input): Json<RemoveIn>) -> Reply {
+    let label = text::canonical_label(&input.label);
+    let var = text::env_var_name(&label);
+    let client = {
+        let mut setup = app.setup.lock().await;
+        if setup.chats.as_ref().is_some_and(|(l, _)| *l == label) {
+            setup.chats.take().map(|(_, c)| c)
+        } else {
+            None
+        }
+    };
+    let logged_out = if input.local {
+        Ok(false)
+    } else {
+        log_out(&app, &label, client.clone()).await
+    };
+    if let Some(client) = client {
         tokio::spawn(async move { client.disconnect().await });
     }
-    Ok(Json(Value::Null))
+    let logged_out = logged_out?;
+    settings::save(&app, &[(var.as_str(), None)]).await?;
+    Ok(Json(json!({ "logged_out": logged_out })))
+}
+
+/// Ends the saved session of `label` on Telegram. `Ok(false)` when there is nothing to end: no
+/// session is saved, or Telegram no longer accepts it.
+async fn log_out(
+    app: &Arc<App>,
+    label: &str,
+    client: Option<Arc<TgClient>>,
+) -> Result<bool, Failure> {
+    let session = match settings::value(app, &text::env_var_name(label)).await {
+        Ok(Some(s)) => zeroize::Zeroizing::new(s),
+        Ok(None) | Err(settings::Unreadable::Missing) => return Ok(false),
+        Err(settings::Unreadable::Failed(e)) => {
+            return Err(Failure::unavailable(format!(
+                "The session could not be read from the system keychain ({e}), so it was not \
+                 logged out."
+            )));
+        }
+    };
+    if tg_session::StringSession::decode(&session).is_err() {
+        return Ok(false);
+    }
+    let client = if let Some(c) = client {
+        c
+    } else {
+        let (creds, _) = credentials(app).await.ok_or_else(|| {
+            Failure::unavailable("Without the API ID and hash the session cannot be logged out.")
+        })?;
+        let connect = login::connect(app, &creds, label, Some(&session));
+        match tokio::time::timeout(LOGOUT_LIMIT, connect).await {
+            Ok(Ok((client, incoming))) => {
+                drain(incoming);
+                client
+            }
+            Ok(Err(e)) if e.status == StatusCode::CONFLICT => return Ok(false),
+            Ok(Err(e)) => return Err(e),
+            Err(_) => return Err(not_in_time()),
+        }
+    };
+    let result = tokio::time::timeout(LOGOUT_LIMIT, tg_auth::log_out(&*client)).await;
+    {
+        let client = Arc::clone(&client);
+        tokio::spawn(async move { client.disconnect().await });
+    }
+    match result {
+        Ok(Ok(())) => Ok(true),
+        Ok(Err(e)) if login::session_dead(&e) => Ok(false),
+        Ok(Err(e)) => Err(Failure::unavailable(format!(
+            "Telegram could not log the session out: {}",
+            crate::describe(&e, "auth.logOut")
+        ))),
+        Err(_) => Err(not_in_time()),
+    }
+}
+
+fn not_in_time() -> Failure {
+    Failure::unavailable("Telegram did not answer in time, so the session was not logged out.")
 }
 
 /// Reads and drops the updates of a client that does not need them.
