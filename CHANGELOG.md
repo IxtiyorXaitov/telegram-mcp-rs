@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.3.0 - 2026-12-16
+
+45 new tools, for 206 in all, and more options on the existing ones.
+
+### Added
+
+- Stories: `get_stories`, `get_story`, `download_story_media`, `post_story`, `edit_story`,
+  `delete_stories`, `pin_stories`, `get_story_viewers`, `react_to_story`, `mark_stories_read`.
+- Messages: `translate_messages`, `get_unread_mentions`, `get_unread_reactions`,
+  `get_post_comments`, `get_poll_results`, `get_message_read_time`, `get_media_counts`,
+  `get_message_views`, `send_scheduled_now`, `reschedule_message`, `send_location`, `send_dice`.
+- Saved Messages: `list_saved_dialogs`, `get_saved_history`, `list_saved_tags`.
+- Groups and invite links: `list_join_requests`, `handle_join_requests`, `list_invite_links`,
+  `edit_invite_link`, `delete_invite_link`.
+- Chats: `pin_chat`, `mark_chat_unread`, `set_auto_delete`, `report_spam`,
+  `get_notify_settings`, `get_similar_channels`.
+- Shared folders: `export_folder_invite`, `join_folder_invite`, `leave_shared_folder`.
+- Account and contacts: `list_sessions`, `terminate_session` (it will not end the session the
+  server uses), `set_username`, `get_contact_birthdays`, `get_top_peers`, `get_contacts_online`.
+- New options:
+  - `search_messages` and `list_messages`: media type, sender and date filters.
+  - `search_global`: media type, date and chat type filters.
+  - `get_history` and `get_messages`: `offset_date`.
+  - `send_message`: `no_link_preview`, `protect_content`, `schedule_date` and `send_as`.
+  - Forwards: `drop_captions`, `protect_content` and `schedule_date`.
+  - `edit_message`: `no_link_preview`.
+  - `get_participants`: member filters and name search.
+  - `get_message_reactions`: a reaction filter and paging.
+  - Invite links: expiry, usage limit, join requests and a title.
+  - `mute_chat`: a duration and message previews.
+  - `get_privacy_settings` and `set_privacy_settings`: every privacy setting, including its
+    main rule.
+  - `update_profile`: birthday and personal channel.
+
+### Fixed
+
+- `create_poll` quizzes: the correct answer and explanation are sent, and Telegram accepts the
+  quiz.
+- A search with a media filter and a start date but no text found nothing.
+
 ## 0.2.0 - 2026-12-16
 
 This release tightens privacy and safety. Some defaults change; read "Changed" before you
