@@ -2395,7 +2395,11 @@ impl InviteOptions {
                 _ => {
                     return Err(format!(
                         "Error: usage_limit must be between 1 and {INVITE_USAGE_MAX}{}.",
-                        if editing { " (0 removes the limit)" } else { "" }
+                        if editing {
+                            " (0 removes the limit)"
+                        } else {
+                            ""
+                        }
                     ));
                 }
             },
@@ -2932,20 +2936,31 @@ mod tests {
         let approval = read(serde_json::json!({"request_needed": true}), false).unwrap();
         assert!(approval.export_request(peer).request_needed);
         assert!(
-            read(serde_json::json!({"request_needed": true, "usage_limit": 5}), false)
-                .unwrap_err()
-                .contains("cannot be combined")
+            read(
+                serde_json::json!({"request_needed": true, "usage_limit": 5}),
+                false
+            )
+            .unwrap_err()
+            .contains("cannot be combined")
         );
         assert!(read(serde_json::json!({"usage_limit": 100_000}), false).is_err());
         assert!(read(serde_json::json!({"usage_limit": -1}), false).is_err());
         assert!(read(serde_json::json!({"title": "x".repeat(33)}), false).is_err());
         assert!(read(serde_json::json!({"expire_date": now - 10}), false).is_err());
         // Zero means "none" for a new link and "remove" for an edited one.
-        assert!(!read(serde_json::json!({"usage_limit": 0, "expire_date": 0}), false)
+        assert!(
+            !read(
+                serde_json::json!({"usage_limit": 0, "expire_date": 0}),
+                false
+            )
             .unwrap()
-            .is_set());
-        let cleared = read(serde_json::json!({"usage_limit": 0, "expire_date": "never"}), true)
-            .unwrap();
+            .is_set()
+        );
+        let cleared = read(
+            serde_json::json!({"usage_limit": 0, "expire_date": "never"}),
+            true,
+        )
+        .unwrap();
         assert_eq!(cleared.usage_limit, Some(0));
         assert_eq!(cleared.expire_date, Some(0));
     }

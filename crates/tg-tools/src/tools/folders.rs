@@ -2361,8 +2361,7 @@ async fn export_folder_invite_on(
     } else {
         hidden_folder_chats(app, acc, &folder.include).await
     };
-    let (peers, left_out) = match folder_invite_peers(&folder.include, named.as_deref(), &hidden)
-    {
+    let (peers, left_out) = match folder_invite_peers(&folder.include, named.as_deref(), &hidden) {
         Ok(p) => p,
         Err(m) => return Ok(tg_core::errors::validation_refusal(T, &m)),
     };
@@ -2441,11 +2440,7 @@ fn chatlist_peers_to_join(
 
 tool!(join_folder_invite, join_folder_invite_on, false);
 
-async fn join_folder_invite_on(
-    app: &App,
-    acc: &Account,
-    args: &Args,
-) -> Result<String, ToolError> {
+async fn join_folder_invite_on(app: &App, acc: &Account, args: &Args) -> Result<String, ToolError> {
     const T: &str = "join_folder_invite";
     let link: String = args.get("link")?;
     let Some(slug) = parse_chatlist_slug(&link) else {
@@ -2632,8 +2627,7 @@ mod folder_invite_tests {
         let (peers, left_out) = folder_invite_peers(&include, None, &hidden).unwrap();
         assert_eq!(peers, vec![chat_peer(5), channel_peer(11)]);
         assert_eq!(left_out, 1);
-        let (peers, _) =
-            folder_invite_peers(&include, Some(&[-1_000_000_000_011]), &none).unwrap();
+        let (peers, _) = folder_invite_peers(&include, Some(&[-1_000_000_000_011]), &none).unwrap();
         assert_eq!(peers, vec![channel_peer(11)]);
         assert!(
             folder_invite_peers(&include, Some(&[7]), &none)
@@ -2695,8 +2689,7 @@ mod folder_invite_tests {
         assert_eq!(join, vec![chat_peer(5), channel_peer_hash(11)]);
         // The blocked channel and the chat Telegram sent no object for.
         assert_eq!(left_out, 2);
-        let (join, _) =
-            chatlist_peers_to_join(&app(""), &peers, &entities, Some(&[-5])).unwrap();
+        let (join, _) = chatlist_peers_to_join(&app(""), &peers, &entities, Some(&[-5])).unwrap();
         assert_eq!(join, vec![chat_peer(5)]);
         assert!(chatlist_peers_to_join(&app(""), &peers, &entities, Some(&[-6])).is_err());
     }

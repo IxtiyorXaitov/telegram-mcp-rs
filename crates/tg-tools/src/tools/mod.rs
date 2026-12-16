@@ -21,9 +21,9 @@ pub mod people;
 pub mod profile;
 pub mod sessions;
 pub mod stats;
-pub mod transcription;
 #[cfg(test)]
 mod test_users;
+pub mod transcription;
 mod when;
 
 /// Registers every implemented tool.

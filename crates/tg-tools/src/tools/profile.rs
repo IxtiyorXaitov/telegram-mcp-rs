@@ -148,7 +148,10 @@ async fn update_profile(ctx: ToolContext<App>, args: Args) -> Result<String, Too
         }
         if let Some(birthday) = birthday {
             let req = functions::account::UpdateBirthday {
-                birthday: birthday.clone(),
+                birthday: match birthday {
+                    BirthdayChange::Set(b) => Some(b.clone()),
+                    BirthdayChange::Remove => None,
+                },
             };
             if let Err(e) = acc.client.invoke(&req).await {
                 return Ok(rpc_reply(TOOL, e));
@@ -165,16 +168,23 @@ async fn update_profile(ctx: ToolContext<App>, args: Args) -> Result<String, Too
     .await
 }
 
-/// The `birthday` argument: `None` when not given, `Some(None)` to remove the birthday.
-/// Accepts `YYYY-MM-DD`, `MM-DD` and `--MM-DD`.
-fn birthday_arg(value: Option<&Value>, now: i64) -> Result<Option<Option<enums::Birthday>>, String> {
+/// A change of the birthday.
+#[derive(Debug, Clone, PartialEq)]
+enum BirthdayChange {
+    Set(enums::Birthday),
+    Remove,
+}
+
+/// The `birthday` argument: `None` when not given, `Remove` for an empty string. Accepts
+/// `YYYY-MM-DD`, `MM-DD` and `--MM-DD`.
+fn birthday_arg(value: Option<&Value>, now: i64) -> Result<Option<BirthdayChange>, String> {
     let text = match value {
         None | Some(Value::Null) => return Ok(None),
         Some(Value::String(s)) => s.trim(),
         Some(_) => return Err("Error: birthday must be a string such as '1990-05-17'.".to_owned()),
     };
     if text.is_empty() {
-        return Ok(Some(None));
+        return Ok(Some(BirthdayChange::Remove));
     }
     let bad = || {
         format!(
@@ -206,9 +216,9 @@ fn birthday_arg(value: Option<&Value>, now: i64) -> Result<Option<Option<enums::
     if !(1..=days).contains(&day) || year.is_some_and(|y| !(1900..=this_year).contains(&y)) {
         return Err(bad());
     }
-    Ok(Some(Some(enums::Birthday::Birthday(Box::new(
-        types::Birthday { day, month, year },
-    )))))
+    Ok(Some(BirthdayChange::Set(enums::Birthday::Birthday(
+        Box::new(types::Birthday { day, month, year }),
+    ))))
 }
 
 /// The `personal_channel` argument: `None` when not given, `inputChannelEmpty` for `""` or
@@ -1423,23 +1433,41 @@ mod tests {
     fn birthdays() {
         let now = 1_700_000_000;
         let day = |d: i32, m: i32, y: Option<i32>| {
-            Ok(Some(Some(enums::Birthday::Birthday(Box::new(types::Birthday {
-                day: d,
-                month: m,
-                year: y,
-            })))))
+            Ok(Some(BirthdayChange::Set(enums::Birthday::Birthday(
+                Box::new(types::Birthday {
+                    day: d,
+                    month: m,
+                    year: y,
+                }),
+            ))))
         };
         assert_eq!(birthday_arg(None, now), Ok(None));
         assert_eq!(birthday_arg(Some(&json!(null)), now), Ok(None));
-        assert_eq!(birthday_arg(Some(&json!("")), now), Ok(Some(None)));
-        assert_eq!(birthday_arg(Some(&json!("1990-05-17")), now), day(17, 5, Some(1990)));
+        assert_eq!(
+            birthday_arg(Some(&json!("")), now),
+            Ok(Some(BirthdayChange::Remove))
+        );
+        assert_eq!(
+            birthday_arg(Some(&json!("1990-05-17")), now),
+            day(17, 5, Some(1990))
+        );
         assert_eq!(birthday_arg(Some(&json!("05-17")), now), day(17, 5, None));
         assert_eq!(birthday_arg(Some(&json!("--02-29")), now), day(29, 2, None));
-        assert_eq!(birthday_arg(Some(&json!("2000-02-29")), now), day(29, 2, Some(2000)));
-        for bad in ["1999-02-29", "1990-13-01", "1990-04-31", "17.05.1990", "2990-01-01", "x"] {
+        assert_eq!(
+            birthday_arg(Some(&json!("2000-02-29")), now),
+            day(29, 2, Some(2000))
+        );
+        for bad in [
+            "1999-02-29",
+            "1990-13-01",
+            "1990-04-31",
+            "17.05.1990",
+            "2990-01-01",
+            "x",
+        ] {
             assert!(birthday_arg(Some(&json!(bad)), now).is_err(), "{bad}");
         }
-        assert!(birthday_arg(Some(&json!(19900517)), now).is_err());
+        assert!(birthday_arg(Some(&json!(19_900_517)), now).is_err());
     }
 
     #[tokio::test]
@@ -1469,13 +1497,19 @@ mod tests {
     #[test]
     fn privacy_key_names() {
         use enums::InputPrivacyKey as K;
-        assert_eq!(privacy_key("status"), Some(("last_seen", K::StatusTimestamp)));
+        assert_eq!(
+            privacy_key("status"),
+            Some(("last_seen", K::StatusTimestamp))
+        );
         assert_eq!(privacy_key("phone"), Some(("phone_number", K::PhoneNumber)));
         assert_eq!(
             privacy_key("profile_photo"),
             Some(("profile_photo", K::ProfilePhoto))
         );
-        assert_eq!(privacy_key("Voice Messages"), Some(("voice_messages", K::VoiceMessages)));
+        assert_eq!(
+            privacy_key("Voice Messages"),
+            Some(("voice_messages", K::VoiceMessages))
+        );
         assert_eq!(privacy_key("bio"), Some(("about", K::About)));
         assert_eq!(privacy_key("phone-p2p"), Some(("phone_p2p", K::PhoneP2P)));
         assert_eq!(privacy_key("nope"), None);
@@ -1488,13 +1522,22 @@ mod tests {
     #[test]
     fn privacy_main_rule() {
         use enums::{InputPrivacyRule as I, PrivacyRule as P};
-        assert_eq!(main_privacy_rule("Everybody"), Some(I::InputPrivacyValueAllowAll));
-        assert_eq!(main_privacy_rule("contacts"), Some(I::InputPrivacyValueAllowContacts));
+        assert_eq!(
+            main_privacy_rule("Everybody"),
+            Some(I::InputPrivacyValueAllowAll)
+        );
+        assert_eq!(
+            main_privacy_rule("contacts"),
+            Some(I::InputPrivacyValueAllowContacts)
+        );
         assert_eq!(
             main_privacy_rule("close friends"),
             Some(I::InputPrivacyValueAllowCloseFriends)
         );
-        assert_eq!(main_privacy_rule("nobody"), Some(I::InputPrivacyValueDisallowAll));
+        assert_eq!(
+            main_privacy_rule("nobody"),
+            Some(I::InputPrivacyValueDisallowAll)
+        );
         assert_eq!(main_privacy_rule("friends"), None);
         // The old main choice goes, the exceptions stay, the new choice comes last.
         let current = types::account::PrivacyRules {
@@ -1509,9 +1552,9 @@ mod tests {
                 P::PrivacyValueDisallowAll,
             ],
             chats: vec![],
-            users: vec![enums::User::User(Box::new(
-                crate::tools::test_users::user(3, "Eve", None),
-            ))],
+            users: vec![enums::User::User(Box::new(crate::tools::test_users::user(
+                3, "Eve", None,
+            )))],
         };
         let rules = merged_privacy_rules(
             &current,
@@ -1523,7 +1566,10 @@ mod tests {
         .unwrap();
         assert_eq!(rules.len(), 3);
         assert!(matches!(rules[0], I::InputPrivacyValueDisallowUsers(_)));
-        assert!(matches!(rules[1], I::InputPrivacyValueAllowChatParticipants(_)));
+        assert!(matches!(
+            rules[1],
+            I::InputPrivacyValueAllowChatParticipants(_)
+        ));
         assert_eq!(rules[2], I::InputPrivacyValueDisallowAll);
         // Without a new main choice the old one is kept.
         let kept = merged_privacy_rules(&current, vec![], vec![], None)
@@ -1545,15 +1591,24 @@ mod tests {
                 },
             )
         };
-        let r = record(vec![P::PrivacyValueAllowContacts, P::PrivacyValueDisallowAll]);
+        let r = record(vec![
+            P::PrivacyValueAllowContacts,
+            P::PrivacyValueDisallowAll,
+        ]);
         assert_eq!(r["visible_to"], json!("contacts"));
         assert_eq!(r["setting"], json!("about"));
         let r = record(vec![P::PrivacyValueDisallowAll]);
         assert_eq!(r["visible_to"], json!("nobody"));
-        let r = record(vec![P::PrivacyValueAllowCloseFriends, P::PrivacyValueDisallowAll]);
+        let r = record(vec![
+            P::PrivacyValueAllowCloseFriends,
+            P::PrivacyValueDisallowAll,
+        ]);
         assert_eq!(r["visible_to"], json!("close_friends"));
         assert_eq!(r["also_visible_to"], json!([]));
-        let r = record(vec![P::PrivacyValueAllowCloseFriends, P::PrivacyValueAllowContacts]);
+        let r = record(vec![
+            P::PrivacyValueAllowCloseFriends,
+            P::PrivacyValueAllowContacts,
+        ]);
         assert_eq!(r["visible_to"], json!("contacts"));
         assert_eq!(r["also_visible_to"], json!(["close_friends"]));
     }

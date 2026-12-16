@@ -1911,9 +1911,7 @@ impl MuteSettings {
                     "Error: mute_for must be positive; use unmute_chat to unmute.".to_owned(),
                 );
             }
-            Some(Span::Seconds(s)) => {
-                i32::try_from(now.saturating_add(s)).unwrap_or(i32::MAX)
-            }
+            Some(Span::Seconds(s)) => i32::try_from(now.saturating_add(s)).unwrap_or(i32::MAX),
         };
         let show_previews = args.raw("show_previews").and_then(Value::as_bool);
         Ok(Self {
@@ -1922,7 +1920,7 @@ impl MuteSettings {
         })
     }
 
-    fn input_settings(&self) -> enums::InputPeerNotifySettings {
+    fn input_settings(self) -> enums::InputPeerNotifySettings {
         enums::InputPeerNotifySettings::InputPeerNotifySettings(Box::new(
             types::InputPeerNotifySettings {
                 show_previews: self.show_previews,
@@ -1936,14 +1934,11 @@ impl MuteSettings {
         ))
     }
 
-    fn done_message(&self, target: &Target) -> String {
+    fn done_message(self, target: &Target) -> String {
         let mut text = match self.mute_until {
             0 => format!("Chat {target} unmuted."),
             i32::MAX => format!("Chat {target} muted."),
-            t => format!(
-                "Chat {target} muted until {}.",
-                isoformat_utc(i64::from(t))
-            ),
+            t => format!("Chat {target} muted until {}.", isoformat_utc(i64::from(t))),
         };
         match self.show_previews {
             Some(true) => text.push_str(" Message previews are shown."),
@@ -1986,7 +1981,10 @@ mod mute_tests {
         };
         assert_eq!(sent.mute_until, Some(1_700_028_800));
         assert_eq!(sent.show_previews, Some(false));
-        assert_eq!(read(json!({"mute_for": 60})).unwrap().mute_until, 1_700_000_060);
+        assert_eq!(
+            read(json!({"mute_for": 60})).unwrap().mute_until,
+            1_700_000_060
+        );
         assert!(read(json!({"mute_for": 0})).is_err());
         assert!(read(json!({"mute_for": "later"})).is_err());
         assert_eq!(

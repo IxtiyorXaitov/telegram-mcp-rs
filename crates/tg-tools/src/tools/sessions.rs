@@ -168,11 +168,7 @@ fn current_session_refusal() -> String {
 
 tool!(terminate_session, terminate_session_on, false);
 
-async fn terminate_session_on(
-    _app: &App,
-    acc: &Account,
-    args: &Args,
-) -> Result<String, ToolError> {
+async fn terminate_session_on(_app: &App, acc: &Account, args: &Args) -> Result<String, ToolError> {
     const T: &str = "terminate_session";
     let Some(hash) = hash_arg(&raw(args, "hash")) else {
         return Ok(refusal(
@@ -353,7 +349,10 @@ async fn set_username_on(app: &App, acc: &Account, args: &Args) -> Result<String
             .await
             .map(|_| ()),
     };
-    let whose = chat.map_or_else(|| "Your username".to_owned(), |c| format!("Username of chat {c}"));
+    let whose = chat.map_or_else(
+        || "Your username".to_owned(),
+        |c| format!("Username of chat {c}"),
+    );
     Ok(match res.map_err(Fail::from) {
         Ok(()) if username.is_empty() => format!("{whose} removed."),
         Ok(()) => format!("{whose} set to @{username}."),
@@ -401,11 +400,7 @@ mod tests {
             types::account::Authorizations {
                 authorization_ttl_days: 180,
                 authorizations: vec![
-                    enums::Authorization::Authorization(Box::new(session(
-                        3,
-                        false,
-                        1_700_000_100,
-                    ))),
+                    enums::Authorization::Authorization(Box::new(session(3, false, 1_700_000_100))),
                     enums::Authorization::Authorization(Box::new(session(
                         -9_100_000_000_000_000_001,
                         false,
@@ -425,15 +420,33 @@ mod tests {
         assert_eq!(sessions[0]["app"], json!("Telegram Desktop 5.9"));
         assert_eq!(sessions[0]["location"], json!("Tashkent, Uzbekistan"));
         assert_eq!(sessions[0]["ip"], json!("203.0.113.5"));
-        assert_eq!(sessions[0]["last_active"], json!("2023-11-14T22:13:20+00:00"));
+        assert_eq!(
+            sessions[0]["last_active"],
+            json!("2023-11-14T22:13:20+00:00")
+        );
 
         let (_, list) = authorizations(&res);
-        assert!(session_to_end(0, &list).unwrap_err().contains("this server uses"));
+        assert!(
+            session_to_end(0, &list)
+                .unwrap_err()
+                .contains("this server uses")
+        );
         assert_eq!(session_to_end(3, &list).unwrap().hash, 3);
-        assert!(session_to_end(4, &list).unwrap_err().contains("No session with hash 4"));
+        assert!(
+            session_to_end(4, &list)
+                .unwrap_err()
+                .contains("No session with hash 4")
+        );
         let current = session(77, true, 0);
-        assert!(session_to_end(77, &[&current]).unwrap_err().contains("this server uses"));
-        assert_eq!(hash_arg(&json!("-9100000000000000001")), Some(-9_100_000_000_000_000_001));
+        assert!(
+            session_to_end(77, &[&current])
+                .unwrap_err()
+                .contains("this server uses")
+        );
+        assert_eq!(
+            hash_arg(&json!("-9100000000000000001")),
+            Some(-9_100_000_000_000_000_001)
+        );
         assert_eq!(hash_arg(&json!(12)), Some(12));
         assert_eq!(hash_arg(&json!("abc")), None);
     }
@@ -441,7 +454,10 @@ mod tests {
     #[test]
     fn usernames() {
         assert_eq!(username_arg("@New_Name"), Ok("New_Name".to_owned()));
-        assert_eq!(username_arg("https://t.me/someone"), Ok("someone".to_owned()));
+        assert_eq!(
+            username_arg("https://t.me/someone"),
+            Ok("someone".to_owned())
+        );
         assert_eq!(username_arg(""), Ok(String::new()));
         assert!(username_arg("bad name").is_err());
         assert!(username_arg("emoji\u{1f600}").is_err());

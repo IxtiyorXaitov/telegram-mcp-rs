@@ -31,7 +31,9 @@ pub(crate) fn parse_duration(text: &str) -> Option<i64> {
     let mut total: i64 = 0;
     let mut rest = text.as_str();
     while !rest.is_empty() {
-        let digits = rest.find(|c: char| !c.is_ascii_digit()).unwrap_or(rest.len());
+        let digits = rest
+            .find(|c: char| !c.is_ascii_digit())
+            .unwrap_or(rest.len());
         if digits == 0 {
             return None;
         }
@@ -128,9 +130,8 @@ pub(crate) fn when_arg(value: &Value, now: i64, name: &str) -> Result<Option<Whe
             if let Some(span) = parse_duration(s) {
                 now.checked_add(span).ok_or_else(bad)?
             } else {
-                let (dt, _) =
-                    tg_core::time::parse_isoformat(&s.trim().replace('Z', "+00:00"))
-                        .ok_or_else(bad)?;
+                let (dt, _) = tg_core::time::parse_isoformat(&s.trim().replace('Z', "+00:00"))
+                    .ok_or_else(bad)?;
                 dt.msg_timestamp()
             }
         }
@@ -193,7 +194,10 @@ mod tests {
     fn spans() {
         assert_eq!(span_arg(&Value::Null, "x"), Ok(None));
         assert_eq!(span_arg(&json!(60), "x"), Ok(Some(Span::Seconds(60))));
-        assert_eq!(span_arg(&json!("2d"), "x"), Ok(Some(Span::Seconds(172_800))));
+        assert_eq!(
+            span_arg(&json!("2d"), "x"),
+            Ok(Some(Span::Seconds(172_800)))
+        );
         assert_eq!(span_arg(&json!("Forever"), "x"), Ok(Some(Span::Forever)));
         let err = span_arg(&json!("soon"), "mute_for").unwrap_err();
         assert!(err.starts_with("Error: mute_for"), "{err}");

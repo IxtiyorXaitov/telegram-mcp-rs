@@ -152,9 +152,8 @@ async fn admin_arg(
     let entity = resolve(app, acc, &target)
         .await
         .map_err(|f| reply(tool, &f))?;
-    input_user(&entity).map_err(|_| {
-        tg_core::errors::validation_refusal(tool, "Error: admin_id must be a user.")
-    })
+    input_user(&entity)
+        .map_err(|_| tg_core::errors::validation_refusal(tool, "Error: admin_id must be a user."))
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -212,7 +211,10 @@ fn join_requests_reply(
             },
             user_record,
         );
-        m.insert("requested_at".into(), Value::from(isoformat_utc(i.date.into())));
+        m.insert(
+            "requested_at".into(),
+            Value::from(isoformat_utc(i.date.into())),
+        );
         if let Some(about) = i.about.as_deref().filter(|a| !a.is_empty()) {
             m.insert(
                 "about".into(),
@@ -276,8 +278,13 @@ async fn list_join_requests_on(app: &App, acc: &Account, args: &Args) -> Result<
     };
     let link = text_arg(args, "link").map(|l| invite_link(&l));
     let res: Result<String, Fail> = async {
-        let req =
-            join_requests_request(input_peer(&entity)?, link, text_arg(args, "query"), limit, offset);
+        let req = join_requests_request(
+            input_peer(&entity)?,
+            link,
+            text_arg(args, "query"),
+            limit,
+            offset,
+        );
         match acc.client.invoke(&req).await? {
             enums::messages::ChatInviteImporters::ChatInviteImporters(r) => {
                 Ok(join_requests_reply(app, &chat, &r, limit))
@@ -314,8 +321,9 @@ enum Requesters {
 fn requesters(has_user: bool, all: bool, link: Option<String>) -> Result<Requesters, String> {
     match (has_user, all) {
         (true, true) => Err("Error: pass either user_id or all=True, not both.".to_owned()),
-        (false, false) => Err("Error: pass user_id, or all=True for every pending request."
-            .to_owned()),
+        (false, false) => {
+            Err("Error: pass user_id, or all=True for every pending request.".to_owned())
+        }
         (true, false) if link.is_some() => {
             Err("Error: link only applies with all=True.".to_owned())
         }
@@ -370,9 +378,9 @@ async fn handle_join_requests_on(
         };
         acc.client.feed_own_updates(&updates);
         Ok(match (&which, &user) {
-            (Requesters::All { link: Some(l) }, _) => format!(
-                "{verb} all pending join requests made with {l} in chat {chat}."
-            ),
+            (Requesters::All { link: Some(l) }, _) => {
+                format!("{verb} all pending join requests made with {l} in chat {chat}.")
+            }
             (Requesters::All { link: None }, _) => {
                 format!("{verb} all pending join requests in chat {chat}.")
             }
@@ -595,11 +603,7 @@ fn deletion(link: Option<String>, all_revoked: bool) -> Result<Deletion, String>
 
 tool!(delete_invite_link, delete_invite_link_on, false);
 
-async fn delete_invite_link_on(
-    app: &App,
-    acc: &Account,
-    args: &Args,
-) -> Result<String, ToolError> {
+async fn delete_invite_link_on(app: &App, acc: &Account, args: &Args) -> Result<String, ToolError> {
     const T: &str = "delete_invite_link";
     let chat = arg!(app, acc, T, args, "chat_id", false);
     let all_revoked: bool = args.get("all_revoked")?;
@@ -782,8 +786,13 @@ mod tests {
         assert_eq!(req.offset_link, None);
         let cursor = parse_link_cursor("50:https://t.me/+b").unwrap();
         assert_eq!(cursor, (50, "https://t.me/+b".to_owned()));
-        let paged =
-            invite_links_request(peer(), enums::InputUser::InputUserSelf, false, 10, Some(cursor));
+        let paged = invite_links_request(
+            peer(),
+            enums::InputUser::InputUserSelf,
+            false,
+            10,
+            Some(cursor),
+        );
         assert_eq!(paged.offset_date, Some(50));
         assert_eq!(paged.offset_link.as_deref(), Some("https://t.me/+b"));
 
@@ -835,7 +844,10 @@ mod tests {
         ));
         let out: Value = serde_json::from_str(&edited_reply(&replaced, 100)).unwrap();
         assert_eq!(out["new_invite"]["link"], json!("https://t.me/+new"));
-        assert_eq!(deletion(Some("+a".into()), false), Ok(Deletion::Link("https://t.me/+a".into())));
+        assert_eq!(
+            deletion(Some("+a".into()), false),
+            Ok(Deletion::Link("https://t.me/+a".into()))
+        );
         assert_eq!(deletion(None, true), Ok(Deletion::AllRevoked));
         assert!(deletion(None, false).is_err());
         assert!(deletion(Some("a".into()), true).is_err());

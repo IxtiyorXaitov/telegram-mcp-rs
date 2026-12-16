@@ -99,7 +99,12 @@ pub(crate) fn basic_chat(id: i64, title: &str) -> enums::Chat {
 }
 
 /// A channel (`megagroup` for a supergroup) with an optional username.
-pub(crate) fn channel(id: i64, title: &str, username: Option<&str>, megagroup: bool) -> enums::Chat {
+pub(crate) fn channel(
+    id: i64,
+    title: &str,
+    username: Option<&str>,
+    megagroup: bool,
+) -> enums::Chat {
     let mut flags: u32 = 1 << 13;
     if megagroup {
         flags |= 1 << 8;

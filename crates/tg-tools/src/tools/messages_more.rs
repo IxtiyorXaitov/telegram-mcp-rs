@@ -618,9 +618,11 @@ fn reaction_filter(value: Option<&Value>) -> Result<Option<enums::Reaction>, Str
             types::ReactionCustomEmoji { document_id },
         ))));
     }
-    Ok(Some(enums::Reaction::Emoji(Box::new(types::ReactionEmoji {
-        emoticon: text.to_owned(),
-    }))))
+    Ok(Some(enums::Reaction::Emoji(Box::new(
+        types::ReactionEmoji {
+            emoticon: text.to_owned(),
+        },
+    ))))
 }
 
 #[cfg(test)]
@@ -634,9 +636,11 @@ mod reaction_filter_tests {
         assert_eq!(reaction_filter(Some(&json!(" "))), Ok(None));
         assert_eq!(
             reaction_filter(Some(&json!("\u{1f44d}"))),
-            Ok(Some(enums::Reaction::Emoji(Box::new(types::ReactionEmoji {
-                emoticon: "\u{1f44d}".into()
-            }))))
+            Ok(Some(enums::Reaction::Emoji(Box::new(
+                types::ReactionEmoji {
+                    emoticon: "\u{1f44d}".into()
+                }
+            ))))
         );
         assert_eq!(
             reaction_filter(Some(&json!("custom:5368324170671202286"))),

@@ -312,7 +312,10 @@ fn top_peers_reply(app: &App, res: &types::contacts::TopPeers) -> String {
                 continue;
             }
             let mut m = Map::new();
-            m.insert("id".into(), entity.marked_id().map_or(Value::Null, Value::from));
+            m.insert(
+                "id".into(),
+                entity.marked_id().map_or(Value::Null, Value::from),
+            );
             let name = match entity {
                 Entity::User(u) => {
                     person_name(u.first_name.as_deref(), u.last_name.as_deref(), u.deleted)
@@ -348,7 +351,10 @@ async fn get_top_peers_on(app: &App, acc: &Account, args: &Args) -> Result<Strin
         Ok(c) => c,
         Err(m) => return Ok(tg_core::errors::validation_refusal(T, &m)),
     };
-    let limit = match raw(args, "limit").as_i64().and_then(|n| i32::try_from(n).ok()) {
+    let limit = match raw(args, "limit")
+        .as_i64()
+        .and_then(|n| i32::try_from(n).ok())
+    {
         Some(n) if (1..=100).contains(&n) => n,
         _ => {
             return Ok(tg_core::errors::validation_refusal(
@@ -424,7 +430,7 @@ fn contacts_online_reply(
         }
         rows.push((status_rank(&s.status), Value::Object(m)));
     }
-    rows.sort_by(|a, b| b.0.cmp(&a.0));
+    rows.sort_by_key(|row| std::cmp::Reverse(row.0));
     let online = rows.iter().filter(|(r, _)| r.0 == 6).count();
     let list: Vec<Value> = rows.into_iter().map(|(_, v)| v).collect();
     dumps(&json!({"online": online, "count": list.len(), "contacts": list}))
@@ -489,11 +495,7 @@ mod tests {
         let contact = |id: i64, day: i32, month: i32, year: Option<i32>| {
             enums::ContactBirthday::ContactBirthday(Box::new(types::ContactBirthday {
                 contact_id: id,
-                birthday: enums::Birthday::Birthday(Box::new(types::Birthday {
-                    day,
-                    month,
-                    year,
-                })),
+                birthday: enums::Birthday::Birthday(Box::new(types::Birthday { day, month, year })),
             }))
         };
         let res = types::contacts::ContactBirthdays {
@@ -529,7 +531,10 @@ mod tests {
             top_peer_categories(&json!(["Bots", "calls", "bots"])),
             Ok(vec!["bots", "calls"])
         );
-        assert_eq!(top_peer_categories(&json!("people, apps")), Ok(vec!["people", "apps"]));
+        assert_eq!(
+            top_peer_categories(&json!("people, apps")),
+            Ok(vec!["people", "apps"])
+        );
         assert!(top_peer_categories(&json!(["friends"])).is_err());
         assert!(top_peer_categories(&json!([])).is_err());
         let req = top_peers_request(&["people", "channels"], 5);
@@ -551,8 +556,14 @@ mod tests {
                         category: enums::TopPeerCategory::Correspondents,
                         count: 2,
                         peers: vec![
-                            top(enums::Peer::User(Box::new(types::PeerUser { user_id: 1 })), 0.5),
-                            top(enums::Peer::User(Box::new(types::PeerUser { user_id: 2 })), 0.25),
+                            top(
+                                enums::Peer::User(Box::new(types::PeerUser { user_id: 1 })),
+                                0.5,
+                            ),
+                            top(
+                                enums::Peer::User(Box::new(types::PeerUser { user_id: 2 })),
+                                0.25,
+                            ),
                         ],
                     },
                 )),

@@ -261,9 +261,11 @@ async fn mark_chat_unread_on(app: &App, acc: &Account, args: &Args) -> Result<St
 /// The auto-delete period in seconds; 0 turns it off.
 fn ttl_period(value: &Value) -> Result<i32, String> {
     match span_arg(value, "period")? {
-        None => Err("Error: period is required (seconds, a duration such as '1d', '1w', \
+        None => Err(
+            "Error: period is required (seconds, a duration such as '1d', '1w', \
                      '1mo', or 'off')."
-            .to_owned()),
+                .to_owned(),
+        ),
         Some(Span::Forever) => Ok(0),
         Some(Span::Seconds(s)) => i32::try_from(s)
             .ok()
@@ -350,9 +352,11 @@ fn spam_report(chat: &Entity, member: Option<&Entity>, ids: &[i32]) -> Result<Sp
         return Ok(SpamReport::Chat(functions::messages::ReportSpam { peer }));
     };
     let supergroup = matches!(chat, Entity::Chat(enums::Chat::Channel(c)) if c.megagroup);
-    let channel = input_channel_of(&peer).filter(|_| supergroup).ok_or_else(|| {
-        "Error: reporting a member's messages works only in supergroups.".to_owned()
-    })?;
+    let channel = input_channel_of(&peer)
+        .filter(|_| supergroup)
+        .ok_or_else(|| {
+            "Error: reporting a member's messages works only in supergroups.".to_owned()
+        })?;
     if ids.is_empty() {
         return Err("Error: pass message_ids: the member's messages to report.".to_owned());
     }
@@ -372,7 +376,11 @@ fn message_ids(args: &Args) -> Result<Vec<i32>, String> {
         Value::Null => Ok(Vec::new()),
         Value::Array(items) => items
             .iter()
-            .map(|v| v.as_i64().and_then(|i| i32::try_from(i).ok()).filter(|i| *i > 0))
+            .map(|v| {
+                v.as_i64()
+                    .and_then(|i| i32::try_from(i).ok())
+                    .filter(|i| *i > 0)
+            })
             .collect::<Option<Vec<i32>>>()
             .ok_or_else(|| "Error: message_ids must be positive message IDs.".to_owned()),
         _ => Err("Error: message_ids must be a list of message IDs.".to_owned()),
@@ -607,7 +615,10 @@ mod tests {
         assert!(spam_report(&broadcast, Some(&spammer), &[3]).is_err());
         assert!(spam_report(&group, Some(&spammer), &[]).is_err());
         assert!(spam_report(&group, None, &[3]).is_err());
-        assert_eq!(message_ids(&args(json!({"message_ids": [1, 2]}))), Ok(vec![1, 2]));
+        assert_eq!(
+            message_ids(&args(json!({"message_ids": [1, 2]}))),
+            Ok(vec![1, 2])
+        );
         assert!(message_ids(&args(json!({"message_ids": [0]}))).is_err());
         assert_eq!(message_ids(&args(json!({"message_ids": null}))), Ok(vec![]));
     }
