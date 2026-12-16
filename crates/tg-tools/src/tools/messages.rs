@@ -11,6 +11,7 @@
 //! - [`filters`]: media filters and date bounds of the search tools.
 //! - [`insights`]: translation, unread mentions and reactions, comments, poll results, read
 //!   times, media counts and views.
+//! - [`saved`]: Saved Messages dialogs, history and tags.
 
 use tg_mcp::{RegistryError, ToolRegistry};
 
@@ -25,6 +26,7 @@ pub(crate) mod prefetch;
 pub(crate) mod read;
 pub(crate) mod render;
 pub(crate) mod rich;
+pub(crate) mod saved;
 pub(crate) mod send;
 
 /// Registers the tools of this module.
@@ -37,5 +39,6 @@ pub fn register(reg: &mut ToolRegistry<App>) -> Result<(), RegistryError> {
     buttons::register(reg)?;
     manage::register(reg)?;
     insights::register(reg)?;
+    saved::register(reg)?;
     Ok(())
 }
