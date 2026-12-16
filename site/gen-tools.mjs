@@ -12,11 +12,12 @@ const catalog = JSON.parse(readFileSync(join(root, "crates/tg-mcp/data/tools.jso
 
 const AREAS = {
   send: "Messages", read: "Messages", manage: "Messages", messages_more: "Messages", buttons: "Messages",
-  chats: "Chats", communities: "Chats", folders: "Chats",
-  groups: "Groups",
-  contacts: "Contacts",
-  profile: "Profile", accounts: "Profile", stats: "Profile",
-  media: "Media", custom_emoji: "Media", video: "Media", transcription: "Media",
+  insights: "Messages", saved: "Messages", outgoing: "Messages",
+  chats: "Chats", communities: "Chats", folders: "Chats", chat_settings: "Chats",
+  groups: "Groups", invites: "Groups",
+  contacts: "Contacts", people: "Contacts",
+  profile: "Profile", accounts: "Profile", stats: "Profile", sessions: "Profile",
+  media: "Media", custom_emoji: "Media", video: "Media", transcription: "Media", stories: "Media",
   events: "Events",
 };
 
@@ -34,7 +35,10 @@ const sources = rustFiles(join(root, "crates/tg-tools/src/tools"))
   }));
 
 function areaOf(name) {
-  const hit = sources.find((s) => s.text.includes(`"${name}"`));
+  // The module that registers the tool; a name can also appear elsewhere (an admin right, say).
+  const hit =
+    sources.find((s) => s.text.includes(`reg.register("${name}"`)) ??
+    sources.find((s) => s.text.includes(`"${name}"`));
   const area = hit && AREAS[hit.module];
   if (!area) throw new Error(`no area for ${name} (module ${hit ? hit.module : "not found"})`);
   return area;

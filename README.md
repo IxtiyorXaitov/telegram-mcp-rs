@@ -6,7 +6,7 @@
 
 <p align="center">
   Plug your Telegram account into Claude, Cursor, Codex and any other MCP client.<br>
-  One Rust binary, its own MTProto client, 161 tools.
+  One Rust binary, its own MTProto client, 206 tools.
 </p>
 
 <p align="center">
@@ -76,7 +76,7 @@ irm https://tgmcp.github.io/install.ps1 | iex          # Windows (PowerShell)
 The scripts download the latest release for your system, check it against the release's
 `SHA256SUMS`, and put both programs in `~/.local/bin` (`%LOCALAPPDATA%\Programs\telegram-mcp`
 on Windows, added to your `PATH`). Set `TELEGRAM_MCP_INSTALL_DIR` to install elsewhere, or
-`TELEGRAM_MCP_VERSION=v0.1.1` to pin a version.
+`TELEGRAM_MCP_VERSION=v0.2.0` to pin a version.
 
 Or take an archive yourself:
 
@@ -186,16 +186,16 @@ unless the token is set. If you expose the port beyond this computer, put TLS in
 
 ## Tools
 
-161 tools in seven areas: 74 only read, the other 87 change something.
+206 tools in seven areas: 94 only read, the other 112 change something.
 
 | Area | Tools | For example |
 |---|---|---|
-| Messages | 40 | `get_messages`, `send_message`, `search_messages`, `save_draft`, `send_reaction`, `mark_as_read` |
-| Chats | 34 | `list_chats`, `get_chat`, `archive_chat`, `create_folder`, `list_topics`, `edit_forum_topic` |
-| Groups | 26 | `create_group`, `invite_to_group`, `promote_admin`, `get_invite_link` |
-| Media | 21 | `send_file`, `download_media`, `get_media_info`, `transcribe_voice`, `view_video` |
-| Contacts | 18 | `list_contacts`, `search_contacts`, `add_contact`, `block_user` |
-| Profile | 14 | `get_me`, `update_profile`, `get_privacy_settings`, `list_accounts`, `get_channel_stats` |
+| Messages | 55 | `get_messages`, `send_message`, `search_messages`, `translate_messages`, `get_post_comments`, `get_poll_results` |
+| Chats | 43 | `list_chats`, `get_chat`, `archive_chat`, `create_folder`, `export_folder_invite`, `pin_chat` |
+| Groups | 31 | `create_group`, `invite_to_group`, `promote_admin`, `list_join_requests`, `list_invite_links` |
+| Media | 31 | `send_file`, `download_media`, `transcribe_voice`, `get_stories`, `post_story` |
+| Contacts | 21 | `list_contacts`, `search_contacts`, `get_contact_birthdays`, `get_contacts_online` |
+| Profile | 17 | `get_me`, `update_profile`, `get_privacy_settings`, `list_sessions`, `list_accounts` |
 | Events | 8 | `wait_for_new_message`, `get_messages_after`, `enable_incoming_feed` |
 
 The [website](https://tgmcp.github.io/#tools) lists every tool, with a search box.
@@ -243,8 +243,8 @@ The most used:
 
 ## Status
 
-Version 0.1. Every one of the 161 tools has been run against a real account; the protocol
-stack, every transport and the session store are also tested against Telegram's test servers.
+Version 0.3. Most tools are run against a real account before a release; the protocol stack,
+every transport and the session store are also tested against Telegram's test servers.
 Expect rough edges, and please [open an issue](https://github.com/IxtiyorXaitov/telegram-mcp-rs/issues)
 when you find one.
 

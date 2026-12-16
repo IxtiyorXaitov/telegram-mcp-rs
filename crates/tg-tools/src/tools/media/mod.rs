@@ -1,6 +1,6 @@
 //! Media tools: sending, downloading and viewing files, photos and videos.
 
-mod caption;
+pub(crate) mod caption;
 pub(crate) mod content;
 mod document;
 pub(crate) mod files;
@@ -117,7 +117,10 @@ fn privacy_reply(tool: &str, message: &str) -> String {
 }
 
 /// The input peer of a resolved entity.
-async fn input_peer_of(acc: &Account, entity: &Entity) -> Result<enums::InputPeer, ResolveError> {
+pub(crate) async fn input_peer_of(
+    acc: &Account,
+    entity: &Entity,
+) -> Result<enums::InputPeer, ResolveError> {
     if let Some(p) = entity.input_peer() {
         return Ok(p);
     }
@@ -915,7 +918,7 @@ async fn edit_message_media(ctx: ToolContext<App>, args: Args) -> Result<String,
 // ---------------------------------------------------------------------------------------------
 
 /// Something `download_media` can fetch: a message's media or a rich post's photo/document.
-enum Downloadable {
+pub(crate) enum Downloadable {
     Photo(types::Photo),
     Document(types::Document),
 }
@@ -1345,7 +1348,7 @@ async fn download_bytes(
     Ok(Some((bytes, ext)))
 }
 
-fn message_downloadable(media: &enums::MessageMedia) -> Option<Downloadable> {
+pub(crate) fn message_downloadable(media: &enums::MessageMedia) -> Option<Downloadable> {
     match media {
         enums::MessageMedia::Photo(p) => match &p.photo {
             Some(enums::Photo::Photo(p)) => Some(Downloadable::Photo((**p).clone())),
@@ -1377,7 +1380,7 @@ fn media_ttl(media: &enums::MessageMedia) -> i32 {
     }
 }
 
-fn entity_noforwards(entity: &Entity) -> bool {
+pub(crate) fn entity_noforwards(entity: &Entity) -> bool {
     match entity {
         Entity::Chat(enums::Chat::Chat(c)) => c.noforwards,
         Entity::Chat(enums::Chat::Channel(c)) => c.noforwards,
@@ -1385,7 +1388,7 @@ fn entity_noforwards(entity: &Entity) -> bool {
     }
 }
 
-fn unique_hex() -> String {
+pub(crate) fn unique_hex() -> String {
     format!(
         "{:016x}{:016x}",
         random_long().cast_unsigned(),
@@ -1393,7 +1396,7 @@ fn unique_hex() -> String {
     )
 }
 
-fn unix_now() -> u64 {
+pub(crate) fn unix_now() -> u64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs())
@@ -1551,10 +1554,10 @@ async fn download_media(ctx: ToolContext<App>, args: Args) -> Result<String, Too
 }
 
 /// Where and how `download_media` saves the file.
-struct Output<'a> {
-    file_path: Option<&'a str>,
-    include_metadata: bool,
-    overwrite: bool,
+pub(crate) struct Output<'a> {
+    pub(crate) file_path: Option<&'a str>,
+    pub(crate) include_metadata: bool,
+    pub(crate) overwrite: bool,
 }
 
 async fn download_media_inner(
@@ -1566,11 +1569,6 @@ async fn download_media_inner(
     output: &Output<'_>,
 ) -> Result<String, ResolveError> {
     const TOOL: &str = "download_media";
-    let Output {
-        file_path,
-        include_metadata,
-        overwrite,
-    } = *output;
     let app = ctx.state();
     let entity = resolve_entity(acc, target).await?;
     if app
@@ -1627,28 +1625,49 @@ async fn download_media_inner(
             RichMedia::Empty => None,
         }
     };
-    let limit = tg_core::files::max_file_bytes(TOOL).unwrap_or(u64::MAX);
-    let too_large = format!("Media is too large for download_media (limit: {limit} bytes).");
-    if let Some(size) = downloadable.as_ref().and_then(Downloadable::declared_size)
-        && u64::try_from(size).unwrap_or(0) > limit
-    {
-        return Ok(too_large);
-    }
     let default_name = format!(
         "telegram_{target}_{message_id}_{}_{}",
         unix_now(),
         unique_hex()
     );
-    let out_path = match files::writable(ctx, file_path, &default_name, TOOL).await {
+    let failed = format!("Download failed for message {message_id}.");
+    save_download(ctx, acc, downloadable, output, &default_name, &failed, TOOL).await
+}
+
+/// Downloads `downloadable` and saves it under the allowed roots with the size limit, path
+/// checks and no-overwrite rule of `download_media`; `failed` is the reply when there is
+/// nothing to download. Also used by `download_story_media`.
+pub(crate) async fn save_download(
+    ctx: &ToolContext<App>,
+    acc: &Account,
+    downloadable: Option<Downloadable>,
+    output: &Output<'_>,
+    default_name: &str,
+    failed: &str,
+    tool: &str,
+) -> Result<String, ResolveError> {
+    let Output {
+        file_path,
+        include_metadata,
+        overwrite,
+    } = *output;
+    let limit = tg_core::files::max_file_bytes(tool).unwrap_or(u64::MAX);
+    let too_large = format!("Media is too large for {tool} (limit: {limit} bytes).");
+    if let Some(size) = downloadable.as_ref().and_then(Downloadable::declared_size)
+        && u64::try_from(size).unwrap_or(0) > limit
+    {
+        return Ok(too_large);
+    }
+    let out_path = match files::writable(ctx, file_path, default_name, tool).await {
         Ok(p) => p,
         Err(text) => return Ok(text),
     };
     let Some(target_media) = downloadable else {
-        return Ok(format!("Download failed for message {message_id}."));
+        return Ok(failed.to_owned());
     };
     let (bytes, ext) = match download_bytes(&acc.client, &target_media, Some(limit)).await {
         Ok(Some(x)) => x,
-        Ok(None) => return Ok(format!("Download failed for message {message_id}.")),
+        Ok(None) => return Ok(failed.to_owned()),
         Err(DownloadError::TooLarge) => return Ok(too_large),
         Err(DownloadError::Failed(e)) => return Err(e),
     };
@@ -1660,17 +1679,12 @@ async fn download_media_inner(
     let mut final_path = out_path.clone();
     if !ext.is_empty() {
         let with_ext = with_suffix(&out_path, &ext);
-        final_path = match files::writable(
-            ctx,
-            Some(&with_ext.to_string_lossy()),
-            &default_name,
-            TOOL,
-        )
-        .await
-        {
-            Ok(p) => p,
-            Err(text) => return Ok(text),
-        };
+        final_path =
+            match files::writable(ctx, Some(&with_ext.to_string_lossy()), default_name, tool).await
+            {
+                Ok(p) => p,
+                Err(text) => return Ok(text),
+            };
     }
     // An explicit path is never replaced silently; a generated name moves aside instead.
     let explicit = file_path.is_some_and(|p| !tg_core::strconv::strip(p).is_empty());
@@ -2191,6 +2205,46 @@ pub(crate) async fn download_document_bytes(
     }
 }
 
+// ---------------------------------------------------------------------------------------------
+// Used by the story tools
+// ---------------------------------------------------------------------------------------------
+
+/// What a file becomes in a story: `photo` for `.jpg`/`.png`, `video` for a video file,
+/// `None` for anything else.
+pub(crate) fn story_file_kind(path: &Path) -> Option<&'static str> {
+    let name = path.to_string_lossy();
+    if is_image_name(&name) {
+        return Some("photo");
+    }
+    guess_type(&name)
+        .is_some_and(|m| m.starts_with("video/"))
+        .then_some("video")
+}
+
+/// The upload options of a story file: a video carries its real duration and size, read
+/// from the file, and is marked as streamable.
+fn story_file_opts(path: &Path) -> FileOpts {
+    let mut attributes = Vec::new();
+    if let Some(enums::DocumentAttribute::Video(mut v)) = mp4::video_send_attributes(path) {
+        v.supports_streaming = true;
+        attributes.push(enums::DocumentAttribute::Video(v));
+    }
+    FileOpts {
+        attributes,
+        ..FileOpts::default()
+    }
+}
+
+/// Uploads a story photo or video (see [`story_file_kind`]) with the upload code of
+/// `send_file`.
+pub(crate) async fn upload_story_media(
+    client: &TgClient,
+    path: &Path,
+) -> Result<enums::InputMedia, ResolveError> {
+    let (media, _) = file_to_media(client, path, &story_file_opts(path)).await?;
+    Ok(media)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2262,5 +2316,51 @@ mod tests {
             append_ids("x".into(), &[Some(1), None]),
             "x\nMessageIDs: [1, null]"
         );
+    }
+
+    /// A box: big-endian size, type, payload.
+    fn mp4_box(kind: [u8; 4], payload: &[u8]) -> Vec<u8> {
+        let mut out = u32::try_from(payload.len() + 8)
+            .unwrap()
+            .to_be_bytes()
+            .to_vec();
+        out.extend_from_slice(&kind);
+        out.extend_from_slice(payload);
+        out
+    }
+
+    #[test]
+    fn story_videos_carry_their_duration_and_size() {
+        let mut mvhd = vec![0u8; 100];
+        mvhd[12..16].copy_from_slice(&1000u32.to_be_bytes());
+        mvhd[16..20].copy_from_slice(&15_000u32.to_be_bytes());
+        let mut tkhd = vec![0u8; 84];
+        tkhd[40..44].copy_from_slice(&0x0001_0000u32.to_be_bytes());
+        tkhd[52..56].copy_from_slice(&0x0001_0000u32.to_be_bytes());
+        tkhd[76..80].copy_from_slice(&(720u32 << 16).to_be_bytes());
+        tkhd[80..84].copy_from_slice(&(1280u32 << 16).to_be_bytes());
+        let trak = mp4_box(*b"trak", &mp4_box(*b"tkhd", &tkhd));
+        let moov = mp4_box(*b"moov", &[mp4_box(*b"mvhd", &mvhd), trak].concat());
+        let dir = tempfile::tempdir().unwrap();
+        let clip = dir.path().join("clip.mp4");
+        std::fs::write(&clip, [mp4_box(*b"ftyp", b"isom"), moov].concat()).unwrap();
+        let opts = story_file_opts(&clip);
+        assert!(
+            matches!(
+                opts.attributes.as_slice(),
+                [enums::DocumentAttribute::Video(v)]
+                    if (v.duration - 15.0).abs() < f64::EPSILON
+                        && (v.w, v.h) == (720, 1280)
+                        && v.supports_streaming
+            ),
+            "{:?}",
+            opts.attributes
+        );
+        assert!(!opts.force_document);
+        let photo = dir.path().join("photo.jpg");
+        std::fs::write(&photo, b"jpeg").unwrap();
+        assert_eq!(story_file_opts(&photo).attributes, Vec::new());
+        assert_eq!(story_file_kind(&clip), Some("video"));
+        assert_eq!(story_file_kind(&photo), Some("photo"));
     }
 }

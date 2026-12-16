@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>telegram-mcp: plug Telegram into your AI</title>
-<meta name="description" content="An open source MCP server that connects your Telegram account to Claude, Cursor, Codex and other AI apps. One Rust binary, 161 tools, runs on your computer.">
+<meta name="description" content="An open source MCP server that connects your Telegram account to Claude, Cursor, Codex and other AI apps. One Rust binary, 206 tools, runs on your computer.">
 <link rel="canonical" href="https://tgmcp.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="telegram-mcp">
 <meta property="og:url" content="https://tgmcp.github.io/">
 <meta property="og:title" content="telegram-mcp: plug Telegram into your AI">
-<meta property="og:description" content="Connect your Telegram account to Claude, Cursor, Codex and any MCP client. One Rust binary, 161 tools, runs on your computer.">
+<meta property="og:description" content="Connect your Telegram account to Claude, Cursor, Codex and any MCP client. One Rust binary, 206 tools, runs on your computer.">
 <meta property="og:image" content="https://tgmcp.github.io/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="telegram-mcp: plug Telegram into your AI">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"telegram-mcp","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","description":"An MCP server that connects a Telegram account to AI assistants, with 161 tools.","url":"https://tgmcp.github.io/","downloadUrl":"https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest","codeRepository":"https://github.com/IxtiyorXaitov/telegram-mcp-rs","license":"https://www.apache.org/licenses/LICENSE-2.0","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"telegram-mcp","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","description":"An MCP server that connects a Telegram account to AI assistants, with 206 tools.","url":"https://tgmcp.github.io/","downloadUrl":"https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest","codeRepository":"https://github.com/IxtiyorXaitov/telegram-mcp-rs","license":"https://www.apache.org/licenses/LICENSE-2.0","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -222,8 +222,8 @@
     <div class="container">
       <header class="head head--split">
         <div>
-          <h2 id="tools-title">All 161 tools</h2>
-          <p>74 only read. The other 87 change something, and are marked so your app can ask first.</p>
+          <h2 id="tools-title">All 206 tools</h2>
+          <p>94 only read. The other 112 change something, and are marked so your app can ask first.</p>
         </div>
         <div class="search">
           <label for="tool-q">Find a tool</label>
@@ -371,11 +371,11 @@
 <tr data-area="Media" hidden><td><code>inspect_document</code></td><td>Inspect and read the contents of a document, PDF, or image from a Telegram message</td><td>Media</td><td>reads</td></tr>
 <tr data-area="Media" hidden><td><code>prepare_upload</code></td><td>Get an upload URL for a file on the client’s machine, to send it from this server.</td><td>Media</td><td>changes</td></tr>
 <tr data-area="Profile" hidden><td><code>get_me</code></td><td>Get your own user information.</td><td>Profile</td><td>reads</td></tr>
-<tr data-area="Profile" hidden><td><code>update_profile</code></td><td>Update your profile information (name, bio).</td><td>Profile</td><td>changes</td></tr>
+<tr data-area="Profile" hidden><td><code>update_profile</code></td><td>Update your profile information (name, bio, birthday, personal channel).</td><td>Profile</td><td>changes</td></tr>
 <tr data-area="Profile" hidden><td><code>set_profile_photo</code></td><td>Set a new profile photo.</td><td>Profile</td><td>changes</td></tr>
 <tr data-area="Profile" hidden><td><code>delete_profile_photo</code></td><td>Delete one of your profile photos.</td><td>Profile</td><td>changes</td></tr>
-<tr data-area="Profile" hidden><td><code>get_privacy_settings</code></td><td>Get your privacy settings for last seen status.</td><td>Profile</td><td>reads</td></tr>
-<tr data-area="Profile" hidden><td><code>set_privacy_settings</code></td><td>Add per-user exceptions to a privacy setting (last seen, phone, profile photo).</td><td>Profile</td><td>changes</td></tr>
+<tr data-area="Profile" hidden><td><code>get_privacy_settings</code></td><td>Get your privacy settings: who can see an item (everybody, contacts,</td><td>Profile</td><td>reads</td></tr>
+<tr data-area="Profile" hidden><td><code>set_privacy_settings</code></td><td>Change a privacy setting: its main choice (who can see or do it) and per-user</td><td>Profile</td><td>changes</td></tr>
 <tr data-area="Profile" hidden><td><code>get_full_user</code></td><td>Get full profile info of a Telegram user including bio/about text,</td><td>Profile</td><td>reads</td></tr>
 <tr data-area="Profile" hidden><td><code>get_bot_info</code></td><td>Get information about a bot by username.</td><td>Profile</td><td>reads</td></tr>
 <tr data-area="Profile" hidden><td><code>set_bot_commands</code></td><td>Set bot commands for a bot you own.</td><td>Profile</td><td>changes</td></tr>
@@ -407,11 +407,56 @@
 <tr data-area="Media" hidden><td><code>preview_custom_emoji</code></td><td>Preview or download a custom emoji by its Telegram document ID.</td><td>Media</td><td>reads</td></tr>
 <tr data-area="Profile" hidden><td><code>get_channel_stats</code></td><td>Get the statistics Telegram shows to admins of a channel or supergroup.</td><td>Profile</td><td>reads</td></tr>
 <tr data-area="Profile" hidden><td><code>get_message_stats</code></td><td>Get Telegram’s statistics for one channel post: views over time and</td><td>Profile</td><td>reads</td></tr>
+<tr data-area="Media" hidden><td><code>get_stories</code></td><td>Get the stories of a user, a channel, or everyone you follow.</td><td>Media</td><td>reads</td></tr>
+<tr data-area="Media" hidden><td><code>get_story</code></td><td>Get stories by ID, with the same fields as get_stories.</td><td>Media</td><td>reads</td></tr>
+<tr data-area="Media" hidden><td><code>download_story_media</code></td><td>Download the photo or video of a story to a file.</td><td>Media</td><td>changes</td></tr>
+<tr data-area="Media" hidden><td><code>post_story</code></td><td>Post a story with a photo or video from a file.</td><td>Media</td><td>changes</td></tr>
+<tr data-area="Media" hidden><td><code>edit_story</code></td><td>Edit one of your stories: its photo or video, its caption, or who may see it.</td><td>Media</td><td>changes</td></tr>
+<tr data-area="Media" hidden><td><code>delete_stories</code></td><td>Delete stories you posted (or a channel’s stories you may delete).</td><td>Media</td><td>changes</td></tr>
+<tr data-area="Media" hidden><td><code>pin_stories</code></td><td>Keep stories on the profile after they expire, or take them off it.</td><td>Media</td><td>changes</td></tr>
+<tr data-area="Media" hidden><td><code>get_story_viewers</code></td><td>List who viewed one of your stories, with each viewer’s reaction.</td><td>Media</td><td>reads</td></tr>
+<tr data-area="Media" hidden><td><code>react_to_story</code></td><td>React to a story, or remove your reaction.</td><td>Media</td><td>changes</td></tr>
+<tr data-area="Media" hidden><td><code>mark_stories_read</code></td><td>Mark the stories of a user or channel as seen, up to a story ID.</td><td>Media</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>translate_messages</code></td><td>Translate messages of a chat, or a piece of text, with Telegram’s translator.</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages" hidden><td><code>get_unread_mentions</code></td><td>List the messages that mention you and that you have not read in a chat, newest first.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>get_unread_reactions</code></td><td>List the your messages with reactions you have not seen in a chat, newest first.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>get_post_comments</code></td><td>List the comments under a channel post, newest first.</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages" hidden><td><code>get_poll_results</code></td><td>Show the current results of a poll: the question, each option with its vote</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages" hidden><td><code>get_message_read_time</code></td><td>Tell when the other person read a message you sent in a private chat.</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages" hidden><td><code>get_media_counts</code></td><td>Count the shared media of a chat by kind in one request: photos, videos,</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages" hidden><td><code>get_message_views</code></td><td>Get the view, forward and reply counts of messages without counting a view.</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages" hidden><td><code>list_saved_dialogs</code></td><td>List the chats you saved messages from: Saved Messages grouped by origin,</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages" hidden><td><code>get_saved_history</code></td><td>Read the messages you saved from one chat, newest first.</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages" hidden><td><code>list_saved_tags</code></td><td>List the reaction tags you use to organize Saved Messages, with their titles</td><td>Messages</td><td>reads</td></tr>
+<tr data-area="Messages" hidden><td><code>send_scheduled_now</code></td><td>Send scheduled messages right away instead of at their scheduled time.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>reschedule_message</code></td><td>Move a scheduled message to another time and/or replace its text.</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>send_location</code></td><td>Send a location to a chat: a map point, a venue (with title and address) or</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Messages" hidden><td><code>send_dice</code></td><td>Send an animated dice-style emoji whose outcome Telegram picks at random:</td><td>Messages</td><td>changes</td></tr>
+<tr data-area="Chats" hidden><td><code>get_notify_settings</code></td><td>Get the notification settings of a chat, or the defaults for private chats,</td><td>Chats</td><td>reads</td></tr>
+<tr data-area="Chats" hidden><td><code>pin_chat</code></td><td>Pin a chat to the top of the chat list, or unpin it.</td><td>Chats</td><td>changes</td></tr>
+<tr data-area="Chats" hidden><td><code>mark_chat_unread</code></td><td>Mark a chat as unread in the chat list, or remove that mark.</td><td>Chats</td><td>changes</td></tr>
+<tr data-area="Chats" hidden><td><code>set_auto_delete</code></td><td>Set how long messages live before Telegram deletes them automatically, for</td><td>Chats</td><td>changes</td></tr>
+<tr data-area="Chats" hidden><td><code>report_spam</code></td><td>Report a chat as spam, or report a member’s messages in a supergroup as spam.</td><td>Chats</td><td>changes</td></tr>
+<tr data-area="Chats" hidden><td><code>get_similar_channels</code></td><td>Get channels similar to a channel, or channel suggestions for you.</td><td>Chats</td><td>reads</td></tr>
+<tr data-area="Groups" hidden><td><code>list_join_requests</code></td><td>List pending requests to join a group or channel (from invite links that need</td><td>Groups</td><td>reads</td></tr>
+<tr data-area="Groups" hidden><td><code>handle_join_requests</code></td><td>Approve or decline requests to join a group or channel: one user’s, or all</td><td>Groups</td><td>changes</td></tr>
+<tr data-area="Groups" hidden><td><code>list_invite_links</code></td><td>List the invite links of a group or channel with how often each was used.</td><td>Groups</td><td>reads</td></tr>
+<tr data-area="Groups" hidden><td><code>edit_invite_link</code></td><td>Change or revoke an invite link of a group or channel.</td><td>Groups</td><td>changes</td></tr>
+<tr data-area="Groups" hidden><td><code>delete_invite_link</code></td><td>Delete a revoked invite link of a group or channel, or all revoked links at</td><td>Groups</td><td>changes</td></tr>
+<tr data-area="Profile" hidden><td><code>list_sessions</code></td><td>List the devices and apps logged in to your Telegram account (Settings &gt;</td><td>Profile</td><td>reads</td></tr>
+<tr data-area="Profile" hidden><td><code>terminate_session</code></td><td>Log out one of your other sessions (a device or app from list_sessions).</td><td>Profile</td><td>changes</td></tr>
+<tr data-area="Profile" hidden><td><code>set_username</code></td><td>Set, change or remove your username, or the public username of a channel or</td><td>Profile</td><td>changes</td></tr>
+<tr data-area="Contacts" hidden><td><code>get_contact_birthdays</code></td><td>List your contacts' birthdays, soonest first (the birthdays they let you see).</td><td>Contacts</td><td>reads</td></tr>
+<tr data-area="Contacts" hidden><td><code>get_top_peers</code></td><td>List the people, groups and channels you interact with most, as Telegram</td><td>Contacts</td><td>reads</td></tr>
+<tr data-area="Contacts" hidden><td><code>get_contacts_online</code></td><td>List your contacts with their online status: who is online now and when the</td><td>Contacts</td><td>reads</td></tr>
+<tr data-area="Chats" hidden><td><code>export_folder_invite</code></td><td>Create an invite link (t.me/addlist/…) that shares a chat folder, or list</td><td>Chats</td><td>changes</td></tr>
+<tr data-area="Chats" hidden><td><code>join_folder_invite</code></td><td>Add a shared folder from an invite link (t.me/addlist/…) and join its chats,</td><td>Chats</td><td>changes</td></tr>
+<tr data-area="Chats" hidden><td><code>leave_shared_folder</code></td><td>Remove a shared folder, optionally leaving the chats you joined through it.</td><td>Chats</td><td>changes</td></tr>
 <!-- tools:end -->
           </tbody>
         </table>
       </div>
-      <p class="catalog__foot" aria-live="polite"><span data-count>Showing 8 of 161.</span> <button type="button" class="btn" data-more>Show all 161</button></p>
+      <p class="catalog__foot" aria-live="polite"><span data-count>Showing 8 of 206.</span> <button type="button" class="btn" data-more>Show all 206</button></p>
     </div>
   </section>
 

@@ -33,6 +33,9 @@ pub fn register(reg: &mut ToolRegistry<App>) -> Result<(), RegistryError> {
     reg.register("remove_chat_from_folder", remove_chat_from_folder)?;
     reg.register("delete_folder", delete_folder)?;
     reg.register("reorder_folders", reorder_folders)?;
+    reg.register("export_folder_invite", export_folder_invite)?;
+    reg.register("join_folder_invite", join_folder_invite)?;
+    reg.register("leave_shared_folder", leave_shared_folder)?;
     Ok(())
 }
 
@@ -2174,6 +2177,620 @@ async fn get_chatlist_invite_on(
     })
 }
 
+// ---------------------------------------------------------------------------------------------
+// export_folder_invite, join_folder_invite, leave_shared_folder.
+// ---------------------------------------------------------------------------------------------
+
+/// The shared folder with the given id.
+fn input_chatlist(folder_id: i32) -> enums::InputChatlist {
+    enums::InputChatlist::DialogFilter(Box::new(types::InputChatlistDialogFilter {
+        filter_id: folder_id,
+    }))
+}
+
+/// Whether a folder peer can be shared: groups and channels only.
+fn shareable(p: &enums::InputPeer) -> bool {
+    matches!(
+        p,
+        enums::InputPeer::Chat(_)
+            | enums::InputPeer::Channel(_)
+            | enums::InputPeer::ChannelFromMessage(_)
+    )
+}
+
+/// The chats to put in a folder invite: those named (each must be a group or channel in
+/// the folder), or every group and channel the folder includes that the chat policy does not
+/// hide (`hidden` holds their ids). The second value counts the chats left out.
+fn folder_invite_peers(
+    include: &[enums::InputPeer],
+    named: Option<&[i64]>,
+    hidden: &HashSet<i64>,
+) -> Result<(Vec<enums::InputPeer>, usize), String> {
+    if let Some(named) = named {
+        let mut peers = Vec::with_capacity(named.len());
+        for id in named {
+            let Some(p) = include.iter().find(|p| input_peer_id(p) == Some(*id)) else {
+                return Err(format!(
+                    "Error: chat {id} is not in this folder. Add it with add_chat_to_folder first."
+                ));
+            };
+            if !shareable(p) {
+                return Err(format!(
+                    "Error: chat {id} cannot be shared: folder invites hold only groups and \
+                     channels."
+                ));
+            }
+            peers.push(p.clone());
+        }
+        return Ok((peers, 0));
+    }
+    let mut peers = Vec::new();
+    let mut left_out = 0;
+    for p in include {
+        if !shareable(p) {
+            continue;
+        }
+        if input_peer_id(p).is_some_and(|id| hidden.contains(&id)) {
+            left_out += 1;
+            continue;
+        }
+        peers.push(p.clone());
+    }
+    Ok((peers, left_out))
+}
+
+/// The ids of the folder's groups and channels that the chat policy hides.
+async fn hidden_folder_chats(
+    app: &App,
+    acc: &Account,
+    include: &[enums::InputPeer],
+) -> HashSet<i64> {
+    let mut hidden = HashSet::new();
+    if !app.policy.has_chat_policy() {
+        return hidden;
+    }
+    for p in include.iter().filter(|p| shareable(p)) {
+        let Some(id) = input_peer_id(p) else {
+            continue;
+        };
+        let hide = match resolve_peer(acc, p).await {
+            Ok(entity) => hidden_by_allowlist(app, &entity),
+            Err(_) => hidden_unknown_peer(app, Some(id)),
+        };
+        if hide {
+            hidden.insert(id);
+        }
+    }
+    hidden
+}
+
+/// A folder invite link as JSON.
+fn folder_invite_record(invite: &enums::ExportedChatlistInvite) -> Value {
+    let enums::ExportedChatlistInvite::ExportedChatlistInvite(i) = invite else {
+        return Value::Null;
+    };
+    let mut m = Map::new();
+    m.insert("url".into(), Value::from(i.url.as_str()));
+    if !i.title.is_empty() {
+        m.insert("title".into(), Value::from(sanitize_name(&i.title)));
+    }
+    m.insert("chats".into(), Value::from(i.peers.len()));
+    m.insert("revoked".into(), Value::Bool(i.revoked));
+    Value::Object(m)
+}
+
+/// The marked ids of the `chat_ids` argument, checked against the chat policy.
+async fn named_chat_ids(
+    app: &App,
+    acc: &Account,
+    tool: &str,
+    args: &Args,
+) -> Result<Option<Vec<i64>>, String> {
+    let Some(Value::Array(items)) = args.raw("chat_ids") else {
+        return Ok(None);
+    };
+    let mut ids = Vec::with_capacity(items.len());
+    for item in items {
+        let target = check_arg(app, acc, tool, "chat_ids", item, false).await?;
+        let entity = super::groups::resolve(app, acc, &target)
+            .await
+            .map_err(|f| reply(tool, &f))?;
+        ids.push(
+            entity
+                .marked_id()
+                .ok_or(Fail::Other)
+                .map_err(|f| reply(tool, &f))?,
+        );
+    }
+    Ok(Some(ids))
+}
+
+/// The filters a plain folder loses when it becomes a shared one, or why it cannot: shared
+/// folders hold chosen chats only, without chat types, filters or excluded chats.
+fn folder_shareable(folder: &Folder) -> Result<Vec<&'static str>, String> {
+    let by_type = ["contacts", "non_contacts", "groups", "broadcasts", "bots"]
+        .iter()
+        .any(|n| folder.flag(n).unwrap_or(false));
+    if by_type || !folder.exclude.is_empty() {
+        return Err(
+            "Error: only a folder of chosen chats can be shared. Remove its chat types \
+             (contacts, groups, channels...) and excluded chats first."
+                .to_owned(),
+        );
+    }
+    Ok(["exclude_muted", "exclude_read", "exclude_archived"]
+        .into_iter()
+        .filter(|n| folder.flag(n).unwrap_or(false))
+        .collect())
+}
+
+/// Saves `folder` as it is.
+async fn put_folder(acc: &Account, folder: &Folder) -> Result<(), Fail> {
+    acc.client
+        .invoke(&functions::messages::UpdateDialogFilter {
+            id: folder.id,
+            filter: Some(folder.to_tl()?),
+        })
+        .await?;
+    Ok(())
+}
+
+tool!(export_folder_invite, export_folder_invite_on, false);
+
+async fn export_folder_invite_on(
+    app: &App,
+    acc: &Account,
+    args: &Args,
+) -> Result<String, ToolError> {
+    const T: &str = "export_folder_invite";
+    let folder_id: i64 = args.get("folder_id")?;
+    let list_only: bool = args.get("list_only")?;
+    let title = args
+        .raw("title")
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .trim()
+        .to_owned();
+    let named = match named_chat_ids(app, acc, T, args).await {
+        Ok(n) => n,
+        Err(text) => return Ok(text),
+    };
+    let folder = match load_folder(acc, folder_id).await {
+        Ok(Some(f)) => f,
+        Ok(None) => return Ok(not_found(folder_id)),
+        Err(f) => return Ok(reply(T, &f)),
+    };
+    let chatlist = input_chatlist(folder.id);
+    if list_only {
+        if !folder.shared {
+            return Ok(format!(
+                "Folder '{}' (ID {folder_id}) is not shared: it has no invite links.",
+                sanitize_name(&folder.title)
+            ));
+        }
+        let res = acc
+            .client
+            .invoke(&functions::chatlists::GetExportedInvites { chatlist })
+            .await;
+        return Ok(match res {
+            Ok(enums::chatlists::ExportedInvites::ExportedInvites(r)) => {
+                let invites: Vec<Value> = r.invites.iter().map(folder_invite_record).collect();
+                tg_core::json::dumps_indent2(&serde_json::json!({
+                    "folder_id": folder_id,
+                    "title": sanitize_name(&folder.title),
+                    "invites": invites,
+                }))
+                .unwrap_or_default()
+            }
+            Ok(_) => reply(T, &Fail::Other),
+            Err(e) => reply(T, &Fail::from(e)),
+        });
+    }
+    let hidden = if named.is_some() {
+        HashSet::new()
+    } else {
+        hidden_folder_chats(app, acc, &folder.include).await
+    };
+    let (peers, left_out) = match folder_invite_peers(&folder.include, named.as_deref(), &hidden) {
+        Ok(p) => p,
+        Err(m) => return Ok(tg_core::errors::validation_refusal(T, &m)),
+    };
+    if peers.is_empty() {
+        return Ok(tg_core::errors::validation_refusal(
+            T,
+            "Error: the folder has no groups or channels to share.",
+        ));
+    }
+    let count = peers.len();
+    // Telegram shares only chat-list folders: a plain folder made of chosen chats is turned
+    // into one first (and back again if the link cannot be made).
+    let mut dropped = Vec::new();
+    let converted = if folder.shared {
+        None
+    } else {
+        dropped = match folder_shareable(&folder) {
+            Ok(d) => d,
+            Err(why) => return Ok(tg_core::errors::validation_refusal(T, &why)),
+        };
+        let mut shared = folder.clone();
+        shared.shared = true;
+        if let Err(f) = put_folder(acc, &shared).await {
+            return Ok(reply(T, &f));
+        }
+        Some(folder.clone())
+    };
+    let res = acc
+        .client
+        .invoke(&functions::chatlists::ExportChatlistInvite {
+            chatlist,
+            title,
+            peers,
+        })
+        .await;
+    if res.is_err()
+        && let Some(original) = &converted
+        && let Err(f) = put_folder(acc, original).await
+    {
+        tracing::warn!(folder_id, error = ?f, "could not turn the folder back after a failed share");
+    }
+    Ok(match res {
+        Ok(enums::chatlists::ExportedChatlistInvite::ExportedChatlistInvite(r)) => {
+            let url = match &r.invite {
+                enums::ExportedChatlistInvite::ExportedChatlistInvite(i) => i.url.clone(),
+                _ => String::new(),
+            };
+            let mut text = format!(
+                "Invite link for folder '{}' (ID {folder_id}): {url} ({count} chats).",
+                sanitize_name(&folder.title)
+            );
+            if left_out > 0 {
+                let _ = write!(text, " {left_out} chats left out by the chat policy.");
+            }
+            if !dropped.is_empty() {
+                let _ = write!(
+                    text,
+                    " The folder is now shared, which dropped its filters: {}.",
+                    dropped.join(", ")
+                );
+            }
+            text
+        }
+        Ok(_) => reply(T, &Fail::Other),
+        Err(e) => reply(T, &Fail::from(e)),
+    })
+}
+
+/// The chats of a folder invite to join: the invite's missing chats, without those the chat
+/// policy hides, narrowed to `named` (marked ids) when given. The second value counts the
+/// chats the policy left out.
+fn chatlist_peers_to_join(
+    app: &App,
+    candidates: &[enums::Peer],
+    entities: &HashMap<i64, Entity>,
+    named: Option<&[i64]>,
+) -> Result<(Vec<enums::InputPeer>, usize), String> {
+    if let Some(named) = named
+        && let Some(id) = named
+            .iter()
+            .find(|id| !candidates.iter().any(|p| peer_id(p) == **id))
+    {
+        return Err(format!(
+            "Error: chat {id} is not among the chats this invite adds (see get_chatlist_invite)."
+        ));
+    }
+    let mut peers = Vec::new();
+    let mut left_out = 0;
+    for p in candidates {
+        let id = peer_id(p);
+        if named.is_some_and(|n| !n.contains(&id)) {
+            continue;
+        }
+        match entities.get(&id) {
+            Some(e) if hidden_by_allowlist(app, e) => left_out += 1,
+            Some(e) => {
+                if let Some(input) = e.input_peer() {
+                    peers.push(input);
+                }
+            }
+            None => left_out += 1,
+        }
+    }
+    Ok((peers, left_out))
+}
+
+tool!(join_folder_invite, join_folder_invite_on, false);
+
+async fn join_folder_invite_on(app: &App, acc: &Account, args: &Args) -> Result<String, ToolError> {
+    const T: &str = "join_folder_invite";
+    let link: String = args.get("link")?;
+    let Some(slug) = parse_chatlist_slug(&link) else {
+        return Ok("Error: link is not a valid shared folder slug or t.me/addlist link.".into());
+    };
+    let named = match named_chat_ids(app, acc, T, args).await {
+        Ok(n) => n,
+        Err(text) => return Ok(text),
+    };
+    let invite = match acc
+        .client
+        .invoke(&functions::chatlists::CheckChatlistInvite { slug: slug.clone() })
+        .await
+    {
+        Ok(i) => i,
+        Err(e) => return Ok(reply(T, &Fail::from(e))),
+    };
+    let (heading, candidates, entities) = match &invite {
+        enums::chatlists::ChatlistInvite::ChatlistInvite(r) => {
+            let (title, _) = title_parts(&r.title);
+            (
+                format!("Joined shared folder '{}'", sanitize_name(&title)),
+                &r.peers,
+                entities_by_id(&r.chats, &r.users),
+            )
+        }
+        enums::chatlists::ChatlistInvite::Already(r) => (
+            format!("Updated shared folder {}", r.filter_id),
+            &r.missing_peers,
+            entities_by_id(&r.chats, &r.users),
+        ),
+        _ => return Ok(reply(T, &Fail::Other)),
+    };
+    if candidates.is_empty() {
+        return Ok("You already have this shared folder and all of its chats.".into());
+    }
+    let (peers, left_out) =
+        match chatlist_peers_to_join(app, candidates, &entities, named.as_deref()) {
+            Ok(p) => p,
+            Err(m) => return Ok(tg_core::errors::validation_refusal(T, &m)),
+        };
+    if peers.is_empty() {
+        return Ok(tg_core::errors::validation_refusal(
+            T,
+            "Error: no chat of this invite can be joined under the chat policy.",
+        ));
+    }
+    let count = peers.len();
+    match acc
+        .client
+        .invoke(&functions::chatlists::JoinChatlistInvite { slug, peers })
+        .await
+    {
+        Ok(updates) => acc.client.feed_own_updates(&updates),
+        Err(e) => return Ok(reply(T, &Fail::from(e))),
+    }
+    let mut text = format!("{heading}: {count} chats added.");
+    if left_out > 0 {
+        let _ = write!(text, " {left_out} chats left out by the chat policy.");
+    }
+    Ok(text)
+}
+
+tool!(leave_shared_folder, leave_shared_folder_on, false);
+
+async fn leave_shared_folder_on(
+    app: &App,
+    acc: &Account,
+    args: &Args,
+) -> Result<String, ToolError> {
+    const T: &str = "leave_shared_folder";
+    let folder_id: i64 = args.get("folder_id")?;
+    let leave_chats: bool = args.get("leave_chats")?;
+    let folder = match load_folder(acc, folder_id).await {
+        Ok(Some(f)) => f,
+        Ok(None) => return Ok(not_found(folder_id)),
+        Err(f) => return Ok(reply(T, &f)),
+    };
+    if !folder.shared {
+        return Ok(tg_core::errors::validation_refusal(
+            T,
+            &format!(
+                "Error: folder {folder_id} is not a shared folder; use delete_folder to remove it."
+            ),
+        ));
+    }
+    let chatlist = input_chatlist(folder.id);
+    let mut peers = Vec::new();
+    let mut kept = 0;
+    if leave_chats {
+        let suggested = match acc
+            .client
+            .invoke(&functions::chatlists::GetLeaveChatlistSuggestions {
+                chatlist: chatlist.clone(),
+            })
+            .await
+        {
+            Ok(s) => s,
+            Err(e) => return Ok(reply(T, &Fail::from(e))),
+        };
+        for p in &suggested {
+            let id = peer_id(p);
+            let Ok(input) = acc.client.get_input_entity(PeerRef::Id(id)).await else {
+                kept += 1;
+                continue;
+            };
+            // A chat the policy blocks is left alone.
+            let blocked = match resolve_peer(acc, &input).await {
+                Ok(e) => app
+                    .policy
+                    .is_blocked(Some(ChatIdent::Int(id)), Some(&core_entity(&e))),
+                Err(_) => app.policy.is_blocked(Some(ChatIdent::Int(id)), None),
+            };
+            if blocked {
+                kept += 1;
+            } else {
+                peers.push(input);
+            }
+        }
+    }
+    let left = peers.len();
+    match acc
+        .client
+        .invoke(&functions::chatlists::LeaveChatlist { chatlist, peers })
+        .await
+    {
+        Ok(updates) => acc.client.feed_own_updates(&updates),
+        Err(e) => return Ok(reply(T, &Fail::from(e))),
+    }
+    let mut text = format!(
+        "Left shared folder '{}' (ID {folder_id}).",
+        sanitize_name(&folder.title)
+    );
+    if leave_chats {
+        let _ = write!(text, " Also left {left} of its chats.");
+        if kept > 0 {
+            let _ = write!(text, " {kept} chats were kept (chat policy or not found).");
+        }
+    }
+    Ok(text)
+}
+
+#[cfg(test)]
+mod folder_invite_tests {
+    use super::*;
+    use crate::runtime::Accounts;
+    use crate::tools::test_users::{basic_chat, channel, user};
+
+    fn app(blocked: &str) -> App {
+        let blocked = blocked.to_owned();
+        App::from_env(Accounts::default(), move |k| match k {
+            "TELEGRAM_BLOCKED_CHAT_IDS" => Some(blocked.clone()),
+            "TELEGRAM_ALIASES_FILE" => Some("/nonexistent/aliases.json".to_owned()),
+            _ => None,
+        })
+    }
+
+    fn chat_peer(id: i64) -> enums::InputPeer {
+        enums::InputPeer::Chat(Box::new(types::InputPeerChat { chat_id: id }))
+    }
+
+    fn channel_peer(id: i64) -> enums::InputPeer {
+        enums::InputPeer::Channel(Box::new(types::InputPeerChannel {
+            channel_id: id,
+            access_hash: 1,
+        }))
+    }
+
+    fn user_peer(id: i64) -> enums::InputPeer {
+        enums::InputPeer::User(Box::new(types::InputPeerUser {
+            user_id: id,
+            access_hash: 1,
+        }))
+    }
+
+    #[test]
+    fn folder_invite_chats() {
+        let include = vec![chat_peer(5), user_peer(7), channel_peer(11), chat_peer(6)];
+        let none = HashSet::new();
+        let (peers, left_out) = folder_invite_peers(&include, None, &none).unwrap();
+        assert_eq!(peers, vec![chat_peer(5), channel_peer(11), chat_peer(6)]);
+        assert_eq!(left_out, 0);
+        let hidden = HashSet::from([-6]);
+        let (peers, left_out) = folder_invite_peers(&include, None, &hidden).unwrap();
+        assert_eq!(peers, vec![chat_peer(5), channel_peer(11)]);
+        assert_eq!(left_out, 1);
+        let (peers, _) = folder_invite_peers(&include, Some(&[-1_000_000_000_011]), &none).unwrap();
+        assert_eq!(peers, vec![channel_peer(11)]);
+        assert!(
+            folder_invite_peers(&include, Some(&[7]), &none)
+                .unwrap_err()
+                .contains("only groups and")
+        );
+        assert!(
+            folder_invite_peers(&include, Some(&[-99]), &none)
+                .unwrap_err()
+                .contains("not in this folder")
+        );
+        assert_eq!(
+            input_chatlist(4),
+            enums::InputChatlist::DialogFilter(Box::new(types::InputChatlistDialogFilter {
+                filter_id: 4
+            }))
+        );
+    }
+
+    #[test]
+    fn folder_invite_links() {
+        let invite = enums::ExportedChatlistInvite::ExportedChatlistInvite(Box::new(
+            types::ExportedChatlistInvite {
+                revoked: false,
+                title: "Work".into(),
+                url: "https://t.me/addlist/abc".into(),
+                peers: vec![enums::Peer::Chat(Box::new(types::PeerChat { chat_id: 5 }))],
+            },
+        ));
+        assert_eq!(
+            folder_invite_record(&invite),
+            serde_json::json!({
+                "url": "https://t.me/addlist/abc",
+                "title": "Work",
+                "chats": 1,
+                "revoked": false,
+            })
+        );
+    }
+
+    #[test]
+    fn chats_to_join() {
+        let peers = vec![
+            enums::Peer::Chat(Box::new(types::PeerChat { chat_id: 5 })),
+            enums::Peer::Channel(Box::new(types::PeerChannel { channel_id: 11 })),
+            enums::Peer::Channel(Box::new(types::PeerChannel { channel_id: 12 })),
+            enums::Peer::Chat(Box::new(types::PeerChat { chat_id: 99 })),
+        ];
+        let entities = entities_by_id(
+            &[
+                basic_chat(5, "Group"),
+                channel(11, "News", Some("news"), false),
+                channel(12, "Blocked", None, true),
+            ],
+            &[enums::User::User(Box::new(user(1, "Ann", None)))],
+        );
+        let (join, left_out) =
+            chatlist_peers_to_join(&app("-1000000000012"), &peers, &entities, None).unwrap();
+        assert_eq!(join, vec![chat_peer(5), channel_peer_hash(11)]);
+        // The blocked channel and the chat Telegram sent no object for.
+        assert_eq!(left_out, 2);
+        let (join, _) = chatlist_peers_to_join(&app(""), &peers, &entities, Some(&[-5])).unwrap();
+        assert_eq!(join, vec![chat_peer(5)]);
+        assert!(chatlist_peers_to_join(&app(""), &peers, &entities, Some(&[-6])).is_err());
+    }
+
+    fn channel_peer_hash(id: i64) -> enums::InputPeer {
+        enums::InputPeer::Channel(Box::new(types::InputPeerChannel {
+            channel_id: id,
+            access_hash: id * 3,
+        }))
+    }
+
+    #[tokio::test]
+    async fn blocked_chats_are_refused() {
+        let app = std::sync::Arc::new(app("-5"));
+        let mut reg = ToolRegistry::<App>::new();
+        register(&mut reg).unwrap();
+        let wrapped = crate::app::with_call_scope(&reg);
+        for (tool, call) in [
+            (
+                "export_folder_invite",
+                serde_json::json!({"folder_id": 2, "chat_ids": [6, -5]}),
+            ),
+            (
+                "join_folder_invite",
+                serde_json::json!({"link": "abc", "chat_ids": [-5]}),
+            ),
+        ] {
+            let handler = wrapped.get(tool).unwrap();
+            let ctx = ToolContext::new(std::sync::Arc::clone(&app), tool);
+            let Value::Object(map) = call else {
+                panic!("not an object")
+            };
+            let out = handler.call(ctx, Args::from_validated(map)).await.unwrap();
+            assert!(
+                matches!(&out, tg_mcp::ToolOutput::Error(t) if t.contains("TELEGRAM_BLOCKED_CHAT_IDS")),
+                "{tool}: {out:?}"
+            );
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2197,6 +2814,46 @@ mod tests {
             canonical_json(&v),
             "{\"a\": \"\\u00e9\\ud83d\\ude00\\n\u{7f}\", \"b\": [1, true, null]}"
         );
+    }
+
+    #[test]
+    fn only_folders_of_chosen_chats_can_be_shared() {
+        let mut folder = Folder {
+            shared: false,
+            has_my_invites: false,
+            id: 6,
+            title: "Team".into(),
+            entities: Vec::new(),
+            emoticon: None,
+            color: None,
+            flags: [Some(false); 9],
+            pinned: Vec::new(),
+            include: vec![enums::InputPeer::Chat(Box::new(types::InputPeerChat {
+                chat_id: 5,
+            }))],
+            exclude: Vec::new(),
+        };
+        assert_eq!(folder_shareable(&folder), Ok(Vec::new()));
+        // Filters are dropped; the title animation flag is kept.
+        folder.flags[7] = Some(true);
+        folder.flags[8] = Some(true);
+        assert_eq!(folder_shareable(&folder), Ok(vec!["exclude_archived"]));
+        folder.flags[2] = Some(true);
+        assert!(
+            folder_shareable(&folder)
+                .unwrap_err()
+                .contains("chosen chats")
+        );
+        folder.flags[2] = Some(false);
+        folder.exclude = folder.include.clone();
+        assert!(folder_shareable(&folder).is_err());
+        // Shared, it is sent as a chat-list folder.
+        folder.exclude.clear();
+        folder.shared = true;
+        assert!(matches!(
+            folder.to_tl(),
+            Ok(enums::DialogFilter::Chatlist(_))
+        ));
     }
 
     #[test]

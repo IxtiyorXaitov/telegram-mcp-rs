@@ -27,3 +27,26 @@ pub(crate) async fn chat_arg(
 pub(crate) fn raw_arg(args: &Args, name: &str) -> Value {
     args.raw(name).cloned().unwrap_or(Value::Null)
 }
+
+/// Checks and resolves an optional user or chat argument that is not the chat acted on (such
+/// as `from_user` or `send_as`): `Ok(None)` when it is missing, `Err` is the reply.
+///
+/// # Errors
+/// The validation, privacy or resolution reply.
+pub(crate) async fn opt_peer_arg(
+    app: &App,
+    acc: &Account,
+    tool: &str,
+    param: &str,
+    value: &Value,
+    action: PolicyAction,
+) -> Result<Option<tg_client::Entity>, String> {
+    if value.is_null() {
+        return Ok(None);
+    }
+    let target = validate_target(app, Some(acc), tool, param, value, action).await?;
+    crate::app::resolve_entity(acc, &target)
+        .await
+        .map(Some)
+        .map_err(|e| crate::app::error_reply(tool, &e))
+}

@@ -17,15 +17,17 @@ use hashbrown::HashSet;
 use crate::ids::Entity;
 use crate::strconv::{self, WideInt};
 
-/// The parameters that name a chat a tool reads or changes. `user_id` is deliberately absent:
-/// it names a member acted on inside an already checked chat.
-pub const CHAT_PARAM_NAMES: [&str; 6] = [
+/// The parameters that name a chat a tool reads or changes (`peer`: whose stories a story
+/// tool reads or changes). `user_id` is deliberately absent: it names a member acted on
+/// inside an already checked chat.
+pub const CHAT_PARAM_NAMES: [&str; 7] = [
     "chat_id",
     "from_chat_id",
     "to_chat_id",
     "channel",
     "contact_id",
     "group_id",
+    "peer",
 ];
 
 /// Whether a parameter name is one of [`CHAT_PARAM_NAMES`].
@@ -37,7 +39,7 @@ pub fn is_chat_param(name: &str) -> bool {
 /// Parameters that name a user or a chat a tool acts on besides [`CHAT_PARAM_NAMES`]: members,
 /// invitees, lists of chats, the identity a message is sent as. Only the blocklist applies to
 /// them (a member of an allowed group need not be on the allowlist).
-pub const PEER_PARAM_NAMES: [&str; 9] = [
+pub const PEER_PARAM_NAMES: [&str; 12] = [
     "user_id",
     "user_ids",
     "chat_ids",
@@ -47,6 +49,9 @@ pub const PEER_PARAM_NAMES: [&str; 9] = [
     "allow_users",
     "disallow_users",
     "community",
+    "from_user",
+    "admin_id",
+    "personal_channel",
 ];
 
 /// Whether the blocklist applies to a parameter: one of [`CHAT_PARAM_NAMES`] or
@@ -853,6 +858,7 @@ mod tests {
         );
         assert_eq!(blocked_only.read_status_error(5), None);
         assert!(is_chat_param("group_id"));
+        assert!(is_chat_param("peer"));
         assert!(!is_chat_param("user_id"));
         for name in [
             "chat_id",
@@ -861,6 +867,7 @@ mod tests {
             "user_id",
             "user_ids",
             "send_as",
+            "from_user",
         ] {
             assert!(is_blocklist_param(name), "{name}");
         }

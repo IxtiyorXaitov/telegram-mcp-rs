@@ -22,7 +22,8 @@ use crate::app::{
     with_account,
 };
 use crate::runtime::Account;
-use crate::tools::messages::{read, render, send};
+use crate::tools::messages::common::opt_peer_arg;
+use crate::tools::messages::{filters, read, render, send};
 
 /// Registers the tools of this module.
 ///
@@ -493,8 +494,18 @@ async fn get_message_reactions(ctx: ToolContext<App>, args: Args) -> Result<Stri
     let chat = raw_arg(&args, "chat_id");
     let message_id = int_arg(&args, "message_id").unwrap_or(0);
     let limit = int_arg(&args, "limit").unwrap_or(50);
+    let reaction = match reaction_filter(args.raw("reaction")) {
+        Ok(r) => r,
+        Err(m) => return Ok(tg_core::errors::validation_refusal(TOOL, &m)),
+    };
+    let offset = args
+        .raw("offset")
+        .and_then(Value::as_str)
+        .filter(|o| !o.is_empty())
+        .map(str::to_owned);
     Box::pin(with_account(app, account_arg(&args), true, |acc| {
         let chat = &chat;
+        let (reaction, offset) = (&reaction, &offset);
         async move {
             let (target, r) = match open_chat(app, &acc, TOOL, chat, false).await {
                 Ok(v) => v,
@@ -537,8 +548,8 @@ async fn get_message_reactions(ctx: ToolContext<App>, args: Args) -> Result<Stri
             let req = functions::messages::GetMessageReactionsList {
                 peer,
                 id,
-                reaction: None,
-                offset: None,
+                reaction: reaction.clone(),
+                offset: offset.clone(),
                 limit,
             };
             let list = match acc.client.invoke(&req).await {
@@ -571,16 +582,78 @@ async fn get_message_reactions(ctx: ToolContext<App>, args: Args) -> Result<Stri
                 }));
             }
             let count = data.len();
-            let payload = json!({
+            let mut payload = json!({
                 "message_id": message_id,
                 "chat_id": chat_str,
                 "reactions": data,
                 "count": count,
             });
+            // The cursor for the next page, when Telegram has more.
+            if let (Some(next), Value::Object(map)) = (list.next_offset.as_ref(), &mut payload) {
+                map.insert("next_offset".into(), Value::from(next.as_str()));
+            }
             Ok(jsonfmt::dumps_indent2(&payload).unwrap_or_default())
         }
     }))
     .await
+}
+
+/// The `reaction` filter of `get_message_reactions`: an emoji, or `custom:<document id>` for a
+/// custom emoji (the form the results use). Null or empty lists every reaction.
+fn reaction_filter(value: Option<&Value>) -> Result<Option<enums::Reaction>, String> {
+    let text = match value {
+        None | Some(Value::Null) => return Ok(None),
+        Some(Value::String(s)) => s.trim(),
+        Some(_) => return Err("Error: reaction must be an emoji string.".to_owned()),
+    };
+    if text.is_empty() {
+        return Ok(None);
+    }
+    if let Some(id) = text.strip_prefix("custom:") {
+        let Ok(document_id) = id.trim().parse::<i64>() else {
+            return Err(format!(
+                "Error: Invalid custom emoji reaction '{text}'. Use custom:<document id>."
+            ));
+        };
+        return Ok(Some(enums::Reaction::CustomEmoji(Box::new(
+            types::ReactionCustomEmoji { document_id },
+        ))));
+    }
+    Ok(Some(enums::Reaction::Emoji(Box::new(
+        types::ReactionEmoji {
+            emoticon: text.to_owned(),
+        },
+    ))))
+}
+
+#[cfg(test)]
+mod reaction_filter_tests {
+    use super::*;
+
+    #[test]
+    fn reaction_filters() {
+        assert_eq!(reaction_filter(None), Ok(None));
+        assert_eq!(reaction_filter(Some(&json!(null))), Ok(None));
+        assert_eq!(reaction_filter(Some(&json!(" "))), Ok(None));
+        assert_eq!(
+            reaction_filter(Some(&json!("\u{1f44d}"))),
+            Ok(Some(enums::Reaction::Emoji(Box::new(
+                types::ReactionEmoji {
+                    emoticon: "\u{1f44d}".into()
+                }
+            ))))
+        );
+        assert_eq!(
+            reaction_filter(Some(&json!("custom:5368324170671202286"))),
+            Ok(Some(enums::Reaction::CustomEmoji(Box::new(
+                types::ReactionCustomEmoji {
+                    document_id: 5_368_324_170_671_202_286
+                }
+            ))))
+        );
+        assert!(reaction_filter(Some(&json!("custom:abc"))).is_err());
+        assert!(reaction_filter(Some(&json!(5))).is_err());
+    }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -847,6 +920,106 @@ fn tl_date(ts: i64) -> i32 {
     (ts as u32) as i32
 }
 
+/// The correct answer of a quiz and its optional explanation.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct QuizAnswer {
+    correct: i32,
+    explanation: Option<String>,
+}
+
+/// Telegram's limit on a quiz explanation, in characters.
+const QUIZ_EXPLANATION_MAX: usize = 200;
+
+/// Validates the quiz arguments: `Ok(None)` for a regular poll, `Err` is the reply.
+fn quiz_answer(
+    quiz: bool,
+    correct_option: Option<i64>,
+    explanation: Option<&str>,
+    option_count: usize,
+) -> Result<Option<QuizAnswer>, String> {
+    let explanation = explanation
+        .map(strconv::strip)
+        .filter(|e| !e.is_empty())
+        .map(str::to_owned);
+    if !quiz {
+        if correct_option.is_some() || explanation.is_some() {
+            return Err(
+                "Error: correct_option and explanation are only for quizzes; set quiz_mode=true."
+                    .to_owned(),
+            );
+        }
+        return Ok(None);
+    }
+    let Some(correct) = correct_option else {
+        return Err(
+            "Error: A quiz needs correct_option, the zero-based index of the right answer."
+                .to_owned(),
+        );
+    };
+    let count = i64::try_from(option_count).unwrap_or(i64::MAX);
+    let Some(correct) = (0..count)
+        .contains(&correct)
+        .then(|| i32::try_from(correct).ok())
+        .flatten()
+    else {
+        return Err(format!(
+            "Error: correct_option must be between 0 and {} (indices are zero-based).",
+            count - 1
+        ));
+    };
+    if explanation
+        .as_ref()
+        .is_some_and(|e| e.chars().count() > QUIZ_EXPLANATION_MAX)
+    {
+        return Err(format!(
+            "Error: explanation cannot exceed {QUIZ_EXPLANATION_MAX} characters."
+        ));
+    }
+    Ok(Some(QuizAnswer {
+        correct,
+        explanation,
+    }))
+}
+
+/// The answers of a new poll. They are sent as `inputPollAnswer`: Telegram numbers them itself,
+/// and a quiz's correct answer is an index into this list (answers that carry their own option
+/// bytes make Telegram refuse the quiz with `QUIZ_CORRECT_ANSWER_INVALID`).
+fn poll_answers(options: &[String]) -> Vec<enums::PollAnswer> {
+    options
+        .iter()
+        .map(|text| {
+            enums::PollAnswer::InputPollAnswer(Box::new(types::InputPollAnswer {
+                text: enums::TextWithEntities::TextWithEntities(Box::new(
+                    types::TextWithEntities {
+                        text: text.clone(),
+                        entities: Vec::new(),
+                    },
+                )),
+                media: None,
+            }))
+        })
+        .collect()
+}
+
+/// The `inputMediaPoll` of a poll, with the correct answer and explanation of a quiz.
+fn poll_media(poll: enums::Poll, quiz: Option<QuizAnswer>) -> enums::InputMedia {
+    let (correct_answers, solution, solution_entities) = match quiz {
+        Some(q) => {
+            let entities = q.explanation.as_ref().map(|_| Vec::new());
+            (Some(vec![q.correct]), q.explanation, entities)
+        }
+        None => (None, None, None),
+    };
+    enums::InputMedia::Poll(Box::new(types::InputMediaPoll {
+        poll,
+        correct_answers,
+        attached_media: None,
+        solution,
+        solution_entities,
+        solution_media: None,
+    }))
+}
+
 async fn create_poll(ctx: ToolContext<App>, args: Args) -> Result<String, ToolError> {
     const TOOL: &str = "create_poll";
     let app = ctx.state();
@@ -868,8 +1041,11 @@ async fn create_poll(ctx: ToolContext<App>, args: Args) -> Result<String, ToolEr
     let close_date: Option<String> = args.get("close_date")?;
     let topic_id = int_arg(&args, "topic_id");
     let silent = args.raw("silent").and_then(Value::as_bool).unwrap_or(false);
+    let correct_option: Option<i64> = args.get("correct_option")?;
+    let explanation: Option<String> = args.get("explanation")?;
     Box::pin(with_account(app, account_arg(&args), false, |acc| {
         let (chat, question, options, close_date) = (&chat, &question, &options, &close_date);
+        let explanation = &explanation;
         async move {
             let target = match validate_chat(app, &acc, TOOL, chat, PolicyAction::Write).await {
                 Ok(t) => t,
@@ -889,6 +1065,11 @@ async fn create_poll(ctx: ToolContext<App>, args: Args) -> Result<String, ToolEr
                 Ok(o) => o,
                 Err(e) => return Ok(e.to_owned()),
             };
+            let quiz_answer =
+                match quiz_answer(quiz, correct_option, explanation.as_deref(), options.len()) {
+                    Ok(q) => q,
+                    Err(e) => return Ok(e),
+                };
             let mut close = None;
             if let Some(cd) = close_date.as_deref().filter(|s| !s.is_empty()) {
                 match tg_core::time::parse_isoformat(&cd.replace('Z', "+00:00")) {
@@ -913,24 +1094,7 @@ async fn create_poll(ctx: ToolContext<App>, args: Args) -> Result<String, ToolEr
             {
                 return Ok(tg_core::errors::privacy_refusal(TOOL, Some(&err)));
             }
-            let answers = options
-                .iter()
-                .enumerate()
-                .map(|(i, text)| {
-                    enums::PollAnswer::PollAnswer(Box::new(types::PollAnswer {
-                        text: enums::TextWithEntities::TextWithEntities(Box::new(
-                            types::TextWithEntities {
-                                text: text.clone(),
-                                entities: Vec::new(),
-                            },
-                        )),
-                        option: vec![u8::try_from(i).unwrap_or(0)],
-                        media: None,
-                        added_by: None,
-                        date: None,
-                    }))
-                })
-                .collect();
+            let answers = poll_answers(&options);
             let poll = enums::Poll::Poll(Box::new(types::Poll {
                 id: random_i64(),
                 closed: false,
@@ -973,14 +1137,7 @@ async fn create_poll(ctx: ToolContext<App>, args: Args) -> Result<String, ToolEr
                 allow_paid_floodskip: false,
                 peer,
                 reply_to,
-                media: enums::InputMedia::Poll(Box::new(types::InputMediaPoll {
-                    poll,
-                    correct_answers: None,
-                    attached_media: None,
-                    solution: None,
-                    solution_entities: None,
-                    solution_media: None,
-                })),
+                media: poll_media(poll, quiz_answer),
                 message: String::new(),
                 random_id: random_i64(),
                 reply_markup: None,
@@ -1963,8 +2120,13 @@ async fn search_messages(ctx: ToolContext<App>, args: Args) -> Result<String, To
     let query: String = args.get("query")?;
     let limit = int_arg(&args, "limit").unwrap_or(20);
     let topic_id = raw_arg(&args, "topic_id");
+    let filter: Option<String> = args.get("filter")?;
+    let from_user = raw_arg(&args, "from_user");
+    let min_date: Option<String> = args.get("min_date")?;
+    let max_date: Option<String> = args.get("max_date")?;
     Box::pin(with_account(app, account_arg(&args), true, |acc| {
-        let (chat, query, topic_id) = (&chat, &query, &topic_id);
+        let (chat, query, topic_id, from_user) = (&chat, &query, &topic_id, &from_user);
+        let (filter, min_date, max_date) = (&filter, &min_date, &max_date);
         async move {
             let target =
                 match validate_target(app, Some(&acc), TOOL, "chat_id", chat, PolicyAction::Read)
@@ -1972,6 +2134,22 @@ async fn search_messages(ctx: ToolContext<App>, args: Args) -> Result<String, To
                 {
                     Ok(t) => t,
                     Err(text) => return Ok(text),
+                };
+            let filter = match filters::filter_arg(filter.as_deref()) {
+                Ok(f) => f,
+                Err(reply) => return Ok(reply),
+            };
+            let (min_date, max_date) =
+                match filters::date_range(min_date.as_deref(), max_date.as_deref()) {
+                    Ok(r) => r,
+                    Err(reply) => return Ok(reply),
+                };
+            let sender =
+                match opt_peer_arg(app, &acc, TOOL, "from_user", from_user, PolicyAction::Read)
+                    .await
+                {
+                    Ok(s) => s,
+                    Err(reply) => return Ok(reply),
                 };
             let entity = match resolve_checked(app, &acc, TOOL, &target, false).await {
                 Ok(r) => r.entity,
@@ -1985,22 +2163,28 @@ async fn search_messages(ctx: ToolContext<App>, args: Args) -> Result<String, To
             let Some(peer) = peer_of(&entity) else {
                 return Ok(other_error(TOOL));
             };
+            let base = tg_client::IterParams {
+                search: Some(query),
+                filter,
+                from_user: sender.as_ref().and_then(peer_of),
+                offset_date: max_date,
+                min_date,
+                // The topic is searched server-side; General and several allowed topics are
+                // still filtered below.
+                top_msg_id: render::topic_thread(&entity, &effective),
+                ..tg_client::IterParams::default()
+            };
             let messages = if effective.is_none() {
                 let params = tg_client::IterParams {
                     limit: Some(limit),
-                    search: Some(query),
-                    ..tg_client::IterParams::default()
+                    ..base
                 };
                 match acc.client.iter_messages(Some(peer), params).await {
                     Ok(it) => it.collect().await,
                     Err(e) => Err(e),
                 }
             } else {
-                let params = tg_client::IterParams {
-                    search: Some(query),
-                    ..tg_client::IterParams::default()
-                };
-                match acc.client.iter_messages(Some(peer), params).await {
+                match acc.client.iter_messages(Some(peer), base).await {
                     Ok(mut it) => {
                         let wanted = usize::try_from(limit).unwrap_or(0);
                         render::collect_allowed_topics(&mut it, &effective, wanted).await
@@ -2062,6 +2246,12 @@ async fn get_history(ctx: ToolContext<App>, args: Args) -> Result<String, ToolEr
     let chat = raw_arg(&args, "chat_id");
     let limit = int_arg(&args, "limit").unwrap_or(100);
     let topic_id = raw_arg(&args, "topic_id");
+    let offset_date: Option<String> = args.get("offset_date")?;
+    let offset_date =
+        match filters::opt_date(offset_date.as_deref(), "offset_date", filters::DayEnd::End) {
+            Ok(d) => d,
+            Err(reply) => return Ok(reply),
+        };
     Box::pin(with_account(app, account_arg(&args), true, |acc| {
         let (chat, topic_id) = (&chat, &topic_id);
         async move {
@@ -2096,6 +2286,7 @@ async fn get_history(ctx: ToolContext<App>, args: Args) -> Result<String, ToolEr
             };
             let mut params = tg_client::IterParams {
                 limit: Some(limit),
+                offset_date,
                 ..tg_client::IterParams::default()
             };
             if !topic_id.is_null() {
@@ -2387,28 +2578,76 @@ fn answer_of(r: &enums::messages::Messages) -> Option<Answer<'_>> {
     })
 }
 
-/// One `messages.searchGlobal` request: the messages with their chats, and the next offset.
-async fn search_global_chunk(
-    acc: &Account,
+/// The optional narrowing of a global search.
+#[derive(Debug, Clone, Default)]
+struct GlobalFilters {
+    filter: Option<enums::MessagesFilter>,
+    min_date: Option<i32>,
+    max_date: Option<i32>,
+    scope: filters::ChatScope,
+}
+
+impl GlobalFilters {
+    /// What a cursor is bound to besides the account: the query alone when nothing narrows
+    /// the search (so cursors stay valid), the query and the narrowing otherwise.
+    fn cursor_key(&self, query: &str) -> String {
+        if self.filter.is_none()
+            && self.min_date.is_none()
+            && self.max_date.is_none()
+            && self.scope == filters::ChatScope::All
+        {
+            return query.to_owned();
+        }
+        format!(
+            "{query}\u{1f}{}|{}|{}|{}",
+            self.filter
+                .as_ref()
+                .and_then(filters::filter_name)
+                .unwrap_or(""),
+            self.min_date.unwrap_or(0),
+            self.max_date.unwrap_or(0),
+            self.scope.name()
+        )
+    }
+}
+
+/// The `messages.searchGlobal` request for one chunk.
+fn search_global_request(
     query: &str,
+    narrow: &GlobalFilters,
     offset: &SearchOffset,
     limit: i32,
-) -> Result<(Vec<tg_client::Message>, Option<SearchOffset>), ResolveError> {
-    let req = functions::messages::SearchGlobal {
-        broadcasts_only: false,
-        groups_only: false,
-        users_only: false,
+) -> functions::messages::SearchGlobal {
+    let (users_only, groups_only, broadcasts_only) = narrow.scope.flags();
+    functions::messages::SearchGlobal {
+        broadcasts_only,
+        groups_only,
+        users_only,
         folder_id: None,
         community: None,
         q: query.to_owned(),
-        filter: enums::MessagesFilter::InputMessagesFilterEmpty,
-        min_date: 0,
-        max_date: 0,
+        filter: narrow
+            .filter
+            .clone()
+            .unwrap_or(enums::MessagesFilter::InputMessagesFilterEmpty),
+        min_date: narrow.min_date.unwrap_or(0),
+        max_date: narrow.max_date.unwrap_or(0),
         offset_rate: offset.rate,
         offset_peer: offset.peer.clone(),
         offset_id: offset.msg_id,
         limit,
-    };
+    }
+}
+
+/// One `messages.searchGlobal` request: the messages with their chats, and the next offset.
+async fn search_global_chunk(
+    acc: &Account,
+    query: &str,
+    narrow: &GlobalFilters,
+    offset: &SearchOffset,
+    limit: i32,
+) -> Result<(Vec<tg_client::Message>, Option<SearchOffset>), ResolveError> {
+    let req = search_global_request(query, narrow, offset, limit);
     let response = acc.client.invoke(&req).await?;
     let a = answer_of(&response).ok_or_else(|| ResolveError::NotFound("no messages".into()))?;
     let entities = tg_client::messages::entity_map(a.users, a.chats);
@@ -2464,13 +2703,27 @@ async fn search_global(ctx: ToolContext<App>, args: Args) -> Result<String, Tool
     let page_size = int_arg(&args, "page_size").unwrap_or(20);
     let cursor: Option<String> = args.get("cursor")?;
     let account = account_arg(&args);
+    let filter: Option<String> = args.get("filter")?;
+    let min_date: Option<String> = args.get("min_date")?;
+    let max_date: Option<String> = args.get("max_date")?;
+    let chat_type: Option<String> = args.get("chat_type")?;
+    let narrow = match global_filters(
+        filter.as_deref(),
+        min_date.as_deref(),
+        max_date.as_deref(),
+        chat_type.as_deref(),
+    ) {
+        Ok(n) => n,
+        Err(reply) => return Ok(reply),
+    };
     Box::pin(with_account(app, account.clone(), true, |acc| {
-        let (query, cursor, account) = (&query, &cursor, &account);
+        let (query, cursor, account, narrow) = (&query, &cursor, &account, &narrow);
         async move {
             Ok(search_global_body(
                 app,
                 &acc,
                 query,
+                narrow,
                 page,
                 page_size,
                 cursor.as_deref(),
@@ -2482,10 +2735,30 @@ async fn search_global(ctx: ToolContext<App>, args: Args) -> Result<String, Tool
     .await
 }
 
+/// The narrowing arguments of `search_global`; `Err` is the reply.
+fn global_filters(
+    filter: Option<&str>,
+    min_date: Option<&str>,
+    max_date: Option<&str>,
+    chat_type: Option<&str>,
+) -> Result<GlobalFilters, String> {
+    let filter = filters::filter_arg(filter)?;
+    let (min_date, max_date) = filters::date_range(min_date, max_date)?;
+    let scope = filters::ChatScope::parse(chat_type)?;
+    Ok(GlobalFilters {
+        filter,
+        min_date,
+        max_date,
+        scope,
+    })
+}
+
+#[allow(clippy::too_many_arguments)]
 async fn search_global_body(
     app: &App,
     acc: &Account,
     query: &str,
+    narrow: &GlobalFilters,
     page: i64,
     page_size: i64,
     cursor: Option<&str>,
@@ -2498,8 +2771,9 @@ async fn search_global_body(
     if cursor.is_some() && page != 1 {
         return other_error(TOOL);
     }
+    let cursor_key = narrow.cursor_key(query);
     let mut offset = match cursor {
-        Some(c) => match decode_search_cursor(c, query, account) {
+        Some(c) => match decode_search_cursor(c, &cursor_key, account) {
             Some(o) => o,
             None => return other_error(TOOL),
         },
@@ -2518,13 +2792,18 @@ async fn search_global_body(
     let mut exhausted = false;
     while found.len() < wanted {
         let limit = 100.min(wanted - found.len());
-        let (chunk, next) =
-            match search_global_chunk(acc, query, &offset, i32::try_from(limit).unwrap_or(100))
-                .await
-            {
-                Ok(v) => v,
-                Err(e) => return error_reply(TOOL, &e),
-            };
+        let (chunk, next) = match search_global_chunk(
+            acc,
+            query,
+            narrow,
+            &offset,
+            i32::try_from(limit).unwrap_or(100),
+        )
+        .await
+        {
+            Ok(v) => v,
+            Err(e) => return error_reply(TOOL, &e),
+        };
         let chunk_len = chunk.len();
         let mut new_count = 0;
         for m in chunk {
@@ -2599,7 +2878,7 @@ async fn search_global_body(
         if exhausted {
             Value::Null
         } else {
-            json!(encode_search_cursor(&offset, query, account))
+            json!(encode_search_cursor(&offset, &cursor_key, account))
         },
     );
     meta.insert("exhausted".into(), json!(exhausted));
@@ -3302,5 +3581,135 @@ mod tests {
         );
         assert!(decode_search_cursor(&cursor, "other", Some("work")).is_none());
         assert!(decode_search_cursor("!!", "q", None).is_none());
+    }
+
+    #[test]
+    fn global_search_narrowing() {
+        let plain = GlobalFilters::default();
+        assert_eq!(plain.cursor_key("cats"), "cats");
+        let req = search_global_request("cats", &plain, &SearchOffset::start(), 20);
+        assert!(!req.users_only && !req.groups_only && !req.broadcasts_only);
+        assert_eq!(req.filter, enums::MessagesFilter::InputMessagesFilterEmpty);
+        assert_eq!((req.min_date, req.max_date, req.limit), (0, 0, 20));
+
+        let narrow = global_filters(Some("photos"), Some("2024-05-06"), None, Some("channels"))
+            .unwrap_or_default();
+        let req = search_global_request("", &narrow, &SearchOffset::start(), 5);
+        assert!(req.broadcasts_only && !req.users_only && !req.groups_only);
+        assert_eq!(req.filter, enums::MessagesFilter::InputMessagesFilterPhotos);
+        assert_eq!((req.min_date, req.max_date), (1_714_953_600, 0));
+        assert_eq!(
+            narrow.cursor_key("q"),
+            "q\u{1f}photos|1714953600|0|channels"
+        );
+        // A cursor made for another narrowing does not continue this one.
+        let cursor = encode_search_cursor(&SearchOffset::start(), &narrow.cursor_key("q"), None);
+        assert!(decode_search_cursor(&cursor, "q", None).is_none());
+        assert!(decode_search_cursor(&cursor, &narrow.cursor_key("q"), None).is_some());
+
+        let users =
+            global_filters(None, None, Some("2024-05-06"), Some("users")).unwrap_or_default();
+        let req = search_global_request("x", &users, &SearchOffset::start(), 1);
+        assert!(req.users_only && !req.broadcasts_only);
+        assert_eq!(req.max_date, 1_715_040_000);
+        assert!(global_filters(Some("nope"), None, None, None).is_err());
+        assert!(global_filters(None, None, None, Some("bots")).is_err());
+        assert!(global_filters(None, Some("x"), None, None).is_err());
+    }
+
+    #[test]
+    fn quiz_arguments() {
+        assert_eq!(quiz_answer(false, None, None, 3), Ok(None));
+        assert_eq!(quiz_answer(false, None, Some("  "), 3), Ok(None));
+        assert!(quiz_answer(false, Some(1), None, 3).is_err());
+        assert!(quiz_answer(false, None, Some("why"), 3).is_err());
+        assert_eq!(
+            quiz_answer(true, None, None, 3),
+            Err(
+                "Error: A quiz needs correct_option, the zero-based index of the right answer."
+                    .to_owned()
+            )
+        );
+        assert_eq!(
+            quiz_answer(true, Some(3), None, 3),
+            Err(
+                "Error: correct_option must be between 0 and 2 (indices are zero-based)."
+                    .to_owned()
+            )
+        );
+        assert!(quiz_answer(true, Some(-1), None, 3).is_err());
+        assert!(quiz_answer(true, Some(0), Some(&"x".repeat(201)), 3).is_err());
+        let q = quiz_answer(true, Some(2), Some(" Because. "), 3);
+        assert_eq!(
+            q,
+            Ok(Some(QuizAnswer {
+                correct: 2,
+                explanation: Some("Because.".to_owned()),
+            }))
+        );
+    }
+
+    #[test]
+    fn new_poll_answers_let_telegram_number_them() {
+        let answers = poll_answers(&["3".to_owned(), "4".to_owned()]);
+        assert_eq!(answers.len(), 2);
+        assert!(
+            answers
+                .iter()
+                .all(|a| matches!(a, enums::PollAnswer::InputPollAnswer(_)))
+        );
+    }
+
+    #[test]
+    fn quiz_media() {
+        let poll = || {
+            enums::Poll::Poll(Box::new(types::Poll {
+                id: 1,
+                closed: false,
+                public_voters: false,
+                multiple_choice: false,
+                quiz: true,
+                open_answers: false,
+                revoting_disabled: false,
+                shuffle_answers: false,
+                hide_results_until_close: false,
+                creator: false,
+                subscribers_only: false,
+                question: enums::TextWithEntities::TextWithEntities(Box::new(
+                    types::TextWithEntities {
+                        text: "q".into(),
+                        entities: Vec::new(),
+                    },
+                )),
+                answers: Vec::new(),
+                close_period: None,
+                close_date: None,
+                countries_iso2: None,
+                hash: 0,
+            }))
+        };
+        let quiz = QuizAnswer {
+            correct: 1,
+            explanation: Some("why".into()),
+        };
+        let enums::InputMedia::Poll(m) = poll_media(poll(), Some(quiz)) else {
+            panic!("not a poll");
+        };
+        assert_eq!(m.correct_answers, Some(vec![1]));
+        assert_eq!(m.solution.as_deref(), Some("why"));
+        assert_eq!(m.solution_entities, Some(Vec::new()));
+        let quiz = QuizAnswer {
+            correct: 0,
+            explanation: None,
+        };
+        let enums::InputMedia::Poll(m) = poll_media(poll(), Some(quiz)) else {
+            panic!("not a poll");
+        };
+        assert_eq!(m.correct_answers, Some(vec![0]));
+        assert!(m.solution.is_none() && m.solution_entities.is_none());
+        let enums::InputMedia::Poll(m) = poll_media(poll(), None) else {
+            panic!("not a poll");
+        };
+        assert!(m.correct_answers.is_none() && m.solution.is_none());
     }
 }

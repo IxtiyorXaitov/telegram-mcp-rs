@@ -20,7 +20,7 @@ use tg_core::time::{DateTime, ScheduleDate, parse_schedule_date};
 use tg_mcp::{Args, RegistryError, ToolContext, ToolError, ToolRegistry};
 use tl_api::{enums, functions, types};
 
-use super::common::{chat_arg, raw_arg};
+use super::common::{chat_arg, opt_peer_arg, raw_arg};
 use crate::app::{
     App, Target, account_arg, core_entity, error_reply, resolve_entity, validate_target,
     with_account,
@@ -303,6 +303,67 @@ pub(crate) async fn send_rich(
     silent: bool,
     tool: &str,
 ) -> Result<String, ResolveError> {
+    let extras = SendExtras::default();
+    send_rich_with(acc, peer, text, parse_mode, reply_to, silent, &extras, tool).await
+}
+
+/// Options of a send beyond text, reply and sound: link preview, protection, schedule and
+/// identity.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct SendExtras {
+    /// Do not show a link preview.
+    pub(crate) no_webpage: bool,
+    /// Forbid forwarding and saving the message.
+    pub(crate) noforwards: bool,
+    /// Put the message in the scheduled queue for this moment.
+    pub(crate) schedule: Option<DateTime>,
+    /// Post as this identity.
+    pub(crate) send_as: Option<enums::InputPeer>,
+}
+
+impl SendExtras {
+    /// The `schedule_date` of the request.
+    pub(crate) fn schedule_date(&self) -> Option<i32> {
+        self.schedule
+            .as_ref()
+            .map(|d| i32::try_from(d.msg_timestamp()).unwrap_or(i32::MAX))
+    }
+
+    /// Sets the options on a `messages.sendMessage` request.
+    pub(crate) fn apply(&self, req: &mut functions::messages::SendMessage) {
+        req.no_webpage = self.no_webpage;
+        req.noforwards = self.noforwards;
+        req.schedule_date = self.schedule_date();
+        req.send_as.clone_from(&self.send_as);
+    }
+
+    /// The success reply of a plain send: [`sent_result`], or the scheduled time and id.
+    fn reply(&self, id: Option<i32>) -> String {
+        match &self.schedule {
+            None => sent_result(id),
+            Some(dt) => {
+                let id = id.map_or_else(|| "null".to_owned(), |id| id.to_string());
+                format!("Message scheduled for {}. message_id={id}", dt.isoformat())
+            }
+        }
+    }
+}
+
+/// [`send_rich`] with [`SendExtras`].
+///
+/// # Errors
+/// Request failures other than a Premium refusal.
+#[allow(clippy::too_many_arguments)]
+pub(crate) async fn send_rich_with(
+    acc: &Account,
+    peer: enums::InputPeer,
+    text: &str,
+    parse_mode: &str,
+    reply_to: Option<i64>,
+    silent: bool,
+    extras: &SendExtras,
+    tool: &str,
+) -> Result<String, ResolveError> {
     if !account_is_premium(acc).await? {
         return Ok(premium_required_result("send_message"));
     }
@@ -315,14 +376,19 @@ pub(crate) async fn send_rich(
     }
     req.rich_message = Some(rich_input(parse_mode, text));
     req.silent = silent;
+    extras.apply(&mut req);
     match acc.client.invoke(&req).await {
         Ok(result) => {
             acc.client.feed_own_updates(&result);
-            Ok(tg_core::json::dumps_value(&json!({
+            let mut answer = json!({
                 "sent": true,
                 "rich": true,
                 "message_id": first_sent_message_id(&result),
-            })))
+            });
+            if let (Some(dt), Some(obj)) = (&extras.schedule, answer.as_object_mut()) {
+                obj.insert("scheduled_for".into(), json!(dt.isoformat()));
+            }
+            Ok(tg_core::json::dumps_value(&answer))
         }
         Err(e) if e.rpc().is_some_and(|r| is_premium_rpc_error(&r.message)) => {
             Ok(premium_required_result("send_message"))
@@ -338,6 +404,7 @@ async fn edit_rich(
     message_id: i64,
     text: &str,
     parse_mode: &str,
+    no_webpage: bool,
 ) -> Result<String, ResolveError> {
     const TOOL: &str = "edit_message";
     if !account_is_premium(acc).await? {
@@ -349,6 +416,7 @@ async fn edit_rich(
     };
     let mut req = edit_request(peer, id, text);
     req.rich_message = Some(rich_input(parse_mode, text));
+    req.no_webpage = no_webpage;
     match acc.client.invoke(&req).await {
         Ok(result) => {
             acc.client.feed_own_updates(&result);
@@ -899,6 +967,34 @@ async fn send_message_body(
     let custom_emojis = custom_emojis_arg(args);
     let reply_to = opt_int(args, "reply_to")?;
     let silent: bool = args.get("silent")?;
+    let mut extras = SendExtras {
+        no_webpage: args.get("no_link_preview")?,
+        noforwards: args.get("protect_content")?,
+        ..SendExtras::default()
+    };
+    match opt_schedule(&raw_arg(args, "schedule_date")) {
+        Ok(s) => extras.schedule = s,
+        Err(reply) => return Ok(reply),
+    }
+    let send_as = match opt_peer_arg(
+        app,
+        acc,
+        TOOL,
+        "send_as",
+        &raw_arg(args, "send_as"),
+        PolicyAction::Write,
+    )
+    .await
+    {
+        Ok(s) => s,
+        Err(reply) => return Ok(reply),
+    };
+    if let Some(sender) = &send_as {
+        match input_of(sender) {
+            Ok(p) => extras.send_as = Some(p),
+            Err(e) => return Ok(error_reply(TOOL, &e)),
+        }
+    }
 
     let entity = match resolve_entity(acc, target).await {
         Ok(e) => e,
@@ -932,6 +1028,7 @@ async fn send_message_body(
         custom_emojis,
         reply_to,
         silent,
+        &extras,
     )
     .await;
     Ok(result.unwrap_or_else(|e| error_reply(TOOL, &e)))
@@ -947,19 +1044,21 @@ async fn send_message_inner(
     custom_emojis: Option<&[Value]>,
     reply_to: Option<i64>,
     silent: bool,
+    extras: &SendExtras,
 ) -> Result<String, ResolveError> {
     const TOOL: &str = "send_message";
     if let Some(mode) = parse_mode
         .map(strconv::lower)
         .filter(|m| is_rich_parse_mode(m))
     {
-        return send_rich(
+        return send_rich_with(
             acc,
             input_of(entity)?,
             message,
             &mode,
             reply_to,
             silent,
+            extras,
             TOOL,
         )
         .await;
@@ -979,9 +1078,10 @@ async fn send_message_inner(
         }
         req.entities = Some(entities);
         req.silent = silent;
+        extras.apply(&mut req);
         let result = acc.client.invoke(&req).await?;
         acc.client.feed_own_updates(&result);
-        return Ok(sent_result(first_sent_message_id(&result)));
+        return Ok(extras.reply(first_sent_message_id(&result)));
     }
     let mode = explicit_parse_mode(parse_mode)?;
     let reply_to = match reply_to.map(|r| tl_int(r, TOOL)).transpose() {
@@ -993,15 +1093,18 @@ async fn send_message_inner(
         entities,
         reply_to,
         silent,
-        ..SendOptions::default()
+        schedule: extras.schedule_date(),
+        link_preview: !extras.no_webpage,
+        noforwards: extras.noforwards,
+        send_as: extras.send_as.clone(),
     };
     match acc
         .client
         .send_message(peer_ref_of(entity), &text, opts)
         .await
     {
-        Ok(m) => Ok(sent_result(Some(m.id()))),
-        Err(ResolveError::NotFound(m)) if m == SENT_NOT_FOUND => Ok(sent_result(None)),
+        Ok(m) => Ok(extras.reply(Some(m.id()))),
+        Err(ResolveError::NotFound(m)) if m == SENT_NOT_FOUND => Ok(extras.reply(None)),
         Err(e) => Err(e),
     }
 }
@@ -1028,6 +1131,23 @@ fn schedule_arg(value: &Value) -> (Option<i128>, String) {
         Value::String(s) => (None, s.clone()),
         other => (None, other.to_string()),
     }
+}
+
+/// An optional `schedule_date` argument as a date; `Err` is the reply for a date that does
+/// not parse or is not in the future.
+///
+/// # Errors
+/// The reply text.
+pub(crate) fn opt_schedule(value: &Value) -> Result<Option<DateTime>, String> {
+    if value.is_null() {
+        return Ok(None);
+    }
+    let (ts, text) = schedule_arg(value);
+    let schedule = match ts {
+        Some(ts) => ScheduleDate::Timestamp(ts),
+        None => ScheduleDate::Text(&text),
+    };
+    parse_schedule_date(&schedule, now_utc()).map(Some)
 }
 
 async fn send_scheduled_on(app: &App, acc: Arc<Account>, args: &Args) -> Result<String, ToolError> {
@@ -1163,6 +1283,7 @@ async fn edit_message_body(
     let parse_mode: Option<String> = args.get("parse_mode")?;
     let format_date: Option<String> = args.get("format_date")?;
     let custom_emojis = custom_emojis_arg(args);
+    let no_webpage: bool = args.get("no_link_preview")?;
     let result = async {
         let entity = resolve_entity(acc, target).await?;
         if let Some(conflict) = plain_text_conflict(
@@ -1177,7 +1298,15 @@ async fn edit_message_body(
             .map(strconv::lower)
             .filter(|m| is_rich_parse_mode(m))
         {
-            return edit_rich(acc, input_of(&entity)?, message_id, &new_text, &mode).await;
+            return edit_rich(
+                acc,
+                input_of(&entity)?,
+                message_id,
+                &new_text,
+                &mode,
+                no_webpage,
+            )
+            .await;
         }
         if format_date.as_deref().is_some_and(|f| !f.is_empty()) || custom_emojis.is_some() {
             let entities = match plain_entities(&new_text, format_date.as_deref(), custom_emojis) {
@@ -1191,6 +1320,7 @@ async fn edit_message_body(
             };
             let mut req = edit_request(input_of(&entity)?, id, &new_text);
             req.entities = Some(entities);
+            req.no_webpage = no_webpage;
             let result = acc.client.invoke(&req).await?;
             acc.client.feed_own_updates(&result);
             return Ok(format!("Message {message_id} edited."));
@@ -1205,7 +1335,7 @@ async fn edit_message_body(
         };
         let (text, entities) = parse_text(acc, &new_text, mode).await?;
         acc.client
-            .edit_message(peer_ref_of(&entity), id, &text, entities, true)
+            .edit_message(peer_ref_of(&entity), id, &text, entities, !no_webpage)
             .await?;
         Ok(format!("Message {message_id} edited."))
     }
@@ -1614,6 +1744,37 @@ mod tests {
             sent_result(Some(7)),
             "Message sent successfully. message_id=7"
         );
+    }
+
+    #[test]
+    fn send_extras() {
+        let extras = SendExtras {
+            no_webpage: true,
+            noforwards: true,
+            schedule: opt_schedule(&json!(1_893_456_000_i64)).unwrap(),
+            send_as: Some(enums::InputPeer::InputPeerSelf),
+        };
+        let mut req = send_request(enums::InputPeer::Empty, "hi");
+        extras.apply(&mut req);
+        assert!(req.no_webpage && req.noforwards);
+        assert_eq!(req.schedule_date, Some(1_893_456_000));
+        assert_eq!(req.send_as, Some(enums::InputPeer::InputPeerSelf));
+        assert_eq!(
+            extras.reply(Some(9)),
+            "Message scheduled for 2030-01-01T00:00:00+00:00. message_id=9"
+        );
+        let plain = SendExtras::default();
+        let mut req = send_request(enums::InputPeer::Empty, "hi");
+        plain.apply(&mut req);
+        assert!(!req.no_webpage && !req.noforwards);
+        assert_eq!((req.schedule_date, req.send_as), (None, None));
+        assert_eq!(
+            plain.reply(Some(9)),
+            "Message sent successfully. message_id=9"
+        );
+        assert_eq!(opt_schedule(&Value::Null), Ok(None));
+        assert!(opt_schedule(&json!("2001-01-01T00:00:00")).is_err());
+        assert!(opt_schedule(&json!("soon")).is_err());
     }
 
     #[test]
