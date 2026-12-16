@@ -17,15 +17,17 @@ use hashbrown::HashSet;
 use crate::ids::Entity;
 use crate::strconv::{self, WideInt};
 
-/// The parameters that name a chat a tool reads or changes. `user_id` is deliberately absent:
-/// it names a member acted on inside an already checked chat.
-pub const CHAT_PARAM_NAMES: [&str; 6] = [
+/// The parameters that name a chat a tool reads or changes (`peer`: whose stories a story
+/// tool reads or changes). `user_id` is deliberately absent: it names a member acted on
+/// inside an already checked chat.
+pub const CHAT_PARAM_NAMES: [&str; 7] = [
     "chat_id",
     "from_chat_id",
     "to_chat_id",
     "channel",
     "contact_id",
     "group_id",
+    "peer",
 ];
 
 /// Whether a parameter name is one of [`CHAT_PARAM_NAMES`].
@@ -853,6 +855,7 @@ mod tests {
         );
         assert_eq!(blocked_only.read_status_error(5), None);
         assert!(is_chat_param("group_id"));
+        assert!(is_chat_param("peer"));
         assert!(!is_chat_param("user_id"));
         for name in [
             "chat_id",

@@ -17,6 +17,7 @@ pub mod messages;
 pub mod messages_more;
 pub mod profile;
 pub mod stats;
+pub mod stories;
 pub mod transcription;
 
 /// Registers every implemented tool.
@@ -37,6 +38,7 @@ pub fn register(reg: &mut ToolRegistry<App>) -> Result<(), RegistryError> {
     messages_more::register(reg)?;
     profile::register(reg)?;
     stats::register(reg)?;
+    stories::register(reg)?;
     transcription::register(reg)?;
     Ok(())
 }
@@ -66,6 +68,6 @@ mod tests {
         let unknown: Vec<&&str> = registered.difference(&published).collect();
         assert!(missing.is_empty(), "no handler: {missing:?}");
         assert!(unknown.is_empty(), "not in the catalog: {unknown:?}");
-        assert_eq!(registered.len(), 161);
+        assert_eq!(registered.len(), 171);
     }
 }
