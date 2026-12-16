@@ -2807,7 +2807,7 @@
     },
     {
       "name": "get_message_reactions",
-      "description": "\nGet the list of reactions on a message.\n\nArgs:\n    chat_id: The chat ID or username\n    message_id: The message ID to get reactions from\n    limit: Maximum number of users to return per reaction (default: 50)\n",
+      "description": "\nGet the list of reactions on a message.\n\nArgs:\n    chat_id: The chat ID or username\n    message_id: The message ID to get reactions from\n    limit: Maximum number of users to return per reaction (default: 50)\n    reaction: Optional emoji to list only that reaction; a custom emoji is\n        given as custom:<document_id>, as in the results.\n    offset: Optional paging cursor: the next_offset of the previous result.\n        The result has next_offset only when there are more reactions.\n",
       "inputSchema": {
         "properties": {
           "chat_id": {
@@ -2829,6 +2829,30 @@
             "default": 50,
             "title": "Limit",
             "type": "integer"
+          },
+          "reaction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reaction"
+          },
+          "offset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Offset"
           },
           "account": {
             "anyOf": [
