@@ -2205,6 +2205,46 @@ pub(crate) async fn download_document_bytes(
     }
 }
 
+// ---------------------------------------------------------------------------------------------
+// Used by the story tools
+// ---------------------------------------------------------------------------------------------
+
+/// What a file becomes in a story: `photo` for `.jpg`/`.png`, `video` for a video file,
+/// `None` for anything else.
+pub(crate) fn story_file_kind(path: &Path) -> Option<&'static str> {
+    let name = path.to_string_lossy();
+    if is_image_name(&name) {
+        return Some("photo");
+    }
+    guess_type(&name)
+        .is_some_and(|m| m.starts_with("video/"))
+        .then_some("video")
+}
+
+/// The upload options of a story file: a video carries its real duration and size, read
+/// from the file, and is marked as streamable.
+fn story_file_opts(path: &Path) -> FileOpts {
+    let mut attributes = Vec::new();
+    if let Some(enums::DocumentAttribute::Video(mut v)) = mp4::video_send_attributes(path) {
+        v.supports_streaming = true;
+        attributes.push(enums::DocumentAttribute::Video(v));
+    }
+    FileOpts {
+        attributes,
+        ..FileOpts::default()
+    }
+}
+
+/// Uploads a story photo or video (see [`story_file_kind`]) with the upload code of
+/// `send_file`.
+pub(crate) async fn upload_story_media(
+    client: &TgClient,
+    path: &Path,
+) -> Result<enums::InputMedia, ResolveError> {
+    let (media, _) = file_to_media(client, path, &story_file_opts(path)).await?;
+    Ok(media)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2276,5 +2316,51 @@ mod tests {
             append_ids("x".into(), &[Some(1), None]),
             "x\nMessageIDs: [1, null]"
         );
+    }
+
+    /// A box: big-endian size, type, payload.
+    fn mp4_box(kind: [u8; 4], payload: &[u8]) -> Vec<u8> {
+        let mut out = u32::try_from(payload.len() + 8)
+            .unwrap()
+            .to_be_bytes()
+            .to_vec();
+        out.extend_from_slice(&kind);
+        out.extend_from_slice(payload);
+        out
+    }
+
+    #[test]
+    fn story_videos_carry_their_duration_and_size() {
+        let mut mvhd = vec![0u8; 100];
+        mvhd[12..16].copy_from_slice(&1000u32.to_be_bytes());
+        mvhd[16..20].copy_from_slice(&15_000u32.to_be_bytes());
+        let mut tkhd = vec![0u8; 84];
+        tkhd[40..44].copy_from_slice(&0x0001_0000u32.to_be_bytes());
+        tkhd[52..56].copy_from_slice(&0x0001_0000u32.to_be_bytes());
+        tkhd[76..80].copy_from_slice(&(720u32 << 16).to_be_bytes());
+        tkhd[80..84].copy_from_slice(&(1280u32 << 16).to_be_bytes());
+        let trak = mp4_box(*b"trak", &mp4_box(*b"tkhd", &tkhd));
+        let moov = mp4_box(*b"moov", &[mp4_box(*b"mvhd", &mvhd), trak].concat());
+        let dir = tempfile::tempdir().unwrap();
+        let clip = dir.path().join("clip.mp4");
+        std::fs::write(&clip, [mp4_box(*b"ftyp", b"isom"), moov].concat()).unwrap();
+        let opts = story_file_opts(&clip);
+        assert!(
+            matches!(
+                opts.attributes.as_slice(),
+                [enums::DocumentAttribute::Video(v)]
+                    if (v.duration - 15.0).abs() < f64::EPSILON
+                        && (v.w, v.h) == (720, 1280)
+                        && v.supports_streaming
+            ),
+            "{:?}",
+            opts.attributes
+        );
+        assert!(!opts.force_document);
+        let photo = dir.path().join("photo.jpg");
+        std::fs::write(&photo, b"jpeg").unwrap();
+        assert_eq!(story_file_opts(&photo).attributes, Vec::new());
+        assert_eq!(story_file_kind(&clip), Some("video"));
+        assert_eq!(story_file_kind(&photo), Some("photo"));
     }
 }
