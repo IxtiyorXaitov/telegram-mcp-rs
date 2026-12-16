@@ -2305,20 +2305,23 @@ async fn named_chat_ids(
     Ok(Some(ids))
 }
 
-/// Why a plain folder cannot become a shared one: shared folders hold chosen chats only.
-fn folder_shareable(folder: &Folder) -> Result<(), String> {
-    let by_type = FOLDER_FLAGS
+/// The filters a plain folder loses when it becomes a shared one, or why it cannot: shared
+/// folders hold chosen chats only, without chat types, filters or excluded chats.
+fn folder_shareable(folder: &Folder) -> Result<Vec<&'static str>, String> {
+    let by_type = ["contacts", "non_contacts", "groups", "broadcasts", "bots"]
         .iter()
-        .filter(|n| **n != "title_noanimate")
         .any(|n| folder.flag(n).unwrap_or(false));
     if by_type || !folder.exclude.is_empty() {
         return Err(
             "Error: only a folder of chosen chats can be shared. Remove its chat types \
-             (contacts, groups, channels...), filters and excluded chats first."
+             (contacts, groups, channels...) and excluded chats first."
                 .to_owned(),
         );
     }
-    Ok(())
+    Ok(["exclude_muted", "exclude_read", "exclude_archived"]
+        .into_iter()
+        .filter(|n| folder.flag(n).unwrap_or(false))
+        .collect())
 }
 
 /// Saves `folder` as it is.
@@ -2401,12 +2404,14 @@ async fn export_folder_invite_on(
     let count = peers.len();
     // Telegram shares only chat-list folders: a plain folder made of chosen chats is turned
     // into one first (and back again if the link cannot be made).
+    let mut dropped = Vec::new();
     let converted = if folder.shared {
         None
     } else {
-        if let Err(why) = folder_shareable(&folder) {
-            return Ok(tg_core::errors::validation_refusal(T, &why));
-        }
+        dropped = match folder_shareable(&folder) {
+            Ok(d) => d,
+            Err(why) => return Ok(tg_core::errors::validation_refusal(T, &why)),
+        };
         let mut shared = folder.clone();
         shared.shared = true;
         if let Err(f) = put_folder(acc, &shared).await {
@@ -2440,6 +2445,13 @@ async fn export_folder_invite_on(
             );
             if left_out > 0 {
                 let _ = write!(text, " {left_out} chats left out by the chat policy.");
+            }
+            if !dropped.is_empty() {
+                let _ = write!(
+                    text,
+                    " The folder is now shared, which dropped its filters: {}.",
+                    dropped.join(", ")
+                );
             }
             text
         }
@@ -2821,10 +2833,11 @@ mod tests {
             }))],
             exclude: Vec::new(),
         };
-        assert!(folder_shareable(&folder).is_ok());
-        // The title animation flag is not a chat type.
+        assert_eq!(folder_shareable(&folder), Ok(Vec::new()));
+        // Filters are dropped; the title animation flag is kept.
+        folder.flags[7] = Some(true);
         folder.flags[8] = Some(true);
-        assert!(folder_shareable(&folder).is_ok());
+        assert_eq!(folder_shareable(&folder), Ok(vec!["exclude_archived"]));
         folder.flags[2] = Some(true);
         assert!(
             folder_shareable(&folder)
