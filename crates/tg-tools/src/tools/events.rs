@@ -328,9 +328,7 @@ async fn wait_for_new_message(ctx: ToolContext<App>, args: Args) -> Result<Strin
         Ok(t) => t,
         Err(reply) => return Ok(reply),
     };
-    let timeout = f64_arg(&args, "timeout", 50.0);
-    let deadline =
-        Instant::now() + Duration::try_from_secs_f64(timeout.max(0.0)).unwrap_or_default();
+    let deadline = wait_deadline(f64_arg(&args, "timeout", 50.0));
     loop {
         let notified = state().activity.notified();
         tokio::pin!(notified);
@@ -360,7 +358,7 @@ async fn wait_for_new_message(ctx: ToolContext<App>, args: Args) -> Result<Strin
         if now >= deadline {
             return Ok(timeout_reply(target));
         }
-        if tokio::time::timeout(deadline - now, notified)
+        if tokio::time::timeout(deadline.saturating_duration_since(now), notified)
             .await
             .is_err()
         {
@@ -377,10 +375,7 @@ async fn wait_for_settled_message(ctx: ToolContext<App>, args: Args) -> Result<S
     };
     let settle = Duration::try_from_secs_f64(f64_arg(&args, "settle_ms", 6000.0).max(0.0) / 1000.0)
         .unwrap_or_default();
-    let max_wait =
-        Duration::try_from_secs_f64(f64_arg(&args, "max_wait_ms", 50000.0).max(0.0) / 1000.0)
-            .unwrap_or_default();
-    let deadline = Instant::now() + max_wait;
+    let deadline = wait_deadline(f64_arg(&args, "max_wait_ms", 50000.0) / 1000.0);
     loop {
         let notified = state().activity.notified();
         tokio::pin!(notified);
@@ -399,7 +394,7 @@ async fn wait_for_settled_message(ctx: ToolContext<App>, args: Args) -> Result<S
         if now >= deadline {
             return Ok(timeout_reply(target));
         }
-        let remaining = deadline - now;
+        let remaining = deadline.saturating_duration_since(now);
         if let Some(soonest) = soonest {
             tokio::time::sleep(soonest.min(remaining)).await;
         } else if tokio::time::timeout(remaining, notified).await.is_err() {
@@ -741,6 +736,21 @@ fn event_wait_ceiling() -> f64 {
     (EVENT_WAIT_MAX_SECONDS.min(timeout - EVENT_WAIT_TOOL_MARGIN_SECONDS)).max(0.0)
 }
 
+/// How long a wait tool may block for a requested number of seconds: at most `ceiling`, and
+/// nothing for a negative or NaN request.
+fn bounded_wait(seconds: f64, ceiling: f64) -> Duration {
+    let seconds = if seconds.is_nan() { 0.0 } else { seconds };
+    Duration::try_from_secs_f64(seconds.clamp(0.0, ceiling.max(0.0))).unwrap_or_default()
+}
+
+/// The deadline of a wait tool asked to wait `seconds`, bounded by [`event_wait_ceiling`]
+/// (every wait tool shares the ceiling, so none outlives the tool-call timeout).
+fn wait_deadline(seconds: f64) -> Instant {
+    let now = Instant::now();
+    now.checked_add(bounded_wait(seconds, event_wait_ceiling()))
+        .unwrap_or(now)
+}
+
 fn event_reply(boot: &str, extra: &[(&str, Value)]) -> String {
     let mut m = Map::new();
     m.insert("boot".into(), Value::String(boot.to_owned()));
@@ -764,9 +774,7 @@ async fn wait_for_events(ctx: ToolContext<App>, args: Args) -> Result<String, To
         .unwrap_or(100)
         .clamp(1, EVENT_BATCH_MAX);
     let limit = usize::try_from(limit).unwrap_or(1);
-    let timeout = f64_arg(&args, "timeout", 50.0)
-        .min(event_wait_ceiling())
-        .max(0.0);
+    let timeout = f64_arg(&args, "timeout", 50.0);
     let after_seq = args.raw("after_seq").and_then(Value::as_i64).unwrap_or(0);
     let boot_arg = args.raw("boot").and_then(Value::as_str).map(str::to_owned);
     let (boot, seq) = {
@@ -798,7 +806,7 @@ async fn wait_for_events(ctx: ToolContext<App>, args: Args) -> Result<String, To
             ],
         ));
     }
-    let deadline = Instant::now() + Duration::try_from_secs_f64(timeout).unwrap_or_default();
+    let deadline = wait_deadline(timeout);
     loop {
         let (signal, picked, gap, seq) = {
             let log = lock(event_log());
@@ -1417,6 +1425,21 @@ mod tests {
     #![allow(clippy::indexing_slicing)]
 
     use super::*;
+
+    #[test]
+    fn waits_are_bounded() {
+        assert_eq!(bounded_wait(10.0, 50.0), Duration::from_secs(10));
+        assert_eq!(bounded_wait(1e300, 50.0), Duration::from_secs(50));
+        assert_eq!(bounded_wait(f64::INFINITY, 50.0), Duration::from_secs(50));
+        assert_eq!(bounded_wait(f64::NAN, 50.0), Duration::ZERO);
+        assert_eq!(bounded_wait(-3.0, 50.0), Duration::ZERO);
+        assert_eq!(bounded_wait(5.0, -1.0), Duration::ZERO);
+        let ceiling = Duration::try_from_secs_f64(event_wait_ceiling()).unwrap();
+        let before = Instant::now();
+        let deadline = wait_deadline(1e18);
+        assert!(deadline <= Instant::now() + ceiling);
+        assert!(deadline >= before);
+    }
 
     #[test]
     fn quoting_matches_shlex() {

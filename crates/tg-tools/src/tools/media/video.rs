@@ -667,6 +667,17 @@ fn timeline(frame_times: &[f64], segments: &[Segment]) -> Vec<String> {
     rows.into_iter().map(|(_, _, text)| text).collect()
 }
 
+/// The deadline for a tool timeout of `limit` seconds starting at `now`, keeping
+/// [`VIDEO_TIME_MARGIN_SECONDS`] back: `now` when nothing is left, `None` (no deadline) when the
+/// limit is too large to represent.
+fn budget_deadline(now: Instant, limit: f64) -> Option<Instant> {
+    let budget = limit - VIDEO_TIME_MARGIN_SECONDS;
+    if budget.is_nan() || budget <= 0.0 {
+        return Some(now);
+    }
+    now.checked_add(Duration::try_from_secs_f64(budget).ok()?)
+}
+
 /// What is left of the tool timeout (`TELEGRAM_TOOL_TIMEOUT_SECONDS`), if there is one.
 struct Clock {
     deadline: Option<Instant>,
@@ -679,16 +690,9 @@ impl Clock {
                 .ok()
                 .as_deref(),
         );
-        let deadline = limit.map(|l| {
-            let budget = l - VIDEO_TIME_MARGIN_SECONDS;
-            let now = Instant::now();
-            if budget <= 0.0 {
-                now
-            } else {
-                now + Duration::try_from_secs_f64(budget).unwrap_or(Duration::MAX)
-            }
-        });
-        Self { deadline }
+        Self {
+            deadline: limit.and_then(|l| budget_deadline(Instant::now(), l)),
+        }
     }
 
     fn remaining(&self) -> Option<f64> {
@@ -1377,6 +1381,17 @@ mod tests {
         let kept: Vec<f64> = drop_duplicates(frames).iter().map(|(t, _)| *t).collect();
         assert_eq!(kept, vec![0.5, 2.0, 3.0]);
     }
+    #[test]
+    fn huge_tool_timeouts_do_not_overflow() {
+        let now = Instant::now();
+        assert_eq!(budget_deadline(now, 1.0), Some(now));
+        assert_eq!(budget_deadline(now, f64::NAN), Some(now));
+        assert_eq!(budget_deadline(now, 1e300), None);
+        assert_eq!(budget_deadline(now, f64::INFINITY), None);
+        let d = budget_deadline(now, VIDEO_TIME_MARGIN_SECONDS + 10.0).unwrap();
+        assert_eq!(d.duration_since(now), Duration::from_secs(10));
+    }
+
     /// Runs only where ffmpeg and ffprobe are installed.
     #[tokio::test]
     async fn frames_from_a_generated_video() {
