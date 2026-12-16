@@ -1,5 +1,63 @@
 # Changelog
 
+## 0.2.0 - 2026-12-16
+
+This release tightens privacy and safety. Some defaults change; read "Changed" before you
+update.
+
+### Added
+
+- On macOS and Windows the setup page keeps the session and the API hash in the system keychain
+  (Keychain or Credential Manager). The settings file holds only `@keychain` for them. Older
+  files move over the next time the page saves anything. On Linux, or when the keychain cannot
+  be used, they stay in the private settings file as before.
+- "Log in again" on the setup page for an account whose session no longer works. The account
+  keeps its name.
+- `TELEGRAM_EXPOSED_TOOLS` works: `read-only` exposes only the tools that read, `none+a,b` only
+  the ones listed, and `-x,y` hides the ones listed.
+- `telegram-mcp --version`.
+- `download_media` takes `overwrite`.
+
+### Changed
+
+- Blocked chats (`TELEGRAM_BLOCKED_CHAT_IDS`) now refuse every tool, writes included, before
+  anything is sent to Telegram. Before, writes ran and only their reply was hidden.
+- While the per-user settings file exists, a `.env` in the folder the server starts in can no
+  longer set accounts, API credentials, chat limits, exposed tools, file folders, transcription
+  endpoints and keys, or HTTP settings. The server names the values it ignored. A setup that
+  uses only a project `.env` works as before. `telegram-mcp-login` follows the same rule.
+- The HTTP transport refuses to listen on an address other than localhost without
+  `TELEGRAM_MCP_HTTP_TOKEN`.
+- One account that cannot connect no longer stops the server. The others start, the failed one
+  is retried in the background, and its tools say what is wrong and how to fix it. A logged-out
+  session now says to run `telegram-mcp-login --web`.
+- Removing an account on the setup page logs it out on Telegram first. If Telegram cannot be
+  reached, the page offers to remove it from this computer only.
+- `download_media` no longer replaces an existing file: a given `file_path` that exists is
+  refused unless `overwrite` is true, and a generated name becomes `name (1).ext`.
+- Voice transcripts are cached in the per-user cache folder instead of `./data/transcripts`, so
+  they never land in a project folder. Old cached transcripts are not moved.
+- The delete audit log moved to the per-user state folder and is readable by you only.
+- `wait_for_new_message` and `wait_for_settled_message` share the time limit of
+  `wait_for_events`.
+- `MCP_TRANSPORT=sse`, `TELEGRAM_STORE_PASSPHRASE` and `TELEGRAM_TRANSCRIBE_ENGINE=whisper`, which
+  this build cannot honour, now stop start-up with a clear message.
+- The server reports its real version to clients.
+- The account name `default` is reserved for the main account on the setup page.
+- The settings file path moved to a collapsed "Advanced" section of the setup page.
+
+### Fixed
+
+- Saving chat access on the setup page no longer drops `@username` and `chat:topic` entries
+  written by hand.
+- Settings values with backslashes or quotes read back exactly as written.
+- File tools that refuse a path now report it as an error.
+- Very large timeouts and intervals no longer overflow.
+- A relative `TELEGRAM_SESSION_NAME` is found by its `.redb` file.
+- An empty `TELEGRAM_EXPECTED_USERNAME_<LABEL>`, `MCP_HOST` or `TELEGRAM_MCP_HTTP_TOKEN` counts
+  as unset.
+- On Windows, aliases, the event feed and the cache work without `HOME`.
+
 ## 0.1.5 - 2026-12-16
 
 ### Changed
