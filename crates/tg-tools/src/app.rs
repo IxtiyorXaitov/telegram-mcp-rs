@@ -40,7 +40,7 @@ struct CallScope {
 }
 
 /// Records an error reply for the running call (the `tg_core` error observer).
-fn record_error(text: &str) {
+pub(crate) fn record_error(text: &str) {
     let _ = CALL.try_with(|scope| scope.errors.borrow_mut().push(text.to_owned()));
 }
 
@@ -909,6 +909,20 @@ mod tests {
         )));
         assert!(!is_error_reply("Message sent successfully. message_id=1"));
         assert!(!is_error_reply("No drafts found."));
+    }
+
+    #[tokio::test]
+    async fn recorded_refusals_count_as_error_replies() {
+        // File path refusals do not start with "Error: "; they are recorded instead.
+        let text = "send_file is disabled until allowed roots are configured.";
+        let inside = CALL
+            .scope(CallScope::default(), async {
+                record_error(text);
+                is_error_reply(text)
+            })
+            .await;
+        assert!(inside);
+        assert!(!is_error_reply(text));
     }
 
     /// An app with no account, the given blocklist and an empty alias file.

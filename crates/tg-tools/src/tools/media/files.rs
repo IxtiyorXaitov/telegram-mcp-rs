@@ -121,6 +121,7 @@ pub(crate) async fn readable(
 ) -> Result<PathBuf, String> {
     let roots = effective_roots(ctx).await;
     resolve_readable_file_path(raw_path, &roots, tool, allowlists())
+        .inspect_err(|e| crate::app::record_error(e))
 }
 
 /// The path a tool writes to: the given path or the default file name under the download
@@ -145,6 +146,7 @@ pub(crate) async fn writable(
                 .unwrap_or(tg_core::files::DEFAULT_DOWNLOAD_SUBDIR),
         ),
     )
+    .inspect_err(|e| crate::app::record_error(e))
 }
 
 /// The file size, 0 when it cannot be read.
