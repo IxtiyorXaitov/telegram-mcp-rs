@@ -66,6 +66,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902"
 
 [[package]]
+name = "apple-native-keyring-store"
+version = "1.0.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "02e465454e78fda6f7cd9dab7eb47518ca28c59b1bc392ca865af61452741dd3"
+dependencies = [
+ "keyring-core",
+ "log",
+ "security-framework",
+]
+
+[[package]]
 name = "async-trait"
 version = "0.1.92"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -216,6 +227,12 @@ name = "bytemuck"
 version = "1.25.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "95832e849adfb21180ccb6826a99da14e5d266ae5c2e668e1602cf234f153797"
+
+[[package]]
+name = "byteorder"
+version = "1.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "34fb07aac3b9f547c7af8dc897dfe73c10847b6c71130c364bdd7891d979c816"
 
 [[package]]
 name = "byteorder-lite"
@@ -1194,6 +1211,15 @@ dependencies = [
  "cfg-if",
  "futures-util",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "keyring-core"
+version = "1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "281c851dbae0de36d405299dd463126df4826dc32665c1314e931696b8cdee77"
+dependencies = [
+ "log",
 ]
 
 [[package]]
@@ -2297,9 +2323,12 @@ dependencies = [
 
 [[package]]
 name = "telegram-mcp"
-version = "0.1.5"
+version = "0.2.0"
 dependencies = [
+ "apple-native-keyring-store",
+ "keyring-core",
  "mimalloc",
+ "serde_json",
  "tg-core",
  "tg-mcp",
  "tg-tools",
@@ -2307,11 +2336,12 @@ dependencies = [
  "tokio-util",
  "tracing",
  "tracing-subscriber",
+ "windows-native-keyring-store",
 ]
 
 [[package]]
 name = "telegram-mcp-login"
-version = "0.1.5"
+version = "0.2.0"
 dependencies = [
  "axum",
  "getrandom 0.4.4",
@@ -2344,7 +2374,7 @@ dependencies = [
 
 [[package]]
 name = "tg-auth"
-version = "0.1.5"
+version = "0.2.0"
 dependencies = [
  "base64",
  "getrandom 0.4.4",
@@ -2359,7 +2389,7 @@ dependencies = [
 
 [[package]]
 name = "tg-client"
-version = "0.1.5"
+version = "0.2.0"
 dependencies = [
  "getrandom 0.4.4",
  "proptest",
@@ -2378,7 +2408,7 @@ dependencies = [
 
 [[package]]
 name = "tg-core"
-version = "0.1.5"
+version = "0.2.0"
 dependencies = [
  "crc32fast",
  "foldhash",
@@ -2395,7 +2425,7 @@ dependencies = [
 
 [[package]]
 name = "tg-crypto"
-version = "0.1.5"
+version = "0.2.0"
 dependencies = [
  "aes 0.9.4",
  "base64",
@@ -2414,7 +2444,7 @@ dependencies = [
 
 [[package]]
 name = "tg-mcp"
-version = "0.1.5"
+version = "0.2.0"
 dependencies = [
  "axum",
  "futures",
@@ -2434,7 +2464,7 @@ dependencies = [
 
 [[package]]
 name = "tg-mtproto"
-version = "0.1.5"
+version = "0.2.0"
 dependencies = [
  "flate2",
  "hex",
@@ -2447,7 +2477,7 @@ dependencies = [
 
 [[package]]
 name = "tg-mtsender"
-version = "0.1.5"
+version = "0.2.0"
 dependencies = [
  "getrandom 0.4.4",
  "tg-crypto",
@@ -2459,7 +2489,7 @@ dependencies = [
 
 [[package]]
 name = "tg-net"
-version = "0.1.5"
+version = "0.2.0"
 dependencies = [
  "base64",
  "bytes",
@@ -2481,7 +2511,7 @@ dependencies = [
 
 [[package]]
 name = "tg-session"
-version = "0.1.5"
+version = "0.2.0"
 dependencies = [
  "base64",
  "chacha20poly1305",
@@ -2502,7 +2532,7 @@ dependencies = [
 
 [[package]]
 name = "tg-tools"
-version = "0.1.5"
+version = "0.2.0"
 dependencies = [
  "axum",
  "fs4",
@@ -2533,7 +2563,7 @@ dependencies = [
 
 [[package]]
 name = "tg-updates"
-version = "0.1.5"
+version = "0.2.0"
 dependencies = [
  "thiserror",
  "tl-api",
@@ -2586,7 +2616,7 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 
 [[package]]
 name = "tl-api"
-version = "0.1.5"
+version = "0.2.0"
 dependencies = [
  "hex",
  "serde_json",
@@ -2595,7 +2625,7 @@ dependencies = [
 
 [[package]]
 name = "tl-gen"
-version = "0.1.5"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "tl-parser",
@@ -2603,14 +2633,14 @@ dependencies = [
 
 [[package]]
 name = "tl-mtproto"
-version = "0.1.5"
+version = "0.2.0"
 dependencies = [
  "thiserror",
 ]
 
 [[package]]
 name = "tl-parser"
-version = "0.1.5"
+version = "0.2.0"
 
 [[package]]
 name = "tokio"
@@ -3072,6 +3102,18 @@ name = "windows-link"
 version = "0.101.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f4e57b2aae53a240c62b65069a63eaf8d5fa747f5d0d8e670c5210a98847bce4"
+
+[[package]]
+name = "windows-native-keyring-store"
+version = "1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "063426e76fdec7438d56bb777f67e318a84a25c707b07e575cb8b78e10c028f8"
+dependencies = [
+ "byteorder",
+ "keyring-core",
+ "windows-sys 0.61.2",
+ "zeroize",
+]
 
 [[package]]
 name = "windows-sys"

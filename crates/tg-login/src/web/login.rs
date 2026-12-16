@@ -133,10 +133,23 @@ pub(crate) async fn connect(
     let net = TcpNetwork::new(Connector::new(proxy), dc_env, false);
     let mut cfg = ClientConfig::new(creds.api_id);
     cfg.init = crate::init_params(creds.api_id, env);
-    let (client, incoming) = Client::connect(cfg, net, store)
-        .await
-        .map_err(|e| Failure::unavailable(format!("Telegram cannot be reached: {e}")))?;
+    let (client, incoming) = Client::connect(cfg, net, store).await.map_err(|e| {
+        if session.is_some() && session_dead(&e) {
+            Failure::conflict("The saved session is no longer valid. Log in again.")
+        } else {
+            Failure::unavailable(format!("Telegram cannot be reached: {e}"))
+        }
+    })?;
     Ok((Arc::new(client), incoming))
+}
+
+/// Whether Telegram refused a request because the session was logged out or its key is gone.
+pub(crate) fn session_dead(e: &tg_client::Error) -> bool {
+    match e {
+        tg_client::Error::Rpc(r) => r.code == 401,
+        tg_client::Error::Closed(tg_mtsender::Closed::AuthKeyNotFound) => true,
+        _ => false,
+    }
 }
 
 /// Starts a login with `method` (`qr` or `phone`), replacing any login in progress.
@@ -443,6 +456,7 @@ async fn finish_inner(app: &App, id: u64) -> Result<Account, String> {
             (var.as_str(), Some(session.as_str())),
         ],
     )
+    .await
     .map_err(|e| e.message)?;
     // The page keeps using this client to list chats.
     app.setup.lock().await.chats = Some((label.clone(), Arc::clone(&client)));

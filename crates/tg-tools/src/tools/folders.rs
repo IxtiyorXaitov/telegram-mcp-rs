@@ -1518,6 +1518,17 @@ async fn create_folder_on(app: &App, acc: &Account, args: &Args) -> Result<Strin
             let Some(peer) = peer else {
                 return Ok("Failed to resolve a requested chat.".into());
             };
+            if app.policy.blocklist_enabled() && !matches!(peer, enums::InputPeer::InputPeerSelf) {
+                let resolved = Some(ChatIdent::Int(peer_id_or_fail(&peer)?));
+                for ident in [raw_ident(chat), resolved] {
+                    if app.policy.is_blocked(ident, None) {
+                        return Ok(app
+                            .policy
+                            .check_access(ident, None, PolicyAction::Write)
+                            .unwrap_or_default());
+                    }
+                }
+            }
             if app.policy.allowlist_enabled()
                 && !matches!(peer, enums::InputPeer::InputPeerSelf)
                 && !(app

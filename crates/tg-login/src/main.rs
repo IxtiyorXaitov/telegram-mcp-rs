@@ -6,18 +6,20 @@
 #![allow(clippy::print_stdout, clippy::print_stderr)]
 
 mod args;
+mod keychain;
 mod term;
 mod text;
 mod web;
 
-use std::collections::HashMap;
-use std::path::Path;
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use tg_auth::{CodeRequest, QrState, QrToken, SignInError};
 use tg_client::{Client, ClientConfig, InitParams, SessionStore, TcpNetwork};
+use tg_core::secrets;
 use tg_mtsender::Incoming;
 use tg_net::{Connector, DcEnvironment};
 use tg_session::StringSession;
@@ -45,19 +47,49 @@ impl From<term::Eof> for Stop {
     }
 }
 
-/// Process environment first, then `.env` in the working directory, then the per-user
-/// settings file (variables that are already set are not overridden).
+/// Process environment first, then the per-user settings file, then `.env` in the working
+/// directory, which cannot set accounts, credentials or chat limits while a settings file
+/// exists (see [`tg_core::envfile::merge_local`]). Values kept in the system keychain are read
+/// from there.
 pub(crate) struct Env {
-    dotenv: HashMap<String, String>,
+    dotenv: BTreeMap<String, String>,
 }
 
 impl Env {
     fn load() -> Self {
-        let read =
-            |path: &Path| std::fs::read_to_string(path).map_or_default(|t| text::parse_dotenv(&t));
-        let mut dotenv = tg_core::envfile::user_path(|k| std::env::var(k).ok())
-            .map_or_else(HashMap::new, |p| read(&p));
-        dotenv.extend(read(Path::new(".env")));
+        let read = |path: &Path| {
+            std::fs::read_to_string(path).map_or_default(|t| tg_core::envfile::parse(&t))
+        };
+        let settings =
+            tg_core::envfile::user_path(|k| std::env::var(k).ok()).filter(|p| p.is_file());
+        let (mut dotenv, ignored) =
+            tg_core::envfile::merge_local(settings.as_deref().map(read), read(Path::new(".env")));
+        let ignored: Vec<String> = ignored
+            .into_iter()
+            .filter(|k| std::env::var_os(k).is_none())
+            .collect();
+        if !ignored.is_empty() {
+            eprintln!(
+                "Ignoring {} from ./.env: the per-user settings file decides these.",
+                ignored.join(", ")
+            );
+        }
+        // The environment wins, so its variables need no keychain lookup.
+        dotenv.retain(|k, v| !(secrets::is_marker(v) && std::env::var_os(k).is_some()));
+        if dotenv.values().any(|v| secrets::is_marker(v)) {
+            let unresolved = match &settings {
+                Some(path) => {
+                    secrets::resolve(&mut dotenv, path, &keychain::Helper::new(server_binary()))
+                }
+                None => secrets::resolve(&mut dotenv, Path::new(".env"), &secrets::NoStore),
+            };
+            for u in unresolved {
+                eprintln!(
+                    "Warning: {} is kept in the system keychain but cannot be read ({}).",
+                    u.var, u.reason
+                );
+            }
+        }
         Self { dotenv }
     }
 
@@ -66,6 +98,15 @@ impl Env {
             .ok()
             .or_else(|| self.dotenv.get(name).cloned())
     }
+}
+
+/// The telegram-mcp binary next to this one.
+pub(crate) fn server_binary() -> PathBuf {
+    let name = format!("telegram-mcp{}", std::env::consts::EXE_SUFFIX);
+    std::env::current_exe()
+        .ok()
+        .and_then(|p| p.parent().map(|d| d.join(&name)))
+        .unwrap_or_else(|| PathBuf::from(name))
 }
 
 #[derive(Clone)]

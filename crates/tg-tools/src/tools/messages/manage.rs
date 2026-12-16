@@ -15,7 +15,7 @@ use tg_core::policy::PolicyAction;
 use tg_mcp::{Args, RegistryError, ToolContext, ToolError, ToolRegistry};
 use tl_api::{enums, functions, types};
 
-use super::common::{chat_arg, raw_arg, redact_blocked};
+use super::common::{chat_arg, raw_arg};
 use crate::app::{
     App, Target, account_arg, core_entity, error_reply, resolve_entity, with_account,
 };
@@ -195,13 +195,19 @@ fn record_audit(
     revoke: Option<bool>,
     extra: Option<Map<String, Value>>,
 ) {
-    let env = std::env::var("TELEGRAM_AUDIT_LOG").ok();
-    let default_dir = std::env::current_exe()
-        .ok()
-        .and_then(|p| p.parent().map(std::path::Path::to_path_buf))
-        .or_else(|| std::env::current_dir().ok())
-        .unwrap_or_default();
-    let log = AuditLog::new(audit_log_path(env.as_deref(), &default_dir));
+    // One log for the process, so a write failure is reported once.
+    static LOG: std::sync::OnceLock<AuditLog> = std::sync::OnceLock::new();
+    let log = LOG.get_or_init(|| {
+        let get = |k: &str| std::env::var(k).ok();
+        // The per-user state folder; the working directory only when there is no home at all.
+        let default_dir = tg_core::userdirs::state_dir(get)
+            .or_else(|| std::env::current_dir().ok())
+            .unwrap_or_default();
+        AuditLog::new(audit_log_path(
+            get("TELEGRAM_AUDIT_LOG").as_deref(),
+            &default_dir,
+        ))
+    });
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap_or_default();
@@ -296,7 +302,7 @@ async fn delete_scheduled_message(ctx: ToolContext<App>, args: Args) -> Result<S
                 Ok(text) => text,
                 Err(f) => f.reply(TOOL)?,
             };
-            Ok(redact_blocked(app, &[&chat], reply))
+            Ok(reply)
         }
     })
     .await
@@ -481,7 +487,7 @@ async fn forward_message(ctx: ToolContext<App>, args: Args) -> Result<String, To
                 Ok(text) => text,
                 Err(f) => f.reply(TOOL)?,
             };
-            Ok(redact_blocked(app, &[&from, &to], reply))
+            Ok(reply)
         }
     })
     .await
@@ -682,7 +688,7 @@ async fn forward_messages(ctx: ToolContext<App>, args: Args) -> Result<String, T
                         reply
                     }
                 };
-            Ok(redact_blocked(app, &[&from, &to], reply))
+            Ok(reply)
         }
     })
     .await
@@ -851,7 +857,7 @@ async fn delete_message(ctx: ToolContext<App>, args: Args) -> Result<String, Too
                     f.reply(TOOL)?
                 }
             };
-            Ok(redact_blocked(app, &[&chat], reply))
+            Ok(reply)
         }
     })
     .await
@@ -942,7 +948,7 @@ async fn delete_chat_history(ctx: ToolContext<App>, args: Args) -> Result<String
                     f.reply(TOOL)?
                 }
             };
-            Ok(redact_blocked(app, &[&chat], reply))
+            Ok(reply)
         }
     })
     .await
@@ -1106,7 +1112,7 @@ async fn delete_messages_bulk(ctx: ToolContext<App>, args: Args) -> Result<Strin
                     reply
                 }
             };
-            Ok(redact_blocked(app, &[&chat], reply))
+            Ok(reply)
         }
     })
     .await
@@ -1167,7 +1173,7 @@ async fn pin_tool(ctx: ToolContext<App>, args: Args, tool: &str) -> Result<Strin
                 Ok(()) => format!("Message {message_id} unpinned in chat {chat}."),
                 Err(f) => f.reply(tool)?,
             };
-            Ok(redact_blocked(app, &[&chat], reply))
+            Ok(reply)
         }
     })
     .await
@@ -1230,7 +1236,7 @@ async fn unpin_all_messages(ctx: ToolContext<App>, args: Args) -> Result<String,
                 }
                 Err(f) => f.reply(TOOL)?,
             };
-            Ok(redact_blocked(app, &[&chat], reply))
+            Ok(reply)
         }
     })
     .await
@@ -1293,7 +1299,7 @@ async fn send_typing(ctx: ToolContext<App>, args: Args) -> Result<String, ToolEr
                 Ok(text) => text,
                 Err(f) => f.reply(TOOL)?,
             };
-            Ok(redact_blocked(app, &[&chat], reply))
+            Ok(reply)
         }
     })
     .await

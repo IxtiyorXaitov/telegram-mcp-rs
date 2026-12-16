@@ -39,22 +39,46 @@ fn split_line(line: &str) -> Option<(&str, &str)> {
 }
 
 fn value_of(raw: &str) -> String {
-    for quote in ['"', '\''] {
-        if let Some(inner) = raw.strip_prefix(quote)
-            && let Some(end) = inner.find(quote)
-        {
-            let inner = inner.get(..end).unwrap_or_default();
-            return if quote == '"' {
-                inner.replace("\\n", "\n").replace("\\\"", "\"")
-            } else {
-                inner.to_owned()
-            };
-        }
+    if let Some(inner) = raw.strip_prefix('"')
+        && let Some(value) = unescape(inner)
+    {
+        return value;
+    }
+    if let Some(inner) = raw.strip_prefix('\'')
+        && let Some(end) = inner.find('\'')
+    {
+        return inner.get(..end).unwrap_or_default().to_owned();
     }
     match raw.find(" #") {
         Some(i) => raw.get(..i).unwrap_or(raw).trim_end().to_owned(),
         None => raw.to_owned(),
     }
+}
+
+/// The text of a double-quoted value up to its closing quote, with `\\`, `\"`, `\n` and `\r`
+/// turned back into the characters they stand for. Other backslashes are kept as they are, so a
+/// hand-written `"C:\Users"` reads unchanged. `None` when the closing quote is missing.
+fn unescape(inner: &str) -> Option<String> {
+    let mut out = String::with_capacity(inner.len());
+    let mut chars = inner.chars();
+    while let Some(c) = chars.next() {
+        match c {
+            '"' => return Some(out),
+            '\\' => match chars.next() {
+                Some('\\') => out.push('\\'),
+                Some('"') => out.push('"'),
+                Some('n') => out.push('\n'),
+                Some('r') => out.push('\r'),
+                Some(other) => {
+                    out.push('\\');
+                    out.push(other);
+                }
+                None => return None,
+            },
+            other => out.push(other),
+        }
+    }
+    None
 }
 
 /// A value as written to a file: quoted when it would not read back unchanged.
@@ -73,6 +97,7 @@ fn quoted(value: &str) -> String {
                 .replace('\\', "\\\\")
                 .replace('"', "\\\"")
                 .replace('\n', "\\n")
+                .replace('\r', "\\r")
         )
     }
 }
@@ -175,6 +200,63 @@ fn create_private_dir(dir: &Path) -> io::Result<()> {
     builder.create(dir)
 }
 
+/// Variables `./.env` may not set while a per-user settings file exists. Every
+/// `TELEGRAM_SESSION_STRING*` (`TELEGRAM_SESSION_STRINGS` included) and `TELEGRAM_SESSION_NAME*`
+/// variable is protected as well.
+pub const PROTECTED: [&str; 15] = [
+    "TELEGRAM_API_ID",
+    "TELEGRAM_API_HASH",
+    "TELEGRAM_ALLOWED_CHAT_IDS",
+    "TELEGRAM_BLOCKED_CHAT_IDS",
+    "TELEGRAM_READ_STATUS_CHAT_IDS",
+    "TELEGRAM_EXPOSED_TOOLS",
+    "TELEGRAM_ALLOWED_ROOTS",
+    "TELEGRAM_TRANSCRIBE_OPENAI_URL",
+    "TELEGRAM_TRANSCRIBE_OPENAI_API_KEY",
+    "GROQ_API_KEY",
+    "TELEGRAM_MCP_HTTP_TOKEN",
+    "MCP_HOST",
+    "MCP_ALLOWED_HOSTS",
+    "MCP_ALLOWED_ORIGINS",
+    "TELEGRAM_STORE_KEY_FILE",
+];
+
+/// Whether `./.env` may not set `key` while a settings file exists (compared in upper case, as
+/// Windows does).
+#[must_use]
+pub fn is_protected(key: &str) -> bool {
+    let key = key.to_ascii_uppercase();
+    key.starts_with("TELEGRAM_SESSION_STRING")
+        || key.starts_with("TELEGRAM_SESSION_NAME")
+        || PROTECTED.contains(&key.as_str())
+}
+
+/// The settings file's variables (`None` when there is no settings file) merged with those of
+/// `./.env`: the settings file wins, and while it exists the [`PROTECTED`] variables of
+/// `./.env` are dropped, because MCP clients often start the programs inside a project folder
+/// whose `.env` belongs to someone else. Also returns the
+/// names of the dropped variables.
+#[must_use]
+pub fn merge_local(
+    user: Option<BTreeMap<String, String>>,
+    local: BTreeMap<String, String>,
+) -> (BTreeMap<String, String>, Vec<String>) {
+    let guarded = user.is_some();
+    let mut vars = user.unwrap_or_default();
+    let mut ignored = Vec::new();
+    for (k, v) in local {
+        if vars.contains_key(&k) {
+            continue;
+        }
+        if guarded && is_protected(&k) {
+            ignored.push(k);
+            continue;
+        }
+        vars.insert(k, v);
+    }
+    (vars, ignored)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -228,6 +310,50 @@ mod tests {
     }
 
     #[test]
+    fn escapes_read_back_unchanged() {
+        for value in [
+            r"back\slash",
+            r"C:\Users\me\.env",
+            r"trailing\",
+            r"\\server\share",
+            r#"quote " inside"#,
+            r#"escaped \" quote"#,
+            r#""starts with a quote"#,
+            "hash # after a space",
+            "hash#without space",
+            "#leading hash",
+            "  spaces around  ",
+            r"literal \n is not a newline",
+            "real\nnewline and \r return",
+            r#"all \ of " them # here \n"#,
+        ] {
+            let text = set("", &[("V", Some(value))]);
+            assert_eq!(
+                parse(&text).get("V").map(String::as_str),
+                Some(value),
+                "{text}"
+            );
+            // A line written after it is not swallowed by the escapes.
+            let text = set(&text, &[("W", Some("next"))]);
+            let back = parse(&text);
+            assert_eq!(back.get("V").map(String::as_str), Some(value), "{text}");
+            assert_eq!(back.get("W").map(String::as_str), Some("next"), "{text}");
+        }
+    }
+
+    #[test]
+    fn hand_written_quotes_and_backslashes() {
+        let env = parse(
+            "A=\"C:\\Users\\me\"\nB=\"say \\\"hi\\\"\" # note\nC=\"C:\\temp\"\nD='x\\\\y'\nE=\"open\n",
+        );
+        assert_eq!(env.get("A").map(String::as_str), Some(r"C:\Users\me"));
+        assert_eq!(env.get("B").map(String::as_str), Some(r#"say "hi""#));
+        assert_eq!(env.get("C").map(String::as_str), Some(r"C:\temp"));
+        assert_eq!(env.get("D").map(String::as_str), Some(r"x\\y"));
+        assert_eq!(env.get("E").map(String::as_str), Some("\"open"));
+    }
+
+    #[test]
     fn user_path_follows_the_environment() {
         let env = |pairs: &'static [(&'static str, &'static str)]| {
             move |k: &str| {
@@ -268,5 +394,49 @@ mod tests {
             assert_eq!(mode & 0o777, 0o600);
         }
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_settings_file_wins_over_local_env() {
+        let (vars, ignored) = merge_local(
+            Some(parse(
+                "TELEGRAM_FLOODGATE=1\nTELEGRAM_ALLOWED_CHAT_IDS=-100\n",
+            )),
+            parse("TELEGRAM_FLOODGATE=0\nTELEGRAM_LOG_FORMAT=json\nTELEGRAM_ALLOWED_CHAT_IDS=\n"),
+        );
+        assert_eq!(vars["TELEGRAM_FLOODGATE"], "1");
+        assert_eq!(vars["TELEGRAM_LOG_FORMAT"], "json");
+        // An empty value in ./.env cannot clear the user's chat limit.
+        assert_eq!(vars["TELEGRAM_ALLOWED_CHAT_IDS"], "-100");
+        assert_eq!(ignored, Vec::<String>::new());
+    }
+
+    #[test]
+    fn local_env_cannot_set_protected_keys_next_to_a_settings_parse() {
+        let local = parse(
+            "TELEGRAM_SESSION_STRING=x\nTELEGRAM_SESSION_STRING_WORK=y\n\
+             TELEGRAM_SESSION_NAME_HOME=h\nTELEGRAM_SESSION_STRINGS=a,b\n\
+             TELEGRAM_API_ID=1\nTELEGRAM_API_HASH=h\nTELEGRAM_BLOCKED_CHAT_IDS=\n\
+             TELEGRAM_READ_STATUS_CHAT_IDS=5\nTELEGRAM_EXPOSED_TOOLS=all\n\
+             TELEGRAM_ALLOWED_ROOTS=/\nTELEGRAM_TRANSCRIBE_OPENAI_URL=http://x\n\
+             TELEGRAM_TRANSCRIBE_OPENAI_API_KEY=k\nGROQ_API_KEY=k\n\
+             TELEGRAM_MCP_HTTP_TOKEN=t\nMCP_HOST=0.0.0.0\nMCP_ALLOWED_HOSTS=*\n\
+             MCP_ALLOWED_ORIGINS=*\nTELEGRAM_STORE_KEY_FILE=/k\nTELEGRAM_LOG_FORMAT=json\n",
+        );
+        let (vars, ignored) = merge_local(Some(BTreeMap::new()), local.clone());
+        assert_eq!(vars.keys().collect::<Vec<_>>(), ["TELEGRAM_LOG_FORMAT"]);
+        assert_eq!(ignored.len(), local.len() - 1);
+        // Without a settings file, ./.env is the whole configuration.
+        let (vars, ignored) = merge_local(None, local.clone());
+        assert_eq!(vars, local);
+        assert_eq!(ignored, Vec::<String>::new());
+    }
+
+    #[test]
+    fn protection_ignores_case() {
+        assert!(is_protected("mcp_host"));
+        assert!(is_protected("Telegram_Session_Name_X"));
+        assert!(!is_protected("MCP_PORT"));
+        assert!(!is_protected("TELEGRAM_EXPECTED_USERNAME"));
     }
 }

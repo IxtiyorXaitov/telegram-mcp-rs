@@ -26,10 +26,11 @@ use axum::routing::{get, post};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use tg_client::Entity;
+use tg_core::secrets::SecretStore;
 use tl_api::{enums, functions};
 use tokio::sync::{Mutex, Notify};
 
-use crate::{Credentials, Env, TgClient, text};
+use crate::{Credentials, Env, TgClient, server_binary, text};
 
 include!(concat!(env!("OUT_DIR"), "/assets.rs"));
 
@@ -37,6 +38,9 @@ include!(concat!(env!("OUT_DIR"), "/assets.rs"));
 const IDLE_LIMIT: Duration = Duration::from_hours(1);
 /// Most dialogs listed for the chat picker.
 const DIALOG_LIMIT: i64 = 1000;
+/// How long connecting and logging out may each take before the page offers to remove the
+/// account locally.
+const LOGOUT_LIMIT: Duration = Duration::from_secs(15);
 
 /// A failed request: HTTP status and a message for the user.
 #[derive(Debug)]
@@ -92,6 +96,10 @@ pub(crate) struct App {
     pub(crate) env: Env,
     /// The settings file, when one can be named.
     pub(crate) settings: Option<PathBuf>,
+    /// The system keychain, through the server binary.
+    pub(crate) secrets: Arc<dyn SecretStore>,
+    /// Whether the keychain answered at start.
+    pub(crate) keychain: bool,
     pub(crate) setup: Mutex<Setup>,
     last_seen: AtomicU64,
     stop: Notify,
@@ -140,11 +148,18 @@ async fn serve(env: Env, open: bool) -> ExitCode {
     }
     let token = hex::encode(raw);
     let settings = tg_core::envfile::user_path(|k| std::env::var(k).ok());
+    let secrets: Arc<dyn SecretStore> = Arc::new(crate::keychain::Helper::new(server_binary()));
+    let probe = Arc::clone(&secrets);
+    let keychain = tokio::task::spawn_blocking(move || probe.available())
+        .await
+        .unwrap_or(false);
     let app = Arc::new(App {
         token: token.clone(),
         port,
         env,
         settings,
+        secrets,
+        keychain,
         setup: Mutex::new(Setup::default()),
         last_seen: AtomicU64::new(now_secs()),
         stop: Notify::new(),
@@ -373,15 +388,6 @@ fn bundled_credentials(id: Option<&str>, hash: Option<&str>) -> Option<Credentia
     })
 }
 
-/// The telegram-mcp binary next to this one.
-fn server_binary() -> PathBuf {
-    let name = format!("telegram-mcp{}", std::env::consts::EXE_SUFFIX);
-    std::env::current_exe()
-        .ok()
-        .and_then(|p| p.parent().map(|d| d.join(&name)))
-        .unwrap_or_else(|| PathBuf::from(name))
-}
-
 /// Variables a client entry needs besides the command: the settings file, when it is not the
 /// default one.
 fn client_env(app: &App) -> Vec<(String, String)> {
@@ -420,6 +426,7 @@ async fn state(State(app): State<Arc<App>>) -> Reply {
     Ok(Json(json!({
         "version": env!("CARGO_PKG_VERSION"),
         "settings_file": app.settings.as_ref().map(|p| p.display().to_string()),
+        "secrets": settings::backend(&app, &saved),
         "test_dc": tg_net::DcEnvironment::from_flag(app.env.get("TELEGRAM_TEST_DC").as_deref()) == tg_net::DcEnvironment::Test,
         "credentials": creds.as_ref().map(|(c, from)| json!({ "api_id": c.api_id, "from": from })),
         "accounts": accounts,
@@ -478,6 +485,9 @@ struct StartIn {
     #[serde(default)]
     label: String,
     method: String,
+    /// Log in again to an account that is already saved, replacing its session.
+    #[serde(default)]
+    replace: bool,
 }
 
 async fn login_start(State(app): State<Arc<App>>, Json(input): Json<StartIn>) -> Reply {
@@ -489,6 +499,25 @@ async fn login_start(State(app): State<Arc<App>>, Json(input): Json<StartIn>) ->
         return Err(Failure::bad(
             "Use only letters, digits and _ in the account name.",
         ));
+    }
+    let saved = settings::read(&app)
+        .get(&text::env_var_name(&label))
+        .is_some_and(|v| !v.trim().is_empty());
+    if input.replace {
+        if !saved {
+            return Err(Failure::conflict(
+                "This account is no longer saved. Add it again.",
+            ));
+        }
+    } else if text::is_reserved_label(&label) {
+        return Err(Failure::bad(
+            "The name default belongs to the main account. Choose another name.",
+        ));
+    } else if saved {
+        return Err(Failure::conflict(format!(
+            "An account named {} is already saved. Use Log in again on it to replace its session.",
+            if label.is_empty() { "main" } else { &label }
+        )));
     }
     let step = login::start(&app, creds, label, input.method == "qr").await?;
     Ok(step_json(&step))
@@ -591,19 +620,101 @@ struct LabelIn {
     label: String,
 }
 
-async fn remove_account(State(app): State<Arc<App>>, Json(input): Json<LabelIn>) -> Reply {
-    let var = text::env_var_name(&text::canonical_label(&input.label));
-    settings::save(&app, &[(var.as_str(), None)])?;
-    let mut setup = app.setup.lock().await;
-    if setup
-        .chats
-        .as_ref()
-        .is_some_and(|(l, _)| *l == text::canonical_label(&input.label))
-        && let Some((_, client)) = setup.chats.take()
-    {
+#[derive(Deserialize)]
+struct RemoveIn {
+    #[serde(default)]
+    label: String,
+    /// Only delete the session here, without logging it out on Telegram.
+    #[serde(default)]
+    local: bool,
+}
+
+/// Logs the account out on Telegram, then deletes its session from the settings file and the
+/// keychain. When Telegram cannot be reached nothing is deleted, and the page offers `local`.
+async fn remove_account(State(app): State<Arc<App>>, Json(input): Json<RemoveIn>) -> Reply {
+    let label = text::canonical_label(&input.label);
+    let var = text::env_var_name(&label);
+    let client = {
+        let mut setup = app.setup.lock().await;
+        if setup.chats.as_ref().is_some_and(|(l, _)| *l == label) {
+            setup.chats.take().map(|(_, c)| c)
+        } else {
+            None
+        }
+    };
+    let logged_out = if input.local {
+        Ok(false)
+    } else {
+        log_out(&app, &label, client.clone()).await
+    };
+    if let Some(client) = client {
         tokio::spawn(async move { client.disconnect().await });
     }
-    Ok(Json(Value::Null))
+    let logged_out = logged_out?;
+    settings::save(&app, &[(var.as_str(), None)]).await?;
+    Ok(Json(json!({ "logged_out": logged_out })))
+}
+
+/// Ends the saved session of `label` on Telegram. `Ok(false)` when there is nothing to end: no
+/// session is saved, or Telegram no longer accepts it.
+async fn log_out(
+    app: &Arc<App>,
+    label: &str,
+    client: Option<Arc<TgClient>>,
+) -> Result<bool, Failure> {
+    let session = match settings::value(app, &text::env_var_name(label)).await {
+        Ok(Some(s)) => zeroize::Zeroizing::new(s),
+        Ok(None) | Err(settings::Unreadable::Missing) => return Ok(false),
+        Err(settings::Unreadable::Failed(e)) => {
+            return Err(Failure::unavailable(format!(
+                "The session could not be read from the system keychain ({e}), so it was not \
+                 logged out."
+            )));
+        }
+    };
+    if tg_session::StringSession::decode(&session).is_err() {
+        return Ok(false);
+    }
+    let client = if let Some(c) = client {
+        c
+    } else {
+        let (creds, _) = credentials(app).await.ok_or_else(|| {
+            Failure::unavailable("Without the API ID and hash the session cannot be logged out.")
+        })?;
+        let connect = login::connect(app, &creds, label, Some(&session));
+        match tokio::time::timeout(LOGOUT_LIMIT, connect).await {
+            Ok(Ok((client, incoming))) => {
+                drain(incoming);
+                client
+            }
+            Ok(Err(e)) if e.status == StatusCode::CONFLICT => return Ok(false),
+            Ok(Err(e)) => return Err(e),
+            Err(_) => return Err(not_in_time()),
+        }
+    };
+    let result = tokio::time::timeout(LOGOUT_LIMIT, tg_auth::log_out(&*client)).await;
+    {
+        let client = Arc::clone(&client);
+        tokio::spawn(async move { client.disconnect().await });
+    }
+    match result {
+        Ok(Ok(())) => Ok(true),
+        Ok(Err(e)) if login::session_dead(&e) => Ok(false),
+        Ok(Err(e)) => Err(Failure::unavailable(format!(
+            "Telegram could not log the session out: {}",
+            crate::describe(&e, "auth.logOut")
+        ))),
+        Err(_) => Err(not_in_time()),
+    }
+}
+
+fn not_in_time() -> Failure {
+    Failure::unavailable("Telegram did not answer in time, so the session was not logged out.")
+}
+
+/// Reads and drops the updates of a client that does not need them.
+fn drain(mut incoming: tokio::sync::mpsc::Receiver<tg_mtsender::Incoming>) {
+    tokio::spawn(async move { while incoming.recv().await.is_some() {} });
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -616,20 +727,26 @@ async fn chat_client(app: &Arc<App>, label: &str) -> Result<Arc<TgClient>, Failu
     {
         return Ok(Arc::clone(c));
     }
-    let saved = settings::read(app);
-    let session = saved
-        .get(&text::env_var_name(label))
-        .cloned()
-        .ok_or_else(|| Failure::conflict("Log in first."))?;
+    let session = match settings::value(app, &text::env_var_name(label)).await {
+        Ok(Some(s)) => zeroize::Zeroizing::new(s),
+        Ok(None) => return Err(Failure::conflict("Log in first.")),
+        Err(settings::Unreadable::Missing) => {
+            return Err(Failure::conflict(
+                "The saved session is missing from the system keychain. Log in again.",
+            ));
+        }
+        Err(settings::Unreadable::Failed(e)) => {
+            return Err(Failure::unavailable(format!(
+                "The session could not be read from the system keychain: {e}"
+            )));
+        }
+    };
     let (creds, _) = credentials(app)
         .await
         .ok_or_else(|| Failure::bad("Enter your API ID and hash first."))?;
     let (client, incoming) = login::connect(app, &creds, label, Some(&session)).await?;
     // Updates are not needed here.
-    tokio::spawn(async move {
-        let mut incoming = incoming;
-        while incoming.recv().await.is_some() {}
-    });
+    drain(incoming);
     match client.get_me().await {
         Ok(Some(_)) => {}
         Ok(None) => {
@@ -706,31 +823,17 @@ async fn chats(State(app): State<Arc<App>>, Json(input): Json<LabelIn>) -> Reply
 #[derive(Deserialize)]
 struct AccessIn {
     mode: String,
+    /// Chat ids, and entries such as `@team` or `-100123:4` as the page received them.
     #[serde(default)]
-    chat_ids: Vec<i64>,
+    chats: Vec<settings::Entry>,
 }
 
 async fn set_access(State(app): State<Arc<App>>, Json(input): Json<AccessIn>) -> Reply {
-    let list = input
-        .chat_ids
-        .iter()
-        .map(ToString::to_string)
-        .collect::<Vec<_>>()
-        .join(",");
-    let (allow, block) = match input.mode.as_str() {
-        "all" => (None, None),
-        "allow" if !list.is_empty() => (Some(list.as_str()), None),
-        "block" if !list.is_empty() => (None, Some(list.as_str())),
-        "allow" | "block" => return Err(Failure::bad("Choose at least one chat.")),
-        _ => return Err(Failure::bad("Unknown access mode.")),
-    };
-    settings::save(
-        &app,
-        &[
-            ("TELEGRAM_ALLOWED_CHAT_IDS", allow),
-            ("TELEGRAM_BLOCKED_CHAT_IDS", block),
-        ],
-    )?;
+    let changes = settings::access_changes(&settings::read(&app), &input.mode, &input.chats)
+        .map_err(Failure::bad)?;
+    let changes: Vec<(&str, Option<&str>)> =
+        changes.iter().map(|(k, v)| (*k, v.as_deref())).collect();
+    settings::save(&app, &changes).await?;
     Ok(Json(settings::access(&settings::read(&app))))
 }
 
