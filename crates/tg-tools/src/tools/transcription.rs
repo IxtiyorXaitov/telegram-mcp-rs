@@ -150,8 +150,20 @@ pub(crate) fn default_engine() -> Result<Engine, String> {
 /// # Errors
 /// An invalid `TELEGRAM_TRANSCRIBE` or `TELEGRAM_TRANSCRIBE_ENGINE`.
 pub fn validate_config() -> Result<(), String> {
-    transcribe_mode()?;
-    default_engine()?;
+    check_default_engine(transcribe_mode()?, default_engine()?)
+}
+
+/// Refuses a default engine that cannot work in this build while transcription is on: the
+/// local `whisper` engine would fail on every call.
+fn check_default_engine(mode: Mode, engine: Engine) -> Result<(), String> {
+    if mode != Mode::Off && engine == Engine::Whisper {
+        return Err(
+            "TELEGRAM_TRANSCRIBE_ENGINE=whisper is not available in this build (there is no local \
+             transcription). Set TELEGRAM_TRANSCRIBE_ENGINE to groq, openai or telegram, or \
+             unset it."
+                .to_owned(),
+        );
+    }
     Ok(())
 }
 
@@ -1345,6 +1357,16 @@ async fn fetch_message(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn whisper_is_refused_as_the_default_engine() {
+        let err = check_default_engine(Mode::OnDemand, Engine::Whisper).unwrap_err();
+        assert!(err.contains("TELEGRAM_TRANSCRIBE_ENGINE"), "{err}");
+        assert!(check_default_engine(Mode::Auto, Engine::Whisper).is_err());
+        // Nothing transcribes when transcription is off.
+        assert!(check_default_engine(Mode::Off, Engine::Whisper).is_ok());
+        assert!(check_default_engine(Mode::Auto, Engine::Groq).is_ok());
+    }
 
     #[test]
     fn cache_lives_in_the_user_cache_or_a_subfolder_of_the_given_one() {
