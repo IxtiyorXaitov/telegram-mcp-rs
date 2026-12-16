@@ -11,7 +11,8 @@ use tg_core::aliases::{AliasStore, Aliases, fuzzy_aliases_enabled};
 use tg_core::errors::{CodePrefix, Failure, format_error};
 use tg_core::ids::{Entity as CoreEntity, EntityKind};
 use tg_core::policy::{
-    ChatIdent, ChatPolicy, PolicyAction, is_chat_param, topic_limited_tool_message,
+    ChatIdent, ChatPolicy, PolicyAction, blocked_message, is_blocklist_param, is_chat_param,
+    topic_limited_tool_message,
 };
 use tg_core::validate::{IdCheck, IdValue, after_title_lookup, check_id, dialog_title_key};
 use tg_mcp::ToolError;
@@ -30,11 +31,8 @@ struct CallScope {
     gate: Option<Arc<std::sync::Mutex<Floodgate>>>,
     label: Option<String>,
     flooded: std::cell::Cell<bool>,
-    /// A write tool touched a blocklisted chat: its reply is withheld.
-    redact: std::cell::Cell<bool>,
-    /// Chat arguments that went through `validate_target`,
-    /// with the kind of action the tool performs.
-    targets: std::cell::RefCell<Vec<(Target, PolicyAction)>>,
+    /// Chat and user arguments that went through `validate_target`.
+    targets: std::cell::RefCell<Vec<Checked>>,
     /// The tool's shared state, for the checks `resolve_entity` makes.
     app: Option<Arc<App>>,
     /// Error replies built during the call; a result equal to one of them is an error.
@@ -70,14 +68,24 @@ fn current_call() -> (String, Option<Arc<std::sync::Mutex<Floodgate>>>) {
         .unwrap_or_default()
 }
 
-fn current_app_and_targets() -> (Option<Arc<App>>, Vec<(Target, PolicyAction)>) {
+/// A chat or user argument that went through `validate_target`, as `resolve_entity` checks it
+/// again once resolved.
+#[derive(Debug, Clone)]
+struct Checked {
+    target: Target,
+    action: PolicyAction,
+    /// A chat argument (the allowlist applies too), not only a user one (blocklist only).
+    chat: bool,
+}
+
+fn current_app_and_targets() -> (Option<Arc<App>>, Vec<Checked>) {
     CALL.try_with(|c| (c.app.clone(), c.targets.borrow().clone()))
         .unwrap_or_default()
 }
 
 /// Runs `fut` with `label` as the account the flood gate charges; returns whether a flood
 /// wait was reported meanwhile.
-async fn charged<T>(label: Option<String>, fut: impl Future<Output = T>) -> (T, bool, bool) {
+async fn charged<T>(label: Option<String>, fut: impl Future<Output = T>) -> (T, bool) {
     let (tool, gate) = current_call();
     let (app, targets) = current_app_and_targets();
     let scope = CallScope {
@@ -88,21 +96,57 @@ async fn charged<T>(label: Option<String>, fut: impl Future<Output = T>) -> (T, 
         targets: std::cell::RefCell::new(targets),
         ..CallScope::default()
     };
-    let (out, flooded, redact, errors) = CALL
+    let (out, flooded, errors) = CALL
         .scope(scope, async move {
             let out = fut.await;
-            let (flooded, redact, errors) =
-                CALL.with(|c| (c.flooded.get(), c.redact.get(), c.errors.take()));
-            (out, flooded, redact, errors)
+            let (flooded, errors) = CALL.with(|c| (c.flooded.get(), c.errors.take()));
+            (out, flooded, errors)
         })
         .await;
     // Error replies built for this account belong to the whole call.
     let _ = CALL.try_with(|c| c.errors.borrow_mut().extend(errors));
-    (out, flooded, redact)
+    (out, flooded)
 }
 
-/// What a write tool answers after acting on a blocklisted chat.
-pub const REDACTED: &str = "Action response omitted because the chat is blocklisted.";
+/// The refusal for a call whose arguments name a blocklisted chat, checked on the arguments
+/// as written (aliases followed) before the tool runs, so nothing reaches Telegram. A name that
+/// only resolves to a blocklisted chat is caught later, by `validate_target` and
+/// `resolve_entity`, still before the tool acts.
+fn blocked_argument(app: &App, tool: &str, args: &Args) -> Option<String> {
+    if !app.policy.blocklist_enabled() {
+        return None;
+    }
+    let saved = app.load_aliases();
+    for (name, value) in args.as_map() {
+        if !is_blocklist_param(name) {
+            continue;
+        }
+        let items: Vec<&Value> = match value {
+            Value::Array(items) => items.iter().collect(),
+            other => vec![other],
+        };
+        for item in items {
+            // The value as written, then the id a saved alias gives it.
+            let (written, aliased) = match item {
+                Value::Number(n) => (n.as_i64().map(Target::Id), None),
+                Value::String(text) => {
+                    let aliased = match check_id(&id_value(item).0, name, &saved, app.fuzzy) {
+                        IdCheck::Alias(a) => Some(Target::Id(a.id)),
+                        _ => None,
+                    };
+                    (Some(Target::Handle(text.clone())), aliased)
+                }
+                _ => (None, None),
+            };
+            for target in [written, aliased].into_iter().flatten() {
+                if app.policy.is_blocked(Some(target.ident()), None) {
+                    return Some(privacy_reply(tool, &blocked_message(&target)));
+                }
+            }
+        }
+    }
+    None
+}
 
 /// Wraps every handler so it runs with the per-call state that `with_account` and
 /// `error_reply` use for the flood gate.
@@ -118,6 +162,7 @@ pub fn with_call_scope(reg: &ToolRegistry<App>) -> ToolRegistry<App> {
         let tool = name.clone();
         let wrapped = move |ctx: ToolContext<App>, args: Args| {
             let handler = std::sync::Arc::clone(&handler);
+            let tool_name = tool.clone();
             let scope = CallScope {
                 tool: tool.clone(),
                 gate: Some(Arc::clone(&ctx.state().floodgate)),
@@ -125,6 +170,9 @@ pub fn with_call_scope(reg: &ToolRegistry<App>) -> ToolRegistry<App> {
                 ..CallScope::default()
             };
             CALL.scope(scope, async move {
+                if let Some(refusal) = blocked_argument(ctx.state(), &tool_name, &args) {
+                    return Ok(ToolOutput::Error(refusal));
+                }
                 // Error replies are reported as errors (`isError`).
                 match handler.call(ctx, args).await {
                     Ok(ToolOutput::Text(text)) if is_error_reply(&text) => {
@@ -364,17 +412,20 @@ pub async fn validate_target(
         IdCheck::NeedsTitleLookup(_) => unreachable_title(),
         IdCheck::Invalid(msg) => return Err(validation_reply(tool, &msg)),
     };
-    if is_chat_param(param) {
-        let _ = CALL.try_with(|c| c.targets.borrow_mut().push((target.clone(), action)));
+    if is_blocklist_param(param) {
+        let checked = Checked {
+            target: target.clone(),
+            action,
+            chat: is_chat_param(param),
+        };
+        let _ = CALL.try_with(|c| c.targets.borrow_mut().push(checked));
+    }
+    if is_blocklist_param(param) && app.policy.is_blocked(Some(target.ident()), None) {
+        return Err(privacy_reply(tool, &blocked_message(&target)));
     }
     if is_chat_param(param) && app.policy.has_chat_policy() {
-        if action == PolicyAction::Write && app.policy.is_blocked(Some(target.ident()), None) {
-            let _ = CALL.try_with(|c| c.redact.set(true));
-        }
         let mut err = None;
-        if action == PolicyAction::Read && app.policy.is_blocked(Some(target.ident()), None) {
-            err = app.policy.check_access(Some(target.ident()), None, action);
-        } else if app.policy.allowlist_enabled()
+        if app.policy.allowlist_enabled()
             && !app.policy.is_allowed(Some(target.ident()), None, action)
         {
             let mut entity = None;
@@ -566,10 +617,10 @@ async fn resolve_lookup(
 }
 
 /// `resolve_entity`: the client lookup, a dialog warm-up on a cold cache, and the marked-id
-/// fallback for a bare positive id (not for an id from an alias). For a chat argument that went
-/// through `validate_target` while a chat policy is set, the resolved peer is checked again: a
-/// blocklisted chat is refused for reading tools (and the reply of a
-/// writing tool withheld), and under an allowlist the peer must be the allowed one.
+/// fallback for a bare positive id (not for an id from an alias). For a chat or user argument
+/// that went through `validate_target` while a chat policy is set, the resolved peer is checked
+/// again: a blocklisted chat is refused, reading and writing tools alike, and for a chat
+/// argument under an allowlist the peer must be the allowed one.
 ///
 /// # Errors
 /// The last resolution error, or [`ResolveError::Denied`].
@@ -621,32 +672,34 @@ async fn resolve_with_policy(
     account: &Account,
     target: &Target,
     app: Option<&Arc<App>>,
-    targets: &[(Target, PolicyAction)],
+    targets: &[Checked],
 ) -> Result<Entity, ResolveError> {
     let checked = app
         .as_ref()
         .filter(|a| a.policy.has_chat_policy())
         .and_then(|a| {
-            targets
+            let matching = targets
                 .iter()
-                .find(|(t, _)| t.ident() == target.ident())
-                .map(|(_, action)| (Arc::clone(a), *action))
+                .filter(|c| c.target.ident() == target.ident());
+            // A reference given both as a chat and as a user is checked as a chat.
+            matching
+                .clone()
+                .find(|c| c.chat)
+                .or_else(|| matching.clone().next())
+                .map(|c| (Arc::clone(a), c.action, c.chat))
         });
-    let Some((app, action)) = checked else {
+    let Some((app, action, chat)) = checked else {
         return resolve_lookup(account, target, true).await;
     };
     let policy = &app.policy;
-    let allowlist_applies = policy.allowlist_enabled();
+    let allowlist_applies = chat && policy.allowlist_enabled();
     let entity = resolve_lookup(account, target, !allowlist_applies).await?;
     let resolved_id = entity.marked_id().unwrap_or_default();
     let core = core_entity(&entity);
     if policy.is_blocked(Some(ChatIdent::Int(resolved_id)), Some(&core))
         || policy.is_blocked(Some(target.ident()), None)
     {
-        if action == PolicyAction::Read {
-            return Err(ResolveError::Denied(None));
-        }
-        let _ = CALL.try_with(|c| c.redact.set(true));
+        return Err(ResolveError::Denied(None));
     }
     if allowlist_applies {
         if let Target::Id(id) | Target::Alias { id, .. } = target
@@ -793,14 +846,9 @@ where
             return Ok(reply);
         }
         let acc = app.account(account.as_deref()).map_err(ToolError::Failed)?;
-        let (out, flooded, redact) = charged(label.clone(), Box::pin(f(acc))).await;
-        // validate_target may also have run before with_account, in the outer scope.
-        let redact = redact || CALL.try_with(|c| c.redact.get()).unwrap_or(false);
+        let (out, flooded) = charged(label.clone(), Box::pin(f(acc))).await;
         lock(gate).settle(&tool, label.as_deref(), flooded);
-        return match out {
-            Ok(_) if redact && !readonly => Ok(REDACTED.to_owned()),
-            other => other,
-        };
+        return out;
     }
     if !readonly {
         return Ok(format!(
@@ -817,7 +865,7 @@ where
             let Some(fut) = fut else {
                 return (label, admitted.unwrap_or_default(), false);
             };
-            let (out, flooded, _) = charged(Some(label.clone()), fut).await;
+            let (out, flooded) = charged(Some(label.clone()), fut).await;
             lock(gate).settle(&tool, Some(&label), flooded);
             match out {
                 Ok(text) => (label, text, false),
@@ -850,6 +898,124 @@ mod tests {
         )));
         assert!(!is_error_reply("Message sent successfully. message_id=1"));
         assert!(!is_error_reply("No drafts found."));
+    }
+
+    /// An app with no account, the given blocklist and an empty alias file.
+    fn blocked_app(dir: &tempfile::TempDir, blocked: &str) -> App {
+        let aliases = dir.path().join("aliases.json");
+        App::from_env(Accounts::default(), |k| match k {
+            "TELEGRAM_BLOCKED_CHAT_IDS" => Some(blocked.to_owned()),
+            "TELEGRAM_ALIASES_FILE" => Some(aliases.display().to_string()),
+            "HOME" => Some(dir.path().display().to_string()),
+            _ => None,
+        })
+    }
+
+    fn args(v: Value) -> Args {
+        match v {
+            Value::Object(map) => Args::from_validated(map),
+            _ => Args::default(),
+        }
+    }
+
+    #[test]
+    fn blocked_arguments_are_refused_before_the_tool_runs() {
+        let dir = tempfile::tempdir().unwrap();
+        let app = blocked_app(&dir, "-5, @bad, @spam_channel");
+        let refused = |v: Value| blocked_argument(&app, "send_message", &args(v));
+        let reply = refused(serde_json::json!({"chat_id": -5, "message": "hi"})).unwrap();
+        assert!(reply.contains("TELEGRAM_BLOCKED_CHAT_IDS"), "{reply}");
+        assert!(refused(serde_json::json!({"chat_id": "-5"})).is_some());
+        assert!(refused(serde_json::json!({"chat_id": "@BAD"})).is_some());
+        assert!(refused(serde_json::json!({"from_chat_id": 1, "to_chat_id": "bad"})).is_some());
+        assert!(refused(serde_json::json!({"from_chat_id": -5, "to_chat_id": 1})).is_some());
+        assert!(refused(serde_json::json!({"group_id": 7, "user_ids": [1, -5]})).is_some());
+        assert!(refused(serde_json::json!({"chat_ids": ["@ok", "@bad"]})).is_some());
+        assert!(refused(serde_json::json!({"chat_id": 1, "send_as": "@bad"})).is_some());
+        assert!(refused(serde_json::json!({"chat_id": 1, "user_id": -5})).is_some());
+        // A saved alias is followed.
+        std::fs::write(dir.path().join("aliases.json"), r#"{"boss": {"id": -5}}"#).unwrap();
+        let reply = refused(serde_json::json!({"chat_id": "boss"}));
+        assert!(reply.is_some(), "alias not followed");
+        // Other chats, and numbers that are not chats, pass.
+        assert!(refused(serde_json::json!({"chat_id": 6, "message_id": -5})).is_none());
+        assert!(refused(serde_json::json!({"chat_id": "@good", "message": "@bad"})).is_none());
+        // Without a blocklist nothing is checked.
+        let open = blocked_app(&dir, "");
+        assert!(blocked_argument(&open, "t", &args(serde_json::json!({"chat_id": -5}))).is_none());
+    }
+
+    #[tokio::test]
+    async fn validate_target_refuses_blocked_writes() {
+        let dir = tempfile::tempdir().unwrap();
+        let app = blocked_app(&dir, "-5, @bad, @spam_channel");
+        for action in [PolicyAction::Read, PolicyAction::Write] {
+            for value in [serde_json::json!(-5), serde_json::json!("@Spam_Channel")] {
+                let err = validate_target(&app, None, "send_message", "chat_id", &value, action)
+                    .await
+                    .unwrap_err();
+                assert!(err.contains("TELEGRAM_BLOCKED_CHAT_IDS"), "{err}");
+            }
+            let err = validate_target(
+                &app,
+                None,
+                "invite_to_group",
+                "user_ids",
+                &serde_json::json!(-5),
+                action,
+            )
+            .await
+            .unwrap_err();
+            assert!(err.contains("TELEGRAM_BLOCKED_CHAT_IDS"), "{err}");
+        }
+        let ok = validate_target(
+            &app,
+            None,
+            "send_message",
+            "chat_id",
+            &serde_json::json!(6),
+            PolicyAction::Write,
+        )
+        .await;
+        assert_eq!(ok, Ok(Target::Id(6)));
+    }
+
+    #[tokio::test]
+    async fn the_call_scope_stops_a_write_to_a_blocked_chat() {
+        let dir = tempfile::tempdir().unwrap();
+        let app = Arc::new(blocked_app(&dir, "-5"));
+        let ran = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let mut reg = ToolRegistry::<App>::new();
+        let flag = Arc::clone(&ran);
+        reg.register(
+            "send_message",
+            move |_ctx: ToolContext<App>, _args: Args| {
+                let flag = Arc::clone(&flag);
+                async move {
+                    flag.store(true, std::sync::atomic::Ordering::SeqCst);
+                    Ok::<_, ToolError>("Message sent".to_owned())
+                }
+            },
+        )
+        .unwrap();
+        let wrapped = with_call_scope(&reg);
+        let handler = wrapped.get("send_message").unwrap();
+        let ctx = ToolContext::new(Arc::clone(&app), "send_message");
+        let out = handler
+            .call(ctx.clone(), args(serde_json::json!({"chat_id": -5})))
+            .await
+            .unwrap();
+        assert!(
+            matches!(&out, ToolOutput::Error(t) if t.contains("TELEGRAM_BLOCKED_CHAT_IDS")),
+            "{out:?}"
+        );
+        assert!(!ran.load(std::sync::atomic::Ordering::SeqCst));
+        let out = handler
+            .call(ctx, args(serde_json::json!({"chat_id": 6})))
+            .await
+            .unwrap();
+        assert!(matches!(out, ToolOutput::Text(_)));
+        assert!(ran.load(std::sync::atomic::Ordering::SeqCst));
     }
 
     #[test]

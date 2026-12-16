@@ -1,7 +1,6 @@
 //! Message tools up to `send_typing`; the rest is in `messages_more`.
 //!
-//! - [`common`]: checks the shared layer leaves to these tools (the forum-topic gate and the
-//!   blocklist redaction of write replies).
+//! - [`common`]: argument helpers shared by the message tools.
 
 //! - [`render`]: `message_to_dict`, `format_message_line` and the forum-topic helpers.
 //! - [`rich`]: reading rich (block-format) messages.

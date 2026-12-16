@@ -2260,14 +2260,24 @@ async fn export_chat_invite_on(app: &App, acc: &Account, args: &Args) -> Result<
     })
 }
 
+/// Whether the chat an invite leads to is blocklisted.
+fn invite_chat_blocked(app: &App, chat: &enums::Chat) -> bool {
+    let core = core_entity(&Entity::Chat(chat.clone()));
+    app.policy
+        .is_blocked(Some(ChatIdent::Int(chat_marked(chat))), Some(&core))
+}
+
+/// The refusal for an invite that leads to a blocklisted chat (known before joining when the
+/// user is already a member or the invite shows a preview).
+fn blocked_invite_reply(tool: &str) -> String {
+    tg_core::errors::privacy_refusal(tool, Some(tg_core::errors::ACCESS_DENIED_DEFAULT))
+}
+
 /// The reply after joining by invite (or finding the user already a member).
 fn invite_chat_result(app: &App, chat: &enums::Chat, already_member: bool) -> String {
-    let entity = Entity::Chat(chat.clone());
-    let core = core_entity(&entity);
-    if app
-        .policy
-        .is_blocked(Some(ChatIdent::Int(chat_marked(chat))), Some(&core))
-    {
+    if invite_chat_blocked(app, chat) {
+        // Only reached after joining an invite that showed no chat beforehand: say nothing
+        // more about a blocklisted chat.
         return if already_member {
             "Already a member of this chat."
         } else {
@@ -2337,6 +2347,9 @@ async fn join_chat_by_link_on(app: &App, acc: &Account, args: &Args) -> Result<S
     let mut caused_by = "messages.checkChatInvite";
     let res: Result<String, Fail> = async {
         if let Some(chat) = check_chat_invite(acc, &hash, true).await? {
+            if invite_chat_blocked(app, &chat) {
+                return Ok(blocked_invite_reply(T));
+            }
             return Ok(invite_chat_result(app, &chat, true));
         }
         caused_by = "messages.importChatInvite";
@@ -2367,6 +2380,9 @@ async fn import_chat_invite_on(app: &App, acc: &Account, args: &Args) -> Result<
     let raw_hash: String = args.get("hash")?;
     let hash = raw_hash.strip_prefix('+').unwrap_or(&raw_hash);
     if let Ok(Some(chat)) = check_chat_invite(acc, hash, false).await {
+        if invite_chat_blocked(app, &chat) {
+            return Ok(blocked_invite_reply(T));
+        }
         return Ok(invite_chat_result(app, &chat, true));
     }
     Ok(match join_invited_chat(app, acc, hash).await {

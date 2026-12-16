@@ -20,7 +20,7 @@ use tg_core::time::{DateTime, ScheduleDate, parse_schedule_date};
 use tg_mcp::{Args, RegistryError, ToolContext, ToolError, ToolRegistry};
 use tl_api::{enums, functions, types};
 
-use super::common::{chat_arg, raw_arg, redact_blocked};
+use super::common::{chat_arg, raw_arg};
 use crate::app::{
     App, Target, account_arg, core_entity, error_reply, resolve_entity, validate_target,
     with_account,
@@ -883,7 +883,7 @@ async fn send_message_on(app: &App, acc: Arc<Account>, args: &Args) -> Result<St
         Err(reply) => return Ok(reply),
     };
     let reply = send_message_body(app, &acc, args, &target).await?;
-    Ok(redact_blocked(app, &[&target], reply))
+    Ok(reply)
 }
 
 async fn send_message_body(
@@ -1046,7 +1046,7 @@ async fn send_scheduled_on(app: &App, acc: Arc<Account>, args: &Args) -> Result<
         Err(reply) => return Ok(reply),
     };
     let reply = send_scheduled_body(&acc, args, &target).await?;
-    Ok(redact_blocked(app, &[&target], reply))
+    Ok(reply)
 }
 
 async fn send_scheduled_body(
@@ -1144,7 +1144,7 @@ async fn edit_message_on(app: &App, acc: Arc<Account>, args: &Args) -> Result<St
         Err(reply) => return Ok(reply),
     };
     let reply = edit_message_body(&acc, args, &target).await?;
-    Ok(redact_blocked(app, &[&target], reply))
+    Ok(reply)
 }
 
 /// The reply when an edit would not change the message.
@@ -1378,7 +1378,7 @@ async fn set_default_send_as_on(
         }
         Err(e) => error_reply(TOOL, &e),
     };
-    Ok(redact_blocked(app, &[&chat], reply))
+    Ok(reply)
 }
 
 #[cfg(test)]

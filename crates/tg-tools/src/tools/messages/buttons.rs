@@ -11,7 +11,7 @@ use tg_core::time::isoformat_utc;
 use tg_mcp::{Args, RegistryError, ToolContext, ToolError, ToolRegistry};
 use tl_api::{enums, functions, types};
 
-use super::common::{chat_arg, raw_arg, redact_blocked};
+use super::common::{chat_arg, raw_arg};
 use crate::app::{App, Target, account_arg, error_reply, resolve_entity, with_account};
 use crate::runtime::Account;
 
@@ -606,7 +606,7 @@ async fn press_inline_button_on(
         Err(reply) => return Ok(reply),
     };
     let reply = press(acc, &target, args).await;
-    Ok(redact_blocked(app, &[&target], reply))
+    Ok(reply)
 }
 
 async fn press(acc: &Account, target: &Target, args: &Args) -> String {
