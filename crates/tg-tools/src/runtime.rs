@@ -3,6 +3,7 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::time::Duration;
 
 use tg_client::updates::{OwnUpdates, RunnerConfig};
 use tg_client::{Client, ClientConfig, SessionStore, TcpNetwork};
@@ -67,12 +68,35 @@ pub enum RuntimeError {
     BadApiId,
     /// No session at all.
     #[error(
-        "Error: No Telegram session configured. Set TELEGRAM_SESSION_STRING or TELEGRAM_SESSION_STRING_<LABEL> in .env"
+        "Error: No Telegram session configured. Run `telegram-mcp-login --web` to log in, or set TELEGRAM_SESSION_STRING or TELEGRAM_SESSION_STRING_<LABEL>."
     )]
     NoAccounts,
-    /// Anything else while starting a client.
+    /// A failure that may pass by itself (no network, Telegram unreachable, the session lock
+    /// held by another process): the account is retried with backoff.
     #[error("{0}")]
     Start(String),
+    /// A failure only the user can fix (logged out, wrong account, broken configuration):
+    /// retried rarely, and only when the session lives in a file a new login can change.
+    #[error("{0}")]
+    Config(String),
+}
+
+/// The message for an account whose session Telegram no longer accepts.
+#[must_use]
+pub fn logged_out_message(label: &str) -> String {
+    let who = if label == "default" {
+        "The Telegram account".to_owned()
+    } else {
+        format!("Telegram account '{label}'")
+    };
+    let again = if label == "default" {
+        "log in again".to_owned()
+    } else {
+        format!("log in to '{label}' again")
+    };
+    format!(
+        "{who} is logged out: Telegram no longer accepts its session. Run `telegram-mcp-login --web` and {again}, then restart the MCP server."
+    )
 }
 
 /// API credentials.
@@ -111,8 +135,9 @@ pub fn credentials(get: impl Fn(&str) -> Option<String>) -> Result<Credentials, 
 }
 
 /// Resolves a session name: empty, absolute and `:memory:` names are kept; a relative name
-/// is taken from `project_root` when the file (or `<name>.session`) exists there or `cwd` is
-/// inside the project, else it is left relative.
+/// is taken from `project_root` when the file (or `<name>.redb`, the store that is opened, or a
+/// `<name>.session` to import) exists there or `cwd` is inside the project, else it is left
+/// relative.
 #[must_use]
 pub fn resolve_session_path(name: &str, project_root: &Path, cwd: &Path) -> PathBuf {
     let p = Path::new(name);
@@ -121,11 +146,12 @@ pub fn resolve_session_path(name: &str, project_root: &Path, cwd: &Path) -> Path
     }
     let candidate = project_root.join(name);
     let exists = |c: &Path| {
-        c.exists() || {
-            let mut s = c.as_os_str().to_owned();
-            s.push(".session");
-            Path::new(&s).exists()
-        }
+        c.exists()
+            || [".redb", ".session"].iter().any(|ext| {
+                let mut s = c.as_os_str().to_owned();
+                s.push(ext);
+                Path::new(&s).exists()
+            })
     };
     if exists(&candidate) {
         return candidate;
@@ -269,7 +295,7 @@ fn init_params(api_id: i32, get: &impl Fn(&str) -> Option<String>) -> tg_client:
 
 async fn open_store(spec: &AccountSpec) -> Result<Arc<tg_session::Store>, RuntimeError> {
     let err =
-        |e: &dyn std::fmt::Display| RuntimeError::Start(format!("Error starting client: {e}"));
+        |e: &dyn std::fmt::Display| RuntimeError::Config(format!("Error starting client: {e}"));
     match &spec.source {
         SessionSource::Memory => Ok(Arc::new(tg_session::Store::memory())),
         SessionSource::String(s) => {
@@ -360,7 +386,7 @@ pub async fn connect_account(
     let dc_env = DcEnvironment::from_flag(get("TELEGRAM_TEST_DC").as_deref());
     let store = SessionStore::new(open_store(spec).await?, dc_env);
     let proxy = tg_net::proxy_from_env(label)
-        .map_err(|e| RuntimeError::Start(format!("Error starting client: {e}")))?;
+        .map_err(|e| RuntimeError::Config(format!("Error starting client: {e}")))?;
     // A session briefly seen from two addresses (a VPN reconnect, say) gets
     // AUTH_KEY_DUPLICATED from Telegram; that is retried a few times before giving up.
     let mut attempt = 1u32;
@@ -374,14 +400,14 @@ pub async fn connect_account(
         let duplicated = |e: &tg_client::Error| matches!(e, tg_client::Error::Rpc(r) if r.message == "AUTH_KEY_DUPLICATED");
         let outcome = match Client::connect(cfg, net, store.clone()).await {
             Ok((client, incoming)) => {
-                // Logged in when updates.getState succeeds.
+                // Logged in when updates.getState succeeds; Telegram answers 401 when not.
                 match client.invoke(&functions::updates::GetState).await {
                     Ok(_) => Ok((client, incoming, true)),
-                    Err(e) if duplicated(&e) => {
+                    Err(e) if is_unauthorized(&e) => Ok((client, incoming, false)),
+                    Err(e) => {
                         client.disconnect().await;
                         Err(e)
                     }
-                    Err(_) => Ok((client, incoming, false)),
                 }
             }
             Err(e) => Err(e),
@@ -396,6 +422,9 @@ pub async fn connect_account(
                 tokio::time::sleep(std::time::Duration::from_secs(delay)).await;
                 attempt += 1;
             }
+            Err(e) if is_unauthorized(&e) => {
+                return Err(RuntimeError::Config(logged_out_message(label)));
+            }
             Err(e) => return Err(RuntimeError::Start(format!("Error starting client: {e}"))),
         }
     };
@@ -406,22 +435,21 @@ pub async fn connect_account(
                 "Skipping account '{label}': TELEGRAM_SESSION_NAME names a session that is not logged in, and labelled accounts are configured. Unset TELEGRAM_SESSION_NAME or log that session in to use it as the default account."
             )));
         }
-        return Err(RuntimeError::Start(format!(
-            "Error starting client: Telegram client '{label}' is not authorized. Interactive phone login is disabled for the MCP server because it runs over stdio. Generate a session string with `telegram-mcp-login`, then set TELEGRAM_SESSION_STRING or TELEGRAM_SESSION_STRING_<LABEL> in .env. For existing file sessions, run the login outside the MCP server first."
-        )));
+        return Err(RuntimeError::Config(logged_out_message(label)));
     }
     client.set_authorized(true);
-    let me = client
-        .get_me()
-        .await
-        .map_err(|e| RuntimeError::Start(format!("Error starting client: {e}")))?;
-    let expected = get(&format!(
-        "TELEGRAM_EXPECTED_USERNAME_{}",
-        label.to_uppercase()
-    ))
-    .or_else(|| get("TELEGRAM_EXPECTED_USERNAME"))
-    .map(|v| v.trim().trim_start_matches('@').to_lowercase())
-    .filter(|v| !v.is_empty());
+    let me = match client.get_me().await {
+        Ok(me) => me,
+        Err(e) => {
+            client.disconnect().await;
+            return Err(if is_unauthorized(&e) {
+                RuntimeError::Config(logged_out_message(label))
+            } else {
+                RuntimeError::Start(format!("Error starting client: {e}"))
+            });
+        }
+    };
+    let expected = expected_username(label, &get);
     if let Some(expected) = expected {
         let matches = me.as_ref().is_some_and(|me| {
             me.username
@@ -434,7 +462,7 @@ pub async fn connect_account(
         });
         if !matches {
             client.disconnect().await;
-            return Err(RuntimeError::Start(format!(
+            return Err(RuntimeError::Config(format!(
                 "Error starting client: Telegram client '{label}' is logged in to a different account than TELEGRAM_EXPECTED_USERNAME_{} / TELEGRAM_EXPECTED_USERNAME expects.",
                 label.to_uppercase()
             )));
@@ -460,6 +488,27 @@ pub async fn connect_account(
     })))
 }
 
+/// Whether Telegram refused the session itself (401: logged out, revoked, deactivated).
+fn is_unauthorized(e: &tg_client::Error) -> bool {
+    matches!(e, tg_client::Error::Rpc(r) if r.code == 401)
+}
+
+/// The username an account must be logged in as: `TELEGRAM_EXPECTED_USERNAME_<LABEL>`, else
+/// `TELEGRAM_EXPECTED_USERNAME`, lowercased without `@`. An empty value counts as unset, so an
+/// empty per-account value falls back to the global one instead of turning the check off.
+fn expected_username(label: &str, get: &impl Fn(&str) -> Option<String>) -> Option<String> {
+    let clean = |v: String| {
+        let v = v.trim().trim_start_matches('@').to_lowercase();
+        (!v.is_empty()).then_some(v)
+    };
+    get(&format!(
+        "TELEGRAM_EXPECTED_USERNAME_{}",
+        label.to_uppercase()
+    ))
+    .and_then(clean)
+    .or_else(|| get("TELEGRAM_EXPECTED_USERNAME").and_then(clean))
+}
+
 /// Lock identity of a configured source. `None` for sessions no other process can share:
 /// `:memory:` and string sessions without an auth key. Undecodable strings also give `None`; opening the store reports them.
 fn session_identity(source: &SessionSource, cwd: &Path) -> Option<Vec<u8>> {
@@ -479,7 +528,7 @@ async fn acquire_session_lock(
     source: &SessionSource,
     get: &impl Fn(&str) -> Option<String>,
 ) -> Result<Option<SessionLock>, RuntimeError> {
-    let shared = singleton::lock_shared(get).map_err(RuntimeError::Start)?;
+    let shared = singleton::lock_shared(get).map_err(RuntimeError::Config)?;
     let cwd = std::env::current_dir().unwrap_or_default();
     let Some(identity) = session_identity(source, &cwd) else {
         return Ok(None);
@@ -503,15 +552,68 @@ async fn acquire_session_lock(
     }
 }
 
-/// Server start-up: connects every account concurrently, reports progress, and warms
-/// the dialog caches in the background.
+/// How long start-up waits for the first connection attempts before the MCP handshake goes
+/// ahead; accounts still connecting then carry on in the background.
+const START_WAIT: Duration = Duration::from_secs(20);
+/// First wait before retrying an account that failed for a reason that may pass.
+const RETRY_FIRST: Duration = Duration::from_secs(5);
+/// Longest wait between retries of an account that keeps failing.
+const RETRY_MAX: Duration = Duration::from_secs(300);
+/// Wait between retries of a file session that needs the user (a new login may fix it).
+const RETRY_NEEDS_USER: Duration = Duration::from_secs(600);
+
+/// The next retry wait after `previous`, doubling up to [`RETRY_MAX`].
+fn next_retry(previous: Duration) -> Duration {
+    previous.saturating_mul(2).min(RETRY_MAX)
+}
+
+/// The wait before retrying an account after `error`, or `None` to stop retrying. A failure
+/// that may pass waits `backoff` (the caller doubles it each time, see [`next_retry`]). A
+/// failure only the user can fix (logged out, revoked, wrong account) is never retried in a
+/// tight loop: only a file session is retried, every [`RETRY_NEEDS_USER`], since a new login
+/// rewrites the file; a session string or `:memory:` cannot change while the server runs.
+fn retry_after(
+    error: &RuntimeError,
+    source: &SessionSource,
+    backoff: Duration,
+) -> Option<Duration> {
+    match error {
+        RuntimeError::Config(_) => {
+            matches!(source, SessionSource::File(_)).then_some(RETRY_NEEDS_USER)
+        }
+        _ => Some(backoff),
+    }
+}
+
+/// The error a tool gets for an account that is not connected yet.
+fn not_connected_message(label: &str, error: &RuntimeError) -> String {
+    let reason = error.to_string();
+    let reason = reason
+        .strip_prefix("Error starting client: ")
+        .unwrap_or(&reason);
+    match error {
+        RuntimeError::Config(_) => {
+            format!("Error: Telegram account '{label}' is not connected. {reason}")
+        }
+        _ => format!(
+            "Error: Telegram account '{label}' is not connected yet ({reason}). The server keeps \
+             retrying in the background; check the network connection (and proxy settings, if \
+             any) and try again in a moment."
+        ),
+    }
+}
+
+/// Server start-up: connects every account concurrently and reports progress. Accounts that
+/// fail are kept and retried in the background (see [`retry_after`]), so one bad or offline
+/// account never stops the server; their tools answer with the reason until they connect.
+/// Returns once every account has had its first attempt, or after [`START_WAIT`].
 ///
 /// # Errors
-/// The first start-up failure.
+/// None at present: every account failure is kept for its tools to report.
 pub async fn start(
     specs: Vec<AccountSpec>,
     creds: &Credentials,
-    get: impl Fn(&str) -> Option<String> + Clone,
+    get: impl Fn(&str) -> Option<String> + Clone + Send + Sync + 'static,
     report: Arc<dyn Fn(&str) + Send + Sync>,
 ) -> Result<Accounts, RuntimeError> {
     let labels = specs
@@ -523,57 +625,130 @@ pub async fn start(
         "Starting {} Telegram client(s) ({labels})...",
         specs.len()
     ));
-    // The first failure ends start-up at once; the other connections are dropped, which
-    // releases their session locks.
-    let outcomes = futures::future::try_join_all(
-        specs
-            .iter()
-            .map(|spec| connect_account(spec, creds, get.clone(), report.as_ref())),
-    )
-    .await?;
-    let mut list = Vec::new();
-    for outcome in outcomes {
-        match outcome {
-            ConnectOutcome::Connected(a) => list.push(a),
-            ConnectOutcome::Skipped(msg) => report(&msg),
-        }
-    }
-    report("Warming entity caches (background)...");
-    let warm: Vec<Arc<Account>> = list.clone();
-    let warm_report = Arc::clone(&report);
-    tokio::spawn(async move {
-        let report = &warm_report;
-        let runs = warm
-            .iter()
-            .map(|a| async move { warm_entity_cache(a, report.as_ref()).await });
-        let outcomes = futures::future::join_all(runs).await;
-        // Nothing is reported when the server stopped before the warm-up finished.
-        if outcomes.iter().all(|o| *o == Warm::Done) {
-            report("Entity caches warmed.");
-        } else if outcomes.contains(&Warm::Failed) {
-            report("Entity cache warm-up finished with errors; chats are resolved on first use.");
-        }
-    });
     // The update runner fetches the difference itself after every reconnect and gap, so a
     // periodic catch-up is not needed.
-    if get("TELEGRAM_CATCH_UP_INTERVAL")
-        .and_then(|v| crate::singleton::parse_float_text(&v))
-        .is_some_and(|v| v > 0.0)
-    {
-        tracing::info!(
-            "TELEGRAM_CATCH_UP_INTERVAL is not needed: missed updates are fetched after every reconnect and gap"
+    if get("TELEGRAM_CATCH_UP_INTERVAL").is_some_and(|v| !v.trim().is_empty()) {
+        tracing::warn!(
+            "TELEGRAM_CATCH_UP_INTERVAL has no effect and is ignored: missed updates are fetched after every reconnect and gap"
         );
     }
-    if let Some(interval) = connection_check_interval(get("TELEGRAM_CONNECTION_CHECK_INTERVAL")) {
-        for account in &list {
-            let account = Arc::clone(account);
-            let report = Arc::clone(&report);
-            tokio::spawn(async move {
-                periodic_connection_check(&account, interval, report.as_ref()).await;
-            });
+    let checks = connection_check_interval(get("TELEGRAM_CONNECTION_CHECK_INTERVAL"));
+    let accounts = Accounts::pending(specs.iter().map(|s| s.label.clone()));
+    let (first_tx, mut first_rx) = mpsc::channel::<()>(specs.len().max(1));
+    for spec in specs.clone() {
+        let ctx = Retry {
+            accounts: accounts.clone(),
+            creds: creds.clone(),
+            report: Arc::clone(&report),
+            checks,
+        };
+        let get = get.clone();
+        let first = first_tx.clone();
+        let task = tokio::spawn(async move { keep_connecting(spec, ctx, get, first).await });
+        accounts.track(task);
+    }
+    drop(first_tx);
+    let waited = tokio::time::timeout(START_WAIT, async {
+        let mut left = specs.len();
+        while left > 0 && first_rx.recv().await.is_some() {
+            left -= 1;
+        }
+    })
+    .await;
+    if waited.is_err() {
+        report(
+            "Some Telegram accounts are still connecting; starting the MCP server without waiting for them.",
+        );
+    }
+    Ok(accounts)
+}
+
+/// What a background connection task needs.
+struct Retry {
+    accounts: Accounts,
+    creds: Credentials,
+    report: Arc<dyn Fn(&str) + Send + Sync>,
+    checks: Option<Duration>,
+}
+
+/// Connects one account, retrying with backoff while it fails (see [`retry_after`]); `first`
+/// hears when the first attempt is over.
+async fn keep_connecting(
+    spec: AccountSpec,
+    ctx: Retry,
+    get: impl Fn(&str) -> Option<String> + Clone,
+    first: mpsc::Sender<()>,
+) {
+    let label = spec.label.clone();
+    let mut first = Some(first);
+    let mut wait = RETRY_FIRST;
+    let mut reported: Option<String> = None;
+    loop {
+        let outcome = connect_account(&spec, &ctx.creds, get.clone(), ctx.report.as_ref()).await;
+        match outcome {
+            Ok(ConnectOutcome::Connected(account)) => {
+                if reported.is_some() {
+                    (ctx.report)(&format!("Telegram account '{label}' is connected now."));
+                }
+                ctx.accounts.connected(&account);
+                after_connect(&account, &ctx);
+                break;
+            }
+            Ok(ConnectOutcome::Skipped(msg)) => {
+                (ctx.report)(&msg);
+                ctx.accounts.remove(&label);
+                break;
+            }
+            Err(e) => {
+                let message = not_connected_message(&label, &e);
+                ctx.accounts.failed(&label, message.clone());
+                let pause = retry_after(&e, &spec.source, wait);
+                if reported.as_deref() == Some(e.to_string().as_str()) {
+                    tracing::debug!(account = %label, error = %e, "account still not connected");
+                } else {
+                    let plan = match pause {
+                        Some(pause) => format!(" Retrying in {}s.", pause.as_secs()),
+                        None => " Not retrying; fix the problem and restart the server.".to_owned(),
+                    };
+                    (ctx.report)(&format!("{e}{plan}"));
+                    reported = Some(e.to_string());
+                }
+                if let Some(first) = first.take() {
+                    let _ = first.send(()).await;
+                }
+                let Some(pause) = pause else { break };
+                tokio::time::sleep(pause).await;
+                wait = next_retry(wait);
+            }
         }
     }
-    Ok(Accounts::new(list))
+    if let Some(first) = first.take() {
+        let _ = first.send(()).await;
+    }
+}
+
+/// Background work for a newly connected account: the entity cache warm-up and the optional
+/// connection checks.
+fn after_connect(account: &Arc<Account>, ctx: &Retry) {
+    let warm = Arc::clone(account);
+    let report = Arc::clone(&ctx.report);
+    tokio::spawn(async move {
+        match warm_entity_cache(&warm, report.as_ref()).await {
+            Warm::Done => tracing::info!(account = %warm.label, "entity cache warmed"),
+            Warm::Failed => report(&format!(
+                "Entity cache warm-up for '{}' finished with errors; chats are resolved on first use.",
+                warm.label
+            )),
+            Warm::Stopped => {}
+        }
+    });
+    if let Some(interval) = ctx.checks {
+        let account = Arc::clone(account);
+        let report = Arc::clone(&ctx.report);
+        tokio::spawn(async move {
+            periodic_connection_check(&account, interval, report.as_ref()).await;
+        });
+    }
 }
 
 /// How one account's entity cache warm-up ended.
@@ -624,17 +799,23 @@ async fn warm_entity_cache(account: &Account, report: &(dyn Fn(&str) + Send + Sy
 }
 
 /// Shortest `TELEGRAM_CONNECTION_CHECK_INTERVAL`.
-const MIN_CONNECTION_CHECK_INTERVAL: f64 = 30.0;
+const MIN_CONNECTION_CHECK_INTERVAL: Duration = Duration::from_secs(30);
+/// Longest `TELEGRAM_CONNECTION_CHECK_INTERVAL` (one week); larger values are clamped.
+const MAX_CONNECTION_CHECK_INTERVAL: Duration = Duration::from_hours(7 * 24);
 /// Time one connection check may take.
-const CONNECTION_CHECK_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(60);
+const CONNECTION_CHECK_TIMEOUT: Duration = Duration::from_secs(60);
 /// Longest wait between failing checks (unless the interval is longer).
-const MAX_CONNECTION_RETRY_INTERVAL: f64 = 300.0;
+const MAX_CONNECTION_RETRY_INTERVAL: Duration = Duration::from_secs(300);
 
-/// `TELEGRAM_CONNECTION_CHECK_INTERVAL`: seconds between checks, `None` when off (unset, not a
-/// number, not finite or not positive); at least 30 s.
-fn connection_check_interval(raw: Option<String>) -> Option<f64> {
+/// `TELEGRAM_CONNECTION_CHECK_INTERVAL`: the time between checks, `None` when off (unset, not a
+/// number, not finite or not positive); clamped to 30 s .. one week.
+fn connection_check_interval(raw: Option<String>) -> Option<Duration> {
     let value = crate::singleton::parse_float_text(&raw?)?;
-    (value.is_finite() && value > 0.0).then(|| value.max(MIN_CONNECTION_CHECK_INTERVAL))
+    if !(value.is_finite() && value > 0.0) {
+        return None;
+    }
+    let interval = Duration::try_from_secs_f64(value).unwrap_or(MAX_CONNECTION_CHECK_INTERVAL);
+    Some(interval.clamp(MIN_CONNECTION_CHECK_INTERVAL, MAX_CONNECTION_CHECK_INTERVAL))
 }
 
 /// Error class name reported for a failed check.
@@ -650,7 +831,7 @@ fn check_failure_name(e: &tg_client::Error) -> &'static str {
 /// first failure and the recovery reported once and the delay doubling while it fails.
 async fn periodic_connection_check(
     account: &Account,
-    interval: f64,
+    interval: Duration,
     report: &(dyn Fn(&str) + Send + Sync),
 ) {
     let label = &account.label;
@@ -658,7 +839,7 @@ async fn periodic_connection_check(
     let mut delay = interval;
     let mut failed = false;
     loop {
-        tokio::time::sleep(std::time::Duration::from_secs_f64(delay)).await;
+        tokio::time::sleep(delay).await;
         let probe = tokio::time::timeout(
             CONNECTION_CHECK_TIMEOUT,
             account.client.invoke(&functions::help::GetNearestDc),
@@ -682,7 +863,7 @@ async fn periodic_connection_check(
                 ));
             }
             failed = true;
-            delay = (delay * 2.0).min(maximum);
+            delay = delay.saturating_mul(2).min(maximum);
         } else {
             if failed {
                 report(&format!("Telegram connection recovered for '{label}'"));
@@ -694,39 +875,193 @@ async fn periodic_connection_check(
 }
 
 /// Upper bound for disconnecting one client on shutdown.
-const CLOSE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
+const CLOSE_TIMEOUT: Duration = Duration::from_secs(10);
 
-/// Every connected account, in configuration order.
-#[derive(Debug, Default)]
+/// One configured account: connected, or the error its tools answer with.
+#[derive(Debug, Clone)]
+enum Slot {
+    Connected(Arc<Account>),
+    Pending(String),
+}
+
+/// Something to run for every account once it is connected (see [`Accounts::on_connect`]).
+type ConnectHook = Arc<dyn Fn(&Arc<Account>) + Send + Sync>;
+
+#[derive(Default)]
+struct AccountsInner {
+    /// Every configured account in configuration order, by label.
+    slots: std::sync::RwLock<Vec<(String, Slot)>>,
+    hook: std::sync::Mutex<Option<ConnectHook>>,
+    /// The background connection tasks, stopped on [`Accounts::close`].
+    tasks: std::sync::Mutex<Vec<tokio::task::JoinHandle<()>>>,
+}
+
+/// Every configured account, in configuration order. Accounts that are not connected yet stay
+/// listed: a tool call for one gets the reason and the fix. Cloning shares the same list.
+#[derive(Clone, Default)]
 pub struct Accounts {
-    list: Vec<Arc<Account>>,
+    inner: Arc<AccountsInner>,
+}
+
+impl std::fmt::Debug for Accounts {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Accounts")
+            .field("labels", &self.labels())
+            .finish_non_exhaustive()
+    }
+}
+
+fn read<T>(lock: &std::sync::RwLock<T>) -> std::sync::RwLockReadGuard<'_, T> {
+    lock.read()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+fn write<T>(lock: &std::sync::RwLock<T>) -> std::sync::RwLockWriteGuard<'_, T> {
+    lock.write()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+fn guard<T>(lock: &std::sync::Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    lock.lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 impl Accounts {
     /// Wraps connected accounts.
     #[must_use]
     pub fn new(list: Vec<Arc<Account>>) -> Self {
-        Self { list }
+        let slots = list
+            .into_iter()
+            .map(|a| (a.label.clone(), Slot::Connected(a)))
+            .collect();
+        Self::with_slots(slots)
     }
 
-    /// Labels in order.
+    /// Accounts that are still connecting.
     #[must_use]
-    pub fn labels(&self) -> Vec<&str> {
-        self.list.iter().map(|a| a.label.as_str()).collect()
+    pub fn pending(labels: impl IntoIterator<Item = String>) -> Self {
+        let slots = labels
+            .into_iter()
+            .map(|label| {
+                let message = format!(
+                    "Error: Telegram account '{label}' is still connecting; try again in a moment."
+                );
+                (label, Slot::Pending(message))
+            })
+            .collect();
+        Self::with_slots(slots)
     }
 
-    /// All accounts in order.
+    fn with_slots(slots: Vec<(String, Slot)>) -> Self {
+        Self {
+            inner: Arc::new(AccountsInner {
+                slots: std::sync::RwLock::new(slots),
+                ..AccountsInner::default()
+            }),
+        }
+    }
+
+    /// Marks an account connected and runs the connect hook for it.
+    pub fn connected(&self, account: &Arc<Account>) {
+        let hook = {
+            let mut slots = write(&self.inner.slots);
+            match slots.iter_mut().find(|(l, _)| *l == account.label) {
+                Some((_, slot)) => *slot = Slot::Connected(Arc::clone(account)),
+                None => slots.push((account.label.clone(), Slot::Connected(Arc::clone(account)))),
+            }
+            // Read under the slot lock, so `on_connect` sees every account exactly once.
+            guard(&self.inner.hook).clone()
+        };
+        if let Some(hook) = hook {
+            hook(account);
+        }
+    }
+
+    /// Records why an account is not connected; `message` is what its tools answer.
+    pub fn failed(&self, label: &str, message: String) {
+        let mut slots = write(&self.inner.slots);
+        if let Some((_, slot)) = slots.iter_mut().find(|(l, _)| l == label)
+            && matches!(slot, Slot::Pending(_))
+        {
+            *slot = Slot::Pending(message);
+        }
+    }
+
+    /// Drops an account that turned out not to be used (an optional session not logged in).
+    pub fn remove(&self, label: &str) {
+        write(&self.inner.slots).retain(|(l, _)| l != label);
+    }
+
+    /// Keeps a background task to stop on [`Self::close`].
+    pub fn track(&self, task: tokio::task::JoinHandle<()>) {
+        guard(&self.inner.tasks).push(task);
+    }
+
+    /// Runs `hook` for every connected account: now for those already connected, and later
+    /// for each one that connects.
+    pub fn on_connect(&self, hook: impl Fn(&Arc<Account>) + Send + Sync + 'static) {
+        let hook: ConnectHook = Arc::new(hook);
+        let now: Vec<Arc<Account>> = {
+            let slots = read(&self.inner.slots);
+            *guard(&self.inner.hook) = Some(Arc::clone(&hook));
+            slots
+                .iter()
+                .filter_map(|(_, s)| match s {
+                    Slot::Connected(a) => Some(Arc::clone(a)),
+                    Slot::Pending(_) => None,
+                })
+                .collect()
+        };
+        for account in &now {
+            hook(account);
+        }
+    }
+
+    /// Labels of every configured account, connected or not, in order.
     #[must_use]
-    pub fn all(&self) -> &[Arc<Account>] {
-        &self.list
+    pub fn labels(&self) -> Vec<String> {
+        read(&self.inner.slots)
+            .iter()
+            .map(|(l, _)| l.clone())
+            .collect()
     }
 
-    /// Shutdown: disconnects every client, then releases the session
-    /// locks, so a waiting successor connects only after this process has let go.
+    /// The connected accounts in order.
+    #[must_use]
+    pub fn all(&self) -> Vec<Arc<Account>> {
+        self.entries()
+            .into_iter()
+            .filter_map(|(_, a)| a.ok())
+            .collect()
+    }
+
+    /// Every configured account in order: the connected account, or the error its tools
+    /// answer with.
+    #[must_use]
+    pub fn entries(&self) -> Vec<(String, Result<Arc<Account>, String>)> {
+        read(&self.inner.slots)
+            .iter()
+            .map(|(label, slot)| {
+                let state = match slot {
+                    Slot::Connected(a) => Ok(Arc::clone(a)),
+                    Slot::Pending(message) => Err(message.clone()),
+                };
+                (label.clone(), state)
+            })
+            .collect()
+    }
+
+    /// Shutdown: stops the background connection attempts, disconnects every client, then
+    /// releases the session locks, so a waiting successor connects only after this process
+    /// has let go.
     ///
     /// Cancel-safe: a lock not yet released is released on drop or by the OS at exit.
     pub async fn close(&self) {
-        futures::future::join_all(self.list.iter().map(|a| async move {
+        for task in guard(&self.inner.tasks).drain(..) {
+            task.abort();
+        }
+        let list = self.all();
+        futures::future::join_all(list.iter().map(|a| async move {
             if tokio::time::timeout(CLOSE_TIMEOUT, a.client.disconnect())
                 .await
                 .is_err()
@@ -735,7 +1070,7 @@ impl Accounts {
             }
         }))
         .await;
-        for a in &self.list {
+        for a in &list {
             if let Ok(mut lock) = a.session_lock.lock()
                 && let Some(mut lock) = lock.take()
             {
@@ -747,28 +1082,44 @@ impl Accounts {
     /// Whether more than one account is configured.
     #[must_use]
     pub fn is_multi(&self) -> bool {
-        self.list.len() > 1
+        read(&self.inner.slots).len() > 1
     }
 
     /// The account a tool call uses: the named one, or the only one when none is named.
     ///
     /// # Errors
-    /// `Account is required...` or `Unknown account...`.
-    pub fn get(&self, account: Option<&str>) -> Result<&Arc<Account>, String> {
-        let available = self.labels().join(", ");
-        match account {
-            None => match self.list.as_slice() {
-                [one] => Ok(one),
-                _ => Err(format!(
-                    "Account is required. Available accounts: {available}"
-                )),
+    /// `Account is required...`, `Unknown account...`, or why the account is not connected.
+    pub fn get(&self, account: Option<&str>) -> Result<Arc<Account>, String> {
+        let slots = read(&self.inner.slots);
+        let available = slots
+            .iter()
+            .map(|(l, _)| l.as_str())
+            .collect::<Vec<_>>()
+            .join(", ");
+        let slot = match account {
+            None => match slots.as_slice() {
+                [(_, one)] => one,
+                _ => {
+                    return Err(format!(
+                        "Account is required. Available accounts: {available}"
+                    ));
+                }
             },
             Some(raw) => {
                 let label = canonical_label(raw);
-                self.list.iter().find(|a| a.label == label).ok_or_else(|| {
-                    format!("Unknown account '{raw}'. Available accounts: {available}")
-                })
+                match slots.iter().find(|(l, _)| *l == label) {
+                    Some((_, slot)) => slot,
+                    None => {
+                        return Err(format!(
+                            "Unknown account '{raw}'. Available accounts: {available}"
+                        ));
+                    }
+                }
             }
+        };
+        match slot {
+            Slot::Connected(a) => Ok(Arc::clone(a)),
+            Slot::Pending(message) => Err(message.clone()),
         }
     }
 }
@@ -890,6 +1241,175 @@ mod tests {
     }
 
     #[test]
+    fn accounts_that_are_not_connected_answer_with_the_reason() {
+        let accounts = Accounts::pending(["work".to_owned(), "home".to_owned()]);
+        assert!(accounts.is_multi());
+        assert_eq!(accounts.labels(), ["work", "home"]);
+        assert!(accounts.all().is_empty());
+        assert_eq!(
+            accounts.get(Some("Work")).unwrap_err(),
+            "Error: Telegram account 'work' is still connecting; try again in a moment."
+        );
+        accounts.failed("home", "Error: home is logged out".to_owned());
+        assert_eq!(
+            accounts.get(Some("home")).unwrap_err(),
+            "Error: home is logged out"
+        );
+        assert_eq!(
+            accounts.get(None).unwrap_err(),
+            "Account is required. Available accounts: work, home"
+        );
+        let entries = accounts.entries();
+        assert_eq!(entries.len(), 2);
+        assert!(entries.iter().all(|(_, a)| a.is_err()));
+        // An optional account that is not logged in disappears.
+        accounts.remove("home");
+        assert!(!accounts.is_multi());
+        assert!(accounts.get(None).unwrap_err().contains("'work'"));
+    }
+
+    #[test]
+    fn connect_hook_sees_late_accounts_once() {
+        // No account connects in an offline test; the hook is registered and kept.
+        let accounts = Accounts::pending(["work".to_owned()]);
+        let seen = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let counter = Arc::clone(&seen);
+        accounts.on_connect(move |_| {
+            counter.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        });
+        assert_eq!(seen.load(std::sync::atomic::Ordering::SeqCst), 0);
+        assert!(guard(&accounts.inner.hook).is_some());
+    }
+
+    #[test]
+    fn retry_policy() {
+        let transient = RuntimeError::Start("Error starting client: could not connect".into());
+        let logged_out = RuntimeError::Config(logged_out_message("work"));
+        let file = SessionSource::File(PathBuf::from("s"));
+        let string = SessionSource::String("x".into());
+        assert_eq!(
+            retry_after(&transient, &string, RETRY_FIRST),
+            Some(RETRY_FIRST)
+        );
+        // A logged-out session is never retried in a tight loop.
+        assert_eq!(retry_after(&logged_out, &string, RETRY_FIRST), None);
+        assert_eq!(
+            retry_after(&logged_out, &SessionSource::Memory, RETRY_FIRST),
+            None
+        );
+        assert_eq!(
+            retry_after(&logged_out, &file, RETRY_FIRST),
+            Some(RETRY_NEEDS_USER)
+        );
+        let mut wait = RETRY_FIRST;
+        for _ in 0..20 {
+            wait = next_retry(wait);
+        }
+        assert_eq!(wait, RETRY_MAX);
+        assert_eq!(next_retry(Duration::MAX), RETRY_MAX);
+    }
+
+    #[test]
+    fn logged_out_and_not_connected_messages() {
+        assert_eq!(
+            logged_out_message("work"),
+            "Telegram account 'work' is logged out: Telegram no longer accepts its session. Run `telegram-mcp-login --web` and log in to 'work' again, then restart the MCP server."
+        );
+        assert!(logged_out_message("default").starts_with("The Telegram account is logged out"));
+        let msg = not_connected_message(
+            "work",
+            &RuntimeError::Start("Error starting client: could not connect: timeout".into()),
+        );
+        assert!(
+            msg.contains("'work'") && msg.contains("could not connect: timeout"),
+            "{msg}"
+        );
+        assert!(msg.contains("retrying"), "{msg}");
+        let msg = not_connected_message("work", &RuntimeError::Config(logged_out_message("work")));
+        assert!(msg.contains("telegram-mcp-login --web"), "{msg}");
+    }
+
+    #[test]
+    fn empty_per_account_username_falls_back_to_the_global_one() {
+        let env = |pairs: &'static [(&'static str, &'static str)]| {
+            move |k: &str| {
+                pairs
+                    .iter()
+                    .find(|(n, _)| *n == k)
+                    .map(|(_, v)| (*v).to_owned())
+            }
+        };
+        let get = env(&[
+            ("TELEGRAM_EXPECTED_USERNAME_WORK", " "),
+            ("TELEGRAM_EXPECTED_USERNAME", "@Boss"),
+        ]);
+        assert_eq!(expected_username("work", &get), Some("boss".to_owned()));
+        let get = env(&[
+            ("TELEGRAM_EXPECTED_USERNAME_WORK", "@Me"),
+            ("TELEGRAM_EXPECTED_USERNAME", "boss"),
+        ]);
+        assert_eq!(expected_username("work", &get), Some("me".to_owned()));
+        assert_eq!(expected_username("work", &env(&[])), None);
+        assert_eq!(
+            expected_username("work", &env(&[("TELEGRAM_EXPECTED_USERNAME", "")])),
+            None
+        );
+    }
+
+    #[tokio::test]
+    async fn start_keeps_going_when_accounts_fail() {
+        let specs = vec![
+            AccountSpec {
+                label: "work".into(),
+                source: SessionSource::String("not a session".into()),
+                optional: false,
+            },
+            AccountSpec {
+                label: "home".into(),
+                source: SessionSource::String("also broken".into()),
+                optional: false,
+            },
+        ];
+        let creds = Credentials {
+            api_id: 1,
+            api_hash: "h".into(),
+        };
+        let started = std::time::Instant::now();
+        let accounts = start(specs, &creds, |_| None, Arc::new(|_: &str| {}))
+            .await
+            .unwrap();
+        // Both failures are final (a session string cannot change), so start-up does not wait.
+        assert!(started.elapsed() < START_WAIT);
+        assert_eq!(accounts.labels(), ["work", "home"]);
+        let err = accounts.get(Some("home")).unwrap_err();
+        assert!(
+            err.starts_with("Error: Telegram account 'home' is not connected."),
+            "{err}"
+        );
+        accounts.close().await;
+    }
+
+    #[test]
+    fn relative_session_names_find_the_redb_store() {
+        let root = tempfile::tempdir().unwrap();
+        let elsewhere = Path::new("/elsewhere");
+        assert_eq!(
+            resolve_session_path("tg", root.path(), elsewhere),
+            PathBuf::from("tg")
+        );
+        std::fs::write(root.path().join("tg.redb"), b"").unwrap();
+        assert_eq!(
+            resolve_session_path("tg", root.path(), elsewhere),
+            root.path().join("tg")
+        );
+        std::fs::write(root.path().join("old.session"), b"").unwrap();
+        assert_eq!(
+            resolve_session_path("old", root.path(), elsewhere),
+            root.path().join("old")
+        );
+    }
+
+    #[test]
     fn session_paths() {
         let root = Path::new("/nonexistent/project");
         assert_eq!(
@@ -920,9 +1440,12 @@ mod tests {
         assert_eq!(f("-5"), None);
         assert_eq!(f("inf"), None);
         assert_eq!(f("nan"), None);
-        assert_eq!(f("10"), Some(30.0));
-        assert_eq!(f(" 90.5 "), Some(90.5));
-        assert_eq!(f("1e3"), Some(1000.0));
+        assert_eq!(f("10"), Some(Duration::from_secs(30)));
+        assert_eq!(f(" 90.5 "), Some(Duration::from_millis(90_500)));
+        assert_eq!(f("1e3"), Some(Duration::from_secs(1000)));
+        // Huge values no longer overflow: they are clamped to a week.
+        assert_eq!(f("1e300"), Some(MAX_CONNECTION_CHECK_INTERVAL));
+        assert_eq!(f("1e12"), Some(MAX_CONNECTION_CHECK_INTERVAL));
     }
 
     #[test]

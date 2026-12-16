@@ -97,11 +97,13 @@ fn chat_allowed(app: &App, chat_id: i64, entity: Option<&Entity>) -> bool {
     )
 }
 
-/// Starts consuming every account's update batches. Must run once at start-up: the update
-/// runner stalls when nobody reads its output.
+/// Starts consuming the update batches of every account, now for those already connected and
+/// later for each one that connects. Must run once at start-up: the update runner stalls when
+/// nobody reads its output.
 pub fn start_dispatch(app: &Arc<App>) {
-    for acc in app.accounts.all() {
-        let app = Arc::clone(app);
+    let weak = Arc::downgrade(app);
+    app.accounts.on_connect(move |acc| {
+        let Some(app) = weak.upgrade() else { return };
         let acc = Arc::clone(acc);
         tokio::spawn(async move {
             loop {
@@ -110,7 +112,7 @@ pub fn start_dispatch(app: &Arc<App>) {
                 on_batch(&app, &acc, batch).await;
             }
         });
-    }
+    });
 }
 
 /// The parts of a new message the event handlers need.

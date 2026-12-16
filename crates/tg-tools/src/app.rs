@@ -253,7 +253,7 @@ impl App {
     /// # Errors
     /// The missing or unknown account message.
     pub fn account(&self, account: Option<&str>) -> Result<Arc<Account>, String> {
-        self.accounts.get(account).cloned()
+        self.accounts.get(account)
     }
 }
 
@@ -840,7 +840,7 @@ where
     if single {
         let label = match &account {
             Some(a) => Some(tg_core::account::canonical_account_label(a)),
-            None => app.accounts.labels().first().map(|l| (*l).to_owned()),
+            None => app.accounts.labels().first().cloned(),
         };
         if let Some(label) = &label
             && let Some(reply) = lock(gate).admit(&tool, label)
@@ -858,14 +858,23 @@ where
             app.accounts.labels().join(", ")
         ));
     }
-    let runs = app.accounts.all().iter().map(|a| {
-        let label = a.label.clone();
-        let admitted = lock(gate).admit(&tool, &label);
-        let fut = admitted.is_none().then(|| Box::pin(f(Arc::clone(a))));
+    let runs = app.accounts.entries().into_iter().map(|(label, account)| {
+        let admitted = match &account {
+            Ok(_) => lock(gate).admit(&tool, &label),
+            Err(_) => None,
+        };
+        let fut = match &account {
+            Ok(a) if admitted.is_none() => Some(Box::pin(f(Arc::clone(a)))),
+            _ => None,
+        };
         let tool = tool.clone();
         async move {
             let Some(fut) = fut else {
-                return (label, admitted.unwrap_or_default(), false);
+                return match account {
+                    // Not connected: this account's part of the answer is the reason.
+                    Err(reason) => (label, reason, true),
+                    Ok(_) => (label, admitted.unwrap_or_default(), false),
+                };
             };
             let (out, flooded) = charged(Some(label.clone()), fut).await;
             lock(gate).settle(&tool, Some(&label), flooded);
