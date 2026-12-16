@@ -34,6 +34,10 @@ pub struct SendOptions {
     pub schedule: Option<i32>,
     /// `link_preview` (default: true).
     pub link_preview: bool,
+    /// `noforwards`: forbid forwarding and saving the message.
+    pub noforwards: bool,
+    /// `send_as`: the identity to post as.
+    pub send_as: Option<enums::InputPeer>,
 }
 
 impl Default for SendOptions {
@@ -44,6 +48,8 @@ impl Default for SendOptions {
             silent: false,
             schedule: None,
             link_preview: true,
+            noforwards: false,
+            send_as: None,
         }
     }
 }
@@ -205,7 +211,7 @@ impl<N: Network> Client<N, SessionStore> {
             silent: opts.silent,
             background: false,
             clear_draft: false,
-            noforwards: false,
+            noforwards: opts.noforwards,
             update_stickersets_order: false,
             invert_media: false,
             allow_paid_floodskip: false,
@@ -217,7 +223,7 @@ impl<N: Network> Client<N, SessionStore> {
             entities: (!opts.entities.is_empty()).then_some(opts.entities),
             schedule_date: opts.schedule,
             schedule_repeat_period: None,
-            send_as: None,
+            send_as: opts.send_as,
             quick_reply_shortcut: None,
             effect: None,
             allow_paid_stars: None,
@@ -667,5 +673,50 @@ mod tests {
             rx.recv().await,
             Some(enums::Updates::UpdateShort(_))
         ));
+    }
+
+    #[tokio::test]
+    async fn protected_send_as_sets_its_flags() {
+        let (c, log) = client(|_body: &[u8]| {
+            let u =
+                enums::Updates::UpdateShortSentMessage(Box::new(types::UpdateShortSentMessage {
+                    out: true,
+                    id: 5,
+                    pts: 1,
+                    pts_count: 1,
+                    date: 1000,
+                    media: None,
+                    entities: None,
+                    ttl_period: None,
+                }));
+            Reply::Ok(u.to_bytes())
+        })
+        .await;
+        c.store()
+            .session()
+            .put_peer(tg_session::PeerEntry::user(USER, 9));
+        let opts = SendOptions {
+            noforwards: true,
+            link_preview: false,
+            send_as: Some(enums::InputPeer::InputPeerSelf),
+            ..SendOptions::default()
+        };
+        c.send_message(PeerRef::Id(USER), "hey", opts)
+            .await
+            .unwrap();
+        let sent = log
+            .lock()
+            .unwrap()
+            .iter()
+            .find(|b| b[..4] == functions::messages::SendMessage::CONSTRUCTOR_ID.to_le_bytes())
+            .cloned()
+            .unwrap();
+        let flags = u32::from_le_bytes(sent[4..8].try_into().unwrap());
+        // no_webpage (bit 1), send_as (bit 13), noforwards (bit 14).
+        assert_eq!(
+            flags & (1 << 1 | 1 << 13 | 1 << 14),
+            1 << 1 | 1 << 13 | 1 << 14
+        );
+        assert!(sent.ends_with(&enums::InputPeer::InputPeerSelf.to_bytes()));
     }
 }
