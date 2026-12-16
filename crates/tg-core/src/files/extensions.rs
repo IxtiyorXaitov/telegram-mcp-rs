@@ -33,6 +33,9 @@ pub const MAX_FILE_BYTES: &[(&str, u64)] = &[
     ("set_profile_photo", 50 * MIB),
     ("edit_chat_photo", 50 * MIB),
     ("preview_custom_emoji", 20 * MIB),
+    ("download_story_media", 200 * MIB),
+    ("post_story", 200 * MIB),
+    ("edit_story", 200 * MIB),
 ];
 
 /// The size limit for a tool, if it has one.
@@ -256,5 +259,10 @@ mod tests {
     fn size_limits() {
         assert_eq!(max_file_bytes("send_sticker"), Some(10 * 1024 * 1024));
         assert_eq!(max_file_bytes("get_history"), None);
+        assert_eq!(
+            max_file_bytes("download_story_media"),
+            max_file_bytes("download_media")
+        );
+        assert_eq!(max_file_bytes("post_story"), max_file_bytes("send_file"));
     }
 }
