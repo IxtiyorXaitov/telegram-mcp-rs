@@ -223,6 +223,8 @@ pub async fn serve_with_routes<S: Send + Sync + 'static>(
             serve_stdio(server, shutdown).await
         }
         Transport::Http => {
+            crate::settings::check_http_exposure(&settings.host, settings.http_token.is_some())
+                .map_err(TransportError::Unsupported)?;
             tracing::info!(
                 "Running MCP server (http) on {}:{}...",
                 settings.host,

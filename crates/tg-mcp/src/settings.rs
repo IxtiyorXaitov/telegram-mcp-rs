@@ -12,21 +12,24 @@
 //!   `MCP_TRANSPORT`, `MCP_HOST` and `MCP_PORT`. `--transport stdio` does not
 //!   override an `MCP_TRANSPORT` set in the environment.
 //! - `MCP_TRANSPORT` defaults to `stdio`; `MCP_HOST`/`MCP_PORT` default to
-//!   `127.0.0.1:8765` and are only read for HTTP transports.
+//!   `127.0.0.1:8765` and are only read for HTTP transports. An empty `MCP_HOST` counts as
+//!   unset. `sse` is refused at start-up: this build does not serve it.
 //! - `TELEGRAM_TOOL_TIMEOUT_SECONDS`: default 55, `<= 0` disables the limit,
 //!   unparsable values fall back to the default.
 //! - `MCP_ALLOWED_HOSTS` / `MCP_ALLOWED_ORIGINS`: comma lists for DNS
 //!   rebinding protection on HTTP. `host:*` means any port. Custom hosts
 //!   without custom origins reject every browser `Origin`.
 //! - `TELEGRAM_MCP_HTTP_TOKEN`: bearer token required on `/mcp`; read only
-//!   for HTTP transports. When set it must be at least 32 printable ASCII
-//!   characters, otherwise startup fails (exit status 1).
+//!   for HTTP transports. When set (and not empty) it must be at least 32 printable ASCII
+//!   characters, otherwise startup fails (exit status 1). Without it the HTTP transport only
+//!   binds to a loopback address (`127.0.0.0/8`, `::1`, `localhost`).
 //! - `TELEGRAM_LOG_FORMAT=json|pretty` selects the log format (the level
 //!   comes from `RUST_LOG`).
 //!
 //! Allowed roots from the command line and `TELEGRAM_ALLOWED_ROOTS` are only
 //! collected here; resolving and creating them is the file tools' job.
 
+use std::net::IpAddr;
 use std::time::Duration;
 
 use crate::http_security::HttpToken;
@@ -257,6 +260,40 @@ fn parse_timeout(raw: Option<&str>) -> Option<Duration> {
     }
 }
 
+/// Whether `host` only accepts connections from this machine: `localhost`, or an address in
+/// `127.0.0.0/8` or `::1` (brackets allowed, IPv4-mapped forms included).
+#[must_use]
+pub fn is_loopback_host(host: &str) -> bool {
+    let host = host.trim();
+    let bare = host
+        .strip_prefix('[')
+        .and_then(|h| h.strip_suffix(']'))
+        .unwrap_or(host);
+    if bare.eq_ignore_ascii_case("localhost") {
+        return true;
+    }
+    bare.parse::<IpAddr>()
+        .is_ok_and(|ip| ip.to_canonical().is_loopback())
+}
+
+/// Refuses an HTTP transport that would be reachable from other machines without a bearer
+/// token: binding to anything but a loopback address needs `TELEGRAM_MCP_HTTP_TOKEN`.
+///
+/// # Errors
+/// The start-up message, saying how to fix it.
+pub fn check_http_exposure(host: &str, has_token: bool) -> Result<(), String> {
+    if has_token || is_loopback_host(host) {
+        return Ok(());
+    }
+    Err(format!(
+        "Refusing to serve MCP over HTTP on '{host}' without authentication: anyone who can \
+         reach that address could use your Telegram account. Set TELEGRAM_MCP_HTTP_TOKEN to a \
+         random secret of at least 32 characters (for example the output of \
+         `openssl rand -hex 32`) and send it as 'Authorization: Bearer <token>', or bind to \
+         127.0.0.1 (MCP_HOST / --host)."
+    ))
+}
+
 impl Settings {
     /// Reads settings from the process arguments (without the program name)
     /// and environment.
@@ -292,10 +329,18 @@ impl Settings {
                 })?
             }
         };
+        if transport == Transport::Sse {
+            return Err(SettingsError::Invalid(
+                "MCP transport 'sse' (legacy HTTP+SSE) is not supported by this build. Use \
+                 MCP_TRANSPORT=http (Streamable HTTP on /mcp) or stdio."
+                    .to_owned(),
+            ));
+        }
 
         let host = cli
             .host
-            .or_else(|| env("MCP_HOST"))
+            .filter(|h| !h.trim().is_empty())
+            .or_else(|| env("MCP_HOST").filter(|h| !h.trim().is_empty()))
             .unwrap_or_else(|| DEFAULT_HOST.to_owned());
         let port = match cli.port {
             Some(port) => port,
@@ -338,10 +383,14 @@ impl Settings {
         let http_token = match transport {
             Transport::Stdio => None,
             Transport::Http | Transport::Sse => env("TELEGRAM_MCP_HTTP_TOKEN")
+                .filter(|raw| !raw.is_empty())
                 .map(|raw| HttpToken::new(&raw))
                 .transpose()
                 .map_err(SettingsError::Invalid)?,
         };
+        if transport != Transport::Stdio {
+            check_http_exposure(&host, http_token.is_some()).map_err(SettingsError::Invalid)?;
+        }
 
         let log_format = match env("TELEGRAM_LOG_FORMAT").map(|v| v.trim().to_lowercase()) {
             Some(v) if v == "json" => LogFormat::Json,
@@ -407,13 +456,82 @@ mod tests {
                 "9000",
                 "--unknown",
             ],
-            &[("MCP_PORT", "1"), ("MCP_HOST", "x")],
+            &[
+                ("MCP_PORT", "1"),
+                ("MCP_HOST", "x"),
+                ("TELEGRAM_MCP_HTTP_TOKEN", &"t".repeat(32)),
+            ],
         )
         .unwrap();
         assert_eq!(s.transport, Transport::Http);
         assert_eq!(s.host, "0.0.0.0");
         assert_eq!(s.port, 9000);
         assert_eq!(s.allowed_roots, ["/data"]);
+    }
+
+    #[test]
+    fn http_on_a_public_address_needs_a_token() {
+        let token = "a".repeat(32);
+        for host in ["0.0.0.0", "::", "192.168.1.5", "example.com", "[::]"] {
+            let err = settings(&["--transport", "http", "--host", host], &[]).unwrap_err();
+            assert_eq!(err.exit_code(), 1);
+            assert!(err.to_string().contains("TELEGRAM_MCP_HTTP_TOKEN"), "{err}");
+            let ok = settings(
+                &["--transport", "http", "--host", host],
+                &[("TELEGRAM_MCP_HTTP_TOKEN", token.as_str())],
+            );
+            assert!(ok.is_ok(), "{host}");
+        }
+        for host in [
+            "127.0.0.1",
+            "127.8.9.10",
+            "::1",
+            "[::1]",
+            "LocalHost",
+            "::ffff:127.0.0.1",
+        ] {
+            assert!(
+                settings(&[], &[("MCP_TRANSPORT", "http"), ("MCP_HOST", host)]).is_ok(),
+                "{host}"
+            );
+        }
+        // Empty values count as unset: the default loopback host, no token.
+        let s = settings(
+            &[],
+            &[
+                ("MCP_TRANSPORT", "http"),
+                ("MCP_HOST", ""),
+                ("TELEGRAM_MCP_HTTP_TOKEN", ""),
+            ],
+        )
+        .unwrap();
+        assert_eq!(s.host, "127.0.0.1");
+        assert_eq!(s.http_token, None);
+        assert!(
+            settings(
+                &[],
+                &[
+                    ("MCP_TRANSPORT", "http"),
+                    ("MCP_HOST", "0.0.0.0"),
+                    ("TELEGRAM_MCP_HTTP_TOKEN", "")
+                ]
+            )
+            .is_err()
+        );
+        // stdio never binds, so the host does not matter.
+        assert!(settings(&[], &[("MCP_HOST", "0.0.0.0")]).is_ok());
+    }
+
+    #[test]
+    fn sse_is_refused_at_start_up() {
+        for (args, env) in [
+            (vec!["--transport", "sse"], vec![]),
+            (vec![], vec![("MCP_TRANSPORT", "SSE")]),
+        ] {
+            let err = settings(&args, &env).unwrap_err();
+            assert_eq!(err.exit_code(), 1);
+            assert!(err.to_string().contains("not supported"), "{err}");
+        }
     }
 
     #[test]
@@ -489,14 +607,14 @@ mod tests {
         assert!(s.http_token.unwrap().matches(good.as_bytes()));
         let message = "TELEGRAM_MCP_HTTP_TOKEN must contain at least 32 printable ASCII characters";
         for bad in [
-            String::new(),
+            " ".to_owned(),
             "a".repeat(31),
             format!("{good}\n"),
             format!("{good} x"),
             format!("{good}\u{e9}"),
         ] {
             let err = settings(
-                &["--transport", "sse"],
+                &["--transport", "http"],
                 &[("TELEGRAM_MCP_HTTP_TOKEN", bad.as_str())],
             )
             .unwrap_err();
