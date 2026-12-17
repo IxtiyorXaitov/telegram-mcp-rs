@@ -3,35 +3,143 @@
 use std::collections::VecDeque;
 use std::ffi::OsString;
 use std::fs;
-use std::path::{Component, Path, PathBuf};
+use std::io;
+use std::path::{Component, Path, PathBuf, Prefix};
 
 use super::extensions::{ExtensionAllowlists, max_file_bytes};
 use super::roots::{DEFAULT_DOWNLOAD_SUBDIR, EffectiveRoots, ensure_allowed_roots};
 use crate::strconv;
 
-/// Characters that are refused anywhere in a raw path: shell wildcards, `~` and NUL.
+/// Characters that are refused anywhere in a raw path: shell wildcards, `~` and NUL. On
+/// Windows `~` is refused only at the start of a path (see [`forbidden_path_pattern_error`]).
 pub const DISALLOWED_PATH_PATTERNS: &[char] = &['*', '?', '[', ']', '{', '}', '~', '\0'];
 
+fn is_separator_on(c: char, windows: bool) -> bool {
+    c == '/' || (windows && c == '\\')
+}
+
 /// Path separators on this platform: `/`, plus `\` on Windows.
-fn is_separator(c: char) -> bool {
-    c == '/' || (cfg!(windows) && c == '\\')
+pub(crate) fn is_separator(c: char) -> bool {
+    is_separator_on(c, cfg!(windows))
 }
 
 /// The refusal for an empty path, a wildcard or shell pattern, or a `..` component; `None`
 /// when the raw path is acceptable.
+///
+/// On Windows `\` separates components too, so `a\..\b` is a traversal there, and so is a
+/// component like `.. ` that Windows reads as `..` once it drops trailing dots and spaces.
+/// `~` is refused there only at the start of the path: inside a component it is part of a
+/// short name such as `C:\PROGRA~1`, which means nothing to a shell.
 #[must_use]
 pub fn forbidden_path_pattern_error(raw_path: &str) -> Option<&'static str> {
+    pattern_error(raw_path, cfg!(windows))
+}
+
+fn pattern_error(raw_path: &str, windows: bool) -> Option<&'static str> {
     let value = strconv::strip(raw_path);
     if value.is_empty() {
         return Some("Path must not be empty.");
     }
-    if value.contains(DISALLOWED_PATH_PATTERNS) {
+    let wildcard = if windows {
+        value.starts_with('~')
+            || value.contains(|c: char| c != '~' && DISALLOWED_PATH_PATTERNS.contains(&c))
+    } else {
+        value.contains(DISALLOWED_PATH_PATTERNS)
+    };
+    if wildcard {
         return Some("Path contains disallowed wildcard/shell patterns.");
     }
-    if value.split(is_separator).any(|part| part == "..") {
+    let traversal = |part: &str| {
+        part == ".."
+            || (windows && part.starts_with("..") && part.chars().all(|c| c == '.' || c == ' '))
+    };
+    if value.split(|c| is_separator_on(c, windows)).any(traversal) {
         return Some("Path traversal is not allowed.");
     }
     None
+}
+
+/// [`fs::canonicalize`], but on Windows without the `\\?\` prefix the system puts in front of
+/// the result, whenever the plain spelling names the same file. Roots and candidate paths both
+/// go through it, so a containment check compares like with like, and the paths shown to the
+/// user read `C:\Users\...`.
+///
+/// # Errors
+/// The error of [`fs::canonicalize`]: the path does not exist or cannot be resolved.
+pub fn canonicalize(path: &Path) -> io::Result<PathBuf> {
+    fs::canonicalize(path).map(plain_path)
+}
+
+#[cfg(windows)]
+fn plain_path(path: PathBuf) -> PathBuf {
+    match path.to_str().and_then(plain_verbatim) {
+        Some(plain) => PathBuf::from(plain),
+        None => path,
+    }
+}
+
+#[cfg(not(windows))]
+fn plain_path(path: PathBuf) -> PathBuf {
+    path
+}
+
+/// Splits a Windows verbatim path into the prefix of its plain spelling and the rest:
+/// `\\?\C:\x` gives `("C:", "\x")`, `\\?\UNC\srv\share\x` gives `("\\", "srv\share\x")`.
+#[cfg_attr(not(any(windows, test)), allow(dead_code))]
+fn split_verbatim(path: &str) -> Option<(String, &str)> {
+    if let Some(rest) = path.strip_prefix(r"\\?\UNC\") {
+        return Some((r"\\".to_owned(), rest));
+    }
+    let rest = path.strip_prefix(r"\\?\")?;
+    let mut chars = rest.chars();
+    let drive = chars.next().filter(char::is_ascii_alphabetic)?;
+    if chars.next() != Some(':') || !chars.as_str().starts_with('\\') {
+        return None;
+    }
+    Some((format!("{}:", drive.to_ascii_uppercase()), chars.as_str()))
+}
+
+/// Whether Win32 path handling keeps `name` as it is: it is not `.` or `..`, a reserved device
+/// name (`CON`, `nul.txt`, `COM1`), it does not end in a dot or a space and has no character
+/// that is invalid outside a verbatim path.
+#[cfg_attr(not(any(windows, test)), allow(dead_code))]
+fn plain_safe_name(name: &str) -> bool {
+    const RESERVED: &[&str] = &["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"];
+    if name.is_empty() || name.ends_with(['.', ' ']) {
+        return false;
+    }
+    if name
+        .chars()
+        .any(|c| c < ' ' || matches!(c, '<' | '>' | ':' | '"' | '/' | '\\' | '|' | '?' | '*'))
+    {
+        return false;
+    }
+    let stem = name.split('.').next().unwrap_or(name).trim_end_matches(' ');
+    let upper = stem.to_uppercase();
+    let numbered = ["COM", "LPT"].iter().any(|dev| {
+        upper.strip_prefix(dev).is_some_and(|n| {
+            let mut digits = n.chars();
+            matches!(
+                (digits.next(), digits.next()),
+                (Some('0'..='9' | '\u{b9}' | '\u{b2}' | '\u{b3}'), None)
+            )
+        })
+    });
+    !numbered && !RESERVED.contains(&upper.as_str())
+}
+
+/// The plain spelling of a verbatim path (`\\?\C:\x` becomes `C:\x`, `\\?\UNC\srv\share\x`
+/// becomes `\\srv\share\x`) when it means the same thing; `None` otherwise.
+#[cfg_attr(not(any(windows, test)), allow(dead_code))]
+fn plain_verbatim(path: &str) -> Option<String> {
+    let (prefix, rest) = split_verbatim(path)?;
+    let names: Vec<&str> = rest.split('\\').filter(|n| !n.is_empty()).collect();
+    // A UNC path needs a server and a share.
+    let unc = prefix.starts_with('\\');
+    if (unc && names.len() < 2) || !names.iter().all(|n| plain_safe_name(n)) {
+        return None;
+    }
+    Some(format!("{prefix}{rest}"))
 }
 
 /// The final name of a path string: the last non-empty, non-`.` component, or `""`.
@@ -137,7 +245,29 @@ pub fn resolve_lenient(path: &Path) -> PathBuf {
             _ => resolved = next,
         }
     }
-    resolved
+    with_canonical_existing_part(resolved)
+}
+
+/// `path` with its longest existing leading part replaced by its [`canonicalize`]d form and the
+/// rest appended unchanged. Symlinks are already resolved at this point; this brings the
+/// spelling in line with the roots, which matters on Windows, where `C:\PROGRA~1` and a
+/// different letter case name the same folder as `C:\Program Files`.
+fn with_canonical_existing_part(path: PathBuf) -> PathBuf {
+    let mut missing: Vec<&std::ffi::OsStr> = Vec::new();
+    let mut head = path.as_path();
+    loop {
+        if let Ok(mut real) = canonicalize(head) {
+            real.extend(missing.iter().rev());
+            return real;
+        }
+        match (head.parent(), head.file_name()) {
+            (Some(parent), Some(name)) => {
+                missing.push(name);
+                head = parent;
+            }
+            _ => return path,
+        }
+    }
 }
 
 fn is_file(path: &Path) -> bool {
@@ -148,15 +278,43 @@ fn is_dir(path: &Path) -> bool {
     fs::metadata(path).is_ok_and(|m| m.is_dir())
 }
 
+/// Windows path prefixes compared by what they name: `C:` and `\\?\C:` (any letter case) are one
+/// drive, `\\srv\share` and `\\?\UNC\srv\share` one share.
+fn same_component(a: Component<'_>, b: Component<'_>) -> bool {
+    match (a, b) {
+        (Component::Prefix(a), Component::Prefix(b)) => match (a.kind(), b.kind()) {
+            (
+                Prefix::Disk(x) | Prefix::VerbatimDisk(x),
+                Prefix::Disk(y) | Prefix::VerbatimDisk(y),
+            ) => x.eq_ignore_ascii_case(&y),
+            (
+                Prefix::UNC(server, share) | Prefix::VerbatimUNC(server, share),
+                Prefix::UNC(server2, share2) | Prefix::VerbatimUNC(server2, share2),
+            ) => server == server2 && share == share2,
+            _ => a == b,
+        },
+        _ => a == b,
+    }
+}
+
+/// [`Path::starts_with`] with [`same_component`]; `exact` also needs the lengths to match.
+fn has_root_prefix(candidate: &Path, root: &Path, exact: bool) -> bool {
+    let mut parts = candidate.components();
+    for want in root.components() {
+        match parts.next() {
+            Some(part) if same_component(part, want) => {}
+            _ => return false,
+        }
+    }
+    !exact || parts.next().is_none()
+}
+
 /// A file root matches only itself; a directory root matches itself and everything below it
 /// (compared by whole components).
 #[must_use]
 pub fn path_is_within_root(candidate: &Path, root: &Path) -> bool {
     let root = resolve_lenient(root);
-    if is_file(&root) {
-        return candidate == root;
-    }
-    candidate.starts_with(&root)
+    has_root_prefix(candidate, &root, is_file(&root))
 }
 
 /// [`path_is_within_root`] for any of `roots`.
@@ -230,8 +388,7 @@ pub fn resolve_readable_file_path(
         return Err(error.to_owned());
     }
     let candidate = join_to_first_root(roots, strconv::strip(raw_path));
-    let candidate =
-        fs::canonicalize(&candidate).map_err(|_| format!("File not found: {raw_path}"))?;
+    let candidate = canonicalize(&candidate).map_err(|_| format!("File not found: {raw_path}"))?;
     if !path_is_within_any_root(&candidate, roots) {
         return Err("Path is outside allowed roots.".to_owned());
     }
@@ -329,7 +486,7 @@ mod tests {
 
     fn layout() -> (tempfile::TempDir, PathBuf, PathBuf) {
         let tmp = tempfile::tempdir().unwrap();
-        let base = fs::canonicalize(tmp.path()).unwrap();
+        let base = canonicalize(tmp.path()).unwrap();
         let root = base.join("root");
         let outside = base.join("outside");
         fs::create_dir(&root).unwrap();
@@ -357,15 +514,173 @@ mod tests {
 
     #[test]
     fn patterns_match_reference() {
+        // The reference table is for `/`-separated paths.
         let g = golden::load();
         for case in g["path_patterns"].as_array().unwrap() {
             let input = case["input"].as_str().unwrap();
             assert_eq!(
-                forbidden_path_pattern_error(input),
+                pattern_error(input, false),
                 case["error"].as_str(),
                 "{input:?}"
             );
         }
+        #[cfg(not(windows))]
+        assert_eq!(forbidden_path_pattern_error("a\\..\\b"), None);
+    }
+
+    #[test]
+    fn windows_patterns() {
+        let wildcard = Some("Path contains disallowed wildcard/shell patterns.");
+        let traversal = Some("Path traversal is not allowed.");
+        for (input, want) in [
+            (r"C:\Users\RUNNER~1\AppData\x.txt", None),
+            (r"C:\PROGRA~1\a~b", None),
+            ("~", wildcard),
+            (r"~\x", wildcard),
+            ("~/x", wildcard),
+            (" ~user", wildcard),
+            (r"\\?\C:\x", wildcard),
+            ("a*b", wildcard),
+            (r"a\..\b", traversal),
+            (r"..\x", traversal),
+            (r"C:\root\..", traversal),
+            (r"a\.. \b", traversal),
+            (r"a\....", traversal),
+            ("a/../b", traversal),
+            (r"a\..b", None),
+            (r"a\.\b", None),
+            (r"\\server\share\x", None),
+        ] {
+            assert_eq!(pattern_error(input, true), want, "{input:?}");
+        }
+        assert_eq!(
+            forbidden_path_pattern_error(r"a\..\b").is_some(),
+            cfg!(windows)
+        );
+    }
+
+    #[test]
+    fn verbatim_paths_lose_their_prefix_only_when_it_is_safe() {
+        for (input, want) in [
+            (r"\\?\C:\Users\me\file.txt", Some(r"C:\Users\me\file.txt")),
+            (r"\\?\c:\", Some(r"C:\")),
+            (r"\\?\UNC\srv\share\dir", Some(r"\\srv\share\dir")),
+            (r"\\?\UNC\srv\share", Some(r"\\srv\share")),
+            (r"\\?\UNC\srv", None),
+            (r"\\?\C:\dir\nul", None),
+            (r"\\?\C:\dir\Com1.txt", None),
+            ("\\\\?\\C:\\dir\\lpt\u{b9}", None),
+            (r"\\?\C:\dir\aux .log", None),
+            (r"\\?\C:\dir\trailing.", None),
+            (r"\\?\C:\dir\trailing ", None),
+            (r"\\?\C:\dir\a:b", None),
+            (r"\\?\C:\dir\a/b", None),
+            (r"\\?\C:\dir\..\x", None),
+            (r"\\?\C:", None),
+            (r"\\?\Volume{0}\x", None),
+            (r"\\.\C:\x", None),
+            (r"C:\plain", None),
+            (
+                r"\\?\C:\dir\com10\console\nul_x\connect",
+                Some(r"C:\dir\com10\console\nul_x\connect"),
+            ),
+        ] {
+            assert_eq!(plain_verbatim(input).as_deref(), want, "{input:?}");
+        }
+    }
+
+    /// A root and a path spelled differently but naming the same folder: through a symlinked
+    /// temp folder on macOS, an 8.3 short name on Windows runners, plainly on Linux.
+    #[test]
+    fn other_spellings_of_a_root_still_match() {
+        let tmp = tempfile::tempdir().unwrap();
+        let raw_root = tmp.path().join("root");
+        fs::create_dir(&raw_root).unwrap();
+        let root = canonicalize(&raw_root).unwrap();
+        fs::write(root.join("doc.txt"), "ok").unwrap();
+        let roots = ready(vec![root.clone()]);
+        let lists = ExtensionAllowlists::default();
+        let raw = |name: &str| raw_root.join(name).to_string_lossy().into_owned();
+        assert_eq!(
+            resolve_readable_file_path(&raw("doc.txt"), &roots, "send_file", &lists),
+            Ok(root.join("doc.txt"))
+        );
+        assert_eq!(
+            resolve_writable_file_path(
+                Some(&raw("new/out.bin")),
+                "x",
+                &roots,
+                "download_media",
+                &lists,
+                None
+            ),
+            Ok(root.join("new").join("out.bin"))
+        );
+        assert_eq!(
+            resolve_lenient(&raw_root.join("a/b")),
+            root.join("a").join("b")
+        );
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_letter_case_and_separators_do_not_matter() {
+        let (_tmp, root, outside) = layout();
+        fs::write(root.join("doc.txt"), "ok").unwrap();
+        let roots = ready(vec![root.clone()]);
+        let lists = ExtensionAllowlists::default();
+        let upper = root.to_str().unwrap().to_uppercase();
+        let slashed = root.to_str().unwrap().replace('\\', "/");
+        for base in [&upper, &slashed] {
+            assert_eq!(
+                resolve_readable_file_path(
+                    &format!(r"{base}\DOC.TXT"),
+                    &roots,
+                    "send_file",
+                    &lists
+                ),
+                Ok(root.join("doc.txt"))
+            );
+            assert_eq!(
+                resolve_writable_file_path(
+                    Some(&format!("{base}/sub/new.bin")),
+                    "x",
+                    &roots,
+                    "download_media",
+                    &lists,
+                    None
+                ),
+                Ok(root.join("sub").join("new.bin"))
+            );
+        }
+        // A verbatim root still contains plain candidates, and the other way round.
+        let verbatim = PathBuf::from(format!(r"\\?\{}", root.display()));
+        assert!(path_is_within_root(&root.join("x"), &verbatim));
+        assert!(path_is_within_root(&verbatim.join("x"), &root));
+        assert!(!path_is_within_root(&outside.join("x"), &verbatim));
+        // Traversal and escapes are still refused.
+        for raw in [r"sub\..\..\outside\x.bin", r"..\outside\x.bin"] {
+            assert_eq!(
+                resolve_writable_file_path(Some(raw), "x", &roots, "download_media", &lists, None)
+                    .unwrap_err(),
+                "Path traversal is not allowed."
+            );
+        }
+        let elsewhere = outside.join("x.bin");
+        for raw in [
+            elsewhere.to_str().unwrap().to_owned(),
+            elsewhere.to_str().unwrap().to_lowercase(),
+            r"\outside.bin".to_owned(),
+            r"C:outside.bin".to_owned(),
+        ] {
+            assert_eq!(
+                resolve_writable_file_path(Some(&raw), "x", &roots, "download_media", &lists, None)
+                    .unwrap_err(),
+                "Path is outside allowed roots.",
+                "{raw}"
+            );
+        }
+        assert!(!outside.join("x.bin").exists());
     }
 
     #[test]

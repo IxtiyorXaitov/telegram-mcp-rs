@@ -23,9 +23,9 @@ pub use extensions::{
     apply_file_extension_overrides, max_file_bytes, parse_file_extension_overrides,
 };
 pub use paths::{
-    DISALLOWED_PATH_PATTERNS, first_resolution_root, forbidden_path_pattern_error, numbered_path,
-    path_is_within_any_root, path_is_within_root, path_name, path_suffix, resolve_lenient,
-    resolve_readable_file_path, resolve_writable_file_path,
+    DISALLOWED_PATH_PATTERNS, canonicalize, first_resolution_root, forbidden_path_pattern_error,
+    numbered_path, path_is_within_any_root, path_is_within_root, path_name, path_suffix,
+    resolve_lenient, resolve_readable_file_path, resolve_writable_file_path,
 };
 pub use roots::{
     DEFAULT_DOWNLOAD_SUBDIR, EffectiveRoots, ROOTS_REQUEST_TIMEOUT_DEFAULT,
