@@ -146,6 +146,7 @@ impl KeyFile {
             opts.mode(0o600);
         }
         let mut file = opts.open(&self.path).map_err(io)?;
+        tg_perms::restrict_or_warn(&self.path);
         let mut hex = Zeroizing::new(String::with_capacity(65));
         for b in key.as_bytes() {
             hex.push(char::from_digit(u32::from(b >> 4), 16).unwrap_or('0'));

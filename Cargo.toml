@@ -19,6 +19,7 @@ tg-mtproto = { path = "crates/tg-mtproto" }
 tg-net = { path = "crates/tg-net" }
 tg-mtsender = { path = "crates/tg-mtsender" }
 tg-session = { path = "crates/tg-session" }
+tg-perms = { path = "crates/tg-perms" }
 tg-updates = { path = "crates/tg-updates" }
 tg-client = { path = "crates/tg-client" }
 tg-auth = { path = "crates/tg-auth" }

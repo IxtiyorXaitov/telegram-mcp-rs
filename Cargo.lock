@@ -2418,6 +2418,7 @@ dependencies = [
  "serde",
  "serde_json",
  "tempfile",
+ "tg-perms",
  "thiserror",
  "tl-api",
  "tracing",
@@ -2510,6 +2511,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "tg-perms"
+version = "0.3.1"
+dependencies = [
+ "tempfile",
+ "tracing",
+]
+
+[[package]]
 name = "tg-session"
 version = "0.3.1"
 dependencies = [
@@ -2524,6 +2533,7 @@ dependencies = [
  "serde_json",
  "tempfile",
  "tg-crypto",
+ "tg-perms",
  "thiserror",
  "tokio",
  "tracing",

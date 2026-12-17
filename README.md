@@ -239,7 +239,8 @@ The most used:
   nothing.
 - **Paced.** A local flood gate spaces out sends, admin actions and channel creation, so an
   eager assistant does not get the account rate-limited.
-- **Private files.** The settings file is created readable by you only, and on macOS and
+- **Private files.** The settings file, the session store and its key file are created readable
+  by you only (on Windows through their access list), and on macOS and
   Windows the session strings live in the system keychain rather than in that file.
 - **One server per session.** A lock stops two servers from using the same session at once,
   which Telegram would otherwise treat as a stolen key.
@@ -293,6 +294,7 @@ cargo test -p tg-client --test live_test_dc -- --ignored
 | `tg-net` | Transports, obfuscation, MTProxy, proxies |
 | `tg-mtsender` | Connection task: send, receive, acknowledge, reconnect |
 | `tg-session` | redb session store, session string and `.session` import |
+| `tg-perms` | Private files: access for the current user only, on Windows too |
 | `tg-updates` | Update gap handling (pts/qts/seq) |
 | `tg-client` | High-level client: entities, messages, dialogs, formatting |
 | `tg-auth` | Login flows |

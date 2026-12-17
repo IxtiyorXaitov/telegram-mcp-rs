@@ -8,6 +8,7 @@ license.workspace = true
 publish = false
 
 [dependencies]
+tg-perms.workspace = true
 tl-api.workspace = true
 thiserror.workspace = true
 serde.workspace = true

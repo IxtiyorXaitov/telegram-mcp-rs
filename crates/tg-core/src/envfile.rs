@@ -156,7 +156,8 @@ pub fn user_path(get: impl Fn(&str) -> Option<String>) -> Option<PathBuf> {
     Some(dir.join("telegram-mcp").join(".env"))
 }
 
-/// Writes a file only its owner can read, through a temporary file and a rename so a reader
+/// Writes a file only its owner can read (mode 0600 on Unix, an access list for the current
+/// user alone on Windows), through a temporary file and a rename so a reader
 /// never sees half of it. Missing directories are created, private to the owner as well.
 ///
 /// # Errors
@@ -177,6 +178,8 @@ pub fn write_private(path: &Path, contents: &str) -> io::Result<()> {
             options.mode(0o600);
         }
         let mut file = options.open(&tmp)?;
+        // Before anything is written, and the rename keeps the access list.
+        tg_perms::restrict_or_warn(&tmp);
         io::Write::write_all(&mut file, contents.as_bytes())?;
         file.sync_all()?;
     }
