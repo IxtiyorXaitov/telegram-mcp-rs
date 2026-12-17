@@ -76,7 +76,7 @@ irm https://tgmcp.github.io/install.ps1 | iex          # Windows (PowerShell)
 The scripts download the latest release for your system, check it against the release's
 `SHA256SUMS`, and put both programs in `~/.local/bin` (`%LOCALAPPDATA%\Programs\telegram-mcp`
 on Windows, added to your `PATH`). Set `TELEGRAM_MCP_INSTALL_DIR` to install elsewhere, or
-`TELEGRAM_MCP_VERSION=v0.3.1` to pin a version; only the newest release stays published, so an
+`TELEGRAM_MCP_VERSION=v0.4.0` to pin a version; only the newest release stays published, so an
 older version can no longer be installed this way. On Linux the script takes the glibc build when
 the system has glibc 2.39 or newer, and the static musl build otherwise (Alpine, older
 distributions). Running the script again updates in place, also while the server is running:

@@ -5,7 +5,7 @@
 # The archive is checked against the release's SHA256SUMS before anything is installed. The
 # programs go to %LOCALAPPDATA%\Programs\telegram-mcp, or to $env:TELEGRAM_MCP_INSTALL_DIR when
 # it is set, and that folder is added to the user's PATH. A version can be pinned with
-# $env:TELEGRAM_MCP_VERSION = 'v0.3.1', as long as that release is still published: only the
+# $env:TELEGRAM_MCP_VERSION = 'v0.4.0', as long as that release is still published: only the
 # newest release is kept for download.
 & {
   $ErrorActionPreference = 'Stop'
@@ -26,7 +26,7 @@
   }
   $archive = "telegram-mcp-$target.zip"
   $dir = if ($env:TELEGRAM_MCP_INSTALL_DIR) { $env:TELEGRAM_MCP_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA 'Programs\telegram-mcp' }
-  # '0.3.1' means the tag v0.3.1.
+  # '0.4.0' means the tag v0.4.0.
   $version = $env:TELEGRAM_MCP_VERSION
   if ($version -and -not $version.StartsWith('v')) { $version = "v$version" }
   $latest = "https://github.com/$repo/releases/latest/download"
