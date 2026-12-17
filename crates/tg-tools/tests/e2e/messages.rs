@@ -259,7 +259,7 @@ async fn delete_chat_history_clears_for_me_by_default() {
         .await;
     assert_eq!(
         out.ok(),
-        format!("Chat {ALICE} history cleared for you: 5 messages deleted (offset=0).")
+        format!("Chat {ALICE} history cleared for you: 5 messages deleted.")
     );
     assert_eq!(
         h.sent_once("messages.deleteHistory"),
@@ -280,12 +280,81 @@ async fn delete_chat_history_with_revoke_and_max_id() {
         .await;
     assert_eq!(
         out.ok(),
-        "Chat @alice history cleared for both parties: 1 messages deleted (offset=0)."
+        "Chat @alice history cleared for both parties: 1 messages deleted."
     );
     let req = h.sent_once("messages.deleteHistory");
     assert_eq!(req["revoke"], true);
     assert_eq!(req["max_id"], 40);
     assert_eq!(req["peer"], input_peer(ALICE));
+}
+
+fn history_answer(pts_count: i32, offset: i32) -> tg_client::testkit::Reply {
+    tg_client::testkit::Reply::tl(&json!({"_": "messages.affectedHistory", "pts": 10,
+        "pts_count": pts_count, "offset": offset}))
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn delete_chat_history_repeats_until_nothing_is_left() {
+    let h = Harness::new().await;
+    for (count, offset) in [(100, 300), (100, 200), (100, 100), (40, 0)] {
+        h.tg.once_fn("messages.deleteHistory", move |_| {
+            history_answer(count, offset)
+        });
+    }
+    let out = h
+        .call(
+            "delete_chat_history",
+            json!({"chat_id": ALICE, "max_id": 500}),
+        )
+        .await;
+    assert_eq!(
+        out.ok(),
+        format!("Chat {ALICE} history cleared for you: 340 messages deleted.")
+    );
+    let sent = h.sent("messages.deleteHistory");
+    assert_eq!(sent.len(), 4);
+    assert!(
+        sent.iter()
+            .all(|r| r["max_id"] == 500 && r["peer"] == input_peer(ALICE))
+    );
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn delete_chat_history_stops_after_a_bounded_number_of_requests() {
+    let h = Harness::new().await;
+    h.tg.on_fn("messages.deleteHistory", |_| history_answer(1, 50));
+    let out = h
+        .call("delete_chat_history", json!({"chat_id": ALICE}))
+        .await;
+    assert_eq!(
+        out.ok(),
+        format!(
+            "Chat {ALICE} history partly cleared for you: 100 messages deleted in 100 \
+             requests, then stopped while Telegram still reported more to delete. Call \
+             delete_chat_history again to continue."
+        )
+    );
+    assert_eq!(h.sent("messages.deleteHistory").len(), 100);
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn delete_chat_history_failing_midway_says_what_was_deleted() {
+    let h = Harness::new().await;
+    h.tg.once_fn("messages.deleteHistory", |_| history_answer(100, 20));
+    h.tg.fail("messages.deleteHistory", 400, "PEER_ID_INVALID");
+    let out = h
+        .call("delete_chat_history", json!({"chat_id": ALICE}))
+        .await;
+    assert!(
+        out.err()
+            .ends_with(" 100 messages were deleted before the failure."),
+        "{}",
+        out.text
+    );
+    assert_eq!(h.sent("messages.deleteHistory").len(), 2);
 }
 
 #[tokio::test]
