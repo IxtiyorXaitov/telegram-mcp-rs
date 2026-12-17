@@ -1899,10 +1899,99 @@ async fn get_poll_results_reads_the_poll() {
     );
     assert_eq!(v["question"], "Q?");
     assert_eq!(v["options"][1]["text"], "B");
+    assert_eq!(v["options"][1]["votes"], Value::Null);
+    assert!(
+        v["results_note"]
+            .as_str()
+            .unwrap()
+            .starts_with("Telegram sent no vote counts"),
+        "{v}"
+    );
     assert_eq!(
         h.sent_once("messages.getPollResults"),
         json!({"_": "messages.getPollResults", "peer": input_peer(ALICE), "msg_id": 8, "poll_hash": 0})
     );
+}
+
+/// Poll results with `a` and `b` votes for the two options of [`poll_message`].
+fn poll_counts(a: i32, b: i32) -> Value {
+    json!({"_": "pollResults", "total_voters": a + b, "results": [
+        {"_": "pollAnswerVoters", "option": "0", "voters": a},
+        {"_": "pollAnswerVoters", "option": "1", "voters": b, "chosen": true}]})
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn get_poll_results_uses_the_refreshed_counts() {
+    let h = Harness::new().await;
+    let mut message = poll_message(8, false, false);
+    message["media"]["results"] = poll_counts(1, 1);
+    h.tg.on("messages.getMessages", &messages_json(vec![message]));
+    h.tg.on(
+        "messages.getPollResults",
+        &updates_json(vec![json!({"_": "updateMessagePoll", "poll_id": 1,
+            "results": poll_counts(3, 4)})]),
+    );
+    let v = parsed(
+        &h.call(
+            "get_poll_results",
+            json!({"chat_id": ALICE, "message_id": 8}),
+        )
+        .await,
+    );
+    assert_eq!(
+        (
+            v["options"][0]["votes"].clone(),
+            v["options"][1]["votes"].clone()
+        ),
+        (json!(3), json!(4))
+    );
+    assert_eq!(v["total_voters"], 7);
+    assert_eq!(v["options"][1]["chosen"], true);
+    assert_eq!(v.get("stale"), None);
+    assert_eq!(v.get("results_note"), None);
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn get_poll_results_marks_old_counts_as_stale_when_the_refresh_fails() {
+    let h = Harness::new().await;
+    let mut message = poll_message(8, false, false);
+    message["media"]["results"] = poll_counts(2, 5);
+    h.tg.on("messages.getMessages", &messages_json(vec![message]));
+    h.tg.fail("messages.getPollResults", 400, "MESSAGE_ID_INVALID");
+    let v = parsed(
+        &h.call(
+            "get_poll_results",
+            json!({"chat_id": ALICE, "message_id": 8}),
+        )
+        .await,
+    );
+    assert_eq!(v["options"][1]["votes"], 5);
+    assert_eq!(v["stale"], true);
+    assert_eq!(
+        v["results_note"],
+        "Telegram did not refresh the counts (MESSAGE_ID_INVALID); these are the counts the \
+         message carried when it was last loaded and may be out of date."
+    );
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn get_poll_results_fails_when_there_are_no_counts_to_fall_back_on() {
+    let h = Harness::new().await;
+    h.tg.on(
+        "messages.getMessages",
+        &messages_json(vec![poll_message(8, false, false)]),
+    );
+    h.tg.fail("messages.getPollResults", 400, "MESSAGE_ID_INVALID");
+    let out = h
+        .call(
+            "get_poll_results",
+            json!({"chat_id": ALICE, "message_id": 8}),
+        )
+        .await;
+    assert!(out.err().contains("MESSAGE_ID_INVALID"), "{}", out.text);
 }
 
 #[tokio::test]
