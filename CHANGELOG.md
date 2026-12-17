@@ -1,5 +1,64 @@
 # Changelog
 
+## 0.4.0 - 2026-12-17
+
+More systems, a setup page that does more, and fixes found by a new set of tests that run every
+tool against a scripted Telegram server.
+
+### Added
+
+- Downloads for macOS on Intel, static Linux builds (x86_64 and ARM64) for Alpine and for
+  systems with glibc older than 2.39, and Windows on ARM64.
+- Setup page:
+  - A "Disconnect" button for each connected app.
+  - A "Folders" section to choose the folders the assistant may read and save files in.
+  - The chat picker loads every chat, 100 at a time, and searches older chats by name or
+    username.
+  - A notice when a newer release exists. `TELEGRAM_MCP_NO_UPDATE_CHECK=1` turns it off.
+- `telegram-mcp-login --uninstall` removes the app entries, keychain items and settings file
+  that telegram-mcp created, and lists what is left to delete by hand.
+
+### Changed
+
+- The install script picks the Intel Mac build, and on Linux the static build when the glibc
+  build cannot run.
+- The Windows installer supports ARM64 and can update while telegram-mcp or the setup page is
+  running.
+- Both install scripts say clearly when `TELEGRAM_MCP_VERSION` names a release that is no longer
+  published or that has no build for the system. `0.4.0` works as well as `v0.4.0`.
+- App config files keep their comments and trailing commas, the first `.bak` copy is kept, and
+  files are written in one step.
+- Tool refusals and failures are marked as errors, and most start with "Error: ".
+- On Windows, the settings file, session store and store key file are limited to the current
+  user.
+- The setup page refuses to add an account with a different API ID or hash than the accounts
+  already saved, because the server uses one pair for all of them.
+- The file tools' refusal when no folders are shared explains what to do in plain words.
+
+### Fixed
+
+- `add_contact` by username adds the user the username belongs to.
+- `download_media` refuses an existing `file_path` without `overwrite` before downloading.
+- Dates after 2038-01-19 (`schedule_date`, a poll's `close_date`, `until_date`) are refused
+  instead of being changed without a word.
+- `delete_chat_history` keeps deleting until Telegram reports nothing left and says how many
+  messages it deleted. It now works in supergroups; broadcast channels are refused with a pointer
+  to `delete_messages_bulk`.
+- `create_group` explains Telegram's PEER_FLOOD limit.
+- `transcribe_voice` with the Telegram engine on an account without Premium returns a clear error.
+- `get_poll_results` returns the error, or marks older counts as stale, when it cannot refresh
+  them.
+- `get_folder_snapshot` says why a snapshot cannot be taken.
+- `edit_chat_photo` refuses a target that is not a group before uploading the photo.
+- Windows:
+  - File tools accept paths with short names such as `C:\PROGRA~1\...`.
+  - Allowed roots and client roots match paths written with other letter case, `/`, or short
+    names, and paths are shown as `C:\...`.
+  - Client roots sent as `file:///c%3A/...` work, and `file:///C:` means the drive root.
+  - `~` in `TELEGRAM_ALLOWED_ROOTS` expands from `USERPROFILE` when `HOME` is not set.
+  - Opening a session store from an older version no longer fails with "Access is denied".
+  - A refused second start names the process holding the session again.
+
 ## 0.3.1 - 2026-12-17
 
 ### Fixed
