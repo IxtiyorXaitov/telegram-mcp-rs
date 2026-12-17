@@ -127,7 +127,9 @@ page, shows the file and where the session is kept. After an update on macOS, op
 once: it reads the saved items when it opens, and macOS asks whether the new `telegram-mcp` may
 use them. Choose **Always Allow**. Until then the server starts without those accounts and
 tells your AI app why (see [the keychain notes](docs/configuration.md#secrets-in-the-system-keychain)).
-The page is reachable from this computer only,
+When a newer release exists, the page says so and shows the install command (it asks GitHub
+once per page load; set `TELEGRAM_MCP_NO_UPDATE_CHECK=1` to turn that off, and the server
+itself never checks). The page is reachable from this computer only,
 through the address printed in the terminal, which carries a one-time token. It stops when you
 press **Finish setup**, after an hour without use, or on Ctrl-C. Add `--no-open` to print the
 address instead of opening a browser.

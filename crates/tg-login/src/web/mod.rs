@@ -11,6 +11,7 @@ mod config_file;
 mod folders;
 mod login;
 pub(crate) mod settings;
+mod update;
 
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -255,6 +256,7 @@ fn routes(app: Arc<App>) -> Router {
         .route("/clients", get(client_list))
         .route("/clients/{id}", post(connect_client))
         .route("/clients/{id}/disconnect", post(disconnect_client))
+        .route("/update", get(update_notice))
         .route("/finish", post(finish))
         .route_layer(middleware::from_fn_with_state(
             Arc::clone(&app),
@@ -953,6 +955,16 @@ async fn disconnect_client(UrlPath(id): UrlPath<String>) -> Reply {
     Ok(Json(
         json!({ "message": message, "client": target.view().await }),
     ))
+}
+
+/// A newer release, if there is one; the page asks once when it loads.
+async fn update_notice(State(app): State<Arc<App>>) -> Reply {
+    let found = if update::disabled(app.env.get(update::OPT_OUT).as_deref()) {
+        None
+    } else {
+        update::check(update::LATEST, env!("CARGO_PKG_VERSION"), update::TIMEOUT).await
+    };
+    Ok(Json(json!({ "update": found })))
 }
 
 async fn finish(State(app): State<Arc<App>>) -> Reply {

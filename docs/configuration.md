@@ -155,6 +155,7 @@ Each proxy variable is looked up first as `TELEGRAM_PROXY_<NAME>_<LABEL>` (label
 | `TELEGRAM_APP_VERSION` | String | The program's version | Application version reported to Telegram. Empty values are ignored. The login tool reads it too. |
 | `TELEGRAM_LANG_CODE` | Language code | `en` | Client language reported to Telegram. Empty values are ignored. The login tool reads it too. |
 | `TELEGRAM_SYSTEM_LANG_CODE` | Language code | `en` | System language reported to Telegram. Empty values are ignored. The login tool reads it too. |
+| `TELEGRAM_MCP_NO_UPDATE_CHECK` | Boolean | Off | When on, the setup page does not ask GitHub for the latest release. Otherwise it asks once each time the page loads (3-second limit, any failure is ignored) and shows the install command when a newer version exists. Only the setup page checks; the server never does. The login tool reads it from the environment or the settings file. |
 | `TELEGRAM_TEST_DC` | Boolean | Off | Connects to Telegram's test servers instead of production. The login tool reads it too. |
 | `HOME` | Directory | From the OS | Home directory. It is used for `~` in allowed roots, the lock directory `~/.local/state/telegram-mcp/locks`, the default alias, feed and audit files, the transcript cache, and the default settings file. |
 | `USERPROFILE` | Directory | From the OS | Used as the home directory when `HOME` is unset (mainly on Windows): for the lock directory, the default alias, feed and audit files, the transcript cache and the login setup page. |

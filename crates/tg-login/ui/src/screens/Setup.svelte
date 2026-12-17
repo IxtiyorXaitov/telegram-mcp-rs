@@ -38,6 +38,7 @@
     type State,
   } from '../lib/api';
   import { kindText } from '../lib/chats';
+  import { newerVersion, type Update } from '../lib/update';
   import { theme, toggleTheme } from '../lib/theme.svelte';
 
   interface Props {
@@ -76,6 +77,7 @@
   let removeBusy = $state(false);
   let removeFailed = $state<{ label: string; message: string } | null>(null);
   let advanced = $state(false);
+  let update = $state<Update | null>(null);
   let folders = $state<string[]>([]);
   let addingFolder = $state(false);
   let folderPath = $state('');
@@ -165,6 +167,7 @@
     for (const label of labels) loadAccount(label);
     loadClients().catch((err) => toast((err as Error).message, true));
     if (access.mode !== 'all') loadChats();
+    newerVersion().then((u) => (update = u));
   });
 
   async function saveAccess(mode: Access['mode'], ids: (number | string)[]) {
@@ -259,6 +262,15 @@
   async function removeFolder(path: string) {
     const error = await saveFolders(folders.filter((f) => f !== path));
     if (error) toast(error, true);
+  }
+
+  async function copyText(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast('Copied to clipboard');
+    } catch {
+      toast('Select the text and copy it.', true);
+    }
   }
 
   async function copySnippet() {
@@ -362,6 +374,23 @@
   </header>
 
   <div class="scroll">
+    {#if update}
+      <section class="update" transition:slide={{ duration: 200 }} aria-live="polite">
+        <p>
+          <strong>A newer version is available: {update.version}</strong> (this one is {info.version}).
+          To update, run this in a terminal, then open this page again:
+        </p>
+        <pre>{update.command}</pre>
+        <div class="update-actions">
+          <Button variant="tint" size="small" onclick={() => update && copyText(update.command)}>
+            <Copy size={18} /> Copy
+          </Button>
+          {#if update.url}
+            <a href={update.url} target="_blank" rel="noreferrer">What's new</a>
+          {/if}
+        </div>
+      </section>
+    {/if}
     <section class="profile">
       {#if me && 'name' in me}
         <Avatar title={me.name} id={me.id} size={7.5} />
@@ -876,6 +905,38 @@
 
   .scroll {
     flex: 1;
+  }
+
+  .update {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0.5rem 1rem 0.75rem;
+    padding: 0.875rem 1rem;
+    border-radius: var(--radius-default);
+    background: var(--color-primary-tint);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  .update strong {
+    font-weight: 500;
+  }
+
+  .update-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .update a {
+    color: var(--color-primary);
+    font-size: 0.9375rem;
+    text-decoration: none;
+  }
+
+  .update a:hover {
+    text-decoration: underline;
   }
 
   .profile {

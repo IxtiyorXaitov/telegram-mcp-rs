@@ -28,8 +28,10 @@ serde_json.workspace = true
 getrandom.workspace = true
 hex.workspace = true
 jsonc-parser.workspace = true
+reqwest.workspace = true
 
 [dev-dependencies]
+tokio = { workspace = true, features = ["io-util", "macros"] }
 tempfile.workspace = true
 
 [lints]

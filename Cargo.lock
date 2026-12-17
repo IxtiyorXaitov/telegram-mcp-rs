@@ -2354,6 +2354,7 @@ dependencies = [
  "hex",
  "jsonc-parser",
  "qrcode",
+ "reqwest",
  "serde",
  "serde_json",
  "tempfile",
