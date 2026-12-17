@@ -30,7 +30,7 @@ pub(crate) fn server_roots() -> &'static Vec<PathBuf> {
             |_| tg_core::files::parse_allowed_roots_env(env("TELEGRAM_ALLOWED_ROOTS").as_deref()),
             |s| s.allowed_roots,
         );
-        let home = env("HOME").map(PathBuf::from);
+        let home = tg_core::userdirs::home_dir(env);
         configure_server_roots(&raw, None, home.as_deref()).unwrap_or_default()
     })
 }

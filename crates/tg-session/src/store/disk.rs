@@ -176,8 +176,9 @@ fn backup(path: &Path, version: u32) -> Result<(), StoreError> {
             .map_err(|e| StoreError::io(&dest, e))?;
     }
     tg_perms::restrict_or_warn(&dest);
+    // Windows flushes a file only through a handle that may write to it.
     OpenOptions::new()
-        .read(true)
+        .write(true)
         .open(&dest)
         .and_then(|f| f.sync_all())
         .map_err(|e| StoreError::io(&dest, e))

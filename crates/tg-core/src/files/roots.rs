@@ -5,7 +5,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use super::ConfigError;
-use super::paths::resolve_lenient;
+use super::paths::{canonicalize, is_separator, resolve_lenient};
 use crate::strconv;
 
 /// JSON-RPC "method not found": the client does not implement `roots/list`.
@@ -283,21 +283,32 @@ pub fn root_uri_path(uri: &str) -> Result<String, RootUriError> {
 }
 
 /// The resolved path of a client root URI. The path must exist. On Windows `file:///C:/tmp`
-/// becomes `C:/tmp`.
+/// and `file:///c%3A/tmp` become `C:\tmp`, and `file:///C:` the root of the drive.
 ///
 /// # Errors
 /// See [`root_uri_path`]; [`RootUriError::Missing`] when the path cannot be resolved.
 pub fn coerce_root_uri_to_path(uri: &str) -> Result<PathBuf, RootUriError> {
-    #[allow(unused_mut)]
-    let mut path = root_uri_path(uri)?;
-    #[cfg(windows)]
-    {
-        let bytes = path.as_bytes();
-        if bytes.len() > 2 && bytes.first() == Some(&b'/') && bytes.get(2) == Some(&b':') {
-            path.remove(0);
-        }
+    let path = root_uri_path(uri)?;
+    let path = if cfg!(windows) {
+        windows_drive_path(&path)
+    } else {
+        path
+    };
+    canonicalize(Path::new(&path)).map_err(|_| RootUriError::Missing)
+}
+
+/// A URI path such as `/C:/tmp` without the slash before the drive; a bare drive (`/C:`)
+/// gets a separator, since `C:` alone means the current folder of that drive.
+fn windows_drive_path(path: &str) -> String {
+    let bytes = path.as_bytes();
+    let drive = bytes.first() == Some(&b'/')
+        && bytes.get(1).is_some_and(u8::is_ascii_alphabetic)
+        && bytes.get(2) == Some(&b':');
+    match path.get(1..) {
+        Some(rest) if drive && rest.len() == 2 => format!("{rest}/"),
+        Some(rest) if drive => rest.to_owned(),
+        _ => path.to_owned(),
     }
-    fs::canonicalize(&path).map_err(|_| RootUriError::Missing)
 }
 
 /// The effective allowed roots and their status, given the outcome of the client request.
@@ -474,13 +485,13 @@ pub fn parse_allowed_roots_env(value: Option<&str>) -> Vec<String> {
         .collect()
 }
 
-/// Expands `~` and `~/...` to the home directory; other spellings (`~user`) are returned
-/// unchanged.
+/// Expands `~` and `~/...` (on Windows also `~\...`) to the home directory; other spellings
+/// (`~user`) are returned unchanged.
 fn expand_user(raw: &str, home: Option<&Path>) -> PathBuf {
     match (raw.strip_prefix('~'), home) {
         (Some(""), Some(home)) => home.to_path_buf(),
-        (Some(rest), Some(home)) if rest.starts_with('/') => {
-            home.join(rest.trim_start_matches('/'))
+        (Some(rest), Some(home)) if rest.starts_with(is_separator) => {
+            home.join(rest.trim_start_matches(is_separator))
         }
         _ => PathBuf::from(raw),
     }
@@ -507,7 +518,7 @@ pub fn configure_server_roots(
         if !root.exists() {
             fs::create_dir_all(&root).map_err(|_| missing())?;
         }
-        resolved.push(fs::canonicalize(&root).map_err(|_| missing())?);
+        resolved.push(canonicalize(&root).map_err(|_| missing())?);
     }
     Ok(dedupe_paths(resolved))
 }
@@ -519,13 +530,16 @@ mod tests {
 
     fn tmp_root(name: &str) -> (tempfile::TempDir, PathBuf) {
         let tmp = tempfile::tempdir().unwrap();
-        let root = fs::canonicalize(tmp.path()).unwrap().join(name);
+        let root = canonicalize(tmp.path()).unwrap().join(name);
         fs::create_dir(&root).unwrap();
         (tmp, root)
     }
 
+    /// `file:///C:/x` for `C:\x` on Windows, `file:///x` for `/x` elsewhere.
     fn file_uri(path: &Path) -> String {
-        format!("file://{}", path.display())
+        let path = path.display().to_string().replace('\\', "/");
+        let slash = if path.starts_with('/') { "" } else { "/" };
+        format!("file://{slash}{path}")
     }
 
     #[test]
@@ -593,7 +607,7 @@ mod tests {
     #[test]
     fn coerce_resolves_existing_paths_only() {
         let (_tmp, root) = tmp_root("client root");
-        let uri = format!("file://{}", root.display()).replace(' ', "%20");
+        let uri = file_uri(&root).replace(' ', "%20");
         assert_eq!(coerce_root_uri_to_path(&uri), Ok(root.clone()));
         assert_eq!(
             coerce_root_uri_to_path(&format!("{uri}/missing")),
@@ -602,6 +616,38 @@ mod tests {
         assert_eq!(
             coerce_root_uri_to_path("https://x/y"),
             Err(RootUriError::UnsupportedScheme("https".into()))
+        );
+    }
+
+    #[test]
+    fn drive_paths_from_uris() {
+        assert_eq!(windows_drive_path("/C:/tmp"), "C:/tmp");
+        assert_eq!(windows_drive_path("/c:"), "c:/");
+        assert_eq!(windows_drive_path("/c:/"), "c:/");
+        assert_eq!(windows_drive_path("//srv/share/x"), "//srv/share/x");
+        assert_eq!(windows_drive_path("/tmp/x"), "/tmp/x");
+        assert_eq!(windows_drive_path("/1:/x"), "/1:/x");
+        assert_eq!(windows_drive_path(""), "");
+    }
+
+    /// How VS Code sends a Windows root: lowercase drive, escaped colon.
+    #[cfg(windows)]
+    #[test]
+    fn coerce_accepts_escaped_drive_colons() {
+        let (_tmp, root) = tmp_root("client root");
+        let text = root
+            .to_str()
+            .unwrap()
+            .replace('\\', "/")
+            .replace(' ', "%20");
+        let (drive, rest) = text.split_once(':').unwrap();
+        let uri = format!("file:///{}%3A{rest}", drive.to_lowercase());
+        assert_eq!(coerce_root_uri_to_path(&uri), Ok(root.clone()));
+        assert!(!root.to_str().unwrap().starts_with(r"\\?\"));
+        let drive_root = coerce_root_uri_to_path(&format!("file:///{drive}:")).unwrap();
+        assert_eq!(
+            drive_root,
+            PathBuf::from(format!(r"{}:\", drive.to_uppercase()))
         );
     }
 
@@ -834,6 +880,10 @@ mod tests {
         assert_eq!(
             expand_user("~other/x", Some(&base)),
             PathBuf::from("~other/x")
+        );
+        assert_eq!(
+            expand_user("~\\x", Some(&base)) == base.join("x"),
+            cfg!(windows)
         );
     }
 }
