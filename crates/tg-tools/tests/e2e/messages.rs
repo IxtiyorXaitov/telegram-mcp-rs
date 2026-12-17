@@ -359,6 +359,102 @@ async fn delete_chat_history_failing_midway_says_what_was_deleted() {
 
 #[tokio::test]
 #[ignore = "run by the sandbox test"]
+async fn delete_chat_history_in_a_supergroup_for_everyone() {
+    let h = Harness::new().await;
+    let sg = marked_channel(SUPERGROUP);
+    h.tg.on(
+        "channels.deleteHistory",
+        &updates_json(vec![json!({"_": "updateDeleteChannelMessages",
+            "channel_id": SUPERGROUP, "messages": [3, 4, 5], "pts": 9, "pts_count": 3})]),
+    );
+    let out = h
+        .call(
+            "delete_chat_history",
+            json!({"chat_id": sg, "revoke": true, "max_id": 50}),
+        )
+        .await;
+    assert_eq!(
+        out.ok(),
+        format!("Chat {sg} history cleared for everyone: 3 messages deleted.")
+    );
+    let req = h.sent_once("channels.deleteHistory");
+    assert_eq!(req["for_everyone"], true);
+    assert_eq!(req["channel"], input_channel(SUPERGROUP));
+    assert_eq!(req["max_id"], 50);
+    assert_not_sent(&h, "messages.deleteHistory");
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn delete_chat_history_in_a_supergroup_for_me() {
+    let h = Harness::new().await;
+    let sg = marked_channel(SUPERGROUP);
+    h.tg.on("channels.deleteHistory", &updates_json(vec![]));
+    let out = h.call("delete_chat_history", json!({"chat_id": sg})).await;
+    assert_eq!(out.ok(), format!("Chat {sg} history cleared for you."));
+    let req = h.sent_once("channels.deleteHistory");
+    assert_eq!(req.get("for_everyone"), None);
+    assert_eq!(req["max_id"], 0);
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn delete_chat_history_in_a_supergroup_needs_admin_rights_for_everyone() {
+    let h = Harness::new().await;
+    h.tg.fail("channels.deleteHistory", 400, "CHAT_ADMIN_REQUIRED");
+    let out = h
+        .call(
+            "delete_chat_history",
+            json!({"chat_id": marked_channel(SUPERGROUP), "revoke": true}),
+        )
+        .await;
+    assert_eq!(
+        out.err(),
+        "Error: Cannot delete chat history: admin privileges are required."
+    );
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn delete_chat_history_in_a_basic_group() {
+    let h = Harness::new().await;
+    h.tg.on_fn("messages.deleteHistory", |_| history_answer(4, 0));
+    let out = h
+        .call("delete_chat_history", json!({"chat_id": -GROUP}))
+        .await;
+    assert_eq!(
+        out.ok(),
+        format!("Chat -{GROUP} history cleared for you: 4 messages deleted.")
+    );
+    assert_eq!(
+        h.sent_once("messages.deleteHistory")["peer"],
+        input_peer(GROUP)
+    );
+    assert_not_sent(&h, "channels.deleteHistory");
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn delete_chat_history_refuses_a_broadcast_channel() {
+    let h = Harness::new().await;
+    let out = h
+        .call(
+            "delete_chat_history",
+            json!({"chat_id": marked_channel(CHANNEL), "revoke": true}),
+        )
+        .await;
+    assert!(
+        out.err()
+            .starts_with("Error: delete_chat_history cannot clear a broadcast channel")
+            && out.text.contains("delete_messages_bulk"),
+        "{}",
+        out.text
+    );
+    h.assert_no_writes();
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
 async fn delete_chat_history_needs_admin_rights_in_groups() {
     let h = Harness::new().await;
     h.tg.fail("messages.deleteHistory", 400, "CHAT_ADMIN_REQUIRED");

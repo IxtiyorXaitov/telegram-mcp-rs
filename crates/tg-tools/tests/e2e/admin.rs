@@ -1702,6 +1702,27 @@ async fn create_folder_takes_the_first_free_id() {
 
 #[tokio::test]
 #[ignore = "run by the sandbox test"]
+async fn get_folder_snapshot_explains_why_it_cannot_be_taken() {
+    let h = Harness::new().await;
+    h.tg.on(
+        "messages.getDialogFilters",
+        &filters(vec![folder(
+            4,
+            "Saved",
+            vec![json!({"_": "inputPeerSelf"})],
+        )]),
+    );
+    // Telegram does not return the own account.
+    h.tg.on("users.getUsers", &json!([]));
+    let out = h.call("get_folder_snapshot", json!({})).await;
+    assert_eq!(
+        out.err(),
+        "Error: Account identity is unavailable; snapshot would be incomplete."
+    );
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
 async fn update_folder_renames_and_keeps_the_chats() {
     let h = Harness::new().await;
     h.tg.on(

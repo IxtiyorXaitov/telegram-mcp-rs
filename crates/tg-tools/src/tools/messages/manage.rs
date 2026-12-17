@@ -962,16 +962,38 @@ async fn delete_chat_history(ctx: ToolContext<App>, args: Args) -> Result<String
             let revoke: bool = args.get("revoke").unwrap_or(false);
             let mut extra = Map::new();
             extra.insert("max_id".into(), Value::from(max_id));
-            let scope = if revoke {
-                "for both parties"
-            } else {
-                "for you"
+            let entity = match resolve_entity(&acc, &chat).await {
+                Ok(e) => Ok(e),
+                Err(e) => Err(Fail::from(e)),
             };
-            let (cleared, failure) = delete_history_body(&acc, &chat, max_id, revoke).await;
+            let supergroup = entity.as_ref().is_ok_and(is_channel);
+            if entity.as_ref().is_ok_and(is_broadcast) {
+                record_audit(
+                    TOOL,
+                    &chat,
+                    "refused: broadcast channel",
+                    account,
+                    None,
+                    Some(revoke),
+                    Some(extra),
+                );
+                return Ok(BROADCAST_HISTORY.to_owned());
+            }
+            let scope = match (revoke, supergroup) {
+                (true, true) => "for everyone",
+                (true, false) => "for both parties",
+                (false, _) => "for you",
+            };
+            let (cleared, failure) = match entity {
+                Ok(e) if supergroup => delete_channel_history(&acc, &e, max_id, revoke).await,
+                Ok(e) => delete_history_body(&acc, &e, max_id, revoke).await,
+                Err(f) => (HistoryCleared::default(), Some(f)),
+            };
             let HistoryCleared {
                 deleted,
                 requests,
                 offset,
+                uncounted,
             } = cleared;
             extra.insert("pts_count".into(), Value::from(deleted));
             extra.insert("offset".into(), Value::from(offset));
@@ -999,6 +1021,8 @@ async fn delete_chat_history(ctx: ToolContext<App>, args: Args) -> Result<String
                              still reported more to delete. Call delete_chat_history again \
                              to continue."
                         )
+                    } else if uncounted {
+                        format!("Chat {chat} history cleared {scope}.")
                     } else {
                         format!("Chat {chat} history cleared {scope}: {deleted} messages deleted.")
                     }
@@ -1054,6 +1078,62 @@ struct HistoryCleared {
     requests: u32,
     /// The last answer's `offset`: above zero when Telegram has more to delete.
     offset: i32,
+    /// Telegram did not say how many messages went (a supergroup answer without the list).
+    uncounted: bool,
+}
+
+/// The refusal for a broadcast channel, whose history Telegram does not clear.
+const BROADCAST_HISTORY: &str = "Error: delete_chat_history cannot clear a broadcast channel: \
+     Telegram clears the history of private chats, basic groups and supergroups only. Delete \
+     the posts with delete_messages_bulk instead.";
+
+fn is_broadcast(e: &Entity) -> bool {
+    matches!(e, Entity::Chat(enums::Chat::Channel(c)) if !c.megagroup)
+}
+
+/// `channels.deleteHistory` for a supergroup: one request, which with `revoke` removes the
+/// messages for everyone (that needs the right to delete messages) and otherwise only hides
+/// them for this account. The count comes from the deletion update, when Telegram sends one.
+async fn delete_channel_history(
+    acc: &Account,
+    entity: &Entity,
+    max_id: i64,
+    revoke: bool,
+) -> (HistoryCleared, Option<Fail>) {
+    let mut done = HistoryCleared {
+        uncounted: true,
+        ..HistoryCleared::default()
+    };
+    let req = match (input_of(entity), tl_id(max_id)) {
+        (Ok(peer), Ok(max_id)) => match tg_client::entity::input_channel_of(&peer) {
+            Some(channel) => functions::channels::DeleteHistory {
+                for_everyone: revoke,
+                channel,
+                max_id,
+            },
+            None => return (done, Some(Fail::Other("NotAChannel"))),
+        },
+        (Err(f), _) | (_, Err(f)) => return (done, Some(f)),
+    };
+    let updates = match acc.client.invoke(&req).await {
+        Ok(u) => u,
+        Err(e) => return (done, Some(e.into())),
+    };
+    acc.client.feed_own_updates(&updates);
+    done.requests = 1;
+    let list: &[enums::Update] = match &updates {
+        enums::Updates::Updates(u) => &u.updates,
+        enums::Updates::Combined(u) => &u.updates,
+        enums::Updates::UpdateShort(u) => std::slice::from_ref(&u.update),
+        _ => &[],
+    };
+    for u in list {
+        if let enums::Update::DeleteChannelMessages(d) = u {
+            done.uncounted = false;
+            done.deleted += i64::try_from(d.messages.len()).unwrap_or(i64::MAX);
+        }
+    }
+    (done, None)
 }
 
 /// Repeats `messages.deleteHistory` while Telegram answers with a positive `offset` (more is
@@ -1061,12 +1141,12 @@ struct HistoryCleared {
 /// stopped it, if any.
 async fn delete_history_body(
     acc: &Account,
-    chat: &Target,
+    entity: &Entity,
     max_id: i64,
     revoke: bool,
 ) -> (HistoryCleared, Option<Fail>) {
     let mut done = HistoryCleared::default();
-    let req = match history_request(acc, chat, max_id, revoke).await {
+    let req = match history_request(entity, max_id, revoke) {
         Ok(r) => r,
         Err(f) => return (done, Some(f)),
     };
@@ -1088,18 +1168,16 @@ async fn delete_history_body(
     (done, None)
 }
 
-/// The `messages.deleteHistory` request for `chat`.
-async fn history_request(
-    acc: &Account,
-    chat: &Target,
+/// The `messages.deleteHistory` request for a private chat or basic group.
+fn history_request(
+    entity: &Entity,
     max_id: i64,
     revoke: bool,
 ) -> Result<functions::messages::DeleteHistory, Fail> {
-    let entity = resolve_entity(acc, chat).await?;
     Ok(functions::messages::DeleteHistory {
         just_clear: false,
         revoke,
-        peer: input_of(&entity)?,
+        peer: input_of(entity)?,
         max_id: tl_id(max_id)?,
         min_date: None,
         max_date: None,
