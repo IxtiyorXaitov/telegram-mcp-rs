@@ -32,6 +32,10 @@ pub enum SessionSource {
     File(PathBuf),
     /// `:memory:`.
     Memory,
+    /// Kept in the system keychain, which did not give it in time at start-up (see
+    /// [`tg_core::secrets::WAITING_VAR`]). The account cannot connect until the server starts
+    /// again.
+    Keychain,
 }
 
 impl std::fmt::Debug for SessionSource {
@@ -40,6 +44,7 @@ impl std::fmt::Debug for SessionSource {
             Self::String(_) => f.write_str("String(***)"),
             Self::File(p) => write!(f, "File({})", p.display()),
             Self::Memory => f.write_str("Memory"),
+            Self::Keychain => f.write_str("Keychain"),
         }
     }
 }
@@ -60,7 +65,7 @@ pub struct AccountSpec {
 pub enum RuntimeError {
     /// Credentials missing.
     #[error(
-        "Error: TELEGRAM_API_ID and TELEGRAM_API_HASH must be set. Create an .env file with your credentials from https://my.telegram.org/apps"
+        "Error: TELEGRAM_API_ID and TELEGRAM_API_HASH must be set. Run `telegram-mcp-login --web` to set them up, or create an .env file with your credentials from https://my.telegram.org/apps"
     )]
     MissingCredentials,
     /// API id is not a number.
@@ -99,6 +104,29 @@ pub fn logged_out_message(label: &str) -> String {
     )
 }
 
+/// The message for an account whose session (or the API hash) the system keychain did not give
+/// in time at start-up.
+#[must_use]
+pub fn keychain_waiting_message(label: &str) -> String {
+    let who = if label == "default" {
+        "The Telegram account".to_owned()
+    } else {
+        format!("Telegram account '{label}'")
+    };
+    if cfg!(target_os = "macos") {
+        format!(
+            "{who} is kept in the macOS keychain, and macOS is waiting for permission to let \
+             telegram-mcp read it; this happens after an update. Run `telegram-mcp-login --web` \
+             once and choose Always Allow when macOS asks, then restart the MCP server."
+        )
+    } else {
+        format!(
+            "{who} is kept in the system credential store, which did not answer in time. Run \
+             `telegram-mcp-login --web` to check the saved accounts, then restart the MCP server."
+        )
+    }
+}
+
 /// API credentials.
 #[derive(Clone)]
 pub struct Credentials {
@@ -132,6 +160,73 @@ pub fn credentials(get: impl Fn(&str) -> Option<String>) -> Result<Credentials, 
         api_id,
         api_hash: hash,
     })
+}
+
+/// Like [`credentials`], but when the API hash is among the `waiting` keychain variables (see
+/// [`tg_core::secrets::waiting`]) and therefore unset, returns credentials without a hash:
+/// [`with_keychain_waiting`] then keeps every account from connecting.
+///
+/// # Errors
+/// As [`credentials`].
+pub fn credentials_or_waiting(
+    get: impl Fn(&str) -> Option<String>,
+    waiting: &[String],
+) -> Result<Credentials, RuntimeError> {
+    match credentials(&get) {
+        Err(RuntimeError::MissingCredentials) if waiting.iter().any(|v| v == API_HASH) => {
+            Ok(Credentials {
+                api_id: get("TELEGRAM_API_ID")
+                    .and_then(|v| v.trim().parse().ok())
+                    .unwrap_or_default(),
+                api_hash: String::new(),
+            })
+        }
+        other => other,
+    }
+}
+
+const API_HASH: &str = "TELEGRAM_API_HASH";
+
+/// Adds the accounts whose session string the keychain did not give in time (`waiting`, the
+/// variable names) to the `discovered` ones, as [`SessionSource::Keychain`]. When the API hash
+/// is waiting, no account can connect, so every account waits for the keychain.
+///
+/// # Errors
+/// The error of `discovered`, unless the waiting accounts make up for a missing session.
+pub fn with_keychain_waiting(
+    discovered: Result<Vec<AccountSpec>, RuntimeError>,
+    waiting: &[String],
+) -> Result<Vec<AccountSpec>, RuntimeError> {
+    let mut accounts = match discovered {
+        Ok(accounts) => accounts,
+        Err(RuntimeError::NoAccounts) if !waiting.is_empty() => Vec::new(),
+        Err(e) => return Err(e),
+    };
+    for name in waiting {
+        let label = if name == "TELEGRAM_SESSION_STRING" {
+            "default".to_owned()
+        } else if let Some(x) = name.strip_prefix("TELEGRAM_SESSION_STRING_") {
+            canonical_label(x)
+        } else {
+            continue;
+        };
+        // The session pool decides the default account before TELEGRAM_SESSION_STRING does.
+        let pooled =
+            |a: &AccountSpec| a.label == "default" && matches!(a.source, SessionSource::String(_));
+        if !accounts.iter().any(|a| a.label == label && pooled(a)) {
+            put(&mut accounts, label, SessionSource::Keychain, false);
+        }
+    }
+    if waiting.iter().any(|v| v == API_HASH) {
+        for account in &mut accounts {
+            account.source = SessionSource::Keychain;
+            account.optional = false;
+        }
+    }
+    if accounts.is_empty() {
+        return Err(RuntimeError::NoAccounts);
+    }
+    Ok(accounts)
 }
 
 /// Resolves a session name: empty, absolute and `:memory:` names are kept; a relative name
@@ -298,6 +393,7 @@ async fn open_store(spec: &AccountSpec) -> Result<Arc<tg_session::Store>, Runtim
         |e: &dyn std::fmt::Display| RuntimeError::Config(format!("Error starting client: {e}"));
     match &spec.source {
         SessionSource::Memory => Ok(Arc::new(tg_session::Store::memory())),
+        SessionSource::Keychain => Err(RuntimeError::Config(keychain_waiting_message(&spec.label))),
         SessionSource::String(s) => {
             let session = StringSession::decode(s).map_err(|e| err(&e))?;
             let store = tg_session::Store::memory();
@@ -380,6 +476,9 @@ pub async fn connect_account(
     report: &(dyn Fn(&str) + Send + Sync),
 ) -> Result<ConnectOutcome, RuntimeError> {
     let label = &spec.label;
+    if spec.source == SessionSource::Keychain {
+        return Err(RuntimeError::Config(keychain_waiting_message(label)));
+    }
     // Taken before the session store is opened: a redb file still open in an exiting process
     // would otherwise fail at once instead of waiting out the grace period.
     let session_lock = acquire_session_lock(&spec.source, &get).await?;
@@ -513,7 +612,7 @@ fn expected_username(label: &str, get: &impl Fn(&str) -> Option<String>) -> Opti
 /// `:memory:` and string sessions without an auth key. Undecodable strings also give `None`; opening the store reports them.
 fn session_identity(source: &SessionSource, cwd: &Path) -> Option<Vec<u8>> {
     match source {
-        SessionSource::Memory => None,
+        SessionSource::Memory | SessionSource::Keychain => None,
         SessionSource::File(path) => Some(singleton::file_identity(path, cwd)),
         SessionSource::String(s) => {
             let saved = StringSession::decode(s).ok()?.encode();
@@ -1218,7 +1317,7 @@ mod tests {
         let none = |_: &str| None;
         assert_eq!(
             credentials(none).unwrap_err().to_string(),
-            "Error: TELEGRAM_API_ID and TELEGRAM_API_HASH must be set. Create an .env file with your credentials from https://my.telegram.org/apps"
+            "Error: TELEGRAM_API_ID and TELEGRAM_API_HASH must be set. Run `telegram-mcp-login --web` to set them up, or create an .env file with your credentials from https://my.telegram.org/apps"
         );
         let bad = |k: &str| Some(if k == "TELEGRAM_API_ID" { "abc" } else { "h" }.to_owned());
         assert_eq!(
@@ -1386,6 +1485,117 @@ mod tests {
             err.starts_with("Error: Telegram account 'home' is not connected."),
             "{err}"
         );
+        accounts.close().await;
+    }
+
+    fn names(v: &[&str]) -> Vec<String> {
+        v.iter().map(|s| (*s).to_owned()).collect()
+    }
+
+    #[test]
+    fn sessions_the_keychain_did_not_give_still_show_up() {
+        let resolve = |n: &str| PathBuf::from(n);
+        let first = |_: &[String]| Ok(0);
+        let found = discover_accounts(
+            &vars(&[("TELEGRAM_SESSION_STRING_HOME", "s1")]),
+            resolve,
+            first,
+        );
+        let a = with_keychain_waiting(
+            found,
+            &names(&["TELEGRAM_SESSION_STRING_WORK", "TELEGRAM_SESSION_STRING"]),
+        )
+        .unwrap();
+        assert_eq!(labels(&a), ["home", "work", "default"]);
+        assert_eq!(a[0].source, SessionSource::String("s1".into()));
+        assert_eq!(a[1].source, SessionSource::Keychain);
+        assert_eq!(a[2].source, SessionSource::Keychain);
+
+        // Only waiting accounts: no "no session" error.
+        let found = discover_accounts(&vars(&[]), resolve, first);
+        let a = with_keychain_waiting(found, &names(&["TELEGRAM_SESSION_STRING_WORK"])).unwrap();
+        assert_eq!(labels(&a), ["work"]);
+        // Nothing waiting: the discovery stands as it is.
+        let found = discover_accounts(&vars(&[]), resolve, first);
+        assert!(matches!(
+            with_keychain_waiting(found, &[]),
+            Err(RuntimeError::NoAccounts)
+        ));
+        // The session pool keeps the default account.
+        let found = discover_accounts(&vars(&[("TELEGRAM_SESSION_STRINGS", "a")]), resolve, first);
+        let a = with_keychain_waiting(found, &names(&["TELEGRAM_SESSION_STRING"])).unwrap();
+        assert_eq!(a[0].source, SessionSource::String("a".into()));
+
+        // Without the API hash nothing can connect.
+        let found = discover_accounts(
+            &vars(&[
+                ("TELEGRAM_SESSION_STRING_HOME", "s1"),
+                ("TELEGRAM_SESSION_NAME", "tg"),
+            ]),
+            resolve,
+            first,
+        );
+        let a = with_keychain_waiting(found, &names(&["TELEGRAM_API_HASH"])).unwrap();
+        assert_eq!(labels(&a), ["home", "default"]);
+        assert!(
+            a.iter()
+                .all(|s| s.source == SessionSource::Keychain && !s.optional)
+        );
+    }
+
+    #[test]
+    fn a_waiting_api_hash_is_not_a_missing_one() {
+        let get = |k: &str| (k == "TELEGRAM_API_ID").then(|| "77".to_owned());
+        assert!(matches!(
+            credentials_or_waiting(get, &[]),
+            Err(RuntimeError::MissingCredentials)
+        ));
+        let creds = credentials_or_waiting(get, &names(&["TELEGRAM_API_HASH"])).unwrap();
+        assert_eq!(creds.api_id, 77);
+        assert_eq!(creds.api_hash, "");
+        // A waiting session does not excuse a missing hash.
+        assert!(credentials_or_waiting(get, &names(&["TELEGRAM_SESSION_STRING"])).is_err());
+    }
+
+    #[tokio::test]
+    async fn accounts_waiting_for_the_keychain_say_how_to_fix_it() {
+        let specs = vec![AccountSpec {
+            label: "work".into(),
+            source: SessionSource::Keychain,
+            optional: false,
+        }];
+        let creds = Credentials {
+            api_id: 1,
+            api_hash: String::new(),
+        };
+        let lines = Arc::new(std::sync::Mutex::new(Vec::<String>::new()));
+        let seen = Arc::clone(&lines);
+        let started = std::time::Instant::now();
+        let accounts = start(
+            specs,
+            &creds,
+            |_| None,
+            Arc::new(move |l: &str| seen.lock().unwrap().push(l.to_owned())),
+        )
+        .await
+        .unwrap();
+        assert!(started.elapsed() < Duration::from_secs(5));
+        let err = accounts.get(None).unwrap_err();
+        assert!(
+            err.starts_with("Error: Telegram account 'work' is not connected. Telegram account 'work' is kept in the"),
+            "{err}"
+        );
+        assert!(err.contains("telegram-mcp-login --web"), "{err}");
+        if cfg!(target_os = "macos") {
+            assert!(err.contains("Always Allow"), "{err}");
+        }
+        // Reported once, and not retried: the environment cannot change while the server runs.
+        let lines = lines.lock().unwrap().clone();
+        assert!(
+            lines.iter().any(|l| l.contains("Not retrying")),
+            "{lines:?}"
+        );
+        assert!(keychain_waiting_message("default").starts_with("The Telegram account is kept"));
         accounts.close().await;
     }
 
