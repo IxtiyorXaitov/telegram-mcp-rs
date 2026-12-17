@@ -15,6 +15,7 @@
   import Sun from '@lucide/svelte/icons/sun';
   import Terminal from '@lucide/svelte/icons/terminal';
   import Trash from '@lucide/svelte/icons/trash';
+  import Unplug from '@lucide/svelte/icons/unplug';
   import X from '@lucide/svelte/icons/x';
   import Avatar from '../components/Avatar.svelte';
   import Button from '../components/Button.svelte';
@@ -62,6 +63,8 @@
   let snippet = $state('');
   let showSnippet = $state(false);
   let connecting = $state('');
+  let disconnecting = $state<Client | null>(null);
+  let disconnectBusy = $state(false);
   let adding = $state(false);
   let newLabel = $state('');
   let removing = $state<string | null>(null);
@@ -163,6 +166,22 @@
     }
   }
 
+  async function disconnect(client: Client) {
+    disconnectBusy = true;
+    try {
+      const res = await post<{ message: string; client: Client }>(
+        `/clients/${client.id}/disconnect`,
+      );
+      clients = (clients ?? []).map((c) => (c.id === client.id ? res.client : c));
+      toast(res.message);
+    } catch (err) {
+      toast((err as Error).message, true);
+    } finally {
+      disconnectBusy = false;
+      disconnecting = null;
+    }
+  }
+
   async function copySnippet() {
     try {
       await navigator.clipboard.writeText(snippet);
@@ -236,6 +255,7 @@
   };
 
   function clientSubtitle(c: Client): string {
+    if (c.connected && !c.ours) return 'Uses another server named telegram';
     if (c.connected) return 'Connected';
     return c.detected ? 'Found on this computer' : 'Not found on this computer';
   }
@@ -399,8 +419,17 @@
               <Avatar title={client.name} id={client.name.length * 3 + client.id.length} size={2.625} />
             {/snippet}
             {#snippet trailing()}
-              {#if client.connected}
+              {#if client.connected && client.ours}
                 <span class="connected" aria-label="Connected"><Check size={22} /></span>
+                <Button
+                  variant="text"
+                  round
+                  aria-label="Disconnect {client.name}"
+                  title="Disconnect"
+                  onclick={() => (disconnecting = client)}
+                >
+                  <Unplug size={20} />
+                </Button>
               {:else if client.detected}
                 <Button
                   variant="tint"
@@ -409,7 +438,7 @@
                   disabled={!info.server.found || (!!connecting && connecting !== client.id)}
                   onclick={() => connect(client)}
                 >
-                  Connect
+                  {client.connected ? 'Replace' : 'Connect'}
                 </Button>
               {/if}
             {/snippet}
@@ -432,8 +461,9 @@
         {/if}
       {/if}
       <p class="footnote">
-        Each app gets one entry named telegram that starts telegram-mcp. Your session stays on this
-        computer.
+        Each app gets one entry named telegram that starts telegram-mcp; comments and other
+        settings in its file stay as they are, and the file's first version is kept as a .bak
+        copy. Your session stays on this computer.
       </p>
     </section>
 
@@ -569,6 +599,35 @@
       onclick={() => removing !== null && removeAccount(removing)}
     >
       Remove
+    </Button>
+  {/snippet}
+</Modal>
+
+<Modal
+  open={disconnecting !== null}
+  title="Disconnect app"
+  onclose={() => !disconnectBusy && (disconnecting = null)}
+>
+  <p class="modal-text">
+    Remove telegram-mcp from {disconnecting?.name}? Only its telegram entry is removed; the app's
+    other settings stay as they are. You can connect it again at any time.
+  </p>
+  {#snippet footer()}
+    <Button
+      variant="text"
+      size="small"
+      disabled={disconnectBusy}
+      onclick={() => (disconnecting = null)}
+    >
+      Cancel
+    </Button>
+    <Button
+      variant="danger-text"
+      size="small"
+      loading={disconnectBusy}
+      onclick={() => disconnecting && disconnect(disconnecting)}
+    >
+      Disconnect
     </Button>
   {/snippet}
 </Modal>

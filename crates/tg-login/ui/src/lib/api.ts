@@ -112,6 +112,8 @@ export interface Client {
   name: string;
   detected: boolean;
   connected: boolean;
+  // The entry starts telegram-mcp; another program's entry is never removed.
+  ours: boolean;
   location: string;
 }
 

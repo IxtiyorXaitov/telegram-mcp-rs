@@ -108,8 +108,11 @@ nothing else does. `telegram-mcp --version` prints the installed version.
 - **Choose the chats**: all of them, only the ones you pick, or all except the ones you pick.
   The assistant cannot see or touch anything outside that choice.
 - **Connect your apps**: Claude Desktop, Claude Code, Cursor, Codex, VS Code and Windsurf are
-  set up with one click. An existing configuration file is backed up first (`.bak`). For any
-  other app the page shows the snippet to paste.
+  set up with one click, and **Disconnect** takes them off again. Only the `telegram` entry
+  changes: comments, trailing commas and the other servers in the app's file stay as they are,
+  and an entry named `telegram` that starts another program is never removed. Before the first
+  change the file is copied to `<file>.bak`, and that first copy is kept. For any other app the
+  page shows the snippet to paste.
 
 Settings are saved to one file only you can read: `~/.config/telegram-mcp/.env`
 (`%APPDATA%\telegram-mcp\.env` on Windows). On macOS and Windows the session strings and the

@@ -6,6 +6,7 @@
 //! carries a token that exists only in the address printed (and opened) at start.
 
 mod clients;
+mod config_file;
 mod login;
 pub(crate) mod settings;
 
@@ -250,6 +251,7 @@ fn routes(app: Arc<App>) -> Router {
         .route("/access", post(set_access))
         .route("/clients", get(client_list))
         .route("/clients/{id}", post(connect_client))
+        .route("/clients/{id}/disconnect", post(disconnect_client))
         .route("/finish", post(finish))
         .route_layer(middleware::from_fn_with_state(
             Arc::clone(&app),
@@ -896,6 +898,17 @@ async fn connect_client(State(app): State<Arc<App>>, UrlPath(id): UrlPath<String
         )));
     }
     let message = target.connect(&server, &client_env(&app)).await?;
+    Ok(Json(
+        json!({ "message": message, "client": target.view().await }),
+    ))
+}
+
+async fn disconnect_client(UrlPath(id): UrlPath<String>) -> Reply {
+    let target = clients::targets(|k| std::env::var(k).ok())
+        .into_iter()
+        .find(|t| t.id() == id)
+        .ok_or_else(|| Failure::bad("Unknown client."))?;
+    let message = target.disconnect().await?;
     Ok(Json(
         json!({ "message": message, "client": target.view().await }),
     ))

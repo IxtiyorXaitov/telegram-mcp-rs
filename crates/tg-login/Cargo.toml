@@ -27,6 +27,10 @@ serde.workspace = true
 serde_json.workspace = true
 getrandom.workspace = true
 hex.workspace = true
+jsonc-parser.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
 
 [lints]
 workspace = true
