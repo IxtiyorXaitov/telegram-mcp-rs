@@ -7,6 +7,8 @@
 
 mod clients;
 mod login;
+#[cfg(test)]
+mod route_tests;
 pub(crate) mod settings;
 
 use std::ffi::OsString;
