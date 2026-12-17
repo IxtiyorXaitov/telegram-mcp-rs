@@ -19,8 +19,19 @@ tg-updates.workspace = true
 tokio = { workspace = true, features = ["time", "sync", "rt"] }
 thiserror.workspace = true
 tracing.workspace = true
+# testkit
+serde_json = { workspace = true, optional = true }
+tl-parser = { workspace = true, optional = true }
+flate2 = { workspace = true, optional = true }
+
+[features]
+# A scripted Telegram server and client builders for tests of this and other crates. Only
+# enabled from [dev-dependencies]; never part of a release build.
+testkit = ["dep:serde_json", "dep:tl-parser", "dep:flate2"]
 
 [dev-dependencies]
+tl-parser.workspace = true
+flate2.workspace = true
 tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros", "time", "sync", "test-util"] }
 serde_json.workspace = true
 proptest.workspace = true

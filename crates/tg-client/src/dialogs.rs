@@ -334,7 +334,7 @@ mod tests {
     use tl_api::runtime::{Identifiable, Serializable};
 
     use super::*;
-    use crate::testkit::{Reply, client, message};
+    use crate::testkit::{Reply, message, raw_client as client};
 
     fn chat(id: i64) -> enums::Chat {
         enums::Chat::Chat(Box::new(types::Chat {

@@ -9,8 +9,8 @@ pub mod messages;
 pub mod net;
 pub mod ops;
 pub mod store;
-#[cfg(test)]
-mod testkit;
+#[cfg(any(test, feature = "testkit"))]
+pub mod testkit;
 pub mod text;
 pub mod updates;
 

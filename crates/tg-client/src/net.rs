@@ -25,6 +25,9 @@ pub struct TcpNetwork {
     obfuscated: bool,
     /// Addresses learned from `help.getConfig`.
     known: RwLock<HashMap<i32, SocketAddr>>,
+    /// Scripted server used instead of TCP (tests only).
+    #[cfg(any(test, feature = "testkit"))]
+    mock: Option<crate::testkit::MockTelegram>,
 }
 
 impl TcpNetwork {
@@ -39,7 +42,18 @@ impl TcpNetwork {
             kind: TransportKind::Intermediate,
             obfuscated: true,
             known: RwLock::new(HashMap::new()),
+            #[cfg(any(test, feature = "testkit"))]
+            mock: None,
         }
+    }
+
+    /// A network whose every DC is the scripted server `mock`.
+    #[cfg(any(test, feature = "testkit"))]
+    #[must_use]
+    pub fn mock(mock: crate::testkit::MockTelegram) -> Self {
+        let mut net = Self::new(Connector::new(None), DcEnvironment::Test, false);
+        net.mock = Some(mock);
+        net
     }
 
     /// Uses a specific framing, with or without obfuscation.
@@ -77,6 +91,8 @@ impl Network for TcpNetwork {
             dc_id,
             kind: self.kind,
             obfuscated: self.obfuscated,
+            #[cfg(any(test, feature = "testkit"))]
+            mock: self.mock.clone(),
         }
     }
 
@@ -125,21 +141,46 @@ pub struct TcpDc {
     dc_id: i32,
     kind: TransportKind,
     obfuscated: bool,
+    #[cfg(any(test, feature = "testkit"))]
+    mock: Option<crate::testkit::MockTelegram>,
 }
 
 /// Receiving half of a TCP connection.
 #[derive(Debug)]
-pub struct TcpReader(ConnectionReader<OwnedReadHalf>);
+pub struct TcpReader(Reader);
+
+// The mock variant only exists in test builds.
+#[cfg_attr(any(test, feature = "testkit"), allow(clippy::large_enum_variant))]
+#[derive(Debug)]
+enum Reader {
+    Tcp(ConnectionReader<OwnedReadHalf>),
+    #[cfg(any(test, feature = "testkit"))]
+    Mock(crate::testkit::MockRead),
+}
 
 /// Sending half of a TCP connection.
 #[derive(Debug)]
-pub struct TcpWriter(ConnectionWriter<OwnedWriteHalf>);
+pub struct TcpWriter(Writer);
+
+// The mock variant only exists in test builds.
+#[cfg_attr(any(test, feature = "testkit"), allow(clippy::large_enum_variant))]
+#[derive(Debug)]
+enum Writer {
+    Tcp(ConnectionWriter<OwnedWriteHalf>),
+    #[cfg(any(test, feature = "testkit"))]
+    Mock(crate::testkit::MockWrite),
+}
 
 impl Connect for TcpDc {
     type Read = TcpReader;
     type Write = TcpWriter;
 
     async fn connect(&self) -> io::Result<(TcpReader, TcpWriter)> {
+        #[cfg(any(test, feature = "testkit"))]
+        if let Some(mock) = &self.mock {
+            let (r, w) = mock.open();
+            return Ok((TcpReader(Reader::Mock(r)), TcpWriter(Writer::Mock(w))));
+        }
         let endpoint = self.endpoint.ok_or_else(|| {
             io::Error::new(
                 io::ErrorKind::NotFound,
@@ -152,13 +193,20 @@ impl Connect for TcpDc {
             .await
             .map_err(io::Error::other)?;
         let (r, w) = conn.into_tcp_split();
-        Ok((TcpReader(r), TcpWriter(w)))
+        Ok((TcpReader(Reader::Tcp(r)), TcpWriter(Writer::Tcp(w))))
     }
 }
 
 impl FrameRead for TcpReader {
     async fn recv(&mut self) -> io::Result<Frame> {
-        match self.0.recv().await.map_err(io::Error::other)? {
+        // Infallible unless the test variant is built in.
+        #[allow(clippy::infallible_destructuring_match)]
+        let reader = match &mut self.0 {
+            Reader::Tcp(r) => r,
+            #[cfg(any(test, feature = "testkit"))]
+            Reader::Mock(r) => return r.recv().await,
+        };
+        match reader.recv().await.map_err(io::Error::other)? {
             tg_net::Frame::Payload(b) => Ok(Frame::Packet(b.to_vec())),
             tg_net::Frame::Status(code) => Ok(Frame::Status(code)),
         }
@@ -167,7 +215,13 @@ impl FrameRead for TcpReader {
 
 impl FrameWrite for TcpWriter {
     async fn send(&mut self, packet: &[u8]) -> io::Result<()> {
-        self.0.send(packet).await.map_err(io::Error::other)?;
-        self.0.flush().await.map_err(io::Error::other)
+        #[allow(clippy::infallible_destructuring_match)]
+        let writer = match &mut self.0 {
+            Writer::Tcp(w) => w,
+            #[cfg(any(test, feature = "testkit"))]
+            Writer::Mock(w) => return w.send(packet).await,
+        };
+        writer.send(packet).await.map_err(io::Error::other)?;
+        writer.flush().await.map_err(io::Error::other)
     }
 }
