@@ -2380,6 +2380,8 @@ version = "0.3.1"
 dependencies = [
  "base64",
  "getrandom 0.4.4",
+ "hex",
+ "serde_json",
  "tg-client",
  "tg-crypto",
  "tg-net",
