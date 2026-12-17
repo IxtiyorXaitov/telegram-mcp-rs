@@ -853,7 +853,7 @@ async fn chats(State(app): State<Arc<App>>, Json(input): Json<ChatsIn>) -> Reply
         let fresh = setup
             .pager
             .as_ref()
-            .is_none_or(|p| p.label != label || !p.alive());
+            .is_none_or(|p| !p.serves(&label, &client));
         if fresh {
             setup.pager = Some(Arc::new(chats::Pager::start(label.clone(), client)));
         }

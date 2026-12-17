@@ -80,6 +80,7 @@ enum Ask {
 /// The chat list of one account.
 pub(crate) struct Pager {
     pub(crate) label: String,
+    client: Arc<TgClient>,
     tx: mpsc::Sender<Ask>,
 }
 
@@ -87,13 +88,14 @@ impl Pager {
     /// Starts walking the chat list of `client`, for the account `label`.
     pub(crate) fn start(label: String, client: Arc<TgClient>) -> Self {
         let (tx, rx) = mpsc::channel(8);
-        tokio::spawn(walk(client, rx));
-        Self { label, tx }
+        tokio::spawn(walk(Arc::clone(&client), rx));
+        Self { label, client, tx }
     }
 
-    /// Whether the task still runs.
-    pub(crate) fn alive(&self) -> bool {
-        !self.tx.is_closed()
+    /// Whether the task still runs, for `label` with `client`. The page replaces its client
+    /// when it switches accounts, and a pager of a client that was let go cannot load more.
+    pub(crate) fn serves(&self, label: &str, client: &Arc<TgClient>) -> bool {
+        !self.tx.is_closed() && self.label == label && Arc::ptr_eq(&self.client, client)
     }
 
     /// The chats from `offset` on, at most `limit` of them.
