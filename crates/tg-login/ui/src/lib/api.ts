@@ -90,6 +90,14 @@ export interface State {
   access: Access;
   login: Step | null;
   server: { path: string; found: boolean };
+  // The first read of the saved secrets from the system keychain.
+  keychain_read: KeychainRead;
+  os: string;
+}
+
+export interface KeychainRead {
+  state: 'reading' | 'done' | 'failed';
+  error: string | null;
 }
 
 export interface Chat {

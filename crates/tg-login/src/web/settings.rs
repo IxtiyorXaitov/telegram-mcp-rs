@@ -2,9 +2,15 @@
 //!
 //! The API hash and the session strings go to the system keychain when it takes them (see
 //! [`tg_core::secrets`]); the file then holds only a marker for them.
+//!
+//! The page reads every item the file names once, when it is first opened ([`read_secrets`]).
+//! After an update macOS asks the user whether the new build of `telegram-mcp` may read them;
+//! that question is better asked here, with the page explaining it, than when an AI app starts
+//! the server, which cannot wait for it.
 
 use std::collections::BTreeMap;
 use std::path::Path;
+use std::sync::Arc;
 
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -26,6 +32,67 @@ pub(crate) fn read(app: &App) -> BTreeMap<String, String> {
         .map_or_else(BTreeMap::new, |t| envfile::parse(&t))
 }
 
+/// How far the page is with reading the keychain items of the settings file.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum Reading {
+    /// Not started: the page has not been opened yet.
+    Idle,
+    /// Waiting for the keychain, on macOS often for the user's answer.
+    Pending,
+    /// Read, or nothing to read. Items that are missing are reported by the accounts that
+    /// need them.
+    Done,
+    /// The keychain refused or failed, with the reason.
+    Failed(String),
+}
+
+impl Reading {
+    pub(crate) fn json(&self) -> Value {
+        match self {
+            Self::Idle | Self::Pending => json!({ "state": "reading", "error": null }),
+            Self::Done => json!({ "state": "done", "error": null }),
+            Self::Failed(e) => json!({ "state": "failed", "error": e }),
+        }
+    }
+}
+
+/// Starts reading the keychain items of the settings file in the background, unless that is
+/// under way or done. With `again`, a read that failed starts over. No time limit: on macOS
+/// the user may be answering a dialog.
+pub(crate) fn read_secrets(app: &Arc<App>, again: bool) {
+    let start = app.reading.send_if_modified(|r| {
+        let go = matches!(r, Reading::Idle) || (again && matches!(r, Reading::Failed(_)));
+        if go {
+            *r = Reading::Pending;
+        }
+        go
+    });
+    if !start {
+        return;
+    }
+    let app = Arc::clone(app);
+    tokio::spawn(async move {
+        let reader = Arc::clone(&app);
+        let outcome =
+            tokio::task::spawn_blocking(move || reader.env.read_secrets(&*reader.secrets)).await;
+        let reading = match outcome {
+            Ok(unresolved) => unresolved
+                .into_iter()
+                .find(|u| !u.missing)
+                .map_or(Reading::Done, |u| Reading::Failed(u.reason)),
+            Err(e) => Reading::Failed(e.to_string()),
+        };
+        app.reading.send_replace(reading);
+    });
+}
+
+/// Waits until a read started by [`read_secrets`] is over, so no second keychain dialog asks
+/// for the same items.
+pub(crate) async fn secrets_read(app: &App) {
+    let mut rx = app.reading.subscribe();
+    let _ = rx.wait_for(|r| *r != Reading::Pending).await;
+}
+
 /// Why a saved value cannot be read from the keychain.
 pub(crate) enum Unreadable {
     /// The keychain has no item for it (deleted by hand, or another computer's file).
@@ -43,12 +110,16 @@ pub(crate) async fn value(app: &App, var: &str) -> Result<Option<String>, Unread
     if !secrets::is_marker(&saved) {
         return Ok(Some(saved));
     }
+    secrets_read(app).await;
+    if let Some(known) = app.env.secret(var) {
+        return Ok(Some(known));
+    }
     let Some(path) = app.settings.clone() else {
         return Err(Unreadable::Failed(
             "no settings file can be named".to_owned(),
         ));
     };
-    let store = std::sync::Arc::clone(&app.secrets);
+    let store = Arc::clone(&app.secrets);
     let var = var.to_owned();
     tokio::task::spawn_blocking(move || {
         let mut one = BTreeMap::from([(var.clone(), saved)]);
@@ -69,14 +140,23 @@ pub(crate) async fn save(app: &App, changes: &[(&str, Option<&str>)]) -> Result<
     let path = app.settings.clone().ok_or_else(|| {
         Failure::bad("No settings file can be named: set HOME or TELEGRAM_MCP_ENV_FILE.")
     })?;
-    let store = std::sync::Arc::clone(&app.secrets);
+    let store = Arc::clone(&app.secrets);
     let changes: Vec<(String, Option<String>)> = changes
         .iter()
         .map(|(k, v)| ((*k).to_owned(), v.map(str::to_owned)))
         .collect();
+    let saved = changes.clone();
     tokio::task::spawn_blocking(move || write(&path, &changes, &*store))
         .await
-        .map_err(|e| Failure::bad(e.to_string()))?
+        .map_err(|e| Failure::bad(e.to_string()))??;
+    // What the page wrote is known now and need not be read back from the keychain.
+    for (name, value) in &saved {
+        if secrets::is_secret(name) {
+            let value = value.as_deref().filter(|v| !v.trim().is_empty());
+            app.env.remember(name, value);
+        }
+    }
+    Ok(())
 }
 
 fn write(
@@ -352,6 +432,124 @@ mod tests {
         assert_eq!(
             text,
             "TELEGRAM_SESSION_STRING=@keychain\nTELEGRAM_API_ID=5\n"
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A keychain that asks the user before every read: each answer sent on the channel lets
+    /// one read through (`true`) or refuses it.
+    struct Asking {
+        items: BTreeMap<String, String>,
+        answers: Mutex<std::sync::mpsc::Receiver<bool>>,
+    }
+
+    impl SecretStore for Asking {
+        fn apply(&self, ops: &[Op]) -> Vec<Outcome> {
+            let allowed = self
+                .answers
+                .lock()
+                .unwrap()
+                .recv_timeout(std::time::Duration::from_secs(5))
+                .unwrap_or(false);
+            if !allowed {
+                return Outcome::all_failed(ops, "denied");
+            }
+            ops.iter()
+                .map(|op| match op {
+                    Op::Get { account } => Outcome::Value(self.items.get(account).cloned()),
+                    _ => Outcome::Value(None),
+                })
+                .collect()
+        }
+    }
+
+    fn page(store: Asking, settings: &Path) -> Arc<App> {
+        let env = crate::Env {
+            dotenv: envfile::parse(
+                "TELEGRAM_API_ID=5\nTELEGRAM_API_HASH=@keychain\nTELEGRAM_SESSION_STRING_WORK=@keychain\n",
+            ),
+            secrets: std::sync::RwLock::default(),
+            settings: Some(settings.to_path_buf()),
+        };
+        Arc::new(App {
+            token: String::new(),
+            port: 0,
+            env,
+            settings: Some(settings.to_path_buf()),
+            secrets: Arc::new(store),
+            keychain: true,
+            reading: tokio::sync::watch::Sender::new(Reading::Idle),
+            setup: tokio::sync::Mutex::default(),
+            last_seen: std::sync::atomic::AtomicU64::new(0),
+            stop: tokio::sync::Notify::new(),
+        })
+    }
+
+    async fn settled(app: &App) -> Reading {
+        tokio::time::timeout(std::time::Duration::from_secs(5), secrets_read(app))
+            .await
+            .unwrap();
+        app.reading.borrow().clone()
+    }
+
+    #[tokio::test]
+    async fn the_page_reads_the_keychain_once_and_waits_for_the_answer() {
+        let dir = std::env::temp_dir().join(format!("tg-login-reading-{}", std::process::id()));
+        let path = dir.join(".env");
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(
+            &path,
+            "TELEGRAM_API_ID=5\nTELEGRAM_API_HASH=@keychain\nTELEGRAM_SESSION_STRING_WORK=@keychain\n",
+        )
+        .unwrap();
+        let items = [
+            ("TELEGRAM_API_HASH", "hash"),
+            ("TELEGRAM_SESSION_STRING_WORK", "1work"),
+        ]
+        .into_iter()
+        .map(|(var, value)| (secrets::account(&path, var), value.to_owned()))
+        .collect();
+        let (answer, answers) = std::sync::mpsc::channel();
+        let app = page(
+            Asking {
+                items,
+                answers: Mutex::new(answers),
+            },
+            &path,
+        );
+
+        read_secrets(&app, false);
+        assert_eq!(*app.reading.borrow(), Reading::Pending);
+        assert_eq!(app.reading.borrow().json()["state"], "reading");
+        // A second start while the first waits does not ask again.
+        read_secrets(&app, true);
+        // Accounts wait for the answer instead of asking a second time.
+        let early = tokio::time::timeout(
+            std::time::Duration::from_millis(100),
+            value(&app, "TELEGRAM_SESSION_STRING_WORK"),
+        )
+        .await;
+        assert!(early.is_err());
+
+        answer.send(false).unwrap();
+        assert_eq!(settled(&app).await, Reading::Failed("denied".to_owned()));
+        assert_eq!(app.reading.borrow().json()["error"], "denied");
+        assert_eq!(app.env.get("TELEGRAM_API_HASH"), None);
+        // Only an explicit retry reads again.
+        read_secrets(&app, false);
+        assert_eq!(*app.reading.borrow(), Reading::Failed("denied".to_owned()));
+        read_secrets(&app, true);
+        answer.send(true).unwrap();
+        assert_eq!(settled(&app).await, Reading::Done);
+        assert_eq!(app.env.get("TELEGRAM_API_HASH").as_deref(), Some("hash"));
+        // Known now: no further read (none would be allowed).
+        assert_eq!(
+            value(&app, "TELEGRAM_SESSION_STRING_WORK")
+                .await
+                .ok()
+                .flatten()
+                .as_deref(),
+            Some("1work")
         );
         let _ = std::fs::remove_dir_all(&dir);
     }

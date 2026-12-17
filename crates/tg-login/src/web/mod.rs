@@ -100,6 +100,8 @@ pub(crate) struct App {
     pub(crate) secrets: Arc<dyn SecretStore>,
     /// Whether the keychain answered at start.
     pub(crate) keychain: bool,
+    /// The first read of the saved keychain items (see [`settings::read_secrets`]).
+    pub(crate) reading: tokio::sync::watch::Sender<settings::Reading>,
     pub(crate) setup: Mutex<Setup>,
     last_seen: AtomicU64,
     stop: Notify,
@@ -160,6 +162,7 @@ async fn serve(env: Env, open: bool) -> ExitCode {
         settings,
         secrets,
         keychain,
+        reading: tokio::sync::watch::Sender::new(settings::Reading::Idle),
         setup: Mutex::new(Setup::default()),
         last_seen: AtomicU64::new(now_secs()),
         stop: Notify::new(),
@@ -233,6 +236,7 @@ fn routes(app: Arc<App>) -> Router {
     let api = Router::new()
         .route("/state", get(state))
         .route("/credentials", post(set_credentials))
+        .route("/keychain/read", post(read_keychain))
         .route("/login", get(login_step))
         .route("/login/start", post(login_start))
         .route("/login/phone", post(login_phone))
@@ -408,7 +412,15 @@ struct AccountView {
     label: String,
 }
 
+/// How long `/api/state` waits for the first keychain read, so the page does not flash its
+/// notice when no dialog comes up.
+const QUICK_READ: Duration = Duration::from_millis(600);
+
 async fn state(State(app): State<Arc<App>>) -> Reply {
+    // The page is open: read the saved secrets now, while the user can see why macOS asks.
+    settings::read_secrets(&app, false);
+    let _ = tokio::time::timeout(QUICK_READ, settings::secrets_read(&app)).await;
+    let reading = app.reading.borrow().json();
     let creds = credentials(&app).await;
     let saved = settings::read(&app);
     let accounts: Vec<AccountView> = settings::accounts(&saved)
@@ -433,7 +445,16 @@ async fn state(State(app): State<Arc<App>>) -> Reply {
         "access": settings::access(&saved),
         "login": login,
         "server": { "path": server.display().to_string(), "found": server.is_file() },
+        "keychain_read": reading,
+        "os": std::env::consts::OS,
     })))
+}
+
+/// Reads the saved secrets again after the keychain refused.
+async fn read_keychain(State(app): State<Arc<App>>) -> Reply {
+    settings::read_secrets(&app, true);
+    let _ = tokio::time::timeout(QUICK_READ, settings::secrets_read(&app)).await;
+    Ok(Json(app.reading.borrow().json()))
 }
 
 #[derive(Deserialize)]
@@ -491,6 +512,8 @@ struct StartIn {
 }
 
 async fn login_start(State(app): State<Arc<App>>, Json(input): Json<StartIn>) -> Reply {
+    // The saved API hash may still be on its way from the keychain.
+    settings::secrets_read(&app).await;
     let (creds, _) = credentials(&app)
         .await
         .ok_or_else(|| Failure::bad("Enter your API ID and hash first."))?;

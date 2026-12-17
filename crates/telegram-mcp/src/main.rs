@@ -52,14 +52,17 @@ fn unsupported_settings(get: impl Fn(&str) -> Option<String>) -> Result<(), Stri
 
 /// Connects the Telegram accounts the environment names.
 async fn start_accounts() -> Result<App, String> {
-    let creds = runtime::credentials(env).map_err(|e| e.to_string())?;
+    // Secrets the keychain did not give in time at start-up (see `dotenv`): their accounts are
+    // listed as not connected, with the fix.
+    let waiting = tg_core::secrets::waiting(env);
+    let creds = runtime::credentials_or_waiting(env, &waiting).map_err(|e| e.to_string())?;
     let vars: Vec<(String, String)> = std::env::vars().collect();
     let cwd = std::env::current_dir().unwrap_or_default();
     let project_root = std::env::current_exe()
         .ok()
         .and_then(|p| p.parent().map(std::path::Path::to_path_buf))
         .unwrap_or_else(|| cwd.clone());
-    let specs = runtime::discover_accounts(
+    let found = runtime::discover_accounts(
         &vars,
         |name| runtime::resolve_session_path(name, &project_root, &cwd),
         |pool| {
@@ -74,8 +77,8 @@ async fn start_accounts() -> Result<App, String> {
             ));
             Ok(idx)
         },
-    )
-    .map_err(|e| e.to_string())?;
+    );
+    let specs = runtime::with_keychain_waiting(found, &waiting).map_err(|e| e.to_string())?;
     let accounts = runtime::start(specs, &creds, env, Arc::new(report))
         .await
         .map_err(|e| e.to_string())?;
