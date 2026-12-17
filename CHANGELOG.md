@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.1 - 2026-12-17
+
+### Fixed
+
+- After an update on macOS, the server no longer hangs at start-up while macOS asks whether the
+  new build may read its keychain items. It waits at most 5 seconds; accounts that are still
+  waiting show as not connected, and their tools say to run `telegram-mcp-login --web` once and
+  choose "Always Allow".
+- The setup page reads the saved keychain items when it opens, so the macOS question comes up
+  while you are at the page. It explains the question and can try again if access was denied.
+- `install.sh` reminds macOS users whose secrets are in the keychain to open
+  `telegram-mcp-login --web` once after an update.
+- The message for missing API credentials points to `telegram-mcp-login --web`.
+
 ## 0.3.0 - 2026-12-16
 
 45 new tools, for 206 in all, and more options on the existing ones.
