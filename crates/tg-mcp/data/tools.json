@@ -1567,7 +1567,7 @@
     },
     {
       "name": "delete_chat_history",
-      "description": "\nClear the full message history of a chat.\n\nArgs:\n    chat_id: Chat ID or username.\n    max_id: Delete messages up to this ID; 0 deletes all messages (default).\n    revoke: If True, delete for both parties (default False = only for you).\n",
+      "description": "\nClear the full message history of a private chat, basic group or supergroup.\nBroadcast channels are refused: delete their posts with delete_messages_bulk.\n\nArgs:\n    chat_id: Chat ID or username.\n    max_id: Delete messages up to this ID; 0 deletes all messages (default).\n    revoke: If True, delete for both parties in a private chat, or for everyone in a\n        supergroup (needs the right to delete messages). Default False = only for you.\n",
       "inputSchema": {
         "properties": {
           "chat_id": {
