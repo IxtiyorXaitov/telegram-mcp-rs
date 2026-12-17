@@ -76,7 +76,7 @@ irm https://tgmcp.github.io/install.ps1 | iex          # Windows (PowerShell)
 The scripts download the latest release for your system, check it against the release's
 `SHA256SUMS`, and put both programs in `~/.local/bin` (`%LOCALAPPDATA%\Programs\telegram-mcp`
 on Windows, added to your `PATH`). Set `TELEGRAM_MCP_INSTALL_DIR` to install elsewhere, or
-`TELEGRAM_MCP_VERSION=v0.3.0` to pin a version.
+`TELEGRAM_MCP_VERSION=v0.3.1` to pin a version.
 
 Or take an archive yourself:
 
