@@ -50,13 +50,32 @@ impl From<term::Eof> for Stop {
 /// Process environment first, then the per-user settings file, then `.env` in the working
 /// directory, which cannot set accounts, credentials or chat limits while a settings file
 /// exists (see [`tg_core::envfile::merge_local`]). Values kept in the system keychain are read
-/// from there.
+/// from there: at once in the terminal, in the background on the setup page (see
+/// [`Self::read_secrets`]).
 pub(crate) struct Env {
+    /// The files' variables; keychain markers stay until their values are read.
     dotenv: BTreeMap<String, String>,
+    /// The values read for the markers in `dotenv`.
+    secrets: std::sync::RwLock<BTreeMap<String, String>>,
+    /// The settings file, when it exists.
+    settings: Option<PathBuf>,
 }
 
 impl Env {
+    /// Reads the files and the keychain items they name.
     fn load() -> Self {
+        let env = Self::files();
+        for u in env.read_secrets(&keychain::Helper::new(server_binary())) {
+            eprintln!(
+                "Warning: {} is kept in the system keychain but cannot be read ({}).",
+                u.var, u.reason
+            );
+        }
+        env
+    }
+
+    /// Reads the files; the keychain is left for [`Self::read_secrets`].
+    fn files() -> Self {
         let read = |path: &Path| {
             std::fs::read_to_string(path).map_or_default(|t| tg_core::envfile::parse(&t))
         };
@@ -76,27 +95,69 @@ impl Env {
         }
         // The environment wins, so its variables need no keychain lookup.
         dotenv.retain(|k, v| !(secrets::is_marker(v) && std::env::var_os(k).is_some()));
-        if dotenv.values().any(|v| secrets::is_marker(v)) {
-            let unresolved = match &settings {
-                Some(path) => {
-                    secrets::resolve(&mut dotenv, path, &keychain::Helper::new(server_binary()))
-                }
-                None => secrets::resolve(&mut dotenv, Path::new(".env"), &secrets::NoStore),
-            };
-            for u in unresolved {
-                eprintln!(
-                    "Warning: {} is kept in the system keychain but cannot be read ({}).",
-                    u.var, u.reason
-                );
-            }
+        Self {
+            dotenv,
+            secrets: std::sync::RwLock::default(),
+            settings,
         }
-        Self { dotenv }
+    }
+
+    /// Reads the keychain items the files name from `store` (the server binary, see
+    /// [`keychain::Helper`]) and keeps their values. Blocks for as long as the keychain does: on
+    /// macOS until the user answers when it asks whether this build of `telegram-mcp` may read
+    /// them. Returns what could not be read.
+    pub(crate) fn read_secrets(
+        &self,
+        store: &dyn secrets::SecretStore,
+    ) -> Vec<secrets::Unresolved> {
+        let mut marked: BTreeMap<String, String> = self
+            .dotenv
+            .iter()
+            .filter(|(_, v)| secrets::is_marker(v))
+            .map(|(k, v)| (k.clone(), v.clone()))
+            .collect();
+        if marked.is_empty() {
+            return Vec::new();
+        }
+        let unresolved = match &self.settings {
+            Some(path) => secrets::resolve(&mut marked, path, store),
+            None => secrets::resolve(&mut marked, Path::new(".env"), &secrets::NoStore),
+        };
+        self.secrets
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .extend(marked);
+        unresolved
+    }
+
+    /// Keeps a value the page saved (or forgets it, for `None`), so it is not read again.
+    pub(crate) fn remember(&self, name: &str, value: Option<&str>) {
+        let mut known = self
+            .secrets
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        match value {
+            Some(v) => known.insert(name.to_owned(), v.to_owned()),
+            None => known.remove(name),
+        };
+    }
+
+    /// A secret value read from the keychain, or saved by the page, since the start.
+    pub(crate) fn secret(&self, name: &str) -> Option<String> {
+        self.secrets
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .get(name)
+            .cloned()
     }
 
     pub(crate) fn get(&self, name: &str) -> Option<String> {
         std::env::var(name)
             .ok()
-            .or_else(|| self.dotenv.get(name).cloned())
+            .or_else(|| match self.dotenv.get(name) {
+                Some(v) if secrets::is_marker(v) => self.secret(name),
+                other => other.cloned(),
+            })
     }
 }
 
@@ -414,7 +475,7 @@ fn fail(e: &str) -> ExitCode {
 fn main() -> ExitCode {
     let method = match args::parse(std::env::args().skip(1)) {
         Command::Run(m) => m,
-        Command::Web { open } => return web::run(Env::load(), open),
+        Command::Web { open } => return web::run(Env::files(), open),
         Command::Help(t) => {
             print!("{t}");
             return ExitCode::SUCCESS;
@@ -513,12 +574,34 @@ mod tests {
     }
 
     #[test]
+    fn keychain_values_count_once_read() {
+        let env = Env {
+            dotenv: tg_core::envfile::parse("TGMCP_TEST_PLAIN=1\nTGMCP_TEST_SECRET=@keychain\n"),
+            secrets: std::sync::RwLock::default(),
+            settings: None,
+        };
+        assert_eq!(env.get("TGMCP_TEST_PLAIN").as_deref(), Some("1"));
+        // A marker is never a value.
+        assert_eq!(env.get("TGMCP_TEST_SECRET"), None);
+        env.remember("TGMCP_TEST_SECRET", Some("s"));
+        assert_eq!(env.get("TGMCP_TEST_SECRET").as_deref(), Some("s"));
+        env.remember("TGMCP_TEST_SECRET", None);
+        assert_eq!(env.secret("TGMCP_TEST_SECRET"), None);
+        // Without a settings file no item can be named, so nothing is read.
+        let unresolved = env.read_secrets(&secrets::NoStore);
+        assert_eq!(unresolved.len(), 1);
+        assert_eq!(env.get("TGMCP_TEST_SECRET"), None);
+    }
+
+    #[test]
     fn credential_messages() {
         let env = |pairs: &[(&str, &str)]| Env {
             dotenv: pairs
                 .iter()
                 .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
                 .collect(),
+            secrets: std::sync::RwLock::default(),
+            settings: None,
         };
         // Only meaningful when the test process does not set these variables itself.
         if std::env::var_os("TELEGRAM_API_ID").is_none()
