@@ -2349,6 +2349,7 @@ dependencies = [
  "qrcode",
  "serde",
  "serde_json",
+ "tempfile",
  "tg-auth",
  "tg-client",
  "tg-core",
@@ -2357,6 +2358,7 @@ dependencies = [
  "tg-session",
  "tl-api",
  "tokio",
+ "tower",
  "zeroize",
 ]
 
@@ -2378,6 +2380,8 @@ version = "0.3.1"
 dependencies = [
  "base64",
  "getrandom 0.4.4",
+ "hex",
+ "serde_json",
  "tg-client",
  "tg-crypto",
  "tg-net",
@@ -2391,6 +2395,7 @@ dependencies = [
 name = "tg-client"
 version = "0.3.1"
 dependencies = [
+ "flate2",
  "getrandom 0.4.4",
  "proptest",
  "serde_json",
@@ -2402,6 +2407,7 @@ dependencies = [
  "tg-updates",
  "thiserror",
  "tl-api",
+ "tl-parser",
  "tokio",
  "tracing",
 ]
@@ -2558,6 +2564,7 @@ dependencies = [
  "thiserror",
  "tl-api",
  "tokio",
+ "tokio-util",
  "tracing",
 ]
 

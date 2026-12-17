@@ -7,8 +7,11 @@
 
 mod clients;
 mod login;
+#[cfg(test)]
+mod route_tests;
 pub(crate) mod settings;
 
+use std::ffi::OsString;
 use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::Arc;
@@ -89,6 +92,9 @@ pub(crate) struct Setup {
     chats: Option<(String, Arc<TgClient>)>,
 }
 
+/// A lookup of environment variables.
+pub(crate) type Vars = Box<dyn Fn(&str) -> Option<OsString> + Send + Sync>;
+
 /// Shared state of the page.
 pub(crate) struct App {
     token: String,
@@ -103,6 +109,14 @@ pub(crate) struct App {
     /// The first read of the saved keychain items (see [`settings::read_secrets`]).
     pub(crate) reading: tokio::sync::watch::Sender<settings::Reading>,
     pub(crate) setup: Mutex<Setup>,
+    /// Reads the process environment for client locations (`HOME`, `APPDATA`, `PATH`, ...).
+    pub(crate) vars: Vars,
+    /// The telegram-mcp binary clients are pointed at.
+    pub(crate) server: PathBuf,
+    /// Tests reach this scripted Telegram instead; without one every connection fails as if
+    /// Telegram were down.
+    #[cfg(test)]
+    pub(crate) telegram: Option<tg_client::testkit::MockTelegram>,
     last_seen: AtomicU64,
     stop: Notify,
 }
@@ -164,6 +178,10 @@ async fn serve(env: Env, open: bool) -> ExitCode {
         keychain,
         reading: tokio::sync::watch::Sender::new(settings::Reading::Idle),
         setup: Mutex::new(Setup::default()),
+        vars: Box::new(|k| std::env::var_os(k)),
+        server: server_binary(),
+        #[cfg(test)]
+        telegram: None,
         last_seen: AtomicU64::new(now_secs()),
         stop: Notify::new(),
     });
@@ -395,8 +413,8 @@ fn bundled_credentials(id: Option<&str>, hash: Option<&str>) -> Option<Credentia
 /// Variables a client entry needs besides the command: the settings file, when it is not the
 /// default one.
 fn client_env(app: &App) -> Vec<(String, String)> {
-    let named = std::env::var(tg_core::envfile::ENV_FILE_VAR)
-        .ok()
+    let named = (app.vars)(tg_core::envfile::ENV_FILE_VAR)
+        .and_then(|v| v.into_string().ok())
         .filter(|v| !v.is_empty());
     match (named, &app.settings) {
         (Some(_), Some(path)) => vec![(
@@ -434,7 +452,7 @@ async fn state(State(app): State<Arc<App>>) -> Reply {
         .login
         .as_ref()
         .map(|l| l.step.clone());
-    let server = server_binary();
+    let server = &app.server;
     Ok(Json(json!({
         "version": env!("CARGO_PKG_VERSION"),
         "settings_file": app.settings.as_ref().map(|p| p.display().to_string()),
@@ -864,7 +882,7 @@ async fn set_access(State(app): State<Arc<App>>, Json(input): Json<AccessIn>) ->
 // Clients
 
 async fn client_list(State(app): State<Arc<App>>) -> Reply {
-    let targets = clients::targets(|k| std::env::var(k).ok());
+    let targets = clients::targets(&*app.vars);
     // Each check may run the client's command; they run side by side.
     let tasks: Vec<_> = targets
         .into_iter()
@@ -876,26 +894,25 @@ async fn client_list(State(app): State<Arc<App>>) -> Reply {
             views.push(v);
         }
     }
-    let server = server_binary();
     Ok(Json(json!({
         "clients": views,
-        "snippet": clients::snippet(&server, &client_env(&app)),
+        "snippet": clients::snippet(&app.server, &client_env(&app)),
     })))
 }
 
 async fn connect_client(State(app): State<Arc<App>>, UrlPath(id): UrlPath<String>) -> Reply {
-    let target = clients::targets(|k| std::env::var(k).ok())
+    let target = clients::targets(&*app.vars)
         .into_iter()
         .find(|t| t.id() == id)
         .ok_or_else(|| Failure::bad("Unknown client."))?;
-    let server = server_binary();
+    let server = &app.server;
     if !server.is_file() {
         return Err(Failure::bad(format!(
             "{} is missing. Keep telegram-mcp next to telegram-mcp-login.",
             server.display()
         )));
     }
-    let message = target.connect(&server, &client_env(&app)).await?;
+    let message = target.connect(server, &client_env(&app)).await?;
     Ok(Json(
         json!({ "message": message, "client": target.view().await }),
     ))

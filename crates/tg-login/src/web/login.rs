@@ -133,6 +133,8 @@ pub(crate) async fn connect(
     let net = TcpNetwork::new(Connector::new(proxy), dc_env, false);
     let mut cfg = ClientConfig::new(creds.api_id);
     cfg.init = crate::init_params(creds.api_id, env);
+    #[cfg(test)]
+    let (net, store, cfg) = scripted(app, (net, store, cfg)).await?;
     let (client, incoming) = Client::connect(cfg, net, store).await.map_err(|e| {
         if session.is_some() && session_dead(&e) {
             Failure::conflict("The saved session is no longer valid. Log in again.")
@@ -141,6 +143,28 @@ pub(crate) async fn connect(
         }
     })?;
     Ok((Arc::new(client), incoming))
+}
+
+/// In tests, the scripted Telegram of the page in place of the network, store and settings
+/// (its store holds the key of every data center, so the restored session is not used).
+#[cfg(test)]
+async fn scripted(
+    app: &App,
+    parts: (TcpNetwork, SessionStore, ClientConfig),
+) -> Result<(TcpNetwork, SessionStore, ClientConfig), Failure> {
+    let Some(tg) = &app.telegram else {
+        return Err(Failure::unavailable(
+            "Telegram cannot be reached: no scripted Telegram in this test",
+        ));
+    };
+    let (_, _, real) = parts;
+    let mut cfg = tg_client::testkit::config();
+    cfg.init = real.init;
+    Ok((
+        TcpNetwork::mock(tg.clone()),
+        tg_client::testkit::store().await,
+        cfg,
+    ))
 }
 
 /// Whether Telegram refused a request because the session was logged out or its key is gone.

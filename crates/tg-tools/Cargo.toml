@@ -35,6 +35,9 @@ jiff = { workspace = true, features = ["tz-system", "tzdb-zoneinfo", "tzdb-bundl
 
 [dev-dependencies]
 tempfile.workspace = true
+tg-client = { workspace = true, features = ["testkit"] }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
+tokio-util.workspace = true
 
 [lints]
 workspace = true

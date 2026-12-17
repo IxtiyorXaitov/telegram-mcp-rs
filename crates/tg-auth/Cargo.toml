@@ -19,6 +19,9 @@ tokio = { workspace = true, features = ["rt"] }
 
 [dev-dependencies]
 tg-net.workspace = true
+tg-client = { workspace = true, features = ["testkit"] }
+serde_json.workspace = true
+hex.workspace = true
 tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros"] }
 
 [lints]

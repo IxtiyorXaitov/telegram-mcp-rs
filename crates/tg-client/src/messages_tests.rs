@@ -11,7 +11,7 @@
 use tl_api::runtime::{Identifiable, Serializable};
 
 use super::*;
-use crate::testkit::{Reply, client};
+use crate::testkit::{Reply, raw_client as client};
 
 const CHAT: i64 = 777;
 
@@ -99,7 +99,7 @@ fn history(total: i32) -> impl Fn(&[u8]) -> Reply + Send + Sync + 'static {
             }));
             return Reply::Ok(answer.to_bytes());
         }
-        Reply::Err(400, "METHOD_NOT_SCRIPTED")
+        Reply::error(400, "METHOD_NOT_SCRIPTED")
     }
 }
 
@@ -290,7 +290,7 @@ async fn empty_search_checks_min_date_itself() {
     let (c, log) = client(|body: &[u8]| {
         let ctor = u32::from_le_bytes(body[..4].try_into().unwrap());
         if ctor != functions::messages::Search::CONSTRUCTOR_ID {
-            return Reply::Err(400, "METHOD_NOT_SCRIPTED");
+            return Reply::error(400, "METHOD_NOT_SCRIPTED");
         }
         let messages = (1..=5).rev().map(|i| msg(i, CHAT)).collect();
         let answer = enums::messages::Messages::Messages(Box::new(types::messages::Messages {

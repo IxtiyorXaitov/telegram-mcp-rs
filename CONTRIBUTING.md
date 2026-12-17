@@ -19,6 +19,17 @@ cargo nextest run --workspace --locked
 cargo deny check
 ```
 
+## Tests against a scripted Telegram
+- `tg-client` has a `testkit` feature (enable it only from `[dev-dependencies]`): `MockTelegram`
+  answers requests by schema name with JSON (`tg.on("messages.deleteMessages", &json!({...}))`),
+  records what was sent (`tg.sent_once("messages.deleteMessages")`), and `testkit::client`
+  builds a logged-in client over it. Nothing touches the network.
+- `crates/tg-tools/tests/e2e` calls tools by name through the real registry with one mocked
+  account. The `sandbox` test runs them in a child process whose home, state, cache and
+  allowed roots are temporary folders; the tests themselves are marked ignored so they never
+  run outside it. `E2E_FILTER=messages:: cargo test -p tg-tools --test e2e` runs a subset and
+  prints its output.
+
 ## Branches
 git-flow: `main` (releases), `develop` (integration), `feature/*`, `release/*`, `hotfix/*`.
 
