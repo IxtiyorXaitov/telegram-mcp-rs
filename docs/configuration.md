@@ -20,7 +20,7 @@ Each account connects on its own. If one cannot connect at start-up (no network,
 
 | Variable | Values | Default | Meaning |
 |---|---|---|---|
-| `TELEGRAM_API_ID` | Integer (surrounding spaces allowed) | None (required) | Telegram application id from my.telegram.org. If it is missing, the server exits with an error, and a value that is not an integer also stops start-up. The login tool reads it too. |
+| `TELEGRAM_API_ID` | Integer (surrounding spaces allowed) | None (required) | Telegram application id from my.telegram.org. If it is missing, the server exits with an error, and a value that is not an integer also stops start-up. The login tool reads it too. Every account uses this one pair, so the setup page refuses to add an account with a different pair while other accounts are saved. |
 | `TELEGRAM_API_HASH` | String | None (required) | Telegram application hash from my.telegram.org. The server exits with an error if it is missing, unless it is kept in the keychain and the keychain did not give it in time (see [Secrets in the system keychain](#secrets-in-the-system-keychain)). The login tool reads it too. |
 | `TELEGRAM_SESSION_STRING` | Session string printed by `telegram-mcp-login` | Unset | Session for the `default` account. Ignored when `TELEGRAM_SESSION_STRING_DEFAULT` or `TELEGRAM_SESSION_STRINGS` is set. |
 | `TELEGRAM_SESSION_STRING_<LABEL>` | Session string | Unset | Adds one account per label, each with its own session string. If two spellings map to the same label, the one that comes later in the environment wins. `_DEFAULT` sets the `default` account and makes the server ignore `TELEGRAM_SESSION_STRINGS`, `TELEGRAM_SESSION_STRING` and `TELEGRAM_SESSION_NAME`. |

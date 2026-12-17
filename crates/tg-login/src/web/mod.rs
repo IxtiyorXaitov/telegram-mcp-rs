@@ -544,8 +544,43 @@ async fn login_start(State(app): State<Arc<App>>, Json(input): Json<StartIn>) ->
             if label.is_empty() { "main" } else { &label }
         )));
     }
+    let others = settings::accounts(&settings::read(&app))
+        .iter()
+        .any(|l| *l != label);
+    if others && let Some(message) = mismatch(saved_credentials(&app).await.as_ref(), &creds) {
+        return Err(Failure::conflict(message));
+    }
     let step = login::start(&app, creds, label, input.method == "qr").await?;
     Ok(step_json(&step))
+}
+
+/// The API ID and hash in the settings file; the hash is `None` when it cannot be read.
+async fn saved_credentials(app: &App) -> Option<(i32, Option<String>)> {
+    let id = settings::read(app)
+        .get("TELEGRAM_API_ID")
+        .and_then(|v| v.trim().parse().ok())?;
+    let hash = settings::value(app, "TELEGRAM_API_HASH")
+        .await
+        .ok()
+        .flatten();
+    Some((id, hash))
+}
+
+/// Why `creds` cannot be used for one more account: the server uses one API ID and hash for
+/// every account, and the saved accounts use `saved`.
+fn mismatch(saved: Option<&(i32, Option<String>)>, creds: &Credentials) -> Option<String> {
+    let (id, hash) = saved?;
+    let same = *id == creds.api_id
+        && hash
+            .as_deref()
+            .is_none_or(|h| h.trim().eq_ignore_ascii_case(&creds.api_hash));
+    (!same).then(|| {
+        format!(
+            "Your saved accounts use the API ID {id}, and telegram-mcp uses one API ID and hash \
+             for all accounts. Log in with the same pair (go back and enter it under Developer \
+             mode), or remove the other accounts first."
+        )
+    })
 }
 
 #[derive(Deserialize)]
@@ -931,6 +966,32 @@ mod tests {
         assert!(bundled_credentials(Some("123"), None).is_none());
         assert!(bundled_credentials(Some("-1"), Some(&hash)).is_none());
         assert!(bundled_credentials(Some("123"), Some("invalid")).is_none());
+    }
+
+    #[test]
+    fn another_account_must_use_the_saved_pair() {
+        let creds = |id, hash: &str| Credentials {
+            api_id: id,
+            api_hash: hash.to_owned(),
+        };
+        let hash = "a".repeat(32);
+        assert_eq!(mismatch(None, &creds(5, &hash)), None);
+        assert_eq!(
+            mismatch(Some(&(5, Some(hash.clone()))), &creds(5, &hash)),
+            None
+        );
+        assert_eq!(
+            mismatch(Some(&(5, Some(hash.to_uppercase()))), &creds(5, &hash)),
+            None
+        );
+        // An unreadable hash compares by the ID alone.
+        assert_eq!(mismatch(Some(&(5, None)), &creds(5, &hash)), None);
+        assert!(
+            mismatch(Some(&(5, Some(hash.clone()))), &creds(6, &hash))
+                .is_some_and(|m| m.contains("API ID 5"))
+        );
+        assert!(mismatch(Some(&(5, Some(hash))), &creds(5, &"b".repeat(32))).is_some());
+        assert!(mismatch(Some(&(5, None)), &creds(6, "x")).is_some());
     }
 
     #[test]
