@@ -135,7 +135,7 @@ fn peer_id(p: &enums::Peer) -> i64 {
 fn stable_peer_id(p: &enums::InputPeer, self_id: Option<i64>) -> Result<i64, FolderErr> {
     if matches!(p, enums::InputPeer::InputPeerSelf) {
         return self_id.map_or_else(
-            || invalid("Cannot resolve Saved Messages identity for a complete snapshot."),
+            || invalid("Error: Cannot resolve Saved Messages identity for a complete snapshot."),
             Ok,
         );
     }
@@ -819,7 +819,7 @@ async fn snapshot_self_id(acc: &Account, folders: &[&Folder]) -> Result<Option<i
     }
     match acc.client.get_me().await? {
         Some(me) => Ok(Some(me.id)),
-        None => invalid("Account identity is unavailable; snapshot would be incomplete."),
+        None => invalid("Error: Account identity is unavailable; snapshot would be incomplete."),
     }
 }
 
@@ -881,7 +881,7 @@ async fn get_folder_snapshot_on(
     .await;
     Ok(match res {
         Ok(text) => text,
-        Err(FolderErr::Validation(_)) => reply(T, &Fail::Other),
+        Err(FolderErr::Validation(message)) => fail_reply(T, &Fail::Other, FOLDER, Some(&message)),
         Err(FolderErr::Fail(f)) => reply(T, &f),
     })
 }
