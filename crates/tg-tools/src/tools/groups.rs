@@ -1325,6 +1325,13 @@ async fn edit_chat_photo(ctx: ToolContext<App>, args: Args) -> Result<String, To
         };
         let res: Result<(), Fail> = async {
             let entity = resolve(app, &acc, &chat).await?;
+            let basic = basic_chat_id(&entity);
+            if as_channel(&entity).is_none() && basic.is_none() {
+                return Err(Fail::Ask(format!(
+                    "Error: Cannot edit photo for this entity type ({}).",
+                    type_repr(&entity)
+                )));
+            }
             let up = super::media::transfer::upload_file(&acc.client, &path, None).await?;
             let photo = enums::InputChatPhoto::InputChatUploadedPhoto(Box::new(
                 types::InputChatUploadedPhoto {
@@ -1334,22 +1341,17 @@ async fn edit_chat_photo(ctx: ToolContext<App>, args: Args) -> Result<String, To
                     video_emoji_markup: None,
                 },
             ));
-            if as_channel(&entity).is_some() {
+            if let Some(chat_id) = basic {
+                acc.client
+                    .invoke(&functions::messages::EditChatPhoto { chat_id, photo })
+                    .await?;
+            } else {
                 acc.client
                     .invoke(&functions::channels::EditPhoto {
                         channel: input_channel(&entity)?,
                         photo,
                     })
                     .await?;
-            } else if let Some(chat_id) = basic_chat_id(&entity) {
-                acc.client
-                    .invoke(&functions::messages::EditChatPhoto { chat_id, photo })
-                    .await?;
-            } else {
-                return Err(Fail::Ask(format!(
-                    "Error: Cannot edit photo for this entity type ({}).",
-                    type_repr(&entity)
-                )));
             }
             Ok(())
         }

@@ -1702,6 +1702,63 @@ async fn create_folder_takes_the_first_free_id() {
 
 #[tokio::test]
 #[ignore = "run by the sandbox test"]
+async fn edit_chat_photo_uploads_and_sets_the_photo() {
+    let h = Harness::new().await;
+    let photo = files_root().join("group.jpg");
+    std::fs::write(&photo, b"\xff\xd8\xff\xe0 not really a jpeg").unwrap();
+    let photo = photo.to_str().unwrap();
+    h.tg.on("upload.saveFilePart", &json!(true));
+    h.tg.on("channels.editPhoto", &empty_updates());
+    h.tg.on("messages.editChatPhoto", &empty_updates());
+    let out = h
+        .call(
+            "edit_chat_photo",
+            json!({"chat_id": SG, "file_path": photo}),
+        )
+        .await;
+    let shown = std::fs::canonicalize(photo).unwrap();
+    assert_eq!(
+        out.ok(),
+        format!("Chat {SG} photo updated from {}.", shown.display())
+    );
+    let part = h.sent_once("upload.saveFilePart");
+    let req = h.sent_once("channels.editPhoto");
+    assert_eq!(req["channel"], input_channel(SUPERGROUP));
+    assert_eq!(req["photo"]["_"], "inputChatUploadedPhoto");
+    assert_eq!(req["photo"]["file"]["id"], part["file_id"]);
+    let out = h
+        .call(
+            "edit_chat_photo",
+            json!({"chat_id": GRP, "file_path": photo}),
+        )
+        .await;
+    out.ok();
+    assert_eq!(h.sent_once("messages.editChatPhoto")["chat_id"], GROUP);
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn edit_chat_photo_refuses_a_user_before_uploading() {
+    let h = Harness::new().await;
+    let photo = files_root().join("user.jpg");
+    std::fs::write(&photo, b"jpeg").unwrap();
+    let out = h
+        .call(
+            "edit_chat_photo",
+            json!({"chat_id": ALICE, "file_path": photo.to_str().unwrap()}),
+        )
+        .await;
+    assert!(
+        out.err()
+            .starts_with("Error: Cannot edit photo for this entity type"),
+        "{}",
+        out.text
+    );
+    h.assert_no_writes();
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
 async fn create_folder_stops_at_the_limit() {
     let h = Harness::new().await;
     h.tg.on(
