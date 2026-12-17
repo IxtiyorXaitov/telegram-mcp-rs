@@ -28,5 +28,10 @@ serde_json.workspace = true
 getrandom.workspace = true
 hex.workspace = true
 
+[dev-dependencies]
+tempfile.workspace = true
+tg-client = { workspace = true, features = ["testkit"] }
+tower = { workspace = true, features = ["util"] }
+
 [lints]
 workspace = true

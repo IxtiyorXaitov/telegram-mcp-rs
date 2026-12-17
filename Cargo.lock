@@ -2349,6 +2349,7 @@ dependencies = [
  "qrcode",
  "serde",
  "serde_json",
+ "tempfile",
  "tg-auth",
  "tg-client",
  "tg-core",
@@ -2357,6 +2358,7 @@ dependencies = [
  "tg-session",
  "tl-api",
  "tokio",
+ "tower",
  "zeroize",
 ]
 

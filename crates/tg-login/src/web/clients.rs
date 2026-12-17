@@ -1,6 +1,7 @@
 //! MCP clients the setup page can connect: it adds a `telegram` server entry to their
 //! configuration file, or runs their own `mcp add` command.
 
+use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -26,6 +27,8 @@ enum How {
         program: &'static str,
         add: &'static [&'static str],
         remove: &'static [&'static str],
+        /// `PATH` to find the program in.
+        search: Option<OsString>,
     },
 }
 
@@ -73,11 +76,13 @@ fn app_data(get: &impl Fn(&str) -> Option<String>, home: &Path) -> PathBuf {
 }
 
 /// The clients, for the environment read by `get`.
-pub(crate) fn targets(get: impl Fn(&str) -> Option<String>) -> Vec<Target> {
-    let Some(home) = home(&get) else {
+pub(crate) fn targets(get: impl Fn(&str) -> Option<OsString>) -> Vec<Target> {
+    let text = |k: &str| get(k).and_then(|v| v.into_string().ok());
+    let Some(home) = home(&text) else {
         return Vec::new();
     };
-    let data = app_data(&get, &home);
+    let data = app_data(&text, &home);
+    let search = get("PATH");
     vec![
         Target {
             id: "claude-desktop",
@@ -96,6 +101,7 @@ pub(crate) fn targets(get: impl Fn(&str) -> Option<String>) -> Vec<Target> {
                 program: "claude",
                 add: &["mcp", "add", "--scope", "user", ENTRY, "--"],
                 remove: &["mcp", "remove", "--scope", "user", ENTRY],
+                search: search.clone(),
             },
             after: "New Claude Code sessions can use it.",
         },
@@ -116,6 +122,7 @@ pub(crate) fn targets(get: impl Fn(&str) -> Option<String>) -> Vec<Target> {
                 program: "codex",
                 add: &["mcp", "add", ENTRY, "--"],
                 remove: &["mcp", "remove", ENTRY],
+                search,
             },
             after: "New Codex sessions can use it.",
         },
@@ -145,9 +152,9 @@ pub(crate) fn targets(get: impl Fn(&str) -> Option<String>) -> Vec<Target> {
     ]
 }
 
-/// The program on `PATH`, if any.
-fn find_program(name: &str) -> Option<PathBuf> {
-    let path = std::env::var_os("PATH")?;
+/// The program on `path` (the value of `PATH`), if any.
+fn find_program(name: &str, path: Option<&OsStr>) -> Option<PathBuf> {
+    let path = path?;
     let exts: &[&str] = if cfg!(windows) {
         &[".exe", ".cmd", ".bat"]
     } else {
@@ -201,7 +208,9 @@ impl Target {
                 let connected = matches!(read_json(path), Ok(Some(v)) if v.get(key).and_then(|s| s.get(ENTRY)).is_some());
                 (detected, connected, path.display().to_string())
             }
-            How::Command { program, .. } => match find_program(program) {
+            How::Command {
+                program, search, ..
+            } => match find_program(program, search.as_deref()) {
                 Some(found) => {
                     let connected =
                         matches!(run(&found, &["mcp", "get", ENTRY]).await, Ok((true, _)));
@@ -265,8 +274,9 @@ impl Target {
                 program,
                 add,
                 remove,
+                search,
             } => {
-                let found = find_program(program).ok_or_else(|| {
+                let found = find_program(program, search.as_deref()).ok_or_else(|| {
                     Failure::bad(format!("The {program} command was not found on PATH."))
                 })?;
                 // Replaces an older entry (another path, say).
