@@ -5,7 +5,7 @@
 #
 # The archive is checked against the release's SHA256SUMS before anything is installed. The
 # programs go to ~/.local/bin, or to $TELEGRAM_MCP_INSTALL_DIR when it is set. A version can be
-# pinned with TELEGRAM_MCP_VERSION=v0.3.1, as long as that release is still published: only the
+# pinned with TELEGRAM_MCP_VERSION=v0.4.0, as long as that release is still published: only the
 # newest release is kept for download.
 #
 # On Linux the glibc build is used when the system's glibc is at least gnu_glibc (below).
@@ -71,7 +71,7 @@ case "$(uname -s)/$(uname -m)" in
   *) fail "no build for $(uname -s) $(uname -m); see https://github.com/$repo#install" ;;
 esac
 
-# "0.3.1" means the tag v0.3.1.
+# "0.4.0" means the tag v0.4.0.
 case "$version" in
   "" | v*) ;;
   *) version="v$version" ;;
