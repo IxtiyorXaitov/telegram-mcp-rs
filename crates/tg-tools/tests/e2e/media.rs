@@ -124,6 +124,8 @@ async fn download_media_refuses_to_replace_an_existing_file() {
         out.text
     );
     assert_eq!(std::fs::read(&path).unwrap(), b"old");
+    // Refused before anything was downloaded.
+    assert!(h.sent("upload.getFile").is_empty(), "{:?}", h.names());
     // With overwrite the file is replaced.
     let out = h
         .call(

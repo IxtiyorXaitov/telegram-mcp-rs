@@ -1665,16 +1665,13 @@ pub(crate) async fn save_download(
     let Some(target_media) = downloadable else {
         return Ok(failed.to_owned());
     };
-    let (bytes, ext) = match download_bytes(&acc.client, &target_media, Some(limit)).await {
-        Ok(Some(x)) => x,
-        Ok(None) => return Ok(failed.to_owned()),
-        Err(DownloadError::TooLarge) => return Ok(too_large),
-        Err(DownloadError::Failed(e)) => return Err(e),
+    // The extension is known before downloading, so an existing file is refused without
+    // fetching anything.
+    let ext = match (remote_of(&target_media), &target_media) {
+        (Some((_, _, ext)), _) => ext,
+        (None, Downloadable::Photo(_)) => ".jpg".to_owned(),
+        (None, _) => return Ok(failed.to_owned()),
     };
-    let size_bytes = bytes.len() as u64;
-    if size_bytes > limit {
-        return Ok(too_large);
-    }
     // The output path has no extension yet: add the file's and check the path again.
     let mut final_path = out_path.clone();
     if !ext.is_empty() {
@@ -1697,6 +1694,16 @@ pub(crate) async fn save_download(
     };
     if mode == SaveMode::Refuse && final_path.exists() {
         return Ok(exists_reply(&final_path));
+    }
+    let bytes = match download_bytes(&acc.client, &target_media, Some(limit)).await {
+        Ok(Some((bytes, _))) => bytes,
+        Ok(None) => return Ok(failed.to_owned()),
+        Err(DownloadError::TooLarge) => return Ok(too_large),
+        Err(DownloadError::Failed(e)) => return Err(e),
+    };
+    let size_bytes = bytes.len() as u64;
+    if size_bytes > limit {
+        return Ok(too_large);
     }
     let mut metadata = None;
     if include_metadata {
