@@ -339,8 +339,13 @@ fn write_params(
             }
             ParamKind::Normal { ty, flag } => {
                 let v = present(obj.get(&p.name));
-                if flag.is_some() && (v.is_none() || ty.name == "true") {
-                    continue;
+                // A field is written when its bit is set, also when another field set it
+                // (`bot` and `bot_info_version` share one).
+                if let Some(f) = flag {
+                    let bits = flags.get(f.name.as_str()).copied().unwrap_or(0);
+                    if ty.name == "true" || bits & (1 << f.index) == 0 {
+                        continue;
+                    }
                 }
                 write_ty(out, ty, v).map_err(|e| format!("{}.{}: {e}", def.full_name(), p.name))?;
             }
@@ -531,6 +536,13 @@ mod tests {
         let v = encode(&json!([1, 2])).unwrap();
         assert_eq!(Vec::<i32>::from_bytes(&v).unwrap(), vec![1, 2]);
         assert!(encode(&json!({"_": "noSuchThing"})).is_err());
+        // `bot` sets the bit of `bot_info_version` too, which is then written.
+        let b = encode(&json!({"_": "user", "bot": true, "id": 7})).unwrap();
+        let enums::User::User(u) = enums::User::from_bytes(&b).unwrap() else {
+            panic!("not a user");
+        };
+        assert!(u.bot);
+        assert_eq!(u.bot_info_version, Some(0));
     }
 
     #[test]
