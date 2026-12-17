@@ -25,6 +25,7 @@ mod harness;
 mod admin;
 mod media;
 mod messages;
+mod other;
 mod policy;
 
 use std::process::Command;
@@ -61,7 +62,7 @@ fn sandbox() {
         .env("RUST_BACKTRACE", "1")
         .args(["--include-ignored", "--skip", "sandbox"]);
     if let Some(filter) = std::env::var_os("E2E_FILTER") {
-        cmd.arg(filter);
+        cmd.arg(filter).arg("--nocapture");
     }
     let out = cmd.output().unwrap();
     let stdout = String::from_utf8_lossy(&out.stdout);
@@ -75,7 +76,7 @@ fn sandbox() {
         .rfind(|l| l.starts_with("test result"))
         .unwrap_or_default();
     if std::env::var_os("E2E_FILTER").is_some() {
-        eprintln!("{stdout}");
+        eprintln!("{stdout}\n{stderr}");
     }
     eprintln!("tool tests: {summary}");
 }
