@@ -485,12 +485,12 @@ mod tests {
         assert!(
             resolve_readable_file_path("a.txt", &roots, "send_file", &lists)
                 .unwrap_err()
-                .contains("disabled")
+                .contains("cannot use files")
         );
         assert!(
             resolve_writable_file_path(None, "a.bin", &roots, "download_media", &lists, None)
                 .unwrap_err()
-                .contains("disabled")
+                .contains("cannot use files")
         );
     }
 
