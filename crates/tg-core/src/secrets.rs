@@ -29,6 +29,18 @@ pub const SERVICE: &str = "telegram-mcp";
 /// Prefix of throwaway services that tests may use instead of [`SERVICE`].
 pub const TEST_SERVICE_PREFIX: &str = "telegram-mcp-test-";
 
+/// Environment variable that names a test service ([`TEST_SERVICE_PREFIX`]) to use instead of
+/// [`SERVICE`], so a test never touches the real items. Other values are ignored.
+pub const SERVICE_VAR: &str = "TELEGRAM_MCP_KEYCHAIN_SERVICE";
+
+/// The service of the items: [`SERVICE`], or the test service [`SERVICE_VAR`] names.
+#[must_use]
+pub fn service(get: impl Fn(&str) -> Option<String>) -> String {
+    get(SERVICE_VAR)
+        .filter(|s| s.starts_with(TEST_SERVICE_PREFIX) && allowed_service(s))
+        .unwrap_or_else(|| SERVICE.to_owned())
+}
+
 /// The command-line flag that runs the server binary as the credential store helper.
 pub const HELPER_FLAG: &str = "--keychain-helper";
 
@@ -179,6 +191,55 @@ pub struct Unresolved {
     pub missing: bool,
 }
 
+/// The variables of `vars` that hold a marker, and the operations that read their items.
+fn lookups(vars: &BTreeMap<String, String>, settings: &Path) -> (Vec<String>, Vec<Op>) {
+    let names: Vec<String> = vars
+        .iter()
+        .filter(|(_, v)| is_marker(v))
+        .map(|(k, _)| k.clone())
+        .collect();
+    let ops = names
+        .iter()
+        .map(|var| Op::Get {
+            account: account(settings, var),
+        })
+        .collect();
+    (names, ops)
+}
+
+/// Puts the read values into `vars` and removes the variables that could not be read.
+/// `results[i]` answers `names[i]`; `None` means no answer came in time.
+fn settle(
+    vars: &mut BTreeMap<String, String>,
+    names: Vec<String>,
+    results: Vec<Option<Outcome>>,
+) -> Resolved {
+    let mut done = Resolved::default();
+    let mut results = results.into_iter();
+    for var in names {
+        let reason = match results.next().flatten() {
+            Some(Outcome::Value(Some(value))) => {
+                vars.insert(var, value);
+                continue;
+            }
+            Some(Outcome::Value(None)) => None,
+            Some(Outcome::Error(e)) => Some(e),
+            None => {
+                vars.remove(&var);
+                done.waiting.push(var);
+                continue;
+            }
+        };
+        vars.remove(&var);
+        done.unresolved.push(Unresolved {
+            var,
+            missing: reason.is_none(),
+            reason: reason.unwrap_or_else(|| "the item is missing".to_owned()),
+        });
+    }
+    done
+}
+
 /// Replaces every marker in `vars` with the value from `store`. Variables whose item cannot be
 /// read are removed and returned, so the caller can say why they are missing.
 pub fn resolve(
@@ -186,43 +247,101 @@ pub fn resolve(
     settings: &Path,
     store: &dyn SecretStore,
 ) -> Vec<Unresolved> {
-    let names: Vec<String> = vars
-        .iter()
-        .filter(|(_, v)| is_marker(v))
-        .map(|(k, _)| k.clone())
-        .collect();
+    let (names, ops) = lookups(vars, settings);
     if names.is_empty() {
         return Vec::new();
     }
-    let ops: Vec<Op> = names
+    let mut results = store.apply(&ops).into_iter();
+    let results = ops
         .iter()
-        .map(|var| Op::Get {
-            account: account(settings, var),
+        .map(|_| {
+            Some(results.next().unwrap_or_else(|| {
+                Outcome::Error("no answer from the credential store".to_owned())
+            }))
         })
         .collect();
-    let results = store.apply(&ops);
-    let mut missing = Vec::new();
-    for (i, var) in names.into_iter().enumerate() {
-        match results.get(i) {
-            Some(Outcome::Value(Some(value))) => {
-                vars.insert(var, value.clone());
-            }
-            other => {
-                let reason = match other {
-                    Some(Outcome::Error(e)) => e.clone(),
-                    Some(Outcome::Value(None)) => "the item is missing".to_owned(),
-                    _ => "no answer from the credential store".to_owned(),
-                };
-                vars.remove(&var);
-                missing.push(Unresolved {
-                    var,
-                    reason,
-                    missing: matches!(other, Some(Outcome::Value(None))),
-                });
-            }
-        }
+    settle(vars, names, results).unresolved
+}
+
+/// What [`resolve_within`] could not put into the variables.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct Resolved {
+    /// Items that are missing or that the store refused.
+    pub unresolved: Vec<Unresolved>,
+    /// Variables whose item gave no answer in time: on macOS the system is most likely asking
+    /// the user whether this program may read it.
+    pub waiting: Vec<String>,
+}
+
+/// Like [`resolve`], but waits at most `limit` for the store, for all items together.
+///
+/// The keychain of macOS asks the user before a program it does not know yet (a new build
+/// after an update) reads an item, and that question has no time limit. The items are read
+/// one by one on a thread of their own; whatever has not been answered when `limit` is over is
+/// left out of `vars` and listed in [`Resolved::waiting`]. The thread is left behind: it holds
+/// nothing but the store, and it ends with the process (or its `exec`).
+pub fn resolve_within(
+    vars: &mut BTreeMap<String, String>,
+    settings: &Path,
+    store: Box<dyn SecretStore>,
+    limit: std::time::Duration,
+) -> Resolved {
+    let (names, ops) = lookups(vars, settings);
+    if names.is_empty() {
+        return Resolved::default();
     }
-    missing
+    let deadline = std::time::Instant::now() + limit;
+    let mut results: Vec<Option<Outcome>> = vec![None; ops.len()];
+    let (tx, rx) = std::sync::mpsc::channel::<(usize, Outcome)>();
+    let reader = std::thread::Builder::new()
+        .name("keychain".to_owned())
+        .spawn(move || {
+            for (i, op) in ops.iter().enumerate() {
+                let outcome = store
+                    .apply(std::slice::from_ref(op))
+                    .into_iter()
+                    .next()
+                    .unwrap_or_else(|| {
+                        Outcome::Error("no answer from the credential store".to_owned())
+                    });
+                if tx.send((i, outcome)).is_err() {
+                    break;
+                }
+            }
+        });
+    if let Err(e) = reader {
+        let reason = format!("cannot start reading the credential store: {e}");
+        results.fill(Some(Outcome::Error(reason)));
+        return settle(vars, names, results);
+    }
+    let mut left = names.len();
+    while left > 0 {
+        let wait = deadline.saturating_duration_since(std::time::Instant::now());
+        let Ok((i, outcome)) = rx.recv_timeout(wait) else {
+            break;
+        };
+        if let Some(slot) = results.get_mut(i) {
+            *slot = Some(outcome);
+        }
+        left -= 1;
+    }
+    settle(vars, names, results)
+}
+
+/// Set by the server on itself when it starts again with the settings applied: the variables
+/// whose keychain item gave no answer in time, separated by commas (see [`resolve_within`]).
+pub const WAITING_VAR: &str = "TELEGRAM_MCP_KEYCHAIN_WAITING";
+
+/// The secret variables named in [`WAITING_VAR`].
+#[must_use]
+pub fn waiting(get: impl Fn(&str) -> Option<String>) -> Vec<String> {
+    get(WAITING_VAR).map_or_else(Vec::new, |v| {
+        v.split(',')
+            .map(str::trim)
+            .filter(|n| is_secret(n))
+            .map(str::to_owned)
+            .collect()
+    })
 }
 
 /// Puts the secrets among `changes` into `store` and returns the changes to write to the
@@ -387,6 +506,11 @@ mod tests {
         assert!(allowed_service("telegram-mcp-test-1234"));
         assert!(!allowed_service("telegram-mcp-test-"));
         assert!(!allowed_service("login"));
+        let named = |v: &'static str| move |k: &str| (k == SERVICE_VAR).then(|| v.to_owned());
+        assert_eq!(service(named("telegram-mcp-test-1")), "telegram-mcp-test-1");
+        assert_eq!(service(named("other")), SERVICE);
+        assert_eq!(service(named("telegram-mcp-test-")), SERVICE);
+        assert_eq!(service(|_| None), SERVICE);
     }
 
     #[test]
@@ -455,6 +579,137 @@ mod tests {
         let mut env = vars("A=1\n");
         assert_eq!(resolve(&mut env, &path(), &quiet), []);
         assert_eq!(quiet.calls(), 0);
+    }
+
+    /// A store that answers the first `quick` reads at once and then takes `delay` for each.
+    struct Slow {
+        items: BTreeMap<String, String>,
+        quick: usize,
+        delay: std::time::Duration,
+        reads: Mutex<usize>,
+    }
+
+    impl SecretStore for Slow {
+        fn apply(&self, ops: &[Op]) -> Vec<Outcome> {
+            ops.iter()
+                .map(|op| {
+                    let n = {
+                        let mut reads = self.reads.lock().unwrap();
+                        *reads += 1;
+                        *reads
+                    };
+                    if n > self.quick {
+                        std::thread::sleep(self.delay);
+                    }
+                    match op {
+                        Op::Get { account } => Outcome::Value(self.items.get(account).cloned()),
+                        _ => Outcome::Value(None),
+                    }
+                })
+                .collect()
+        }
+    }
+
+    fn slow(quick: usize, delay: std::time::Duration) -> Box<dyn SecretStore> {
+        let items = [
+            ("TELEGRAM_API_HASH", "hash"),
+            ("TELEGRAM_SESSION_STRING", "1main"),
+            ("TELEGRAM_SESSION_STRING_WORK", "1work"),
+        ]
+        .into_iter()
+        .map(|(var, value)| (account(&path(), var), value.to_owned()))
+        .collect();
+        Box::new(Slow {
+            items,
+            quick,
+            delay,
+            reads: Mutex::new(0),
+        })
+    }
+
+    const MARKED: &str = "TELEGRAM_API_ID=1\nTELEGRAM_API_HASH=@keychain\n\
+                          TELEGRAM_SESSION_STRING=@keychain\nTELEGRAM_SESSION_STRING_WORK=@keychain\n";
+
+    #[test]
+    fn a_quick_store_resolves_within_the_limit() {
+        let mut env = vars(MARKED);
+        let done = resolve_within(
+            &mut env,
+            &path(),
+            slow(3, std::time::Duration::ZERO),
+            std::time::Duration::from_secs(5),
+        );
+        assert_eq!(done, Resolved::default());
+        assert_eq!(
+            env.get("TELEGRAM_API_HASH").map(String::as_str),
+            Some("hash")
+        );
+        assert_eq!(
+            env.get("TELEGRAM_SESSION_STRING_WORK").map(String::as_str),
+            Some("1work")
+        );
+        // Missing items and refusals are reported as before.
+        let mut env = vars("TELEGRAM_SESSION_STRING_GONE=@keychain\n");
+        let done = resolve_within(
+            &mut env,
+            &path(),
+            Box::new(FakeStore::default()),
+            std::time::Duration::from_secs(5),
+        );
+        assert!(env.is_empty());
+        assert_eq!(done.waiting, Vec::<String>::new());
+        assert!(done.unresolved[0].missing);
+        // Nothing to read: no thread, no wait.
+        let mut env = vars("A=1\n");
+        let started = std::time::Instant::now();
+        let done = resolve_within(
+            &mut env,
+            &path(),
+            slow(0, std::time::Duration::from_secs(60)),
+            std::time::Duration::from_secs(60),
+        );
+        assert_eq!(done, Resolved::default());
+        assert!(started.elapsed() < std::time::Duration::from_secs(1));
+    }
+
+    #[test]
+    fn a_store_that_does_not_answer_is_given_up_on() {
+        let limit = std::time::Duration::from_millis(300);
+        let mut env = vars(MARKED);
+        let started = std::time::Instant::now();
+        // The first read answers, the second hangs well past the limit.
+        let done = resolve_within(
+            &mut env,
+            &path(),
+            slow(1, std::time::Duration::from_secs(30)),
+            limit,
+        );
+        let took = started.elapsed();
+        assert!(took >= limit && took < limit * 4, "{took:?}");
+        assert_eq!(done.unresolved, []);
+        assert_eq!(
+            done.waiting,
+            ["TELEGRAM_SESSION_STRING", "TELEGRAM_SESSION_STRING_WORK"]
+        );
+        // Unset, not left as markers.
+        assert_eq!(
+            env.keys().map(String::as_str).collect::<Vec<_>>(),
+            ["TELEGRAM_API_HASH", "TELEGRAM_API_ID"]
+        );
+        assert_eq!(
+            env.get("TELEGRAM_API_HASH").map(String::as_str),
+            Some("hash")
+        );
+    }
+
+    #[test]
+    fn the_waiting_list_names_only_secrets() {
+        let get = |v: &'static str| move |k: &str| (k == WAITING_VAR).then(|| v.to_owned());
+        assert_eq!(
+            waiting(get("TELEGRAM_API_HASH, TELEGRAM_SESSION_STRING_WORK,PATH,")),
+            ["TELEGRAM_API_HASH", "TELEGRAM_SESSION_STRING_WORK"]
+        );
+        assert_eq!(waiting(|_| None), Vec::<String>::new());
     }
 
     #[test]

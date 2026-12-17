@@ -5,7 +5,7 @@
 #
 # The archive is checked against the release's SHA256SUMS before anything is installed. The
 # programs go to ~/.local/bin, or to $TELEGRAM_MCP_INSTALL_DIR when it is set. A version can be
-# pinned with TELEGRAM_MCP_VERSION=v0.2.0.
+# pinned with TELEGRAM_MCP_VERSION=v0.3.0.
 set -eu
 
 repo="IxtiyorXaitov/telegram-mcp-rs"
@@ -62,6 +62,9 @@ want="$(awk -v f="$archive" '$2 == f || $2 == "*"f {print $1}' "$tmp/SHA256SUMS"
 mkdir -p "$tmp/x"
 tar -xzf "$tmp/$archive" -C "$tmp/x"
 mkdir -p "$dir"
+# The build being replaced, if any (see the keychain note below).
+before=""
+[ -f "$dir/telegram-mcp" ] && before="$(digest "$dir/telegram-mcp")"
 for bin in telegram-mcp telegram-mcp-login; do
   [ -f "$tmp/x/$bin" ] || fail "$bin is missing from the archive"
   # Replace through a rename, so a running server keeps its old file.
@@ -77,3 +80,25 @@ case ":$PATH:" in
     say "$dir is not on your PATH. Add it, or run:"
     say "  $dir/telegram-mcp-login --web" ;;
 esac
+
+# The per-user settings file, as telegram-mcp finds it.
+settings_file() {
+  case "${TELEGRAM_MCP_ENV_FILE:-}" in
+    *[![:space:]]*) printf '%s\n' "$TELEGRAM_MCP_ENV_FILE"; return ;;
+  esac
+  case "${XDG_CONFIG_HOME:-}" in
+    *[![:space:]]*) printf '%s\n' "$XDG_CONFIG_HOME/telegram-mcp/.env" ;;
+    *) if [ -n "${HOME:-}" ]; then printf '%s\n' "$HOME/.config/telegram-mcp/.env"; fi ;;
+  esac
+}
+
+# macOS takes a new build for a different program and asks before it reads the secrets the old
+# one saved in the keychain. An AI app starting the server cannot show that question, so the
+# setup page asks it instead.
+if [ "$target" = aarch64-apple-darwin ] && [ -n "$before" ] &&
+  [ "$before" != "$(digest "$dir/telegram-mcp")" ]; then
+  settings="$(settings_file)"
+  if [ -f "$settings" ] && grep -q '@keychain' "$settings" 2>/dev/null; then
+    say "Your saved sessions are in the macOS keychain: run telegram-mcp-login --web once and choose Always Allow when macOS asks, so this version can read them."
+  fi
+fi

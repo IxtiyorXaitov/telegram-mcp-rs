@@ -76,7 +76,7 @@ irm https://tgmcp.github.io/install.ps1 | iex          # Windows (PowerShell)
 The scripts download the latest release for your system, check it against the release's
 `SHA256SUMS`, and put both programs in `~/.local/bin` (`%LOCALAPPDATA%\Programs\telegram-mcp`
 on Windows, added to your `PATH`). Set `TELEGRAM_MCP_INSTALL_DIR` to install elsewhere, or
-`TELEGRAM_MCP_VERSION=v0.2.0` to pin a version.
+`TELEGRAM_MCP_VERSION=v0.3.0` to pin a version.
 
 Or take an archive yourself:
 
@@ -115,8 +115,11 @@ Settings are saved to one file only you can read: `~/.config/telegram-mcp/.env`
 (`%APPDATA%\telegram-mcp\.env` on Windows). On macOS and Windows the session strings and the
 API hash go to the system keychain (Keychain, Credential Manager) instead, and the file holds
 only a placeholder for them; on Linux they stay in the file. **Advanced**, at the bottom of the
-page, shows the file and where the session is kept. After an update, macOS may ask once whether
-`telegram-mcp` may use its keychain items: choose **Always Allow**. The page is reachable from this computer only,
+page, shows the file and where the session is kept. After an update on macOS, open the page
+once: it reads the saved items when it opens, and macOS asks whether the new `telegram-mcp` may
+use them. Choose **Always Allow**. Until then the server starts without those accounts and
+tells your AI app why (see [the keychain notes](docs/configuration.md#secrets-in-the-system-keychain)).
+The page is reachable from this computer only,
 through the address printed in the terminal, which carries a one-time token. It stops when you
 press **Finish setup**, after an hour without use, or on Ctrl-C. Add `--no-open` to print the
 address instead of opening a browser.

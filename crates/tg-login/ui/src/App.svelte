@@ -13,11 +13,13 @@
   import PasswordLogin from './screens/PasswordLogin.svelte';
   import Setup from './screens/Setup.svelte';
   import Finished from './screens/Finished.svelte';
-  import { get, hasToken, post, type State, type Step } from './lib/api';
+  import Keychain from './screens/Keychain.svelte';
+  import { get, hasToken, post, type KeychainRead, type State, type Step } from './lib/api';
 
   type Screen =
     | { name: 'loading' }
     | { name: 'broken'; message: string }
+    | { name: 'keychain'; error: string | null }
     | { name: 'credentials'; label: string }
     | { name: 'method'; label: string }
     | { name: 'login'; label: string }
@@ -31,6 +33,8 @@
   // Logging in again to a saved account replaces its session instead of adding one.
   let replacing = $state(false);
   let polling = 0;
+  // Set when the user goes on although the keychain was not read.
+  let skipKeychain = false;
 
   async function refresh() {
     info = await get<State>('/state');
@@ -47,6 +51,10 @@
     }
     try {
       const s = await refresh();
+      if (!skipKeychain && s.keychain_read.state !== 'done') {
+        waitForKeychain(s.keychain_read);
+        return;
+      }
       if (s.login && s.login.step !== 'failed' && s.login.step !== 'done') {
         screen = { name: 'login', label: '' };
         setStep(s.login);
@@ -55,6 +63,24 @@
       } else {
         chooseMethod('');
       }
+    } catch (err) {
+      screen = { name: 'broken', message: (err as Error).message };
+    }
+  }
+
+  // The saved secrets are read when the page opens; on macOS that may wait for the user to
+  // answer a dialog, so the page explains it and checks back until the read is over.
+  function waitForKeychain(read: KeychainRead) {
+    clearTimeout(polling);
+    screen = { name: 'keychain', error: read.state === 'failed' ? (read.error ?? '') : null };
+    if (read.state === 'reading') polling = window.setTimeout(boot, 1000);
+  }
+
+  async function retryKeychain() {
+    try {
+      const read = await post<KeychainRead>('/keychain/read');
+      if (read.state === 'done') boot();
+      else waitForKeychain(read);
     } catch (err) {
       screen = { name: 'broken', message: (err as Error).message };
     }
@@ -133,6 +159,16 @@
       <Button variant="text" onclick={() => location.reload()}>Reload</Button>
     </div>
   </AuthPage>
+{:else if screen.name === 'keychain'}
+  <Keychain
+    error={screen.error}
+    mac={info?.os === 'macos'}
+    onretry={retryKeychain}
+    oncontinue={() => {
+      skipKeychain = true;
+      boot();
+    }}
+  />
 {:else if screen.name === 'credentials'}
   <Credentials
     ondone={async () => {

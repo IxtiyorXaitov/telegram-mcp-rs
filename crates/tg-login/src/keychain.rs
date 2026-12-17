@@ -22,7 +22,7 @@ impl Helper {
     pub(crate) fn new(exe: PathBuf) -> Self {
         Self {
             exe,
-            service: secrets::SERVICE.to_owned(),
+            service: secrets::service(|k| std::env::var(k).ok()),
         }
     }
 
