@@ -90,8 +90,8 @@ async fn delete_message_refuses_an_id_from_another_chat() {
         .call("delete_message", json!({"chat_id": ALICE, "message_id": 9}))
         .await;
     assert_eq!(
-        out.text,
-        format!("Message 9 is not in chat {ALICE}; nothing was deleted.")
+        out.err(),
+        format!("Error: Message 9 is not in chat {ALICE}; nothing was deleted.")
     );
     assert_not_sent(&h, "messages.deleteMessages");
 }
@@ -186,8 +186,8 @@ async fn delete_messages_bulk_refuses_foreign_ids_and_deletes_nothing() {
         )
         .await;
     assert_eq!(
-        out.text,
-        format!("Message(s) 8 are not in chat {ALICE}; nothing was deleted.")
+        out.err(),
+        format!("Error: Message(s) 8 are not in chat {ALICE}; nothing was deleted.")
     );
     assert_not_sent(&h, "messages.deleteMessages");
 }
@@ -232,8 +232,8 @@ async fn delete_messages_bulk_reports_partial_progress() {
         )
         .await;
     assert!(
-        out.text
-            .starts_with("Cannot delete messages: one or more message IDs are invalid."),
+        out.err()
+            .starts_with("Error: Cannot delete messages: one or more message IDs are invalid."),
         "{}",
         out.text
     );
@@ -259,7 +259,7 @@ async fn delete_chat_history_clears_for_me_by_default() {
         .await;
     assert_eq!(
         out.ok(),
-        format!("Chat {ALICE} history cleared for you: 5 messages deleted (offset=0).")
+        format!("Chat {ALICE} history cleared for you: 5 messages deleted.")
     );
     assert_eq!(
         h.sent_once("messages.deleteHistory"),
@@ -280,12 +280,81 @@ async fn delete_chat_history_with_revoke_and_max_id() {
         .await;
     assert_eq!(
         out.ok(),
-        "Chat @alice history cleared for both parties: 1 messages deleted (offset=0)."
+        "Chat @alice history cleared for both parties: 1 messages deleted."
     );
     let req = h.sent_once("messages.deleteHistory");
     assert_eq!(req["revoke"], true);
     assert_eq!(req["max_id"], 40);
     assert_eq!(req["peer"], input_peer(ALICE));
+}
+
+fn history_answer(pts_count: i32, offset: i32) -> tg_client::testkit::Reply {
+    tg_client::testkit::Reply::tl(&json!({"_": "messages.affectedHistory", "pts": 10,
+        "pts_count": pts_count, "offset": offset}))
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn delete_chat_history_repeats_until_nothing_is_left() {
+    let h = Harness::new().await;
+    for (count, offset) in [(100, 300), (100, 200), (100, 100), (40, 0)] {
+        h.tg.once_fn("messages.deleteHistory", move |_| {
+            history_answer(count, offset)
+        });
+    }
+    let out = h
+        .call(
+            "delete_chat_history",
+            json!({"chat_id": ALICE, "max_id": 500}),
+        )
+        .await;
+    assert_eq!(
+        out.ok(),
+        format!("Chat {ALICE} history cleared for you: 340 messages deleted.")
+    );
+    let sent = h.sent("messages.deleteHistory");
+    assert_eq!(sent.len(), 4);
+    assert!(
+        sent.iter()
+            .all(|r| r["max_id"] == 500 && r["peer"] == input_peer(ALICE))
+    );
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn delete_chat_history_stops_after_a_bounded_number_of_requests() {
+    let h = Harness::new().await;
+    h.tg.on_fn("messages.deleteHistory", |_| history_answer(1, 50));
+    let out = h
+        .call("delete_chat_history", json!({"chat_id": ALICE}))
+        .await;
+    assert_eq!(
+        out.ok(),
+        format!(
+            "Chat {ALICE} history partly cleared for you: 100 messages deleted in 100 \
+             requests, then stopped while Telegram still reported more to delete. Call \
+             delete_chat_history again to continue."
+        )
+    );
+    assert_eq!(h.sent("messages.deleteHistory").len(), 100);
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn delete_chat_history_failing_midway_says_what_was_deleted() {
+    let h = Harness::new().await;
+    h.tg.once_fn("messages.deleteHistory", |_| history_answer(100, 20));
+    h.tg.fail("messages.deleteHistory", 400, "PEER_ID_INVALID");
+    let out = h
+        .call("delete_chat_history", json!({"chat_id": ALICE}))
+        .await;
+    assert!(
+        out.err()
+            .ends_with(" 100 messages were deleted before the failure."),
+        "{}",
+        out.text
+    );
+    assert_eq!(h.sent("messages.deleteHistory").len(), 2);
 }
 
 #[tokio::test]
@@ -297,8 +366,8 @@ async fn delete_chat_history_needs_admin_rights_in_groups() {
         .call("delete_chat_history", json!({"chat_id": -GROUP}))
         .await;
     assert_eq!(
-        out.text,
-        "Cannot delete chat history: admin privileges are required."
+        out.err(),
+        "Error: Cannot delete chat history: admin privileges are required."
     );
     assert_eq!(
         h.sent_once("messages.deleteHistory")["peer"],
@@ -369,6 +438,79 @@ async fn send_message_with_schedule_protect_silent_and_reply() {
     assert_eq!(req["reply_to"]["reply_to_msg_id"], 5);
 }
 
+/// A date Telegram's 32-bit dates cannot hold (2100-01-01).
+const TOO_LATE: i64 = 4_102_444_800;
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn dates_past_2038_are_refused_with_nothing_sent() {
+    let h = Harness::new().await;
+    let calls = [
+        (
+            "send_message",
+            json!({"chat_id": ALICE, "message": "x", "schedule_date": TOO_LATE}),
+        ),
+        (
+            "send_scheduled_message",
+            json!({"chat_id": ALICE, "message": "x", "schedule_date": "2100-01-01T00:00:00Z"}),
+        ),
+        (
+            "forward_messages",
+            json!({"from_chat_id": BOB, "message_ids": [1], "to_chat_id": ALICE,
+                "schedule_date": TOO_LATE}),
+        ),
+        (
+            "forward_message",
+            json!({"from_chat_id": BOB, "message_id": 1, "to_chat_id": ALICE,
+                "schedule_date": TOO_LATE}),
+        ),
+        (
+            "reschedule_message",
+            json!({"chat_id": ALICE, "message_id": 30, "schedule_date": TOO_LATE}),
+        ),
+    ];
+    let file = files_root().join("late.txt");
+    std::fs::write(&file, b"x").unwrap();
+    let file = file.to_str().unwrap();
+    let calls = calls.into_iter().chain([
+        (
+            "send_file",
+            json!({"chat_id": ALICE, "file_path": file, "schedule_date": TOO_LATE}),
+        ),
+        (
+            "send_album",
+            json!({"chat_id": ALICE, "file_paths": [file, file], "schedule_date": TOO_LATE}),
+        ),
+    ]);
+    for (tool, args) in calls {
+        let out = h.call(tool, args).await;
+        assert!(
+            out.is_error
+                && out
+                    .text
+                    .starts_with("Error: schedule_date is too far in the future")
+                && out.text.contains("2038-01-19T03:14:07+00:00"),
+            "{tool}: {}",
+            out.text
+        );
+        h.assert_no_writes();
+    }
+    let out = h
+        .call(
+            "create_poll",
+            json!({"chat_id": ALICE, "question": "Q?", "options": ["a", "b"],
+                "close_date": "2100-01-01 00:00:00"}),
+        )
+        .await;
+    assert!(
+        out.err()
+            .starts_with("Error: close_date is too far in the future"),
+        "{}",
+        out.text
+    );
+    h.assert_no_writes();
+}
+
 #[tokio::test]
 #[ignore = "run by the sandbox test"]
 async fn send_message_refuses_a_past_schedule_date() {
@@ -380,7 +522,8 @@ async fn send_message_refuses_a_past_schedule_date() {
         )
         .await;
     assert!(
-        out.text.starts_with("schedule_date must be in the future"),
+        out.err()
+            .starts_with("Error: schedule_date must be in the future"),
         "{}",
         out.text
     );
@@ -673,7 +816,7 @@ async fn delete_scheduled_message_needs_ids() {
             json!({"chat_id": ALICE, "message_ids": []}),
         )
         .await;
-    assert_eq!(out.text, "message_ids must be a non-empty list.");
+    assert_eq!(out.err(), "Error: message_ids must be a non-empty list.");
     h.assert_no_writes();
 }
 
@@ -741,8 +884,8 @@ async fn unpin_all_messages_needs_admin_rights() {
         .call("unpin_all_messages", json!({"chat_id": -GROUP}))
         .await;
     assert_eq!(
-        out.text,
-        "Cannot unpin messages: admin privileges are required."
+        out.err(),
+        "Error: Cannot unpin messages: admin privileges are required."
     );
 }
 
@@ -773,7 +916,8 @@ async fn send_typing_checks_the_duration() {
         .call("send_typing", json!({"chat_id": ALICE, "seconds": 0.1}))
         .await;
     assert!(
-        out.text.starts_with("seconds must be between 0.5 and"),
+        out.err()
+            .starts_with("Error: seconds must be between 0.5 and"),
         "{}",
         out.text
     );
@@ -813,7 +957,8 @@ async fn send_scheduled_message_refuses_rich_mode_and_past_dates() {
         )
         .await;
     assert!(
-        out.text.contains("is not supported for scheduled messages"),
+        out.err()
+            .contains("is not supported for scheduled messages"),
         "{}",
         out.text
     );
@@ -824,7 +969,8 @@ async fn send_scheduled_message_refuses_rich_mode_and_past_dates() {
         )
         .await;
     assert!(
-        out.text.starts_with("schedule_date must be in the future"),
+        out.err()
+            .starts_with("Error: schedule_date must be in the future"),
         "{}",
         out.text
     );
@@ -1050,7 +1196,7 @@ async fn set_default_send_as_refuses_private_chats() {
             json!({"chat_id": ALICE, "send_as": "me"}),
         )
         .await;
-    assert!(out.text.contains("has no send-as choice"), "{}", out.text);
+    assert!(out.err().contains("has no send-as choice"), "{}", out.text);
     assert_not_sent(&h, "messages.saveDefaultSendAs");
 }
 
@@ -1121,7 +1267,7 @@ async fn mark_as_read_respects_the_read_status_list() {
     let h = Harness::with_env(&[("TELEGRAM_READ_STATUS_CHAT_IDS", "-201")]).await;
     let out = h.call("mark_as_read", json!({"chat_id": ALICE})).await;
     assert_eq!(
-        out.text,
+        out.err(),
         "Read status is restricted by TELEGRAM_READ_STATUS_CHAT_IDS."
     );
     h.assert_no_writes();
@@ -1173,8 +1319,8 @@ async fn send_reaction_custom_emoji_and_errors() {
         )
         .await;
     assert_eq!(
-        out.text,
-        "Invalid custom reaction. Use custom:<positive document ID>."
+        out.err(),
+        "Error: Invalid custom reaction. Use custom:<positive document ID>."
     );
     assert_not_sent(&h, "messages.sendReaction");
     h.tg.fail("messages.sendReaction", 400, "REACTION_INVALID");
@@ -1232,7 +1378,7 @@ async fn save_draft_rejects_unknown_parse_mode() {
         )
         .await;
     assert!(
-        out.text.contains("is not supported for drafts"),
+        out.err().contains("is not supported for drafts"),
         "{}",
         out.text
     );
@@ -1665,8 +1811,8 @@ async fn press_inline_button_needs_a_choice_and_reports_timeouts() {
         )
         .await;
     assert_eq!(
-        out.text,
-        "Provide button_text or button_index to choose a button."
+        out.err(),
+        "Error: Provide button_text or button_index to choose a button."
     );
     h.assert_nothing_sent();
     h.tg.on(
@@ -1681,8 +1827,8 @@ async fn press_inline_button_needs_a_choice_and_reports_timeouts() {
         )
         .await;
     assert!(
-        out.text
-            .starts_with("The bot did not answer the button press in time."),
+        out.err()
+            .starts_with("Error: The bot did not answer the button press in time."),
         "{}",
         out.text
     );
@@ -1755,10 +1901,99 @@ async fn get_poll_results_reads_the_poll() {
     );
     assert_eq!(v["question"], "Q?");
     assert_eq!(v["options"][1]["text"], "B");
+    assert_eq!(v["options"][1]["votes"], Value::Null);
+    assert!(
+        v["results_note"]
+            .as_str()
+            .unwrap()
+            .starts_with("Telegram sent no vote counts"),
+        "{v}"
+    );
     assert_eq!(
         h.sent_once("messages.getPollResults"),
         json!({"_": "messages.getPollResults", "peer": input_peer(ALICE), "msg_id": 8, "poll_hash": 0})
     );
+}
+
+/// Poll results with `a` and `b` votes for the two options of [`poll_message`].
+fn poll_counts(a: i32, b: i32) -> Value {
+    json!({"_": "pollResults", "total_voters": a + b, "results": [
+        {"_": "pollAnswerVoters", "option": "0", "voters": a},
+        {"_": "pollAnswerVoters", "option": "1", "voters": b, "chosen": true}]})
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn get_poll_results_uses_the_refreshed_counts() {
+    let h = Harness::new().await;
+    let mut message = poll_message(8, false, false);
+    message["media"]["results"] = poll_counts(1, 1);
+    h.tg.on("messages.getMessages", &messages_json(vec![message]));
+    h.tg.on(
+        "messages.getPollResults",
+        &updates_json(vec![json!({"_": "updateMessagePoll", "poll_id": 1,
+            "results": poll_counts(3, 4)})]),
+    );
+    let v = parsed(
+        &h.call(
+            "get_poll_results",
+            json!({"chat_id": ALICE, "message_id": 8}),
+        )
+        .await,
+    );
+    assert_eq!(
+        (
+            v["options"][0]["votes"].clone(),
+            v["options"][1]["votes"].clone()
+        ),
+        (json!(3), json!(4))
+    );
+    assert_eq!(v["total_voters"], 7);
+    assert_eq!(v["options"][1]["chosen"], true);
+    assert_eq!(v.get("stale"), None);
+    assert_eq!(v.get("results_note"), None);
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn get_poll_results_marks_old_counts_as_stale_when_the_refresh_fails() {
+    let h = Harness::new().await;
+    let mut message = poll_message(8, false, false);
+    message["media"]["results"] = poll_counts(2, 5);
+    h.tg.on("messages.getMessages", &messages_json(vec![message]));
+    h.tg.fail("messages.getPollResults", 400, "MESSAGE_ID_INVALID");
+    let v = parsed(
+        &h.call(
+            "get_poll_results",
+            json!({"chat_id": ALICE, "message_id": 8}),
+        )
+        .await,
+    );
+    assert_eq!(v["options"][1]["votes"], 5);
+    assert_eq!(v["stale"], true);
+    assert_eq!(
+        v["results_note"],
+        "Telegram did not refresh the counts (MESSAGE_ID_INVALID); these are the counts the \
+         message carried when it was last loaded and may be out of date."
+    );
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn get_poll_results_fails_when_there_are_no_counts_to_fall_back_on() {
+    let h = Harness::new().await;
+    h.tg.on(
+        "messages.getMessages",
+        &messages_json(vec![poll_message(8, false, false)]),
+    );
+    h.tg.fail("messages.getPollResults", 400, "MESSAGE_ID_INVALID");
+    let out = h
+        .call(
+            "get_poll_results",
+            json!({"chat_id": ALICE, "message_id": 8}),
+        )
+        .await;
+    assert!(out.err().contains("MESSAGE_ID_INVALID"), "{}", out.text);
 }
 
 #[tokio::test]
@@ -1924,6 +2159,61 @@ async fn export_chat_history_writes_the_file() {
     assert!(written.contains("first"), "{written}");
     assert!(written.contains("second"), "{written}");
     assert_eq!(h.sent("messages.getHistory")[0]["peer"], input_peer(ALICE));
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn export_unread_messages_writes_the_unread_part() {
+    let h = Harness::new().await;
+    h.tg.on(
+        "messages.getDialogs",
+        &json!({"_": "messages.dialogs",
+            "dialogs": [{"_": "dialog", "peer": peer_user(ALICE), "top_message": 12,
+                "read_inbox_max_id": 10, "unread_count": 2,
+                "notify_settings": {"_": "peerNotifySettings"}}],
+            "messages": [message_json(12, &peer_user(ALICE), "b")],
+            "chats": [], "users": world_users()}),
+    );
+    h.tg.on(
+        "messages.getHistory",
+        &messages_json(vec![
+            message_json(12, &peer_user(ALICE), "second unread"),
+            message_json(11, &peer_user(ALICE), "first unread"),
+        ]),
+    );
+    let path = files_root().join("unread.json");
+    let v = parsed(
+        &h.call(
+            "export_unread_messages",
+            json!({"chat_ids": [ALICE], "output_path": path.to_str().unwrap()}),
+        )
+        .await,
+    );
+    assert_eq!(v["status"], "ok");
+    assert_eq!(v["chats_processed"], 1);
+    assert_eq!(v["messages_exported"], 2);
+    let written: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+    let chat = &written["chats"][ALICE.to_string()];
+    assert_eq!(chat["unread_count_at_export"], 2);
+    assert_eq!(chat["messages_exported"], 2);
+    let history = h.sent_once("messages.getHistory");
+    assert_eq!(history["peer"], input_peer(ALICE));
+    assert_eq!(history["limit"], 2);
+    // Nothing is marked as read.
+    assert_not_sent(&h, "messages.readHistory");
+    // A second run resumes: the chat is already in the file.
+    let v = parsed(
+        &h.call(
+            "export_unread_messages",
+            json!({"chat_ids": [ALICE], "output_path": path.to_str().unwrap()}),
+        )
+        .await,
+    );
+    assert_eq!(
+        (v["chats_processed"].clone(), v["chats_skipped"].clone()),
+        (json!(0), json!(1))
+    );
+    assert_eq!(h.sent("messages.getHistory").len(), 1);
 }
 
 #[tokio::test]

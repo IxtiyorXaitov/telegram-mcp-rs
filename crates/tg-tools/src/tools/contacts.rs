@@ -549,7 +549,7 @@ async fn get_contact_chats(ctx: ToolContext<App>, args: Args) -> Result<String, 
             Err(e) => return Ok(error_reply(TOOL, &e)),
         };
         let Entity::User(user) = &contact else {
-            return Ok(format!("ID {target} is not a user/contact."));
+            return Ok(format!("Error: ID {target} is not a user/contact."));
         };
         let contact_name = sanitize_name(&user_person_name(user));
         let dialogs = match all_dialogs(&acc).await {
@@ -615,7 +615,7 @@ async fn get_last_interaction(ctx: ToolContext<App>, args: Args) -> Result<Strin
             Err(e) => return Ok(error_reply(TOOL, &e)),
         };
         let Entity::User(user) = &contact else {
-            return Ok(format!("ID {target} is not a user/contact."));
+            return Ok(format!("Error: ID {target} is not a user/contact."));
         };
         let contact_name = sanitize_name(&user_person_name(user));
         let params = IterParams {
@@ -1059,11 +1059,16 @@ async fn add_contact(ctx: ToolContext<App>, args: Args) -> Result<String, ToolEr
                 Ok(_) => return Ok(other_reply(TOOL)),
                 Err(e) => return Ok(rpc_reply(TOOL, e)),
             };
-            let Some(first) = resolved.users.first() else {
-                return Ok(format!("Error: User with username @{clean} not found."));
-            };
-            let enums::User::User(user) = first else {
+            // The answer may carry other users too: take the one the peer names.
+            let enums::Peer::User(peer) = &resolved.peer else {
                 return Ok("Error: Resolved entity is not a user.".to_owned());
+            };
+            let Some(enums::User::User(user)) = resolved
+                .users
+                .iter()
+                .find(|u| matches!(u, enums::User::User(u) if u.id == peer.user_id))
+            else {
+                return Ok(format!("Error: User with username @{clean} not found."));
             };
             let req = functions::contacts::AddContact {
                 add_phone_privacy_exception: false,
@@ -1107,7 +1112,7 @@ async fn add_contact(ctx: ToolContext<App>, args: Args) -> Result<String, ToolEr
         };
         Ok(if imported.imported.is_empty() {
             format!(
-                "Contact not added. Response: {}",
+                "Error: Contact not added. Response: {}",
                 tl_api::runtime::TlReflect::reflect(&result).pretty()
             )
         } else {
@@ -1477,7 +1482,14 @@ async fn resolve_found(acc: &Account, target: &Target) -> Result<AliasTarget, Re
 }
 
 fn not_saved(reason: &str, detail: &str) -> String {
-    object_result(json!({"saved": false, "reason": reason, "detail": detail}))
+    unsaved(json!({"saved": false, "reason": reason, "detail": detail}))
+}
+
+/// A `"saved": false` answer: an error reply the caller can still read as data.
+fn unsaved(value: Value) -> String {
+    let text = object_result(value);
+    crate::app::record_error(&text);
+    text
 }
 
 const ALIAS_STORE_UNREADABLE: &str = "The saved-contacts file could not be read; nothing was \
@@ -1495,7 +1507,7 @@ async fn set_contact_alias(ctx: ToolContext<App>, args: Args) -> Result<String, 
     with_account(app, account.clone(), false, |acc| async move {
         let key = alias_key(alias);
         if key.is_empty() {
-            return Ok("Alias must not be empty.".to_owned());
+            return Ok("Error: Alias must not be empty.".to_owned());
         }
         if is_handle_like(&key) {
             let detail = format!(
@@ -1524,7 +1536,7 @@ async fn set_contact_alias(ctx: ToolContext<App>, args: Args) -> Result<String, 
                  number, numeric ID, or an alias already saved for them — never by a name you \
                  have not confirmed with the user."
             );
-            return Ok(object_result(json!({
+            return Ok(unsaved(json!({
                 "saved": false,
                 "reason": "ambiguous_target",
                 "detail": detail,
@@ -1583,7 +1595,7 @@ async fn set_contact_alias(ctx: ToolContext<App>, args: Args) -> Result<String, 
                     "'{key}' already points at {shown}. Confirm with the user, then call again \
                      with replace=True."
                 );
-                return object_result(json!({
+                return unsaved(json!({
                     "saved": false,
                     "reason": "alias_already_used",
                     "detail": detail,
@@ -1684,7 +1696,7 @@ async fn delete_contact_alias(ctx: ToolContext<App>, args: Args) -> Result<Strin
             if aliases.shift_remove(&key).is_some() {
                 format!("Alias '{alias}' deleted.")
             } else {
-                format!("Alias '{alias}' not found.")
+                format!("Error: Alias '{alias}' not found.")
             }
         });
         Ok(result.unwrap_or_else(|_| other_reply(TOOL)))

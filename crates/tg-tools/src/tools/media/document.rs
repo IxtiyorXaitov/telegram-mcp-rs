@@ -148,7 +148,7 @@ fn pdf_reply(filename: &str, page_texts: &[String]) -> String {
     let count = page_texts.len();
     if !has_any_text {
         return format!(
-            "Document '{filename}' ({count} pages) does not contain a text layer \
+            "Error: Document '{filename}' ({count} pages) does not contain a text layer \
              (possibly a scanned image without OCR)."
         );
     }
@@ -159,7 +159,7 @@ fn pdf_reply(filename: &str, page_texts: &[String]) -> String {
 
 fn unsupported(filename: &str, mime_type: &str) -> String {
     format!(
-        "File format '{filename}' ({mime_type}) is not currently supported for direct text \
+        "Error: File format '{filename}' ({mime_type}) is not currently supported for direct text \
          analysis."
     )
 }
@@ -209,7 +209,8 @@ pub(super) async fn inspect_document(
                     .filter(|m| !matches!(m, enums::MessageMedia::Empty));
                 let Some(media) = media else {
                     return Ok(Reply::Text(
-                        "There is no attached document or media file in the specified message."
+                        "Error: There is no attached document or media file in the specified \
+                         message."
                             .to_owned(),
                     ));
                 };
@@ -234,7 +235,7 @@ pub(super) async fn inspect_document(
                 };
                 let Some(data) = downloaded.filter(|d| !d.is_empty()) else {
                     return Ok(Reply::Text(
-                        "Failed to read the contents of the document.".to_owned(),
+                        "Error: Failed to read the contents of the document.".to_owned(),
                     ));
                 };
                 if is_image {
@@ -243,8 +244,8 @@ pub(super) async fn inspect_document(
                     // reject the image: name the format from the bytes.
                     let Some(format) = sniff_image_format(&data) else {
                         return Ok(Reply::Text(format!(
-                            "Image '{filename}' ({mime_type}) is not in a viewable image format; \
-                             supported formats are JPEG, PNG, GIF and WebP."
+                            "Error: Image '{filename}' ({mime_type}) is not in a viewable image \
+                             format; supported formats are JPEG, PNG, GIF and WebP."
                         )));
                     };
                     return Ok(Reply::Blocks(vec![image_block(&data, format)]));
@@ -280,7 +281,7 @@ pub(super) async fn prepare_upload(
     let root = media_links::first_server_root();
     let Some(slot) = media_links::upload_slot(&filename, root.as_deref(), None) else {
         return Ok(
-            "prepare_upload needs TELEGRAM_MEDIA_BASE_URL, a server allowed root \
+            "Error: prepare_upload needs TELEGRAM_MEDIA_BASE_URL, a server allowed root \
                    (TELEGRAM_ALLOWED_ROOTS) and a non-empty filename."
                 .to_owned(),
         );
@@ -324,8 +325,8 @@ mod tests {
         let empty = vec![" \n".to_owned(), String::new()];
         assert_eq!(
             pdf_reply("scan.pdf", &empty),
-            "Document 'scan.pdf' (2 pages) does not contain a text layer (possibly a scanned \
-             image without OCR)."
+            "Error: Document 'scan.pdf' (2 pages) does not contain a text layer (possibly a \
+             scanned image without OCR)."
         );
         let pages = vec!["\nHello\n".to_owned(), String::new(), "World ".to_owned()];
         assert_eq!(

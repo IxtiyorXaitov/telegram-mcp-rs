@@ -18,7 +18,6 @@ use std::time::Duration;
 use serde_json::{Value, json};
 use tg_client::{Entity, Message, ResolveError};
 use tg_core::errors::{CodePrefix, Failure, format_error, is_premium_rpc_error};
-use tg_core::format::premium_required_result;
 use tg_core::policy::PolicyAction;
 use tg_core::strconv;
 use tg_mcp::{Args, RegistryError, ToolContext, ToolError, ToolRegistry};
@@ -1166,6 +1165,11 @@ pub(crate) async fn transcribe_cached(
 // ---------------------------------------------------------------------------------------------
 
 /// The generic error reply for a failure that is not a Telegram error.
+/// The reply when the telegram engine is asked for on an account without Premium.
+const PREMIUM_REQUIRED: &str = "Error: engine='telegram' transcribes with Telegram's own \
+     speech recognition, which needs Telegram Premium on this account. Use engine='groq' (needs \
+     GROQ_API_KEY) or engine='openai' (needs TELEGRAM_TRANSCRIBE_OPENAI_API_KEY) instead.";
+
 fn other_error() -> String {
     format_error(TOOL, &Failure::Other, CodePrefix::Auto, None, |_, _| {
         String::new()
@@ -1213,10 +1217,12 @@ fn engine_arg(args: &Args) -> Option<String> {
 async fn body(app: &App, acc: &Account, args: &Args, target: &Target) -> Result<String, ToolError> {
     let mode = transcribe_mode().map_err(ToolError::Failed)?;
     if mode == Mode::Off {
-        return Ok(dumps(&json!({
+        let text = dumps(&json!({
             "transcribed": false,
             "reason": "transcription_disabled",
-        })));
+        }));
+        crate::app::record_error(&text);
+        return Ok(text);
     }
     let message_id = args
         .raw("message_id")
@@ -1236,7 +1242,7 @@ async fn body(app: &App, acc: &Account, args: &Args, target: &Target) -> Result<
             Err(e) => return Ok(error_reply(TOOL, &e)),
         };
         let Some(msg) = msg else {
-            return Ok(format!("Message {message_id} not found."));
+            return Ok(format!("Error: Message {message_id} not found."));
         };
         if !in_allowed_topics(&msg, &allowed) {
             return Ok(topic_refusal(
@@ -1263,7 +1269,9 @@ async fn body(app: &App, acc: &Account, args: &Args, target: &Target) -> Result<
             .map(|n| format!("'{n}'"))
             .collect::<Vec<_>>()
             .join(", ");
-        return Ok(format!("Invalid engine '{shown}'. Use one of: {accepted}."));
+        return Ok(format!(
+            "Error: Invalid engine '{shown}'. Use one of: {accepted}."
+        ));
     };
 
     // Pinned to the chosen engine: a cached telegram transcript must not answer a request for
@@ -1288,15 +1296,15 @@ async fn body(app: &App, acc: &Account, args: &Args, target: &Target) -> Result<
         Err(e) => return Ok(error_reply(TOOL, &e)),
     };
     let Some(msg) = msg else {
-        return Ok(format!("Message {message_id} not found."));
+        return Ok(format!("Error: Message {message_id} not found."));
     };
     if !is_transcribable(&msg) {
         return Ok(format!(
-            "Message {message_id} has no voice message or video note to transcribe."
+            "Error: Message {message_id} has no voice message or video note to transcribe."
         ));
     }
     if let Some(error) = engine_config_error(engine) {
-        return Ok(error.to_owned());
+        return Ok(format!("Error: {error}"));
     }
 
     let duration = voice_duration(&msg);
@@ -1306,7 +1314,7 @@ async fn body(app: &App, acc: &Account, args: &Args, target: &Target) -> Result<
             Err(e) => return Ok(escaped_reply(&e)),
         };
     Ok(match result {
-        Outcome::PremiumRequired => premium_required_result("transcribe_voice (engine='telegram')"),
+        Outcome::PremiumRequired => PREMIUM_REQUIRED.to_owned(),
         Outcome::Pending => dumps(&json!({
             "transcribed": false,
             "reason": "pending",

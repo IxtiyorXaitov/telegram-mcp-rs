@@ -430,6 +430,24 @@ async fn report_spam_needs_user_id_for_message_ids() {
 
 #[tokio::test]
 #[ignore = "run by the sandbox test"]
+async fn set_default_chat_permissions_refuses_an_until_date_past_2038() {
+    let h = Harness::new().await;
+    let out = h
+        .call(
+            "set_default_chat_permissions",
+            json!({"chat_id": SG, "send_media": false, "until_date": 4_102_444_800_i64}),
+        )
+        .await;
+    assert_eq!(
+        out.err(),
+        "Error: until_date is out of range. Telegram accepts dates up to \
+         2038-01-19T03:14:07+00:00."
+    );
+    h.assert_nothing_sent();
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
 async fn set_default_chat_permissions_bans_what_is_not_allowed() {
     let h = Harness::new().await;
     h.tg.on("messages.editChatDefaultBannedRights", &empty_updates());
@@ -745,7 +763,10 @@ async fn create_group_reports_peer_flood() {
             json!({"title": "Team", "user_ids": [ALICE]}),
         )
         .await;
-    assert!(out.err().contains("PEER_FLOOD"), "{}", out.text);
+    assert_eq!(
+        out.err(),
+        "Error: Cannot create group due to Telegram limits. Try again later."
+    );
     assert_eq!(h.sent("messages.createChat").len(), 1);
 }
 
@@ -1002,8 +1023,8 @@ async fn import_chat_invite_expired() {
     h.tg.fail("messages.importChatInvite", 400, "INVITE_HASH_EXPIRED");
     let out = h.call("import_chat_invite", json!({"hash": "Abc"})).await;
     assert_eq!(
-        out.text,
-        "The invite hash has expired and is no longer valid."
+        out.err(),
+        "Error: The invite hash has expired and is no longer valid."
     );
     assert_eq!(h.sent("messages.importChatInvite").len(), 1);
 }
@@ -1291,7 +1312,7 @@ async fn create_forum_topic_needs_a_forum() {
         .call("create_forum_topic", json!({"chat_id": SG, "title": "x"}))
         .await;
     assert!(
-        out.text.contains("does not have forum topics enabled"),
+        out.err().contains("does not have forum topics enabled"),
         "{}",
         out.text
     );
@@ -1299,7 +1320,7 @@ async fn create_forum_topic_needs_a_forum() {
     let out = h
         .call("create_forum_topic", json!({"chat_id": GRP, "title": "x"}))
         .await;
-    assert_eq!(out.text, "The specified chat is not a supergroup.");
+    assert_eq!(out.err(), "Error: The specified chat is not a supergroup.");
     h.assert_no_writes();
 }
 
@@ -1681,6 +1702,181 @@ async fn create_folder_takes_the_first_free_id() {
 
 #[tokio::test]
 #[ignore = "run by the sandbox test"]
+async fn update_folder_renames_and_keeps_the_chats() {
+    let h = Harness::new().await;
+    h.tg.on(
+        "messages.getDialogFilters",
+        &filters(vec![folder(4, "Work", vec![input_peer(ALICE)])]),
+    );
+    h.tg.on("messages.updateDialogFilter", &json!(true));
+    let out = h
+        .call(
+            "update_folder",
+            json!({"folder_id": 4, "patch": {"title": "Play", "contacts": true}}),
+        )
+        .await;
+    let v: Value = serde_json::from_str(out.ok()).unwrap();
+    assert_eq!(v["success"], true);
+    assert_eq!(v["changed"], true);
+    let req = h.sent_once("messages.updateDialogFilter");
+    assert_eq!(req["id"], 4);
+    assert_eq!(req["filter"]["title"]["text"], "Play");
+    assert_eq!(req["filter"]["contacts"], true);
+    assert_eq!(req["filter"]["include_peers"], json!([input_peer(ALICE)]));
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn update_folder_refuses_a_stale_revision() {
+    let h = Harness::new().await;
+    h.tg.on(
+        "messages.getDialogFilters",
+        &filters(vec![folder(4, "Work", vec![input_peer(ALICE)])]),
+    );
+    let out = h
+        .call(
+            "update_folder",
+            json!({"folder_id": 4, "patch": {"title": "Play"}, "expected_revision": "old"}),
+        )
+        .await;
+    assert_eq!(
+        out.err(),
+        "Error: folder changed since the snapshot; read a fresh snapshot first."
+    );
+    assert_eq!(h.sent("messages.updateDialogFilter"), Vec::<Value>::new());
+    // An unknown folder is refused too.
+    let out = h
+        .call(
+            "update_folder",
+            json!({"folder_id": 9, "patch": {"title": "X"}}),
+        )
+        .await;
+    assert_eq!(out.err(), "Error: folder 9 not found.");
+    assert_eq!(h.sent("messages.updateDialogFilter"), Vec::<Value>::new());
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn export_folder_invite_shares_the_groups_and_channels() {
+    let h = Harness::new().await;
+    h.tg.on(
+        "messages.getDialogFilters",
+        &filters(vec![folder(
+            5,
+            "News",
+            vec![input_peer(SUPERGROUP), input_peer(CHANNEL)],
+        )]),
+    );
+    h.tg.on("messages.updateDialogFilter", &json!(true));
+    h.tg.on(
+        "chatlists.exportChatlistInvite",
+        &json!({"_": "chatlists.exportedChatlistInvite",
+            "filter": {"_": "dialogFilterChatlist", "id": 5,
+                "title": {"_": "textWithEntities", "text": "News", "entities": []},
+                "pinned_peers": [], "include_peers": []},
+            "invite": {"_": "exportedChatlistInvite", "title": "",
+                "url": "https://t.me/addlist/AbCd", "peers": []}}),
+    );
+    let out = h
+        .call("export_folder_invite", json!({"folder_id": 5}))
+        .await;
+    assert_eq!(
+        out.ok(),
+        "Invite link for folder 'News' (ID 5): https://t.me/addlist/AbCd (2 chats)."
+    );
+    // The plain folder is turned into a shareable one first.
+    let put = h.sent_once("messages.updateDialogFilter");
+    assert_eq!(put["filter"]["_"], "dialogFilterChatlist");
+    let req = h.sent_once("chatlists.exportChatlistInvite");
+    assert_eq!(
+        req["chatlist"],
+        json!({"_": "inputChatlistDialogFilter", "filter_id": 5})
+    );
+    assert_eq!(
+        req["peers"],
+        json!([input_peer(SUPERGROUP), input_peer(CHANNEL)])
+    );
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn export_folder_invite_turns_the_folder_back_when_sharing_fails() {
+    let h = Harness::new().await;
+    h.tg.on(
+        "messages.getDialogFilters",
+        &filters(vec![folder(5, "News", vec![input_peer(CHANNEL)])]),
+    );
+    h.tg.on("messages.updateDialogFilter", &json!(true));
+    h.tg.fail("chatlists.exportChatlistInvite", 400, "CHATLISTS_TOO_MUCH");
+    let out = h
+        .call("export_folder_invite", json!({"folder_id": 5}))
+        .await;
+    out.err();
+    let puts = h.sent("messages.updateDialogFilter");
+    assert_eq!(puts.len(), 2);
+    assert_eq!(puts[0]["filter"]["_"], "dialogFilterChatlist");
+    assert_eq!(puts[1]["filter"]["_"], "dialogFilter");
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn edit_chat_photo_uploads_and_sets_the_photo() {
+    let h = Harness::new().await;
+    let photo = files_root().join("group.jpg");
+    std::fs::write(&photo, b"\xff\xd8\xff\xe0 not really a jpeg").unwrap();
+    let photo = photo.to_str().unwrap();
+    h.tg.on("upload.saveFilePart", &json!(true));
+    h.tg.on("channels.editPhoto", &empty_updates());
+    h.tg.on("messages.editChatPhoto", &empty_updates());
+    let out = h
+        .call(
+            "edit_chat_photo",
+            json!({"chat_id": SG, "file_path": photo}),
+        )
+        .await;
+    let shown = std::fs::canonicalize(photo).unwrap();
+    assert_eq!(
+        out.ok(),
+        format!("Chat {SG} photo updated from {}.", shown.display())
+    );
+    let part = h.sent_once("upload.saveFilePart");
+    let req = h.sent_once("channels.editPhoto");
+    assert_eq!(req["channel"], input_channel(SUPERGROUP));
+    assert_eq!(req["photo"]["_"], "inputChatUploadedPhoto");
+    assert_eq!(req["photo"]["file"]["id"], part["file_id"]);
+    let out = h
+        .call(
+            "edit_chat_photo",
+            json!({"chat_id": GRP, "file_path": photo}),
+        )
+        .await;
+    out.ok();
+    assert_eq!(h.sent_once("messages.editChatPhoto")["chat_id"], GROUP);
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn edit_chat_photo_refuses_a_user_before_uploading() {
+    let h = Harness::new().await;
+    let photo = files_root().join("user.jpg");
+    std::fs::write(&photo, b"jpeg").unwrap();
+    let out = h
+        .call(
+            "edit_chat_photo",
+            json!({"chat_id": ALICE, "file_path": photo.to_str().unwrap()}),
+        )
+        .await;
+    assert!(
+        out.err()
+            .starts_with("Error: Cannot edit photo for this entity type"),
+        "{}",
+        out.text
+    );
+    h.assert_no_writes();
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
 async fn create_folder_stops_at_the_limit() {
     let h = Harness::new().await;
     h.tg.on(
@@ -1689,7 +1885,7 @@ async fn create_folder_stops_at_the_limit() {
     );
     h.tg.on("help.getAppConfig", &app_config(1));
     let out = h.call("create_folder", json!({"title": "More"})).await;
-    assert!(out.text.contains("folder limit of 1"), "{}", out.text);
+    assert!(out.err().contains("folder limit of 1"), "{}", out.text);
     assert_eq!(h.sent("messages.updateDialogFilter"), Vec::<Value>::new());
 }
 
@@ -1792,7 +1988,8 @@ async fn delete_folder_refuses_system_folders() {
     let h = Harness::new().await;
     let out = h.call("delete_folder", json!({"folder_id": 1})).await;
     assert!(
-        out.text.starts_with("Cannot delete system folder (ID 1)"),
+        out.err()
+            .starts_with("Error: Cannot delete system folder (ID 1)"),
         "{}",
         out.text
     );
@@ -1809,7 +2006,10 @@ async fn reorder_folders_needs_every_id() {
     );
     h.tg.on("messages.updateDialogFiltersOrder", &json!(true));
     let out = h.call("reorder_folders", json!({"folder_ids": [3]})).await;
-    assert_eq!(out.text, "All folder IDs must be included. Missing: {2}");
+    assert_eq!(
+        out.err(),
+        "Error: All folder IDs must be included. Missing: {2}"
+    );
     assert_eq!(
         h.sent("messages.updateDialogFiltersOrder"),
         Vec::<Value>::new()

@@ -72,9 +72,9 @@ const GENERAL_TOPIC_ID: i64 = 1;
 /// sent again.
 const DELETE_TOPIC_MAX_BATCHES: u32 = 100;
 
-const NOT_SUPERGROUP: &str = "The specified chat is not a supergroup.";
-const NOT_FORUM_USE_ENABLE: &str = "The specified supergroup does not have forum topics enabled. \
-     Use enable_forum_topics first.";
+const NOT_SUPERGROUP: &str = "Error: The specified chat is not a supergroup.";
+const NOT_FORUM_USE_ENABLE: &str = "Error: The specified supergroup does not have forum topics \
+     enabled. Use enable_forum_topics first.";
 
 // ---------------------------------------------------------------------------------------------
 // Entity facts (marked ids, type names, attribute checks)
@@ -777,7 +777,7 @@ fn char_slice(len: usize, start: i128, end: i128) -> std::ops::Range<usize> {
     s..e.max(s)
 }
 
-const BOT_DIALOGS: &str = "Listing chats/dialogs is not supported for bot accounts \
+const BOT_DIALOGS: &str = "Error: Listing chats/dialogs is not supported for bot accounts \
      (Telegram API restriction: bots cannot fetch dialog lists).";
 
 async fn get_chats(ctx: ToolContext<App>, args: Args) -> Result<String, ToolError> {
@@ -1086,7 +1086,7 @@ async fn list_chats_body(c: &Call<'_>, p: &ListChats) -> Result<String, Fail> {
     Ok(format_tool_result(records, None))
 }
 
-const BOT_LIST: &str = "Listing chats is not supported for bot accounts \
+const BOT_LIST: &str = "Error: Listing chats is not supported for bot accounts \
      (Telegram API restriction: bots cannot fetch dialog lists).";
 
 // ---------------------------------------------------------------------------------------------
@@ -1663,7 +1663,7 @@ async fn resolve_username(ctx: ToolContext<App>, args: Args) -> Result<String, T
 async fn resolve_username_body(c: &Call<'_>, username: &str) -> Result<String, Fail> {
     let clean = normalize_username(username);
     if clean.is_empty() {
-        return Ok("Invalid username: must be a non-empty alphanumeric username.".into());
+        return Ok("Error: Invalid username: must be a non-empty alphanumeric username.".into());
     }
     let policy = &c.app.policy;
     if policy.is_blocked(Some(ChatIdent::Str(&clean)), None) {
@@ -1836,7 +1836,7 @@ async fn subscribe_public_channel(ctx: ToolContext<App>, args: Args) -> Result<S
 }
 
 const PRIVATE_CHANNEL: &str =
-    "Cannot subscribe: this channel is private or requires an invite link.";
+    "Error: Cannot subscribe: this channel is private or requires an invite link.";
 
 /// Shared body of `mute_chat` / `unmute_chat`.
 async fn set_chat_muted(
@@ -2239,7 +2239,7 @@ async fn mark_topic_body(
 ) -> Result<String, Fail> {
     let marked = marked_id(entity);
     if let Some(err) = c.app.policy.read_status_error(marked) {
-        return Ok(err.into());
+        return Ok(privacy_refusal(c.tool, Some(err)));
     }
     if !as_channel(entity).is_some_and(|ch| ch.megagroup) {
         return Ok(NOT_SUPERGROUP.into());
@@ -2269,7 +2269,7 @@ async fn mark_topic_body(
         return Ok(format!("Topic {topic_id} has no top message."));
     }
     if let Some(err) = c.app.policy.read_status_error(marked) {
-        return Ok(err.into());
+        return Ok(privacy_refusal(c.tool, Some(err)));
     }
     c.acc
         .client
@@ -2497,7 +2497,8 @@ async fn edit_forum_topic(ctx: ToolContext<App>, args: Args) -> Result<String, T
                 && p.closed.is_none()
                 && p.hidden.is_none()
             {
-                return "Nothing to change: pass title, icon_emoji_id, closed or hidden.".into();
+                return "Error: Nothing to change: pass title, icon_emoji_id, closed or hidden."
+                    .into();
             }
             let entity = match c.resolve(&target, true).await {
                 Ok(e) => e,

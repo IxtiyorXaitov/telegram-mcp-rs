@@ -221,14 +221,23 @@ fn has_custom_emojis(custom_emojis: Option<&Value>) -> bool {
     }
 }
 
-/// How a caption is formatted, from `parse_mode` and `custom_emojis`; `Err` is the text shown
-/// to the client.
+/// How a caption is formatted, from `parse_mode` and `custom_emojis`; `Err` is the error reply
+/// shown to the client.
 pub(crate) fn caption_format(
     caption: Option<&str>,
     parse_mode: Option<&str>,
     custom_emojis: Option<&Value>,
 ) -> Result<CaptionFormat, String> {
+    checked_caption_format(caption, parse_mode, custom_emojis).map_err(|e| format!("Error: {e}"))
+}
+
+fn checked_caption_format(
+    caption: Option<&str>,
+    parse_mode: Option<&str>,
+    custom_emojis: Option<&Value>,
+) -> Result<CaptionFormat, String> {
     let raw_mode = parse_mode;
+
     let parse_mode = parse_mode.filter(|p| !p.is_empty());
     let emojis = has_custom_emojis(custom_emojis);
     if parse_mode.is_some() && emojis {

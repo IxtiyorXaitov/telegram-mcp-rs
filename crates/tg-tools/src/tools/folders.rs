@@ -1420,7 +1420,9 @@ async fn folder_chats(
 }
 
 fn not_found(folder_id: i64) -> String {
-    format!("Folder with ID {folder_id} not found. Use list_folders to see available folders.")
+    format!(
+        "Error: Folder with ID {folder_id} not found. Use list_folders to see available folders."
+    )
 }
 
 tool!(get_folder, get_folder_on, true);
@@ -1503,8 +1505,8 @@ async fn create_folder_on(app: &App, acc: &Account, args: &Args) -> Result<Strin
             let premium = limits.get("premium").and_then(Value::as_bool) == Some(true);
             let tier = if premium { "Premium" } else { "regular" };
             return Ok(format!(
-                "Cannot create folder: you've reached Telegram's folder limit of {limit} for \
-                 your {tier} account ({count} folders). Delete a folder first."
+                "Error: Cannot create folder: you've reached Telegram's folder limit of {limit} \
+                 for your {tier} account ({count} folders). Delete a folder first."
             ));
         }
         let occupied: HashSet<i32> = ids.into_iter().collect();
@@ -1519,7 +1521,7 @@ async fn create_folder_on(app: &App, acc: &Account, args: &Args) -> Result<Strin
                 None => None,
             };
             let Some(peer) = peer else {
-                return Ok("Failed to resolve a requested chat.".into());
+                return Ok("Error: Failed to resolve a requested chat.".into());
             };
             if app.policy.blocklist_enabled() && !matches!(peer, enums::InputPeer::InputPeerSelf) {
                 let resolved = Some(ChatIdent::Int(peer_id_or_fail(&peer)?));
@@ -1585,7 +1587,7 @@ async fn create_folder_on(app: &App, acc: &Account, args: &Args) -> Result<Strin
                 .is_some_and(|r| r.code == 400 && r.message.contains("DIALOG_FILTERS_TOO_MUCH"))
             {
                 return Ok(
-                    "Cannot create folder: you've reached Telegram's folder limit for \
+                    "Error: Cannot create folder: you've reached Telegram's folder limit for \
                            your account. Delete a folder first."
                         .into(),
                 );
@@ -1635,7 +1637,7 @@ async fn add_chat_to_folder_on(app: &App, acc: &Account, args: &Args) -> Result<
             return Ok(not_found(folder_id));
         };
         let Ok(peer) = resolve_input(acc, &chat).await else {
-            return Ok("Failed to resolve a requested chat.".into());
+            return Ok("Error: Failed to resolve a requested chat.".into());
         };
         let mut include = folder.include.clone();
         let mut pins = folder.pinned.clone();
@@ -1697,7 +1699,7 @@ async fn remove_chat_from_folder_on(
             return Ok(not_found(folder_id));
         };
         let Ok(Some(id)) = resolve_input(acc, &chat).await.map(|p| input_peer_id(&p)) else {
-            return Ok("Failed to resolve a requested chat.".into());
+            return Ok("Error: Failed to resolve a requested chat.".into());
         };
         let mut include = Vec::new();
         for p in &folder.include {
@@ -1734,13 +1736,14 @@ async fn delete_folder_on(_app: &App, acc: &Account, args: &Args) -> Result<Stri
     let folder_id: i64 = args.get("folder_id")?;
     if folder_id < 2 {
         return Ok(format!(
-            "Cannot delete system folder (ID {folder_id}). Only custom folders can be deleted."
+            "Error: Cannot delete system folder (ID {folder_id}). Only custom folders can be \
+             deleted."
         ));
     }
     let res: Result<String, Fail> = async {
         let Some(folder) = load_folder(acc, folder_id).await? else {
             return Ok(format!(
-                "Folder with ID {folder_id} not found (may already be deleted)."
+                "Error: Folder with ID {folder_id} not found (may already be deleted)."
             ));
         };
         acc.client
@@ -1891,7 +1894,7 @@ async fn reorder_folders_on(_app: &App, acc: &Account, args: &Args) -> Result<St
         for fid in &folder_ids {
             if !existing_set.contains(fid) {
                 return Ok(format!(
-                    "Folder ID {fid} not found. Use list_folders to see available folders."
+                    "Error: Folder ID {fid} not found. Use list_folders to see available folders."
                 ));
             }
         }
@@ -1901,7 +1904,7 @@ async fn reorder_folders_on(_app: &App, acc: &Account, args: &Args) -> Result<St
                 .difference(&IterSet::from_iter(folder_ids.iter().copied()));
             let shown: Vec<String> = missing.iter().map(ToString::to_string).collect();
             return Ok(format!(
-                "All folder IDs must be included. Missing: {{{}}}",
+                "Error: All folder IDs must be included. Missing: {{{}}}",
                 shown.join(", ")
             ));
         }

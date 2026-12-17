@@ -124,6 +124,8 @@ async fn download_media_refuses_to_replace_an_existing_file() {
         out.text
     );
     assert_eq!(std::fs::read(&path).unwrap(), b"old");
+    // Refused before anything was downloaded.
+    assert!(h.sent("upload.getFile").is_empty(), "{:?}", h.names());
     // With overwrite the file is replaced.
     let out = h
         .call(
@@ -398,7 +400,7 @@ async fn delete_profile_photo_with_an_unknown_id_deletes_nothing() {
     let out = h
         .call("delete_profile_photo", json!({"photo_id": 99}))
         .await;
-    assert_eq!(out.text, "No profile photo with id 99.");
+    assert_eq!(out.err(), "Error: No profile photo with id 99.");
     assert_eq!(h.sent("photos.deletePhotos"), Vec::<Value>::new());
 }
 
@@ -543,10 +545,11 @@ async fn get_full_user_shows_the_bio() {
 #[ignore = "run by the sandbox test"]
 async fn add_contact_by_username() {
     let h = Harness::new().await;
+    // The answer carries other users before the one the peer names.
     h.tg.on(
         "contacts.resolveUsername",
         &json!({"_": "contacts.resolvedPeer", "peer": peer_user(ALICE),
-            "users": [user_json(ALICE)], "chats": []}),
+            "users": world_users(), "chats": []}),
     );
     h.tg.on("contacts.addContact", &sent_updates());
     let out = h
@@ -566,6 +569,25 @@ async fn add_contact_by_username() {
     assert_eq!(add["first_name"], "Alice");
     assert_eq!(add["last_name"], "S");
     assert_eq!(add["phone"], "");
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn add_contact_refuses_a_username_of_a_channel() {
+    let h = Harness::new().await;
+    h.tg.on(
+        "contacts.resolveUsername",
+        &json!({"_": "contacts.resolvedPeer", "peer": peer_channel(CHANNEL),
+            "users": world_users(), "chats": world_chats()}),
+    );
+    let out = h
+        .call(
+            "add_contact",
+            json!({"username": "channel", "first_name": "C"}),
+        )
+        .await;
+    assert_eq!(out.err(), "Error: Resolved entity is not a user.");
+    assert!(h.sent("contacts.addContact").is_empty(), "{:?}", h.names());
 }
 
 #[tokio::test]
@@ -738,6 +760,32 @@ async fn list_contacts_and_blocked_users() {
     let out = h.call("get_blocked_users", json!({})).await;
     assert!(out.ok().contains("102"), "{}", out.text);
     h.sent_once("contacts.getBlocked");
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn export_contacts_lists_every_contact() {
+    let h = Harness::new().await;
+    h.tg.on(
+        "contacts.getContacts",
+        &json!({"_": "contacts.contacts", "contacts": [
+                {"_": "contact", "user_id": ALICE, "mutual": true},
+                {"_": "contact", "user_id": BOB, "mutual": false}],
+            "saved_count": 0, "users": [user_json(ALICE), user_json(BOB)]}),
+    );
+    let out = h.call("export_contacts", json!({})).await;
+    let list: Value = serde_json::from_str(out.ok()).unwrap();
+    let ids: Vec<i64> = list
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|u| u["id"].as_i64().unwrap())
+        .collect();
+    assert_eq!(ids, [ALICE, BOB]);
+    assert_eq!(
+        h.sent_once("contacts.getContacts"),
+        json!({"_": "contacts.getContacts", "hash": 0})
+    );
 }
 
 // --- stories -----------------------------------------------------------------------------
@@ -1003,7 +1051,10 @@ async fn send_album_needs_at_least_two_files() {
             json!({"chat_id": ALICE, "file_paths": [a.to_str().unwrap()]}),
         )
         .await;
-    assert_eq!(out.text, "Albums must contain between 2 and 10 files.");
+    assert_eq!(
+        out.err(),
+        "Error: Albums must contain between 2 and 10 files."
+    );
     h.assert_no_writes();
 }
 
@@ -1046,7 +1097,7 @@ async fn send_gif_with_an_unknown_id_sends_nothing() {
         .call("send_gif", json!({"chat_id": ALICE, "gif_id": 12345}))
         .await;
     assert!(
-        out.text.contains("GIF 12345 is unknown to this session"),
+        out.err().contains("GIF 12345 is unknown to this session"),
         "{}",
         out.text
     );

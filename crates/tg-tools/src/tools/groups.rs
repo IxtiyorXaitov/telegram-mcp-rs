@@ -690,7 +690,7 @@ async fn create_group_on(app: &App, acc: &Account, args: &Args) -> Result<String
         Ok(_) => None,
         Err(e) => {
             let fail = Fail::from(e);
-            if fail.text("messages.createChat").contains("PEER_FLOOD") {
+            if fail.rpc().is_some_and(|r| r.message == "PEER_FLOOD") {
                 return Ok(
                     "Error: Cannot create group due to Telegram limits. Try again later.".into(),
                 );
@@ -1228,7 +1228,7 @@ async fn edit_chat_title_on(app: &App, acc: &Account, args: &Args) -> Result<Str
                 .await?;
         } else {
             return Err(Fail::Ask(format!(
-                "Cannot edit title for this entity type ({}).",
+                "Error: Cannot edit title for this entity type ({}).",
                 type_repr(&entity)
             )));
         }
@@ -1297,7 +1297,7 @@ async fn delete_chat_photo_on(app: &App, acc: &Account, args: &Args) -> Result<S
                 .await?;
         } else {
             return Err(Fail::Ask(format!(
-                "Cannot delete photo for this entity type ({}).",
+                "Error: Cannot delete photo for this entity type ({}).",
                 type_repr(&entity)
             )));
         }
@@ -1325,6 +1325,13 @@ async fn edit_chat_photo(ctx: ToolContext<App>, args: Args) -> Result<String, To
         };
         let res: Result<(), Fail> = async {
             let entity = resolve(app, &acc, &chat).await?;
+            let basic = basic_chat_id(&entity);
+            if as_channel(&entity).is_none() && basic.is_none() {
+                return Err(Fail::Ask(format!(
+                    "Error: Cannot edit photo for this entity type ({}).",
+                    type_repr(&entity)
+                )));
+            }
             let up = super::media::transfer::upload_file(&acc.client, &path, None).await?;
             let photo = enums::InputChatPhoto::InputChatUploadedPhoto(Box::new(
                 types::InputChatUploadedPhoto {
@@ -1334,22 +1341,17 @@ async fn edit_chat_photo(ctx: ToolContext<App>, args: Args) -> Result<String, To
                     video_emoji_markup: None,
                 },
             ));
-            if as_channel(&entity).is_some() {
+            if let Some(chat_id) = basic {
+                acc.client
+                    .invoke(&functions::messages::EditChatPhoto { chat_id, photo })
+                    .await?;
+            } else {
                 acc.client
                     .invoke(&functions::channels::EditPhoto {
                         channel: input_channel(&entity)?,
                         photo,
                     })
                     .await?;
-            } else if let Some(chat_id) = basic_chat_id(&entity) {
-                acc.client
-                    .invoke(&functions::messages::EditChatPhoto { chat_id, photo })
-                    .await?;
-            } else {
-                return Err(Fail::Ask(format!(
-                    "Cannot edit photo for this entity type ({}).",
-                    type_repr(&entity)
-                )));
             }
             Ok(())
         }
@@ -1868,9 +1870,14 @@ async fn set_default_perms_on(app: &App, acc: &Account, args: &Args) -> Result<S
         allowed.insert(name, args.get::<bool>(name)?);
     }
     let until: i64 = args.get("until_date")?;
+    let Ok(until) = i32::try_from(until) else {
+        return Ok(format!(
+            "Error: until_date is out of range. Telegram accepts dates up to {}.",
+            tg_core::time::isoformat_utc(tg_core::time::TL_DATE_MAX)
+        ));
+    };
     let res: Result<(), Fail> = async {
         let entity = resolve(app, acc, &chat).await?;
-        let until = i32::try_from(until).map_err(|_| Fail::Other)?;
         let rights = banned_rights(until, |n| allowed.get(n).is_some_and(|allow| !allow));
         acc.client
             .invoke(&functions::messages::EditChatDefaultBannedRights {
@@ -2523,7 +2530,7 @@ async fn get_invite_link_on(app: &App, acc: &Account, args: &Args) -> Result<Str
         Err(_) => {}
     }
     tracing::warn!("ExportChatInviteRequest failed; trying alternative method");
-    Ok("Could not retrieve invite link for this chat.".into())
+    Ok("Error: Could not retrieve invite link for this chat.".into())
 }
 
 tool!(export_chat_invite, export_chat_invite_on, true);
@@ -2648,9 +2655,9 @@ async fn join_chat_by_link_on(app: &App, acc: &Account, args: &Args) -> Result<S
         Err(f) => {
             let err = tg_core::strconv::lower(&f.text(caused_by));
             if err.contains("expired") {
-                "The invite hash has expired and is no longer valid.".into()
+                "Error: The invite hash has expired and is no longer valid.".into()
             } else if err.contains("invalid") {
-                "The invite hash is invalid or malformed.".into()
+                "Error: The invite hash is invalid or malformed.".into()
             } else if err.contains("already") && err.contains("participant") {
                 "You are already a member of this chat.".into()
             } else {
@@ -2677,15 +2684,16 @@ async fn import_chat_invite_on(app: &App, acc: &Account, args: &Args) -> Result<
         Err(f) => {
             let err = tg_core::strconv::lower(&f.text("messages.importChatInvite"));
             if err.contains("expired") {
-                "The invite hash has expired and is no longer valid.".into()
+                "Error: The invite hash has expired and is no longer valid.".into()
             } else if err.contains("invalid") {
-                "The invite hash is invalid or malformed.".into()
+                "Error: The invite hash is invalid or malformed.".into()
             } else if err.contains("already") && err.contains("participant") {
                 "You are already a member of this chat.".into()
             } else if err.contains("admin") {
-                "Cannot join this chat - requires admin approval.".into()
+                "Error: Cannot join this chat - requires admin approval.".into()
             } else if err.contains("too much") || err.contains("too many") {
-                "Cannot join this chat - it has reached maximum number of participants.".into()
+                "Error: Cannot join this chat - it has reached maximum number of participants."
+                    .into()
             } else {
                 reply(T, &f)
             }
