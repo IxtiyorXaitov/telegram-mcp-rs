@@ -762,6 +762,32 @@ async fn list_contacts_and_blocked_users() {
     h.sent_once("contacts.getBlocked");
 }
 
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn export_contacts_lists_every_contact() {
+    let h = Harness::new().await;
+    h.tg.on(
+        "contacts.getContacts",
+        &json!({"_": "contacts.contacts", "contacts": [
+                {"_": "contact", "user_id": ALICE, "mutual": true},
+                {"_": "contact", "user_id": BOB, "mutual": false}],
+            "saved_count": 0, "users": [user_json(ALICE), user_json(BOB)]}),
+    );
+    let out = h.call("export_contacts", json!({})).await;
+    let list: Value = serde_json::from_str(out.ok()).unwrap();
+    let ids: Vec<i64> = list
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|u| u["id"].as_i64().unwrap())
+        .collect();
+    assert_eq!(ids, [ALICE, BOB]);
+    assert_eq!(
+        h.sent_once("contacts.getContacts"),
+        json!({"_": "contacts.getContacts", "hash": 0})
+    );
+}
+
 // --- stories -----------------------------------------------------------------------------
 
 #[tokio::test]

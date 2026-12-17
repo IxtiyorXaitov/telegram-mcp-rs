@@ -1196,7 +1196,7 @@ async fn set_default_send_as_refuses_private_chats() {
             json!({"chat_id": ALICE, "send_as": "me"}),
         )
         .await;
-    assert!(out.text.contains("has no send-as choice"), "{}", out.text);
+    assert!(out.err().contains("has no send-as choice"), "{}", out.text);
     assert_not_sent(&h, "messages.saveDefaultSendAs");
 }
 
@@ -2159,6 +2159,61 @@ async fn export_chat_history_writes_the_file() {
     assert!(written.contains("first"), "{written}");
     assert!(written.contains("second"), "{written}");
     assert_eq!(h.sent("messages.getHistory")[0]["peer"], input_peer(ALICE));
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn export_unread_messages_writes_the_unread_part() {
+    let h = Harness::new().await;
+    h.tg.on(
+        "messages.getDialogs",
+        &json!({"_": "messages.dialogs",
+            "dialogs": [{"_": "dialog", "peer": peer_user(ALICE), "top_message": 12,
+                "read_inbox_max_id": 10, "unread_count": 2,
+                "notify_settings": {"_": "peerNotifySettings"}}],
+            "messages": [message_json(12, &peer_user(ALICE), "b")],
+            "chats": [], "users": world_users()}),
+    );
+    h.tg.on(
+        "messages.getHistory",
+        &messages_json(vec![
+            message_json(12, &peer_user(ALICE), "second unread"),
+            message_json(11, &peer_user(ALICE), "first unread"),
+        ]),
+    );
+    let path = files_root().join("unread.json");
+    let v = parsed(
+        &h.call(
+            "export_unread_messages",
+            json!({"chat_ids": [ALICE], "output_path": path.to_str().unwrap()}),
+        )
+        .await,
+    );
+    assert_eq!(v["status"], "ok");
+    assert_eq!(v["chats_processed"], 1);
+    assert_eq!(v["messages_exported"], 2);
+    let written: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+    let chat = &written["chats"][ALICE.to_string()];
+    assert_eq!(chat["unread_count_at_export"], 2);
+    assert_eq!(chat["messages_exported"], 2);
+    let history = h.sent_once("messages.getHistory");
+    assert_eq!(history["peer"], input_peer(ALICE));
+    assert_eq!(history["limit"], 2);
+    // Nothing is marked as read.
+    assert_not_sent(&h, "messages.readHistory");
+    // A second run resumes: the chat is already in the file.
+    let v = parsed(
+        &h.call(
+            "export_unread_messages",
+            json!({"chat_ids": [ALICE], "output_path": path.to_str().unwrap()}),
+        )
+        .await,
+    );
+    assert_eq!(
+        (v["chats_processed"].clone(), v["chats_skipped"].clone()),
+        (json!(0), json!(1))
+    );
+    assert_eq!(h.sent("messages.getHistory").len(), 1);
 }
 
 #[tokio::test]
