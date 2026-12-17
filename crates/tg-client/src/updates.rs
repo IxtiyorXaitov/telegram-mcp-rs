@@ -89,7 +89,7 @@ impl Default for RunnerConfig {
 pub struct OwnUpdates(mpsc::Sender<enums::Updates>);
 
 impl OwnUpdates {
-    #[cfg(test)]
+    #[cfg(any(test, feature = "testkit"))]
     pub(crate) fn for_tests(tx: mpsc::Sender<enums::Updates>) -> Self {
         Self(tx)
     }

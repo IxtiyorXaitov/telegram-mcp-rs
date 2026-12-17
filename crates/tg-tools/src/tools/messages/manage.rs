@@ -310,7 +310,7 @@ async fn delete_scheduled_message(ctx: ToolContext<App>, args: Args) -> Result<S
 
 async fn delete_scheduled_body(acc: &Account, chat: &Target, ids: &[i64]) -> Result<String, Fail> {
     if ids.is_empty() {
-        return Ok("message_ids must be a non-empty list.".into());
+        return Ok("Error: message_ids must be a non-empty list.".into());
     }
     let entity = resolve_entity(acc, chat).await?;
     let req = functions::messages::DeleteScheduledMessages {
@@ -937,7 +937,7 @@ async fn delete_message_body(
         .is_empty()
     {
         return Ok(Some(format!(
-            "Message {message_id} is not in chat {chat}; nothing was deleted."
+            "Error: Message {message_id} is not in chat {chat}; nothing was deleted."
         )));
     }
     acc.client
@@ -962,30 +962,72 @@ async fn delete_chat_history(ctx: ToolContext<App>, args: Args) -> Result<String
             let revoke: bool = args.get("revoke").unwrap_or(false);
             let mut extra = Map::new();
             extra.insert("max_id".into(), Value::from(max_id));
-            let reply = match delete_history_body(&acc, &chat, max_id, revoke).await {
-                Ok((pts_count, offset)) => {
-                    let scope = if revoke {
-                        "for both parties"
+            let entity = match resolve_entity(&acc, &chat).await {
+                Ok(e) => Ok(e),
+                Err(e) => Err(Fail::from(e)),
+            };
+            let supergroup = entity.as_ref().is_ok_and(is_channel);
+            if entity.as_ref().is_ok_and(is_broadcast) {
+                record_audit(
+                    TOOL,
+                    &chat,
+                    "refused: broadcast channel",
+                    account,
+                    None,
+                    Some(revoke),
+                    Some(extra),
+                );
+                return Ok(BROADCAST_HISTORY.to_owned());
+            }
+            let scope = match (revoke, supergroup) {
+                (true, true) => "for everyone",
+                (true, false) => "for both parties",
+                (false, _) => "for you",
+            };
+            let (cleared, failure) = match entity {
+                Ok(e) if supergroup => delete_channel_history(&acc, &e, max_id, revoke).await,
+                Ok(e) => delete_history_body(&acc, &e, max_id, revoke).await,
+                Err(f) => (HistoryCleared::default(), Some(f)),
+            };
+            let HistoryCleared {
+                deleted,
+                requests,
+                offset,
+                uncounted,
+            } = cleared;
+            extra.insert("pts_count".into(), Value::from(deleted));
+            extra.insert("offset".into(), Value::from(offset));
+            extra.insert("requests".into(), Value::from(requests));
+            let reply = match failure {
+                None => {
+                    let outcome = if offset > 0 {
+                        format!("stopped early {scope} (pts_count={deleted}, offset={offset})")
                     } else {
-                        "for you"
+                        format!("cleared {scope} (pts_count={deleted}, offset={offset})")
                     };
-                    extra.insert("pts_count".into(), Value::from(pts_count));
-                    extra.insert("offset".into(), Value::from(offset));
                     record_audit(
                         TOOL,
                         &chat,
-                        &format!("cleared {scope} (pts_count={pts_count}, offset={offset})"),
+                        &outcome,
                         account,
                         None,
                         Some(revoke),
                         Some(extra),
                     );
-                    format!(
-                        "Chat {chat} history cleared {scope}: {pts_count} messages deleted \
-                         (offset={offset})."
-                    )
+                    if offset > 0 {
+                        format!(
+                            "Chat {chat} history partly cleared {scope}: {deleted} messages \
+                             deleted in {requests} requests, then stopped while Telegram \
+                             still reported more to delete. Call delete_chat_history again \
+                             to continue."
+                        )
+                    } else if uncounted {
+                        format!("Chat {chat} history cleared {scope}.")
+                    } else {
+                        format!("Chat {chat} history cleared {scope}: {deleted} messages deleted.")
+                    }
                 }
-                Err(f) if f.rpc_class() == Some("ChatAdminRequiredError") => {
+                Some(f) if f.rpc_class() == Some("ChatAdminRequiredError") => {
                     record_audit(
                         TOOL,
                         &chat,
@@ -995,9 +1037,9 @@ async fn delete_chat_history(ctx: ToolContext<App>, args: Args) -> Result<String
                         Some(revoke),
                         Some(extra),
                     );
-                    "Cannot delete chat history: admin privileges are required.".into()
+                    "Error: Cannot delete chat history: admin privileges are required.".into()
                 }
-                Err(f) => {
+                Some(f) => {
                     record_audit(
                         TOOL,
                         &chat,
@@ -1007,7 +1049,15 @@ async fn delete_chat_history(ctx: ToolContext<App>, args: Args) -> Result<String
                         Some(revoke),
                         Some(extra),
                     );
-                    f.reply(TOOL)?
+                    let text = f.reply(TOOL)?;
+                    if requests > 0 {
+                        let text =
+                            format!("{text} {deleted} messages were deleted before the failure.");
+                        crate::app::record_error(&text);
+                        text
+                    } else {
+                        text
+                    }
                 }
             };
             Ok(reply)
@@ -1016,29 +1066,122 @@ async fn delete_chat_history(ctx: ToolContext<App>, args: Args) -> Result<String
     .await
 }
 
-/// One `messages.deleteHistory`: `(pts_count, offset)`.
-async fn delete_history_body(
+/// The most `messages.deleteHistory` requests one call sends.
+const HISTORY_ROUNDS_MAX: u32 = 100;
+
+/// How far a history deletion got.
+#[derive(Debug, Default)]
+struct HistoryCleared {
+    /// Messages deleted: the sum of the answers' `pts_count`.
+    deleted: i64,
+    /// Requests that succeeded.
+    requests: u32,
+    /// The last answer's `offset`: above zero when Telegram has more to delete.
+    offset: i32,
+    /// Telegram did not say how many messages went (a supergroup answer without the list).
+    uncounted: bool,
+}
+
+/// The refusal for a broadcast channel, whose history Telegram does not clear.
+const BROADCAST_HISTORY: &str = "Error: delete_chat_history cannot clear a broadcast channel: \
+     Telegram clears the history of private chats, basic groups and supergroups only. Delete \
+     the posts with delete_messages_bulk instead.";
+
+fn is_broadcast(e: &Entity) -> bool {
+    matches!(e, Entity::Chat(enums::Chat::Channel(c)) if !c.megagroup)
+}
+
+/// `channels.deleteHistory` for a supergroup: one request, which with `revoke` removes the
+/// messages for everyone (that needs the right to delete messages) and otherwise only hides
+/// them for this account. The count comes from the deletion update, when Telegram sends one.
+async fn delete_channel_history(
     acc: &Account,
-    chat: &Target,
+    entity: &Entity,
     max_id: i64,
     revoke: bool,
-) -> Result<(i32, i32), Fail> {
-    let entity = resolve_entity(acc, chat).await?;
-    let req = functions::messages::DeleteHistory {
+) -> (HistoryCleared, Option<Fail>) {
+    let mut done = HistoryCleared {
+        uncounted: true,
+        ..HistoryCleared::default()
+    };
+    let req = match (input_of(entity), tl_id(max_id)) {
+        (Ok(peer), Ok(max_id)) => match tg_client::entity::input_channel_of(&peer) {
+            Some(channel) => functions::channels::DeleteHistory {
+                for_everyone: revoke,
+                channel,
+                max_id,
+            },
+            None => return (done, Some(Fail::Other("NotAChannel"))),
+        },
+        (Err(f), _) | (_, Err(f)) => return (done, Some(f)),
+    };
+    let updates = match acc.client.invoke(&req).await {
+        Ok(u) => u,
+        Err(e) => return (done, Some(e.into())),
+    };
+    acc.client.feed_own_updates(&updates);
+    done.requests = 1;
+    let list: &[enums::Update] = match &updates {
+        enums::Updates::Updates(u) => &u.updates,
+        enums::Updates::Combined(u) => &u.updates,
+        enums::Updates::UpdateShort(u) => std::slice::from_ref(&u.update),
+        _ => &[],
+    };
+    for u in list {
+        if let enums::Update::DeleteChannelMessages(d) = u {
+            done.uncounted = false;
+            done.deleted += i64::try_from(d.messages.len()).unwrap_or(i64::MAX);
+        }
+    }
+    (done, None)
+}
+
+/// Repeats `messages.deleteHistory` while Telegram answers with a positive `offset` (more is
+/// left), up to [`HISTORY_ROUNDS_MAX`] requests. Returns the progress and the failure that
+/// stopped it, if any.
+async fn delete_history_body(
+    acc: &Account,
+    entity: &Entity,
+    max_id: i64,
+    revoke: bool,
+) -> (HistoryCleared, Option<Fail>) {
+    let mut done = HistoryCleared::default();
+    let req = match history_request(entity, max_id, revoke) {
+        Ok(r) => r,
+        Err(f) => return (done, Some(f)),
+    };
+    while done.requests < HISTORY_ROUNDS_MAX {
+        let a = match acc.client.invoke(&req).await {
+            Ok(enums::messages::AffectedHistory::AffectedHistory(a)) => a,
+            Ok(_) => break,
+            Err(e) => return (done, Some(e.into())),
+        };
+        acc.client
+            .feed_own_updates(&affected_update(None, a.pts, a.pts_count));
+        done.requests += 1;
+        done.deleted += i64::from(a.pts_count);
+        done.offset = a.offset;
+        if a.offset <= 0 {
+            break;
+        }
+    }
+    (done, None)
+}
+
+/// The `messages.deleteHistory` request for a private chat or basic group.
+fn history_request(
+    entity: &Entity,
+    max_id: i64,
+    revoke: bool,
+) -> Result<functions::messages::DeleteHistory, Fail> {
+    Ok(functions::messages::DeleteHistory {
         just_clear: false,
         revoke,
-        peer: input_of(&entity)?,
+        peer: input_of(entity)?,
         max_id: tl_id(max_id)?,
         min_date: None,
         max_date: None,
-    };
-    let enums::messages::AffectedHistory::AffectedHistory(a) = acc.client.invoke(&req).await?
-    else {
-        return Ok((0, 0));
-    };
-    acc.client
-        .feed_own_updates(&affected_update(None, a.pts, a.pts_count));
-    Ok((a.pts_count, a.offset))
+    })
 }
 
 /// One delete request; its `pts_count`.
@@ -1115,7 +1258,7 @@ async fn delete_messages_bulk(ctx: ToolContext<App>, args: Args) -> Result<Strin
                     );
                     let listed: Vec<String> = outside.iter().map(ToString::to_string).collect();
                     format!(
-                        "Message(s) {} are not in chat {chat}; nothing was deleted.",
+                        "Error: Message(s) {} are not in chat {chat}; nothing was deleted.",
                         listed.join(", ")
                     )
                 }
@@ -1134,11 +1277,11 @@ async fn delete_messages_bulk(ctx: ToolContext<App>, args: Args) -> Result<Strin
                 }
                 Err(f) => {
                     let refusal = match f.rpc_class() {
-                        Some("MessageIdInvalidError") => {
-                            Some("Cannot delete messages: one or more message IDs are invalid.")
-                        }
+                        Some("MessageIdInvalidError") => Some(
+                            "Error: Cannot delete messages: one or more message IDs are invalid.",
+                        ),
                         Some("ChatAdminRequiredError") => {
-                            Some("Cannot delete messages: admin privileges are required.")
+                            Some("Error: Cannot delete messages: admin privileges are required.")
                         }
                         _ => None,
                     };
@@ -1170,6 +1313,7 @@ async fn delete_messages_bulk(ctx: ToolContext<App>, args: Args) -> Result<Strin
                             progress.acknowledged,
                             ids.len()
                         );
+                        crate::app::record_error(&reply);
                     }
                     reply
                 }
@@ -1294,7 +1438,7 @@ async fn unpin_all_messages(ctx: ToolContext<App>, args: Args) -> Result<String,
             let reply = match result {
                 Ok(()) => format!("All messages unpinned in chat {chat}."),
                 Err(f) if f.rpc_class() == Some("ChatAdminRequiredError") => {
-                    "Cannot unpin messages: admin privileges are required.".into()
+                    "Error: Cannot unpin messages: admin privileges are required.".into()
                 }
                 Err(f) => f.reply(TOOL)?,
             };
@@ -1380,7 +1524,7 @@ async fn send_typing_body(
     };
     let Some(seconds) = seconds.filter(|s| (0.5..=TYPING_MAX_SECONDS).contains(s)) else {
         return Ok(format!(
-            "seconds must be between 0.5 and {}.",
+            "Error: seconds must be between 0.5 and {}.",
             tg_core::strconv::format_g(TYPING_MAX_SECONDS)
         ));
     };

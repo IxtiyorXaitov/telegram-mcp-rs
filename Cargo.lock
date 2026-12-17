@@ -1214,6 +1214,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "jsonc-parser"
+version = "0.34.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "37d02357f104f0cb7ef2b2d8c18b814af0350311618e8741ffb201d834fcc3f7"
+
+[[package]]
 name = "keyring-core"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2323,7 +2329,7 @@ dependencies = [
 
 [[package]]
 name = "telegram-mcp"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "apple-native-keyring-store",
  "keyring-core",
@@ -2341,14 +2347,17 @@ dependencies = [
 
 [[package]]
 name = "telegram-mcp-login"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "axum",
  "getrandom 0.4.4",
  "hex",
+ "jsonc-parser",
  "qrcode",
+ "reqwest",
  "serde",
  "serde_json",
+ "tempfile",
  "tg-auth",
  "tg-client",
  "tg-core",
@@ -2357,6 +2366,7 @@ dependencies = [
  "tg-session",
  "tl-api",
  "tokio",
+ "tower",
  "zeroize",
 ]
 
@@ -2374,10 +2384,12 @@ dependencies = [
 
 [[package]]
 name = "tg-auth"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "base64",
  "getrandom 0.4.4",
+ "hex",
+ "serde_json",
  "tg-client",
  "tg-crypto",
  "tg-net",
@@ -2389,8 +2401,9 @@ dependencies = [
 
 [[package]]
 name = "tg-client"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
+ "flate2",
  "getrandom 0.4.4",
  "proptest",
  "serde_json",
@@ -2402,13 +2415,14 @@ dependencies = [
  "tg-updates",
  "thiserror",
  "tl-api",
+ "tl-parser",
  "tokio",
  "tracing",
 ]
 
 [[package]]
 name = "tg-core"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "crc32fast",
  "foldhash",
@@ -2418,6 +2432,7 @@ dependencies = [
  "serde",
  "serde_json",
  "tempfile",
+ "tg-perms",
  "thiserror",
  "tl-api",
  "tracing",
@@ -2425,7 +2440,7 @@ dependencies = [
 
 [[package]]
 name = "tg-crypto"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "aes 0.9.4",
  "base64",
@@ -2444,7 +2459,7 @@ dependencies = [
 
 [[package]]
 name = "tg-mcp"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "axum",
  "futures",
@@ -2464,7 +2479,7 @@ dependencies = [
 
 [[package]]
 name = "tg-mtproto"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "flate2",
  "hex",
@@ -2477,7 +2492,7 @@ dependencies = [
 
 [[package]]
 name = "tg-mtsender"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "getrandom 0.4.4",
  "tg-crypto",
@@ -2489,7 +2504,7 @@ dependencies = [
 
 [[package]]
 name = "tg-net"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "base64",
  "bytes",
@@ -2510,8 +2525,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "tg-perms"
+version = "0.4.0"
+dependencies = [
+ "tempfile",
+ "tracing",
+]
+
+[[package]]
 name = "tg-session"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "base64",
  "chacha20poly1305",
@@ -2524,6 +2547,7 @@ dependencies = [
  "serde_json",
  "tempfile",
  "tg-crypto",
+ "tg-perms",
  "thiserror",
  "tokio",
  "tracing",
@@ -2532,7 +2556,7 @@ dependencies = [
 
 [[package]]
 name = "tg-tools"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "axum",
  "fs4",
@@ -2558,12 +2582,13 @@ dependencies = [
  "thiserror",
  "tl-api",
  "tokio",
+ "tokio-util",
  "tracing",
 ]
 
 [[package]]
 name = "tg-updates"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "thiserror",
  "tl-api",
@@ -2616,7 +2641,7 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 
 [[package]]
 name = "tl-api"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "hex",
  "serde_json",
@@ -2625,7 +2650,7 @@ dependencies = [
 
 [[package]]
 name = "tl-gen"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "anyhow",
  "tl-parser",
@@ -2633,14 +2658,14 @@ dependencies = [
 
 [[package]]
 name = "tl-mtproto"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "thiserror",
 ]
 
 [[package]]
 name = "tl-parser"
-version = "0.3.1"
+version = "0.4.0"
 
 [[package]]
 name = "tokio"

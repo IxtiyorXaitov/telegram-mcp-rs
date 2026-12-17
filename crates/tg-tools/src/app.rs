@@ -914,7 +914,7 @@ mod tests {
     #[tokio::test]
     async fn recorded_refusals_count_as_error_replies() {
         // File path refusals do not start with "Error: "; they are recorded instead.
-        let text = "send_file is disabled until allowed roots are configured.";
+        let text = "send_file cannot use files yet: no folders are shared with telegram-mcp.";
         let inside = CALL
             .scope(CallScope::default(), async {
                 record_error(text);

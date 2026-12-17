@@ -1081,7 +1081,9 @@ async fn download_story_media(ctx: ToolContext<App>, args: Args) -> Result<Strin
             let run = async {
                 let owner = resolve_owner(&acc, target.as_ref()).await?;
                 if owner.entity.as_ref().is_some_and(entity_noforwards) {
-                    return Ok("Saving media from this Telegram chat is restricted.".to_owned());
+                    return Ok(
+                        "Error: Saving media from this Telegram chat is restricted.".to_owned()
+                    );
                 }
                 let Some(story) = fetch_story(&acc, &owner, id).await? else {
                     return Ok(format!(
@@ -1090,14 +1092,16 @@ async fn download_story_media(ctx: ToolContext<App>, args: Args) -> Result<Strin
                     ));
                 };
                 if story.noforwards && !story.out {
-                    return Ok("Saving this story's media is restricted.".to_owned());
+                    return Ok("Error: Saving this story's media is restricted.".to_owned());
                 }
                 let who = target
                     .as_ref()
                     .map_or_else(|| "me".to_owned(), Target::to_string);
                 let default_name =
                     format!("telegram_story_{who}_{id}_{}_{}", unix_now(), unique_hex());
-                let failed = format!("Download failed for story {id}: it has no photo or video.");
+                let failed =
+                    format!("Error: Download failed for story {id}: it has no photo or video.");
+
                 let output = Output {
                     file_path: file_path.as_deref(),
                     include_metadata,
@@ -1823,7 +1827,7 @@ async fn mark_stories_read(ctx: ToolContext<App>, args: Args) -> Result<String, 
                     .and_then(Entity::marked_id)
                     .unwrap_or(0);
                 if let Some(err) = app.policy.read_status_error(marked) {
-                    return Ok(err.to_owned());
+                    return Ok(tg_core::errors::privacy_refusal(TOOL, Some(err)));
                 }
                 let req = functions::stories::ReadStories {
                     peer: owner.input.clone(),

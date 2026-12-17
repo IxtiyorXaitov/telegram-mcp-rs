@@ -10,11 +10,13 @@
 //! so no stale lock needs cleaning up.
 //!
 //! `TELEGRAM_SESSION_LOCK=shared` takes the lock in shared mode instead: shared holders coexist,
-//! but a shared and an exclusive holder never overlap. The exclusive holder leaves its PID in the
-//! lock file so a refused contender can name it.
+//! but a shared and an exclusive holder never overlap. The exclusive holder leaves its PID in a
+//! `.pid` file next to the lock file so a refused contender can name it. (Windows locks are
+//! mandatory: while the lock is held, nobody else can read the lock file itself.)
 //!
 //! Lock files live in `~/.local/state/telegram-mcp/locks/session-<sha256(identity)[:16]>.lock`.
 
+use std::ffi::OsString;
 use std::fmt::Write as _;
 use std::fs::{File, OpenOptions};
 use std::io::{self, Read as _, Seek as _, SeekFrom, Write as _};
@@ -289,7 +291,7 @@ impl SessionLock {
         let deadline = grace.and_then(|g| Instant::now().checked_add(g));
         loop {
             if let Some(file) = try_lock_file(&self.path, shared)? {
-                record_holder(&file, shared);
+                record_holder(&self.path, shared);
                 self.file = Some(file);
                 return Ok(());
             }
@@ -312,16 +314,15 @@ impl SessionLock {
     /// Clears the recorded PID, unlocks and closes the file. Does nothing when not held.
     pub fn release(&mut self) {
         if let Some(file) = self.file.take() {
-            clear_holder(&file);
+            clear_holder(&self.path);
             let _ = fs4::FileExt::unlock(&file);
         }
     }
 
-    /// PID left in the lock file by the current exclusive holder, if any. Shared holders
-    /// record nothing.
+    /// PID left by the current exclusive holder, if any. Shared holders record nothing.
     #[must_use]
     pub fn holder_pid(&self) -> Option<u64> {
-        read_holder_pid(&self.path)
+        read_holder_pid(&pid_path(&self.path))
     }
 }
 
@@ -349,20 +350,27 @@ fn try_lock_file(path: &Path, shared: bool) -> io::Result<Option<File>> {
     Ok(locked.ok().map(|()| file))
 }
 
+/// Where the holder's PID is kept: `<lock file>.pid`. Not in the lock file itself, which
+/// Windows does not let anyone else read while it is locked.
+fn pid_path(lock: &Path) -> PathBuf {
+    let mut name = OsString::from(lock.as_os_str());
+    name.push(".pid");
+    PathBuf::from(name)
+}
+
 /// Exclusive holders write their PID; shared holders wipe what an earlier exclusive holder left.
-fn record_holder(file: &File, shared: bool) {
-    clear_holder(file);
-    if !shared {
-        let mut f = file;
-        let _ = f
-            .seek(SeekFrom::Start(0))
-            .and_then(|_| f.write_all(std::process::id().to_string().as_bytes()))
-            .and_then(|()| f.flush());
+/// Only a lock holder writes or removes the file, so it always describes the current holder
+/// (or an earlier one that was killed, until the next holder takes over).
+fn record_holder(lock: &Path, shared: bool) {
+    if shared {
+        clear_holder(lock);
+    } else {
+        let _ = std::fs::write(pid_path(lock), std::process::id().to_string());
     }
 }
 
-fn clear_holder(file: &File) {
-    let _ = file.set_len(0);
+fn clear_holder(lock: &Path) {
+    let _ = std::fs::remove_file(pid_path(lock));
 }
 
 fn read_holder_pid(path: &Path) -> Option<u64> {
@@ -498,6 +506,7 @@ mod tests {
         // Released: the PID is cleared and the next contender gets in.
         first.release();
         assert_eq!(first.holder_pid(), None);
+        assert!(!pid_path(first.path()).exists());
         second.acquire(Some(Duration::ZERO), SHORT, false).unwrap();
         assert!(second.is_held());
     }

@@ -102,6 +102,8 @@ fn unix_of(dt: &DateTime) -> i32 {
     i32::try_from(dt.msg_timestamp()).unwrap_or(i32::MAX)
 }
 
+const BLOCKED_MESSAGE_DATA: &str = "Message data is restricted by TELEGRAM_BLOCKED_CHAT_IDS.";
+
 /// The privacy-category error reply of a tool that refuses a chat.
 fn privacy_reply(tool: &str, message: &str) -> String {
     format_error(
@@ -518,7 +520,8 @@ async fn send_file(ctx: ToolContext<App>, args: Args) -> Result<String, ToolErro
                     let file_name: Option<String> = args.get("file_name")?;
                     if file_name.is_some_and(|n| !n.is_empty()) {
                         return Ok(
-                            "file_name applies to a single file, not to a media group.".into()
+                            "Error: file_name applies to a single file, not to a media group."
+                                .into(),
                         );
                     }
                     let paths: Vec<String> = items
@@ -666,7 +669,7 @@ async fn send_album_inner(
     let silent: bool = args.get("silent")?;
     let topic_id = opt_i32(args, "topic_id")?;
     if !(2..=10).contains(&file_paths.len()) {
-        return Ok("Albums must contain between 2 and 10 files.".into());
+        return Ok("Error: Albums must contain between 2 and 10 files.".into());
     }
     let dt = match schedule_arg(args) {
         Ok(dt) => dt,
@@ -803,7 +806,7 @@ async fn send_album(ctx: ToolContext<App>, args: Args) -> Result<String, ToolErr
                 Err(text) => return Ok(text),
             };
             let Some(Value::Array(items)) = args.raw("file_paths") else {
-                return Ok("file_paths must be a list of file paths.".into());
+                return Ok("Error: file_paths must be a list of file paths.".into());
             };
             let paths: Vec<String> = items
                 .iter()
@@ -852,7 +855,7 @@ async fn edit_message_media(ctx: ToolContext<App>, args: Args) -> Result<String,
                 let entity = resolve_entity(&acc, &target).await?;
                 let Some(current) = get_message(&acc, &entity, id).await? else {
                     return Ok(Err(format!(
-                        "Message {message_id} not found in chat {target}."
+                        "Error: Message {message_id} not found in chat {target}."
                     )));
                 };
                 let (current_text, current_entities) = current.as_message().map_or_else(
@@ -1527,9 +1530,8 @@ async fn download_media(ctx: ToolContext<App>, args: Args) -> Result<String, Too
                 Some(Value::String(s)) => Some(s.clone()),
                 Some(other) => Some(other.to_string()),
             };
-            let blocked = "Message data is restricted by TELEGRAM_BLOCKED_CHAT_IDS.";
             if app.policy.is_blocked(Some(target.ident()), None) {
-                return Ok(blocked.into());
+                return Ok(privacy_reply(TOOL, BLOCKED_MESSAGE_DATA));
             }
             let outcome = download_media_inner(
                 &ctx,
@@ -1575,29 +1577,29 @@ async fn download_media_inner(
         .policy
         .is_blocked(Some(target.ident()), Some(&core_entity(&entity)))
     {
-        return Ok("Message data is restricted by TELEGRAM_BLOCKED_CHAT_IDS.".into());
+        return Ok(privacy_reply(TOOL, BLOCKED_MESSAGE_DATA));
     }
     if entity_noforwards(&entity) {
-        return Ok("Saving media from this Telegram chat is restricted.".into());
+        return Ok("Error: Saving media from this Telegram chat is restricted.".into());
     }
     let id = i32::try_from(message_id).unwrap_or(i32::MAX);
     let Some(msg) = get_message(acc, &entity, id).await? else {
-        return Ok("No media found in the specified message.".into());
+        return Ok("Error: No media found in the specified message.".into());
     };
     let Some(m) = msg.as_message() else {
-        return Ok("No media found in the specified message.".into());
+        return Ok("Error: No media found in the specified message.".into());
     };
     let media = m
         .media
         .as_ref()
         .filter(|x| !matches!(x, enums::MessageMedia::Empty));
     if m.noforwards || media.is_some_and(|x| media_ttl(x) > 0) {
-        return Ok("Saving this Telegram attachment is restricted.".into());
+        return Ok("Error: Saving this Telegram attachment is restricted.".into());
     }
     let downloadable = if let Some(media) = media {
         if media_id.is_some() {
             return Ok(format!(
-                "media_id picks among a rich post's embedded media; message {message_id} \
+                "Error: media_id picks among a rich post's embedded media; message {message_id} \
                  carries regular media — download it without media_id."
             ));
         }
@@ -1612,12 +1614,12 @@ async fn download_media_inner(
             pool.retain(|(id, _)| id.to_string() == wanted);
             if pool.is_empty() {
                 return Ok(format!(
-                    "No rich media with id {wanted} in message {message_id}."
+                    "Error: No rich media with id {wanted} in message {message_id}."
                 ));
             }
         }
         let Some((_, first)) = pool.into_iter().next() else {
-            return Ok("No media found in the specified message.".into());
+            return Ok("Error: No media found in the specified message.".into());
         };
         match first {
             RichMedia::Photo(p) => Some(Downloadable::Photo(p)),
@@ -1630,7 +1632,7 @@ async fn download_media_inner(
         unix_now(),
         unique_hex()
     );
-    let failed = format!("Download failed for message {message_id}.");
+    let failed = format!("Error: Download failed for message {message_id}.");
     save_download(ctx, acc, downloadable, output, &default_name, &failed, TOOL).await
 }
 
@@ -1652,7 +1654,7 @@ pub(crate) async fn save_download(
         overwrite,
     } = *output;
     let limit = tg_core::files::max_file_bytes(tool).unwrap_or(u64::MAX);
-    let too_large = format!("Media is too large for {tool} (limit: {limit} bytes).");
+    let too_large = format!("Error: Media is too large for {tool} (limit: {limit} bytes).");
     if let Some(size) = downloadable.as_ref().and_then(Downloadable::declared_size)
         && u64::try_from(size).unwrap_or(0) > limit
     {
@@ -1665,16 +1667,13 @@ pub(crate) async fn save_download(
     let Some(target_media) = downloadable else {
         return Ok(failed.to_owned());
     };
-    let (bytes, ext) = match download_bytes(&acc.client, &target_media, Some(limit)).await {
-        Ok(Some(x)) => x,
-        Ok(None) => return Ok(failed.to_owned()),
-        Err(DownloadError::TooLarge) => return Ok(too_large),
-        Err(DownloadError::Failed(e)) => return Err(e),
+    // The extension is known before downloading, so an existing file is refused without
+    // fetching anything.
+    let ext = match (remote_of(&target_media), &target_media) {
+        (Some((_, _, ext)), _) => ext,
+        (None, Downloadable::Photo(_)) => ".jpg".to_owned(),
+        (None, _) => return Ok(failed.to_owned()),
     };
-    let size_bytes = bytes.len() as u64;
-    if size_bytes > limit {
-        return Ok(too_large);
-    }
     // The output path has no extension yet: add the file's and check the path again.
     let mut final_path = out_path.clone();
     if !ext.is_empty() {
@@ -1698,13 +1697,24 @@ pub(crate) async fn save_download(
     if mode == SaveMode::Refuse && final_path.exists() {
         return Ok(exists_reply(&final_path));
     }
+    let bytes = match download_bytes(&acc.client, &target_media, Some(limit)).await {
+        Ok(Some((bytes, _))) => bytes,
+        Ok(None) => return Ok(failed.to_owned()),
+        Err(DownloadError::TooLarge) => return Ok(too_large),
+        Err(DownloadError::Failed(e)) => return Err(e),
+    };
+    let size_bytes = bytes.len() as u64;
+    if size_bytes > limit {
+        return Ok(too_large);
+    }
     let mut metadata = None;
     if include_metadata {
         let mut original_filename: Option<String> = None;
         if let Downloadable::Document(d) = &target_media {
             if i64::try_from(size_bytes).unwrap_or(i64::MAX) != d.size {
                 return Ok(
-                    "Download failed: file size differs from Telegram document metadata.".into(),
+                    "Error: Download failed: file size differs from Telegram document metadata."
+                        .into(),
                 );
             }
             original_filename = d.attributes.iter().find_map(|a| match a {
@@ -1801,7 +1811,7 @@ async fn send_simple_file(
                     m == "audio/ogg" || lower_ext == ".ogg" || lower_ext == ".opus"
                 });
                 if !ok {
-                    return Ok("Voice file must be .ogg or .opus format.".into());
+                    return Ok("Error: Voice file must be .ogg or .opus format.".into());
                 }
             }
             let run = async {
@@ -2106,7 +2116,7 @@ async fn send_gif(ctx: ToolContext<App>, args: Args) -> Result<String, ToolError
             };
             let Some(gif_id) = args.raw("gif_id").and_then(Value::as_i64) else {
                 return Ok(
-                    "gif_id must be a Telegram document ID (integer), not a file path. \
+                    "Error: gif_id must be a Telegram document ID (integer), not a file path. \
                            Use get_gif_search to find IDs."
                         .into(),
                 );
@@ -2139,8 +2149,8 @@ async fn send_gif(ctx: ToolContext<App>, args: Args) -> Result<String, ToolError
             Ok(match run.await {
                 Ok(Some(ids)) => append_ids(format!("GIF sent to chat {target}."), &ids),
                 Ok(None) => format!(
-                    "GIF {gif_id} is unknown to this session. Run get_gif_search first and use \
-                     an ID from its result."
+                    "Error: GIF {gif_id} is unknown to this session. Run get_gif_search first and \
+                     use an ID from its result."
                 ),
                 Err(e) => error_reply(TOOL, &e),
             })

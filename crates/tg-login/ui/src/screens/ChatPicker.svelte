@@ -15,19 +15,49 @@
   interface Props {
     open: boolean;
     title: string;
+    // The chat list loaded so far, newest first.
     chats: Chat[] | null;
+    // More chats can be loaded.
+    more: boolean;
+    loadingMore: boolean;
+    // Every chat seen so far, also through search, by id.
+    known: Map<number, Chat>;
     error: string;
     chosen: number[];
     onclose: () => void;
     onsave: (ids: number[]) => void;
     onretry: () => void;
+    onmore: () => void;
+    // Searches all chats of the account on the server.
+    onsearch: (query: string) => Promise<Chat[]>;
   }
 
-  let { open, title, chats, error, chosen, onclose, onsave, onretry }: Props = $props();
+  let {
+    open,
+    title,
+    chats,
+    more,
+    loadingMore,
+    known,
+    error,
+    chosen,
+    onclose,
+    onsave,
+    onretry,
+    onmore,
+    onsearch,
+  }: Props = $props();
 
   let picked = $state<number[]>([]);
   let query = $state('');
   let search = $state<HTMLInputElement>();
+  // Server results for `resultsFor`; until they come, the loaded chats are filtered here.
+  let results = $state<Chat[] | null>(null);
+  let resultsFor = $state('');
+  let searching = $state(false);
+  let searchError = $state('');
+  let searchTimer = 0;
+  let searchRun = 0;
 
   $effect(() => {
     if (open) {
@@ -36,16 +66,58 @@
     }
   });
 
-  const byId = $derived(new Map((chats ?? []).map((c) => [c.id, c])));
+  const q = $derived(query.trim());
+
+  $effect(() => {
+    const text = q;
+    clearTimeout(searchTimer);
+    searchError = '';
+    if (!text) {
+      results = null;
+      searching = false;
+      return;
+    }
+    searching = true;
+    const run = ++searchRun;
+    searchTimer = window.setTimeout(async () => {
+      try {
+        const found = await onsearch(text);
+        if (run !== searchRun) return;
+        results = found;
+        resultsFor = text;
+      } catch (err) {
+        if (run === searchRun) searchError = (err as Error).message;
+      } finally {
+        if (run === searchRun) searching = false;
+      }
+    }, 300);
+    return () => clearTimeout(searchTimer);
+  });
+
+  function localMatch(c: Chat, text: string): boolean {
+    const t = text.toLowerCase().replace(/^@/, '');
+    return (
+      c.title.toLowerCase().includes(t) ||
+      (c.username ?? '').toLowerCase().includes(t) ||
+      String(c.id) === t
+    );
+  }
 
   const shown = $derived.by(() => {
-    const q = query.trim().toLowerCase().replace(/^@/, '');
     const list = chats ?? [];
     if (!q) return list;
-    return list.filter(
-      (c) => c.title.toLowerCase().includes(q) || (c.username ?? '').toLowerCase().includes(q),
-    );
+    if (results && resultsFor === q) return results;
+    return list.filter((c) => localMatch(c, q));
   });
+
+  // Loads the next page when the end of the list scrolls into view.
+  function whenVisible(node: HTMLElement) {
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) onmore();
+    });
+    io.observe(node);
+    return () => io.disconnect();
+  }
 
   function toggle(id: number) {
     picked = picked.includes(id) ? picked.filter((p) => p !== id) : [...picked, id];
@@ -62,7 +134,7 @@
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="picker-search" onclick={() => search?.focus()}>
       {#each picked as id (id)}
-        {@const chat = byId.get(id)}
+        {@const chat = known.get(id)}
         <button
           type="button"
           class="chip"
@@ -104,7 +176,13 @@
   {:else if chats === null}
     <div class="empty"><Spinner /></div>
   {:else if !shown.length}
-    <div class="empty"><p>No chats match “{query}”.</p></div>
+    <div class="empty">
+      {#if searching}
+        <Spinner />
+      {:else}
+        <p>{searchError || `No chats match “${query}”.`}</p>
+      {/if}
+    </div>
   {:else}
     <div class="list" role="listbox" aria-multiselectable="true" aria-label={title}>
       {#each shown as chat (chat.id)}
@@ -129,6 +207,22 @@
           {/snippet}
         </ListItem>
       {/each}
+      {#if q}
+        {#if searching}
+          <div class="more"><Spinner size={1.75} /></div>
+        {:else if searchError}
+          <p class="note">{searchError}</p>
+        {/if}
+      {:else if more}
+        <div {@attach whenVisible}>
+          <ListItem
+            primary
+            disabled={loadingMore}
+            onclick={onmore}
+            title={loadingMore ? 'Loading more chats…' : 'Show more chats'}
+          />
+        </div>
+      {/if}
     </div>
   {/if}
 
@@ -232,6 +326,19 @@
   .list {
     display: flex;
     flex-direction: column;
+  }
+
+  .more {
+    display: flex;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  .note {
+    padding: 0.75rem 1rem;
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    text-align: center;
   }
 
   .empty {

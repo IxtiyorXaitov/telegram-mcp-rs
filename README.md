@@ -76,16 +76,24 @@ irm https://tgmcp.github.io/install.ps1 | iex          # Windows (PowerShell)
 The scripts download the latest release for your system, check it against the release's
 `SHA256SUMS`, and put both programs in `~/.local/bin` (`%LOCALAPPDATA%\Programs\telegram-mcp`
 on Windows, added to your `PATH`). Set `TELEGRAM_MCP_INSTALL_DIR` to install elsewhere, or
-`TELEGRAM_MCP_VERSION=v0.3.0` to pin a version.
+`TELEGRAM_MCP_VERSION=v0.3.1` to pin a version; only the newest release stays published, so an
+older version can no longer be installed this way. On Linux the script takes the glibc build when
+the system has glibc 2.39 or newer, and the static musl build otherwise (Alpine, older
+distributions). Running the script again updates in place, also while the server is running:
+the running copy keeps its old file until it restarts.
 
 Or take an archive yourself:
 
 | System | Archive |
 |---|---|
 | macOS (Apple silicon) | [telegram-mcp-aarch64-apple-darwin.tar.gz](https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-aarch64-apple-darwin.tar.gz) |
-| Linux x86_64 | [telegram-mcp-x86_64-unknown-linux-gnu.tar.gz](https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-x86_64-unknown-linux-gnu.tar.gz) |
-| Linux ARM64 | [telegram-mcp-aarch64-unknown-linux-gnu.tar.gz](https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-aarch64-unknown-linux-gnu.tar.gz) |
+| macOS (Intel) | [telegram-mcp-x86_64-apple-darwin.tar.gz](https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-x86_64-apple-darwin.tar.gz) |
+| Linux x86_64 (glibc 2.39 or newer) | [telegram-mcp-x86_64-unknown-linux-gnu.tar.gz](https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-x86_64-unknown-linux-gnu.tar.gz) |
+| Linux ARM64 (glibc 2.39 or newer) | [telegram-mcp-aarch64-unknown-linux-gnu.tar.gz](https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-aarch64-unknown-linux-gnu.tar.gz) |
+| Linux x86_64, static (Alpine, older glibc) | [telegram-mcp-x86_64-unknown-linux-musl.tar.gz](https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-x86_64-unknown-linux-musl.tar.gz) |
+| Linux ARM64, static (Alpine, older glibc) | [telegram-mcp-aarch64-unknown-linux-musl.tar.gz](https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-aarch64-unknown-linux-musl.tar.gz) |
 | Windows x86_64 | [telegram-mcp-x86_64-pc-windows-msvc.zip](https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-x86_64-pc-windows-msvc.zip) |
+| Windows ARM64 | [telegram-mcp-aarch64-pc-windows-msvc.zip](https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-aarch64-pc-windows-msvc.zip) |
 
 or build from source:
 
@@ -106,10 +114,18 @@ nothing else does. `telegram-mcp --version` prints the installed version.
   taken by the main account). A session that stopped working gets **Log in again**, and
   removing an account logs it out on Telegram too.
 - **Choose the chats**: all of them, only the ones you pick, or all except the ones you pick.
+  The list loads as you scroll, and the search box also finds older chats and people by name
+  or username.
   The assistant cannot see or touch anything outside that choice.
+- **Choose the folders** the assistant may read and save files in: Downloads, Desktop and
+  Documents are a click away, any other folder can be typed (it must exist). An app that
+  shares its own folders, such as an open project, uses those instead.
 - **Connect your apps**: Claude Desktop, Claude Code, Cursor, Codex, VS Code and Windsurf are
-  set up with one click. An existing configuration file is backed up first (`.bak`). For any
-  other app the page shows the snippet to paste.
+  set up with one click, and **Disconnect** takes them off again. Only the `telegram` entry
+  changes: comments, trailing commas and the other servers in the app's file stay as they are,
+  and an entry named `telegram` that starts another program is never removed. Before the first
+  change the file is copied to `<file>.bak`, and that first copy is kept. For any other app the
+  page shows the snippet to paste.
 
 Settings are saved to one file only you can read: `~/.config/telegram-mcp/.env`
 (`%APPDATA%\telegram-mcp\.env` on Windows). On macOS and Windows the session strings and the
@@ -119,12 +135,48 @@ page, shows the file and where the session is kept. After an update on macOS, op
 once: it reads the saved items when it opens, and macOS asks whether the new `telegram-mcp` may
 use them. Choose **Always Allow**. Until then the server starts without those accounts and
 tells your AI app why (see [the keychain notes](docs/configuration.md#secrets-in-the-system-keychain)).
-The page is reachable from this computer only,
+When a newer release exists, the page says so and shows the install command (it asks GitHub
+once per page load; set `TELEGRAM_MCP_NO_UPDATE_CHECK=1` to turn that off, and the server
+itself never checks). The page is reachable from this computer only,
 through the address printed in the terminal, which carries a one-time token. It stops when you
 press **Finish setup**, after an hour without use, or on Ctrl-C. Add `--no-open` to print the
 address instead of opening a browser.
 
 Prefer the terminal? `telegram-mcp-login --qr` or `--phone` prints a session string instead.
+
+## Uninstall
+
+```sh
+telegram-mcp-login --uninstall
+```
+
+It lists what it will remove and asks first (`--yes` skips the question):
+
+- the `telegram` entry in each AI app the setup page knows, when that entry starts
+  `telegram-mcp` (an entry of that name that starts another program stays);
+- the keychain items the settings file names (service `telegram-mcp`);
+- the settings file, and its `telegram-mcp` folder when that is left empty.
+
+Your Telegram sessions stay active until you end them in Telegram under Settings, Devices; to
+log them out as well, remove the accounts on the setup page first. Then it prints what is left
+to delete by hand, those that exist:
+
+- the two programs, `telegram-mcp` and `telegram-mcp-login` (`~/.local/bin`, or
+  `%LOCALAPPDATA%\Programs\telegram-mcp` on Windows);
+- the state folder with the audit log, saved chat names, the incoming feed and lock files:
+  `~/.local/state/telegram-mcp` (or under `$XDG_STATE_HOME`), `%LOCALAPPDATA%\telegram-mcp`
+  on Windows;
+- the transcript cache: `~/Library/Caches/telegram-mcp` on macOS, `~/.cache/telegram-mcp` (or
+  under `$XDG_CACHE_HOME`) on Linux;
+- session stores and the key file named by `TELEGRAM_SESSION_NAME*` and
+  `TELEGRAM_STORE_KEY_FILE`, if you set them;
+- the `.bak` copies of your apps' configuration files.
+
+Files you pointed elsewhere with `TELEGRAM_ALIASES_FILE`, `TELEGRAM_AUDIT_LOG`,
+`TELEGRAM_EVENT_FEED_FILE`, `TELEGRAM_TRANSCRIPT_CACHE_DIR` or
+`TELEGRAM_RESOLVE_PHONE_STATE_FILE` are not listed (see [docs/configuration.md](docs/configuration.md)).
+On macOS, a keychain item saved by an older build may refuse to be deleted; remove it with
+Keychain Access (service `telegram-mcp`).
 
 ## Connecting an app by hand
 
@@ -239,7 +291,8 @@ The most used:
   nothing.
 - **Paced.** A local flood gate spaces out sends, admin actions and channel creation, so an
   eager assistant does not get the account rate-limited.
-- **Private files.** The settings file is created readable by you only, and on macOS and
+- **Private files.** The settings file, the session store and its key file are created readable
+  by you only (on Windows through their access list), and on macOS and
   Windows the session strings live in the system keychain rather than in that file.
 - **One server per session.** A lock stops two servers from using the same session at once,
   which Telegram would otherwise treat as a stolen key.
@@ -293,6 +346,7 @@ cargo test -p tg-client --test live_test_dc -- --ignored
 | `tg-net` | Transports, obfuscation, MTProxy, proxies |
 | `tg-mtsender` | Connection task: send, receive, acknowledge, reconnect |
 | `tg-session` | redb session store, session string and `.session` import |
+| `tg-perms` | Private files: access for the current user only, on Windows too |
 | `tg-updates` | Update gap handling (pts/qts/seq) |
 | `tg-client` | High-level client: entities, messages, dialogs, formatting |
 | `tg-auth` | Login flows |

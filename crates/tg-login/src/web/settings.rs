@@ -480,6 +480,9 @@ mod tests {
             keychain: true,
             reading: tokio::sync::watch::Sender::new(Reading::Idle),
             setup: tokio::sync::Mutex::default(),
+            vars: Box::new(|_| None),
+            server: std::path::PathBuf::new(),
+            telegram: None,
             last_seen: std::sync::atomic::AtomicU64::new(0),
             stop: tokio::sync::Notify::new(),
         })

@@ -5,7 +5,7 @@ use std::hash::{BuildHasher as _, Hasher as _};
 
 use serde_json::{Map, Value, json};
 use tg_client::{Entity, PeerRef, ResolveError};
-use tg_core::errors::{ACCESS_DENIED_DEFAULT, CodePrefix, Failure, format_error};
+use tg_core::errors::{ACCESS_DENIED_DEFAULT, CodePrefix, Failure, format_error, privacy_refusal};
 use tg_core::files;
 use tg_core::format::{LinkEntity, LinkKind, link_metadata_dict};
 use tg_core::json as jsonfmt;
@@ -134,13 +134,16 @@ async fn resolve_checked(
     if policy.is_blocked(Some(ChatIdent::Int(resolved_id)), Some(&core))
         || policy.is_blocked(Some(target.ident()), None)
     {
-        return Err(ACCESS_DENIED_DEFAULT.to_owned());
+        return Err(privacy_refusal(tool, Some(ACCESS_DENIED_DEFAULT)));
     }
     if policy.allowlist_enabled() {
         if let Target::Id(id) | Target::Alias { id, .. } = target
             && *id != resolved_id
         {
-            return Err("Resolved Telegram peer does not match the allowed ID.".to_owned());
+            return Err(privacy_refusal(
+                tool,
+                Some("Resolved Telegram peer does not match the allowed ID."),
+            ));
         }
         let action = if write {
             PolicyAction::Write
@@ -148,10 +151,10 @@ async fn resolve_checked(
             PolicyAction::Read
         };
         if !policy.is_allowed(Some(ChatIdent::Int(resolved_id)), Some(&core), action) {
-            return Err(
-                "Access to the resolved chat is restricted by TELEGRAM_ALLOWED_CHAT_IDS."
-                    .to_owned(),
-            );
+            return Err(privacy_refusal(
+                tool,
+                Some("Access to the resolved chat is restricted by TELEGRAM_ALLOWED_CHAT_IDS."),
+            ));
         }
     }
     Ok(Resolved { entity })
@@ -361,7 +364,7 @@ async fn mark_as_read(ctx: ToolContext<App>, args: Args) -> Result<String, ToolE
             let text = async {
                 let chat_id = r.entity.marked_id().unwrap_or(0);
                 if let Some(err) = app.policy.read_status_error(chat_id) {
-                    return err.to_owned();
+                    return privacy_refusal(TOOL, Some(err));
                 }
                 let Some(peer) = peer_of(&r.entity) else {
                     return other_error(TOOL);
@@ -403,7 +406,8 @@ async fn send_reaction(ctx: ToolContext<App>, args: Args) -> Result<String, Tool
                     .filter(|&id| id > 0);
                 let Some(document_id) = id else {
                     return Ok(
-                        "Invalid custom reaction. Use custom:<positive document ID>.".to_owned(),
+                        "Error: Invalid custom reaction. Use custom:<positive document ID>."
+                            .to_owned(),
                     );
                 };
                 enums::Reaction::CustomEmoji(Box::new(types::ReactionCustomEmoji { document_id }))
@@ -522,7 +526,9 @@ async fn get_message_reactions(ctx: ToolContext<App>, args: Args) -> Result<Stri
                 Err(e) => return Ok(error_reply(TOOL, &e)),
             };
             let Some(message) = message else {
-                return Ok(format!("Message {message_id} not found in chat {target}."));
+                return Ok(format!(
+                    "Error: Message {message_id} not found in chat {target}."
+                ));
             };
             let has_results = message
                 .as_message()
@@ -910,14 +916,10 @@ fn poll_options(options: &Value) -> Result<Vec<String>, &'static str> {
     Ok(out)
 }
 
-/// A TL date: seconds since the epoch (naive = UTC), wrapped to a 32-bit `int`.
-#[allow(
-    clippy::cast_possible_truncation,
-    clippy::cast_possible_wrap,
-    clippy::cast_sign_loss
-)]
+/// A TL date bound: seconds since the epoch (naive = UTC), held to the 32-bit range (a later
+/// bound means no bound).
 fn tl_date(ts: i64) -> i32 {
-    (ts as u32) as i32
+    i32::try_from(ts).unwrap_or(if ts < 0 { i32::MIN } else { i32::MAX })
 }
 
 /// The correct answer of a quiz and its optional explanation.
@@ -1073,7 +1075,10 @@ async fn create_poll(ctx: ToolContext<App>, args: Args) -> Result<String, ToolEr
             let mut close = None;
             if let Some(cd) = close_date.as_deref().filter(|s| !s.is_empty()) {
                 match tg_core::time::parse_isoformat(&cd.replace('Z', "+00:00")) {
-                    Some((dt, _)) => close = Some(tl_date(dt.msg_timestamp())),
+                    Some((dt, _)) => match i32::try_from(dt.msg_timestamp()) {
+                        Ok(at) => close = Some(at),
+                        Err(_) => return Ok(tg_core::time::too_late("close_date", &dt)),
+                    },
                     None => {
                         return Ok(
                             "Invalid close_date format. Use YYYY-MM-DD HH:MM:SS format.".into()
@@ -1253,8 +1258,9 @@ async fn save_draft(ctx: ToolContext<App>, args: Args) -> Result<String, ToolErr
                 _ => {
                     let shown = parse_mode.as_deref().unwrap_or("None");
                     return Ok(format!(
-                            "parse_mode='{shown}' is not supported for drafts. Use 'html', 'md' or 'plain'."
-                        ));
+                        "Error: parse_mode='{shown}' is not supported for drafts. Use 'html', \
+                         'md' or 'plain'."
+                    ));
                 }
             };
             let mut topic = topic_arg(topic_id);
@@ -2044,7 +2050,7 @@ async fn reply_body(
     const TOOL: &str = "reply_to_message";
     let emojis = custom_emojis.filter(|c| !c.is_empty());
     if let Some(conflict) = send::plain_text_conflict(parse_mode, format_date, emojis.is_some()) {
-        return Ok(Some(conflict.to_owned()));
+        return Ok(Some(format!("Error: {conflict}")));
     }
     let peer = entity
         .input_peer()
@@ -2063,7 +2069,7 @@ async fn reply_body(
     if format_date.is_some_and(|f| !f.is_empty()) || emojis.is_some() {
         let entities = match send::plain_entities(text, format_date, emojis) {
             Ok(e) => e,
-            Err(send::PlainError::Reply(r)) => return Ok(Some(r)),
+            Err(send::PlainError::Reply(r)) => return Ok(Some(format!("Error: {r}"))),
             Err(send::PlainError::Generic) => return Ok(Some(other_error(TOOL))),
         };
         let mut req = send::send_request(peer, text);

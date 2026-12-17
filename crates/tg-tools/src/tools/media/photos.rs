@@ -23,7 +23,8 @@ use crate::runtime::Account;
 const AVATARS: &str = "avatars";
 const MESSAGES: &str = "messages";
 const SEARCH_DEPTH: i64 = 100;
-pub(super) const UNKNOWN_SOURCE: &str = "Unknown photo source. Expected one of: avatars, messages.";
+pub(super) const UNKNOWN_SOURCE: &str =
+    "Error: Unknown photo source. Expected one of: avatars, messages.";
 
 /// One retrievable photo and the id that opens it again.
 pub(super) struct PhotoRef {
@@ -350,10 +351,12 @@ pub(super) async fn open_photo(ctx: ToolContext<App>, args: Args) -> Result<Tool
                         _ => ".".to_owned(),
                     };
                     return Ok(Reply::Text(format!(
-                        "No {source} photo found for chat {target}{tail}"
+                        "Error: No {source} photo found for chat {target}{tail}"
                     )));
                 };
-                let failed = || format!("Download failed for photo {}.", reference.identifier);
+                let failed =
+                    || format!("Error: Download failed for photo {}.", reference.identifier);
+
                 let enums::Photo::Photo(photo) = &reference.photo else {
                     return Ok(Reply::Text(failed()));
                 };

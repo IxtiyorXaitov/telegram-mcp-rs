@@ -5,30 +5,84 @@
 #
 # The archive is checked against the release's SHA256SUMS before anything is installed. The
 # programs go to ~/.local/bin, or to $TELEGRAM_MCP_INSTALL_DIR when it is set. A version can be
-# pinned with TELEGRAM_MCP_VERSION=v0.3.0.
+# pinned with TELEGRAM_MCP_VERSION=v0.3.1, as long as that release is still published: only the
+# newest release is kept for download.
+#
+# On Linux the glibc build is used when the system's glibc is at least gnu_glibc (below).
+# Anything else (musl systems such as Alpine, an older glibc, or a C library this script cannot
+# identify) gets the static musl build, which runs on any Linux.
 set -eu
 
 repo="IxtiyorXaitov/telegram-mcp-rs"
 dir="${TELEGRAM_MCP_INSTALL_DIR:-$HOME/.local/bin}"
 version="${TELEGRAM_MCP_VERSION:-}"
+# The oldest glibc the *-linux-gnu builds run on. The release builds them on Ubuntu 24.04; CI
+# checks the built programs against this value.
+gnu_glibc=2.39
 
 say() { printf '%s\n' "$*"; }
 fail() { printf 'install.sh: %s\n' "$*" >&2; exit 1; }
 
+# The system's glibc version ("2.39"), or nothing on musl or when it cannot be told.
+glibc_version() {
+  v="$(getconf GNU_LIBC_VERSION 2>/dev/null)" || v=""
+  case "$v" in
+    "glibc "*) v="${v#glibc }" ;;
+    *)
+      v="$(ldd --version 2>&1 | head -n 1)" || v=""
+      case "$v" in
+        *GLIBC* | *"GNU libc"*) v="${v##* }" ;;
+        *) v="" ;;
+      esac ;;
+  esac
+  case "$v" in
+    [0-9]*.[0-9]*) printf '%s\n' "$v" ;;
+  esac
+}
+
+# Whether the dotted version $1 is at least $2 (compares major.minor).
+at_least() {
+  awk -v a="$1" -v b="$2" 'BEGIN {
+    split(a, x, "."); split(b, y, ".")
+    exit !(x[1] + 0 > y[1] + 0 || (x[1] + 0 == y[1] + 0 && x[2] + 0 >= y[2] + 0))
+  }'
+}
+
+linux_target() {
+  glibc="$(glibc_version)"
+  if [ -n "$glibc" ] && at_least "$glibc" "$gnu_glibc"; then
+    target="$1-unknown-linux-gnu"
+  else
+    target="$1-unknown-linux-musl"
+  fi
+}
+
 case "$(uname -s)/$(uname -m)" in
   Darwin/arm64 | Darwin/aarch64) target=aarch64-apple-darwin ;;
   Darwin/x86_64)
-    # The Apple silicon build does not run on Intel Macs.
-    fail "there is no build for Intel Macs yet; install from source with: cargo install --locked --git https://github.com/$repo telegram-mcp telegram-mcp-login" ;;
-  Linux/x86_64 | Linux/amd64) target=x86_64-unknown-linux-gnu ;;
-  Linux/aarch64 | Linux/arm64) target=aarch64-unknown-linux-gnu ;;
+    # A shell running under Rosetta on Apple silicon reports x86_64 too.
+    if [ "$(sysctl -n hw.optional.arm64 2>/dev/null || true)" = 1 ]; then
+      target=aarch64-apple-darwin
+    else
+      target=x86_64-apple-darwin
+    fi ;;
+  Linux/x86_64 | Linux/amd64) linux_target x86_64 ;;
+  Linux/aarch64 | Linux/arm64) linux_target aarch64 ;;
   *) fail "no build for $(uname -s) $(uname -m); see https://github.com/$repo#install" ;;
 esac
 
+# "0.3.1" means the tag v0.3.1.
+case "$version" in
+  "" | v*) ;;
+  *) version="v$version" ;;
+esac
+latest="https://github.com/$repo/releases/latest/download"
 if [ -n "$version" ]; then
   base="https://github.com/$repo/releases/download/$version"
+  release="release $version"
 else
-  base="https://github.com/$repo/releases/latest/download"
+  base="$latest"
+  release="the latest release"
 fi
 archive="telegram-mcp-$target.tar.gz"
 
@@ -51,12 +105,20 @@ fi
 tmp="$(mktemp -d 2>/dev/null || mktemp -d -t telegram-mcp)"
 trap 'rm -rf "$tmp"' EXIT INT TERM
 
-say "Downloading $archive"
-fetch "$base/$archive" "$tmp/$archive" || fail "download failed: $base/$archive"
-fetch "$base/SHA256SUMS" "$tmp/SHA256SUMS" || fail "download failed: $base/SHA256SUMS"
+if ! fetch "$base/SHA256SUMS" "$tmp/SHA256SUMS"; then
+  # Older releases are deleted once a new one is out. If the latest one downloads, the network
+  # is fine and the pinned version is gone.
+  if [ -n "$version" ] && fetch "$latest/SHA256SUMS" "$tmp/latest" 2>/dev/null; then
+    fail "$version is no longer available: only the newest release is kept for download. Unset TELEGRAM_MCP_VERSION to install it (https://github.com/$repo/releases/latest)"
+  fi
+  fail "download failed: $base/SHA256SUMS"
+fi
 
 want="$(awk -v f="$archive" '$2 == f || $2 == "*"f {print $1}' "$tmp/SHA256SUMS")"
-[ -n "$want" ] || fail "$archive is not listed in SHA256SUMS"
+[ -n "$want" ] || fail "$release has no build for $target; see https://github.com/$repo#install"
+
+say "Downloading $archive"
+fetch "$base/$archive" "$tmp/$archive" || fail "download failed: $base/$archive"
 [ "$(digest "$tmp/$archive")" = "$want" ] || fail "checksum mismatch for $archive; nothing was installed"
 
 mkdir -p "$tmp/x"
@@ -73,7 +135,7 @@ for bin in telegram-mcp telegram-mcp-login; do
   mv -f "$dir/.$bin.new" "$dir/$bin"
 done
 
-say "Installed telegram-mcp and telegram-mcp-login to $dir"
+say "Installed telegram-mcp and telegram-mcp-login ($target) to $dir"
 case ":$PATH:" in
   *":$dir:"*) say "Next: telegram-mcp-login --web" ;;
   *)
@@ -95,10 +157,12 @@ settings_file() {
 # macOS takes a new build for a different program and asks before it reads the secrets the old
 # one saved in the keychain. An AI app starting the server cannot show that question, so the
 # setup page asks it instead.
-if [ "$target" = aarch64-apple-darwin ] && [ -n "$before" ] &&
-  [ "$before" != "$(digest "$dir/telegram-mcp")" ]; then
-  settings="$(settings_file)"
-  if [ -f "$settings" ] && grep -q '@keychain' "$settings" 2>/dev/null; then
-    say "Your saved sessions are in the macOS keychain: run telegram-mcp-login --web once and choose Always Allow when macOS asks, so this version can read them."
-  fi
-fi
+case "$target" in
+  *-apple-darwin)
+    if [ -n "$before" ] && [ "$before" != "$(digest "$dir/telegram-mcp")" ]; then
+      settings="$(settings_file)"
+      if [ -f "$settings" ] && grep -q '@keychain' "$settings" 2>/dev/null; then
+        say "Your saved sessions are in the macOS keychain: run telegram-mcp-login --web once and choose Always Allow when macOS asks, so this version can read them."
+      fi
+    fi ;;
+esac

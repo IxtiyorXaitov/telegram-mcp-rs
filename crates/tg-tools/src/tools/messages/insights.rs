@@ -666,6 +666,12 @@ fn updated_results(updates: &enums::Updates, poll_id: i64) -> Option<enums::Poll
     })
 }
 
+/// Whether `results` carries per-option vote counts.
+fn has_counts(results: &enums::PollResults) -> bool {
+    matches!(results, enums::PollResults::PollResults(r)
+        if r.results.as_ref().is_some_and(|v| !v.is_empty()))
+}
+
 /// The summary of a poll: question, flags and per-option counts.
 fn poll_summary(
     message_id: i32,
@@ -847,15 +853,40 @@ async fn get_poll_results(ctx: ToolContext<App>, args: Args) -> Result<String, T
                     poll_hash: poll.hash,
                 })
                 .await;
-            let fresh = match fresh {
-                Ok(u) => updated_results(&u, poll.id),
-                Err(e) => {
+            // Counts the message carries may be old: use them only when the refresh fails,
+            // and say so; with none to fall back on, the failure is the answer.
+            let (results, stale) = match fresh {
+                Ok(u) => (
+                    updated_results(&u, poll.id).unwrap_or_else(|| results.clone()),
+                    None,
+                ),
+                Err(e) if has_counts(results) => {
                     tracing::debug!(error = %e, "poll results refresh failed");
-                    None
+                    (results.clone(), Some(e))
                 }
+                Err(e) => return Err(e.into()),
             };
-            let results = fresh.as_ref().unwrap_or(results);
-            let mut summary = poll_summary(message_id, poll, results);
+            let mut summary = poll_summary(message_id, poll, &results);
+            if let Some(e) = stale {
+                summary.insert("stale".into(), json!(true));
+                summary.insert(
+                    "results_note".into(),
+                    json!(format!(
+                        "Telegram did not refresh the counts ({}); these are the counts the \
+                         message carried when it was last loaded and may be out of date.",
+                        e.rpc()
+                            .map_or_else(|| "request failed".to_owned(), |r| r.message.clone())
+                    )),
+                );
+            } else if !has_counts(&results) {
+                summary.insert(
+                    "results_note".into(),
+                    json!(
+                        "Telegram sent no vote counts for this poll: it shows them once you \
+                         have voted or the poll is closed."
+                    ),
+                );
+            }
             if poll.public_voters && voters_limit > 0 {
                 let limit = i32::try_from(voters_limit).unwrap_or(20);
                 if let Some(note) =

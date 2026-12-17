@@ -12,7 +12,7 @@ use tg_client::text::{
 };
 use tg_client::{Entity, PeerRef, ResolveError, SendOptions};
 use tg_core::errors::{is_premium_rpc_error, privacy_refusal};
-use tg_core::format::{RichSource, is_rich_parse_mode, premium_required_result, rich_source};
+use tg_core::format::{RichSource, is_rich_parse_mode, rich_source};
 use tg_core::policy::PolicyAction;
 use tg_core::sanitize::{format_tool_result, sanitize_name};
 use tg_core::strconv;
@@ -307,6 +307,13 @@ pub(crate) async fn send_rich(
     send_rich_with(acc, peer, text, parse_mode, reply_to, silent, &extras, tool).await
 }
 
+/// The reply when rich formatting needs Premium: nothing was sent, so it is an error.
+fn premium_refusal(tool: &str) -> String {
+    let text = tg_core::format::premium_required_result(tool);
+    crate::app::record_error(&text);
+    text
+}
+
 /// Options of a send beyond text, reply and sound: link preview, protection, schedule and
 /// identity.
 #[derive(Debug, Clone, Default)]
@@ -365,7 +372,7 @@ pub(crate) async fn send_rich_with(
     tool: &str,
 ) -> Result<String, ResolveError> {
     if !account_is_premium(acc).await? {
-        return Ok(premium_required_result("send_message"));
+        return Ok(premium_refusal("send_message"));
     }
     let mut req = send_request(peer, text);
     if let Some(r) = reply_to.filter(|r| *r != 0) {
@@ -391,7 +398,7 @@ pub(crate) async fn send_rich_with(
             Ok(tg_core::json::dumps_value(&answer))
         }
         Err(e) if e.rpc().is_some_and(|r| is_premium_rpc_error(&r.message)) => {
-            Ok(premium_required_result("send_message"))
+            Ok(premium_refusal("send_message"))
         }
         Err(e) => Err(e.into()),
     }
@@ -408,7 +415,7 @@ async fn edit_rich(
 ) -> Result<String, ResolveError> {
     const TOOL: &str = "edit_message";
     if !account_is_premium(acc).await? {
-        return Ok(premium_required_result(TOOL));
+        return Ok(premium_refusal(TOOL));
     }
     let id = match tl_int(message_id, TOOL) {
         Ok(id) => id,
@@ -435,7 +442,7 @@ async fn edit_rich(
             })))
         }
         Err(e) if e.rpc().is_some_and(|r| is_premium_rpc_error(&r.message)) => {
-            Ok(premium_required_result(TOOL))
+            Ok(premium_refusal(TOOL))
         }
         Err(e) => Err(e.into()),
     }
@@ -1017,7 +1024,7 @@ async fn send_message_body(
         format_date.as_deref(),
         custom_emojis.is_some(),
     ) {
-        return Ok(conflict.to_owned());
+        return Ok(format!("Error: {conflict}"));
     }
     let result = send_message_inner(
         acc,
@@ -1066,7 +1073,7 @@ async fn send_message_inner(
     if format_date.is_some_and(|f| !f.is_empty()) || custom_emojis.is_some() {
         let entities = match plain_entities(message, format_date, custom_emojis) {
             Ok(e) => e,
-            Err(PlainError::Reply(r)) => return Ok(r),
+            Err(PlainError::Reply(r)) => return Ok(format!("Error: {r}")),
             Err(PlainError::Generic) => return Ok(generic_error(TOOL)),
         };
         let mut req = send_request(input_of(entity)?, message);
@@ -1183,7 +1190,7 @@ async fn send_scheduled_body(
         && is_rich_parse_mode(&strconv::lower(pm))
     {
         return Ok(format!(
-            "parse_mode='{pm}' is not supported for scheduled messages. Use 'md', 'html' or \
+            "Error: parse_mode='{pm}' is not supported for scheduled messages. Use 'md', 'html' or \
              'plain'."
         ));
     }
@@ -1291,7 +1298,7 @@ async fn edit_message_body(
             format_date.as_deref(),
             custom_emojis.is_some(),
         ) {
-            return Ok(conflict.to_owned());
+            return Ok(format!("Error: {conflict}"));
         }
         if let Some(mode) = parse_mode
             .as_deref()
@@ -1311,7 +1318,7 @@ async fn edit_message_body(
         if format_date.as_deref().is_some_and(|f| !f.is_empty()) || custom_emojis.is_some() {
             let entities = match plain_entities(&new_text, format_date.as_deref(), custom_emojis) {
                 Ok(e) => e,
-                Err(PlainError::Reply(r)) => return Ok(r),
+                Err(PlainError::Reply(r)) => return Ok(format!("Error: {r}")),
                 Err(PlainError::Generic) => return Ok(generic_error(TOOL)),
             };
             let id = match tl_int(message_id, TOOL) {
@@ -1472,7 +1479,7 @@ async fn set_default_send_as_on(
         let peer = input_of(&resolve_entity(&acc, &chat).await?)?;
         if !matches!(peer, enums::InputPeer::Channel(_)) {
             return Ok(format!(
-                "Chat {chat} has no send-as choice: Telegram offers it only in supergroups. \
+                "Error: Chat {chat} has no send-as choice: Telegram offers it only in supergroups. \
                  Nothing changed."
             ));
         }
@@ -1495,14 +1502,14 @@ async fn set_default_send_as_on(
         Ok(r) => r,
         Err(ResolveError::Rpc(tg_client::Error::Rpc(r))) if r.message == "SEND_AS_PEER_INVALID" => {
             format!(
-                "Telegram refused {send_as} as the sender in chat {chat}: this account cannot \
-                 post as it there. Call get_send_as to list the allowed senders. Nothing \
+                "Error: Telegram refused {send_as} as the sender in chat {chat}: this account \
+                 cannot post as it there. Call get_send_as to list the allowed senders. Nothing \
                  changed."
             )
         }
         Err(ResolveError::Rpc(tg_client::Error::Rpc(r))) if is_premium_rpc_error(&r.message) => {
             format!(
-                "Posting as {send_as} in chat {chat} requires Telegram Premium on this \
+                "Error: Posting as {send_as} in chat {chat} requires Telegram Premium on this \
                  account. Nothing changed."
             )
         }

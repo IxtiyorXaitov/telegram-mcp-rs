@@ -66,7 +66,7 @@ const INPUT_LIMITS: [&str; 4] = [
     VIDEO_FORMATS,
 ];
 
-const FFMPEG_MISSING: &str = "view_video needs ffmpeg and ffprobe on the server's PATH \
+const FFMPEG_MISSING: &str = "Error: view_video needs ffmpeg and ffprobe on the server's PATH \
      (Debian/Ubuntu: apt install ffmpeg; Alpine: apk add ffmpeg; macOS: brew install ffmpeg).";
 
 const VIDEO_DEFAULT_MAX_MB: f64 = 200.0;
@@ -1136,7 +1136,9 @@ pub(super) async fn view_video(ctx: ToolContext<App>, args: Args) -> Result<Tool
                 let entity = resolve_entity(&acc, &target).await?;
                 let id = i32::try_from(message_id).unwrap_or(i32::MAX);
                 let Some(msg) = get_message(&acc, &entity, id).await? else {
-                    return Ok(Reply::Text(format!("Message {message_id} not found.")));
+                    return Ok(Reply::Text(format!(
+                        "Error: Message {message_id} not found."
+                    )));
                 };
                 let topics = allowed_topics(app, &target, &entity);
                 if !in_allowed_topics(&msg, topics.as_ref()) {
@@ -1147,7 +1149,7 @@ pub(super) async fn view_video(ctx: ToolContext<App>, args: Args) -> Result<Tool
                 }
                 let Some(doc) = msg.as_message().and_then(video_document) else {
                     return Ok(Reply::Text(format!(
-                        "Message {message_id} has no video, video note or animation."
+                        "Error: Message {message_id} has no video, video note or animation."
                     )));
                 };
                 let Some(bins) = binaries() else {
@@ -1159,7 +1161,7 @@ pub(super) async fn view_video(ctx: ToolContext<App>, args: Args) -> Result<Tool
                     let size = doc.size as f64;
                     if size > limit {
                         return Ok(Reply::Text(format!(
-                            "The video is {:.0} MB; view_video downloads at most {:.0} MB \
+                            "Error: The video is {:.0} MB; view_video downloads at most {:.0} MB \
                              (TELEGRAM_VIDEO_MAX_MB).",
                             size / 1_048_576.0,
                             limit / 1_048_576.0
@@ -1185,7 +1187,7 @@ pub(super) async fn view_video(ctx: ToolContext<App>, args: Args) -> Result<Tool
                     };
                 let Some(bytes) = downloaded else {
                     return Ok(Reply::Text(format!(
-                        "Download failed for message {message_id}."
+                        "Error: Download failed for message {message_id}."
                     )));
                 };
                 std::fs::write(&path, &bytes).map_err(|e| super::local(e.to_string()))?;
@@ -1194,13 +1196,13 @@ pub(super) async fn view_video(ctx: ToolContext<App>, args: Args) -> Result<Tool
                 let info = probe(&bins, &path, clock.left()).await?;
                 if !info.has_video {
                     return Ok(Reply::Text(format!(
-                        "Message {message_id}: the file has no video stream."
+                        "Error: Message {message_id}: the file has no video stream."
                     )));
                 }
                 if too_big(&info) {
                     return Ok(Reply::Text(format!(
-                        "Message {message_id}: {}x{} is above the {MAX_PIXELS} pixels per frame \
-                         view_video decodes.",
+                        "Error: Message {message_id}: {}x{} is above the {MAX_PIXELS} pixels per \
+                         frame view_video decodes.",
                         info.width.unwrap_or_default(),
                         info.height.unwrap_or_default()
                     )));
@@ -1208,7 +1210,7 @@ pub(super) async fn view_video(ctx: ToolContext<App>, args: Args) -> Result<Tool
                 let duration = info.duration.unwrap_or_else(|| file_duration(doc));
                 if duration == 0.0 && call.end.is_none() {
                     return Ok(Reply::Text(format!(
-                        "Message {message_id}: the video's length is unknown; pass end \
+                        "Error: Message {message_id}: the video's length is unknown; pass end \
                          (seconds) to say how far to look."
                     )));
                 }
@@ -1220,8 +1222,8 @@ pub(super) async fn view_video(ctx: ToolContext<App>, args: Args) -> Result<Tool
                 }
                 if window_end - window_start < 0.05 {
                     return Ok(Reply::Text(format!(
-                        "Empty window {}-{} s: start must be below end, and the video is {} s \
-                         long.",
+                        "Error: Empty window {}-{} s: start must be below end, and the video is {} \
+                         s long.",
                         format_g(window_start),
                         format_g(window_end),
                         format_g(duration)

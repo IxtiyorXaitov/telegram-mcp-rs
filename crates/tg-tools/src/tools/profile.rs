@@ -358,7 +358,7 @@ async fn delete_profile_photo(ctx: ToolContext<App>, args: Args) -> Result<Strin
                 Some(id) => Some(id),
                 None => {
                     return Ok(format!(
-                        "Invalid photo_id {}: expected the numeric id from list_photos.",
+                        "Error: Invalid photo_id {}: expected the numeric id from list_photos.",
                         tg_mcp::reprfmt::repr(raw)
                     ));
                 }
@@ -369,7 +369,7 @@ async fn delete_profile_photo(ctx: ToolContext<App>, args: Args) -> Result<Strin
             Some(id) => match id.as_i64() {
                 Some(id) => Some(id),
                 // No photo has an id outside int64.
-                None => return Ok(format!("No profile photo with id {id}.")),
+                None => return Ok(format!("Error: No profile photo with id {id}.")),
             },
         };
         let photo = match find_own_profile_photo(&acc, wanted_id).await {
@@ -378,8 +378,8 @@ async fn delete_profile_photo(ctx: ToolContext<App>, args: Args) -> Result<Strin
         };
         let Some(photo) = photo else {
             return Ok(match wanted_id {
-                None => "No profile photo to delete.".to_owned(),
-                Some(id) => format!("No profile photo with id {id}."),
+                None => "Error: No profile photo to delete.".to_owned(),
+                Some(id) => format!("Error: No profile photo with id {id}."),
             });
         };
         let req = functions::photos::DeletePhotos {

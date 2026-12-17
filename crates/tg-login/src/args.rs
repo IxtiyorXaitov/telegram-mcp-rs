@@ -1,4 +1,5 @@
-//! Command-line flags: `--web`, `--qr`, `--phone`, `--no-open` and `-h`/`--help`.
+//! Command-line flags: `--web`, `--qr`, `--phone`, `--no-open`, `--uninstall`, `--yes` and
+//! `-h`/`--help`.
 
 /// Program name used in usage and error lines.
 pub(crate) const PROG: &str = "telegram-mcp-login";
@@ -24,6 +25,11 @@ pub(crate) enum Command {
         /// Open the page in the default browser.
         open: bool,
     },
+    /// `--uninstall`: remove what telegram-mcp set up; `yes` skips the question.
+    Uninstall {
+        /// `--yes`: do not ask before removing.
+        yes: bool,
+    },
     /// `-h` / `--help`: print this text and exit with status 0.
     Help(String),
     /// Bad arguments: print this text to stderr and exit with status 2.
@@ -31,7 +37,7 @@ pub(crate) enum Command {
 }
 
 fn usage_line() -> String {
-    format!("usage: {PROG} [-h] [--web [--no-open] | --qr | --phone]")
+    format!("usage: {PROG} [-h] [--web [--no-open] | --qr | --phone | --uninstall [--yes]]")
 }
 
 /// The `--help` text.
@@ -46,7 +52,11 @@ pub(crate) fn help_text() -> String {
          --no-open   With --web, print the page address instead of opening it.\n  \
          --qr        Use Telegram QR login without prompting for a login method.\n  \
          --phone     Use phone number + verification code login without prompting\n              \
-         for a login method.\n",
+         for a login method.\n  \
+         --uninstall Remove what telegram-mcp set up on this computer: its entry in\n              \
+         your AI apps, its keychain items and the settings file. Lists what\n              \
+         is left to delete by hand (the programs themselves).\n  \
+         --yes       With --uninstall, do not ask before removing.\n",
         usage_line()
     )
 }
@@ -63,6 +73,7 @@ where
 {
     let mut method = Method::Ask;
     let (mut web, mut no_open) = (false, false);
+    let (mut uninstall, mut yes) = (false, false);
     let mut unknown: Vec<String> = Vec::new();
     for arg in args {
         let arg = arg.as_ref();
@@ -74,6 +85,14 @@ where
             }
             "--no-open" => {
                 no_open = true;
+                continue;
+            }
+            "--uninstall" => {
+                uninstall = true;
+                continue;
+            }
+            "--yes" => {
+                yes = true;
                 continue;
             }
             "--qr" => (Method::Qr, "--qr"),
@@ -100,6 +119,15 @@ where
     }
     if !unknown.is_empty() {
         return usage_error(&format!("unrecognized arguments: {}", unknown.join(" ")));
+    }
+    if uninstall {
+        if web || no_open || method != Method::Ask {
+            return usage_error("argument --uninstall: not allowed with other arguments");
+        }
+        return Command::Uninstall { yes };
+    }
+    if yes {
+        return usage_error("argument --yes: only allowed with argument --uninstall");
     }
     if web {
         if method != Method::Ask {
@@ -136,6 +164,14 @@ mod tests {
         assert_eq!(parse(["--no-open", "--web"]), Command::Web { open: false });
         assert!(matches!(parse(["--web", "--qr"]), Command::Usage(_)));
         assert!(matches!(parse(["--no-open"]), Command::Usage(_)));
+        assert_eq!(parse(["--uninstall"]), Command::Uninstall { yes: false });
+        assert_eq!(
+            parse(["--yes", "--uninstall"]),
+            Command::Uninstall { yes: true }
+        );
+        assert!(matches!(parse(["--uninstall", "--web"]), Command::Usage(_)));
+        assert!(matches!(parse(["--uninstall", "--qr"]), Command::Usage(_)));
+        assert!(matches!(parse(["--yes"]), Command::Usage(_)));
     }
 
     #[test]
@@ -145,7 +181,7 @@ mod tests {
         };
         assert!(
             text.starts_with(
-                "usage: telegram-mcp-login [-h] [--web [--no-open] | --qr | --phone]\n"
+                "usage: telegram-mcp-login [-h] [--web [--no-open] | --qr | --phone | --uninstall [--yes]]\n"
             )
         );
         assert!(text.contains("--qr        Use Telegram QR login"));
@@ -157,7 +193,7 @@ mod tests {
         assert_eq!(
             parse(["--qr", "--phone"]),
             Command::Usage(
-                "usage: telegram-mcp-login [-h] [--web [--no-open] | --qr | --phone]\n\
+                "usage: telegram-mcp-login [-h] [--web [--no-open] | --qr | --phone | --uninstall [--yes]]\n\
                  telegram-mcp-login: error: argument --phone: not allowed with argument --qr\n"
                     .into()
             )
@@ -165,7 +201,7 @@ mod tests {
         assert_eq!(
             parse(["--phone", "x", "--y"]),
             Command::Usage(
-                "usage: telegram-mcp-login [-h] [--web [--no-open] | --qr | --phone]\n\
+                "usage: telegram-mcp-login [-h] [--web [--no-open] | --qr | --phone | --uninstall [--yes]]\n\
                  telegram-mcp-login: error: unrecognized arguments: x --y\n"
                     .into()
             )

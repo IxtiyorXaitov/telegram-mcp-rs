@@ -366,7 +366,7 @@ fn choose_button<'k, 'a>(
             .and_then(|i| buttons.get(i));
         return found.ok_or_else(|| {
             format!(
-                "button_index out of range. Valid indices: 0-{}.",
+                "Error: button_index out of range. Valid indices: 0-{}.",
                 len.saturating_sub(1)
             )
         });
@@ -376,40 +376,42 @@ fn choose_button<'k, 'a>(
         .map(|b| format!("[{}] {}", b.index, sanitize_or_no_text(b.text(), 64)))
         .collect::<Vec<_>>()
         .join(", ");
-    Err(format!("Button not found. Available buttons: {available}"))
+    Err(format!(
+        "Error: Button not found. Available buttons: {available}"
+    ))
 }
 
 /// Why the tool does not press the button, `None` for a callback.
 fn unpressable_reason(button: &Button<'_>) -> Option<String> {
     if URL_KINDS.contains(&button.kind) {
         return Some(format!(
-            "Selected button opens a URL instead of sending a callback: {}",
+            "Error: Selected button opens a URL instead of sending a callback: {}",
             button.url().unwrap_or("")
         ));
     }
     if button.kind == "copy" {
         let copy = sanitize_user_content(button.copy_text(), 256, false);
         return Some(format!(
-            "Selected button copies text instead of sending a callback: {copy}"
+            "Error: Selected button copies text instead of sending a callback: {copy}"
         ));
     }
     if button.kind == "text" {
         return Some(
-            "Selected button is on a reply keyboard: pressing it sends its text as a message. \
-             Use send_message with the button text instead."
+            "Error: Selected button is on a reply keyboard: pressing it sends its text as a \
+             message. Use send_message with the button text instead."
                 .to_owned(),
         );
     }
     if button.kind == "callback" && button.requires_password() {
         return Some(
-            "Selected button asks for the account's two-step verification password, which \
+            "Error: Selected button asks for the account's two-step verification password, which \
              this tool does not send. Press it in a Telegram app."
                 .to_owned(),
         );
     }
     if !CALLBACK_KINDS.contains(&button.kind) {
         return Some(format!(
-            "Selected button ({}) does not send a callback to press.",
+            "Error: Selected button ({}) does not send a callback to press.",
             button.kind
         ));
     }
@@ -435,7 +437,7 @@ fn int_or_error(value: &Value, name: &str) -> Result<IntArg, String> {
                     .and_then(|i| i.as_i64())
                     .map_or(IntArg::Unusable, IntArg::Int))
             } else {
-                Err(format!("{name} must be an integer."))
+                Err(format!("Error: {name} must be an integer."))
             }
         }
         Value::Number(n) => Ok(n.as_i64().map_or(IntArg::Unusable, IntArg::Int)),
@@ -615,7 +617,7 @@ async fn press(acc: &Account, target: &Target, args: &Args) -> String {
     let button_text = button_text.as_str();
     let raw_index = raw_arg(args, "button_index");
     if button_text.is_none() && raw_index.is_null() {
-        return "Provide button_text or button_index to choose a button.".to_owned();
+        return "Error: Provide button_text or button_index to choose a button.".to_owned();
     }
     let message_id = match int_or_error(&raw_arg(args, "message_id"), "message_id") {
         Ok(v) => v,
@@ -639,14 +641,17 @@ async fn press(acc: &Account, target: &Target, args: &Args) -> String {
     let (entity, msg) = match run.await {
         Ok((e, Some(m))) => (e, m),
         Ok((_, None)) => {
-            return "No message with inline buttons found. Specify message_id to target a \
-                    specific message."
+            return "Error: No message with inline buttons found. Specify message_id to \
+                    target a specific message."
                 .to_owned();
         }
         Err(e) => return error_reply(TOOL, &e),
     };
     let Some(keyboard) = message_keyboard(&msg) else {
-        return format!("Message {} does not contain inline buttons.", msg.id());
+        return format!(
+            "Error: Message {} does not contain inline buttons.",
+            msg.id()
+        );
     };
     let button = match choose_button(&keyboard.buttons, button_text, button_index) {
         Ok(b) => b,
@@ -685,16 +690,18 @@ fn pressed_error(e: &tg_client::Error, message_id: i32) -> Option<String> {
     let class = tl_api::errors::classify(rpc.code, &rpc.message).class_name;
     match class {
         "BotResponseTimeoutError" => Some(
-            "The bot did not answer the button press in time. The press may still have \
+            "Error: The bot did not answer the button press in time. The press may still have \
              reached it: check the chat before pressing again."
                 .to_owned(),
         ),
         "DataInvalidError" => Some(
-            "Telegram refused the button's data; the keyboard has probably changed. Call \
+            "Error: Telegram refused the button's data; the keyboard has probably changed. Call \
              list_inline_buttons again."
                 .to_owned(),
         ),
-        "MessageIdInvalidError" => Some(format!("Message {message_id} is no longer in this chat.")),
+        "MessageIdInvalidError" => Some(format!(
+            "Error: Message {message_id} is no longer in this chat."
+        )),
         _ => None,
     }
 }
@@ -837,20 +844,20 @@ mod tests {
         );
         assert_eq!(
             choose_button(&kb.buttons, Some("nope"), Some(5)).unwrap_err(),
-            "button_index out of range. Valid indices: 0-2."
+            "Error: button_index out of range. Valid indices: 0-2."
         );
         assert_eq!(
             choose_button(&kb.buttons, Some(""), None).unwrap_err(),
-            "Button not found. Available buttons: [0] Yes, [1] <no text>, [2] G"
+            "Error: Button not found. Available buttons: [0] Yes, [1] <no text>, [2] G"
         );
         assert!(
             unpressable_reason(&kb.buttons[0])
                 .unwrap()
-                .starts_with("Selected button asks")
+                .starts_with("Error: Selected button asks")
         );
         assert_eq!(
             unpressable_reason(&kb.buttons[1]).unwrap(),
-            "Selected button opens a URL instead of sending a callback: https://x.test"
+            "Error: Selected button opens a URL instead of sending a callback: https://x.test"
         );
         assert!(unpressable_reason(&kb.buttons[2]).is_none());
         assert!(keyboard_of(&message(None)).is_none());
@@ -896,7 +903,7 @@ mod tests {
         assert!(
             unpressable_reason(&kb.buttons[0])
                 .unwrap()
-                .starts_with("Selected button is on a reply keyboard")
+                .starts_with("Error: Selected button is on a reply keyboard")
         );
     }
 
@@ -908,7 +915,7 @@ mod tests {
         ));
         assert_eq!(
             int_or_error(&json!("-1"), "message_id").err().unwrap(),
-            "message_id must be an integer."
+            "Error: message_id must be an integer."
         );
         assert!(matches!(int_or_error(&Value::Null, "x"), Ok(IntArg::None)));
     }

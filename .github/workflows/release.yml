@@ -1,8 +1,9 @@
-# Release: pushing a tag vX.Y.Z builds telegram-mcp and telegram-mcp-login for the four targets
+# Release: pushing a tag vX.Y.Z builds telegram-mcp and telegram-mcp-login for every target below
 # and publishes them as a GitHub release, with install links and the version's CHANGELOG.md
 # section as its notes. Asset names carry no version, so
 # releases/latest/download/telegram-mcp-<target>.tar.gz (the links on the site) always points
-# at the newest build.
+# at the newest build. The build matrix matches the one in ci.yml, so CI builds every target
+# the same way before a tag is pushed.
 name: Release
 
 on:
@@ -30,14 +31,21 @@ jobs:
         include:
           - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu, archive: tar.gz }
           - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, archive: tar.gz }
+          # Static builds for musl systems (Alpine) and glibc older than the gnu builds need.
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-musl, archive: tar.gz }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl, archive: tar.gz }
           - { os: macos-latest, target: aarch64-apple-darwin, archive: tar.gz }
+          # Intel Macs, cross-compiled on the Apple silicon runner.
+          - { os: macos-latest, target: x86_64-apple-darwin, archive: tar.gz }
           - { os: windows-latest, target: x86_64-pc-windows-msvc, archive: zip }
+          # Cross-compiled on the x64 runner, whose Visual Studio has the ARM64 tools.
+          - { os: windows-latest, target: aarch64-pc-windows-msvc, archive: zip }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
-      - name: Toolchain
-        shell: bash
-        run: rustup target add ${{ matrix.target }}
+      - uses: ./.github/actions/rust-target
+        with:
+          target: ${{ matrix.target }}
       - name: Version matches the tag
         shell: bash
         run: |
@@ -56,6 +64,9 @@ jobs:
             exit 1
           fi
           cargo build --release --locked --target ${{ matrix.target }} -p telegram-mcp -p telegram-mcp-login
+      - name: Check the programs
+        shell: bash
+        run: sh .github/scripts/check-build.sh ${{ matrix.target }} target/${{ matrix.target }}/release
       - name: Package
         shell: bash
         run: |

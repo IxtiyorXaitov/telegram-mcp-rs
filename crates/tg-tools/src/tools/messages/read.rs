@@ -195,7 +195,7 @@ async fn get_messages_body(
     };
     if messages.is_empty() {
         if !missing.is_empty() {
-            return Ok(format!("Not found: {}", int_list(&missing)));
+            return Ok(format!("Error: Not found: {}", int_list(&missing)));
         }
         return Ok("No messages found for this page.".into());
     }
@@ -222,7 +222,7 @@ async fn get_messages_body(
 
 /// The error for a day argument that is not `YYYY-MM-DD`.
 pub(crate) fn day_format_error(name: &str) -> String {
-    format!("Invalid {name} format. Use YYYY-MM-DD.")
+    format!("Error: Invalid {name} format. Use YYYY-MM-DD.")
 }
 
 /// Days in a month of the proleptic Gregorian calendar.
@@ -554,7 +554,7 @@ async fn context_body(
         .await?;
     let Some(central) = central else {
         return Ok(format!(
-            "Message with ID {message_id} not found in chat {target}."
+            "Error: Message with ID {message_id} not found in chat {target}."
         ));
     };
     if !in_allowed_topics(&central, &allowed) {
