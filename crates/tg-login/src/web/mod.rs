@@ -5,11 +5,15 @@
 //! on the loopback address, answers only requests for its own host name, and every API call
 //! carries a token that exists only in the address printed (and opened) at start.
 
-mod clients;
+mod chats;
+pub(crate) mod clients;
+pub(crate) mod config_file;
+mod folders;
 mod login;
 #[cfg(test)]
 mod route_tests;
 pub(crate) mod settings;
+mod update;
 
 use std::ffi::OsString;
 use std::path::PathBuf;
@@ -28,7 +32,6 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use tg_client::Entity;
 use tg_core::secrets::SecretStore;
 use tl_api::{enums, functions};
 use tokio::sync::{Mutex, Notify};
@@ -39,8 +42,6 @@ include!(concat!(env!("OUT_DIR"), "/assets.rs"));
 
 /// The page stops after this long without a request.
 const IDLE_LIMIT: Duration = Duration::from_hours(1);
-/// Most dialogs listed for the chat picker.
-const DIALOG_LIMIT: i64 = 1000;
 /// How long connecting and logging out may each take before the page offers to remove the
 /// account locally.
 const LOGOUT_LIMIT: Duration = Duration::from_secs(15);
@@ -90,6 +91,8 @@ pub(crate) struct Setup {
     next_login: u64,
     /// A logged-in client for the chat picker, with its account label.
     chats: Option<(String, Arc<TgClient>)>,
+    /// The chat list of the picker, loaded as the user scrolls.
+    pager: Option<Arc<chats::Pager>>,
 }
 
 /// A lookup of environment variables.
@@ -220,6 +223,7 @@ async fn serve(env: Env, open: bool) -> ExitCode {
     if let Some(l) = setup.login.take() {
         l.stop(true);
     }
+    setup.pager = None;
     if let Some((_, client)) = setup.chats.take() {
         client.disconnect().await;
     }
@@ -266,8 +270,11 @@ fn routes(app: Arc<App>) -> Router {
         .route("/accounts/remove", post(remove_account))
         .route("/chats", post(chats))
         .route("/access", post(set_access))
+        .route("/folders", post(set_folders))
         .route("/clients", get(client_list))
         .route("/clients/{id}", post(connect_client))
+        .route("/clients/{id}/disconnect", post(disconnect_client))
+        .route("/update", get(update_notice))
         .route("/finish", post(finish))
         .route_layer(middleware::from_fn_with_state(
             Arc::clone(&app),
@@ -461,6 +468,8 @@ async fn state(State(app): State<Arc<App>>) -> Reply {
         "credentials": creds.as_ref().map(|(c, from)| json!({ "api_id": c.api_id, "from": from })),
         "accounts": accounts,
         "access": settings::access(&saved),
+        "folders": folders::saved(&saved),
+        "folder_suggestions": folders::suggestions(|k| std::env::var(k).ok()),
         "login": login,
         "server": { "path": server.display().to_string(), "found": server.is_file() },
         "keychain_read": reading,
@@ -560,8 +569,43 @@ async fn login_start(State(app): State<Arc<App>>, Json(input): Json<StartIn>) ->
             if label.is_empty() { "main" } else { &label }
         )));
     }
+    let others = settings::accounts(&settings::read(&app))
+        .iter()
+        .any(|l| *l != label);
+    if others && let Some(message) = mismatch(saved_credentials(&app).await.as_ref(), &creds) {
+        return Err(Failure::conflict(message));
+    }
     let step = login::start(&app, creds, label, input.method == "qr").await?;
     Ok(step_json(&step))
+}
+
+/// The API ID and hash in the settings file; the hash is `None` when it cannot be read.
+async fn saved_credentials(app: &App) -> Option<(i32, Option<String>)> {
+    let id = settings::read(app)
+        .get("TELEGRAM_API_ID")
+        .and_then(|v| v.trim().parse().ok())?;
+    let hash = settings::value(app, "TELEGRAM_API_HASH")
+        .await
+        .ok()
+        .flatten();
+    Some((id, hash))
+}
+
+/// Why `creds` cannot be used for one more account: the server uses one API ID and hash for
+/// every account, and the saved accounts use `saved`.
+fn mismatch(saved: Option<&(i32, Option<String>)>, creds: &Credentials) -> Option<String> {
+    let (id, hash) = saved?;
+    let same = *id == creds.api_id
+        && hash
+            .as_deref()
+            .is_none_or(|h| h.trim().eq_ignore_ascii_case(&creds.api_hash));
+    (!same).then(|| {
+        format!(
+            "Your saved accounts use the API ID {id}, and telegram-mcp uses one API ID and hash \
+             for all accounts. Log in with the same pair (go back and enter it under Developer \
+             mode), or remove the other accounts first."
+        )
+    })
 }
 
 #[derive(Deserialize)]
@@ -677,6 +721,9 @@ async fn remove_account(State(app): State<Arc<App>>, Json(input): Json<RemoveIn>
     let var = text::env_var_name(&label);
     let client = {
         let mut setup = app.setup.lock().await;
+        if setup.pager.as_ref().is_some_and(|p| p.label == label) {
+            setup.pager = None;
+        }
         if setup.chats.as_ref().is_some_and(|(l, _)| *l == label) {
             setup.chats.take().map(|(_, c)| c)
         } else {
@@ -804,61 +851,40 @@ async fn chat_client(app: &Arc<App>, label: &str) -> Result<Arc<TgClient>, Failu
     Ok(client)
 }
 
-#[derive(Serialize)]
-struct ChatView {
-    id: i64,
-    title: String,
-    kind: &'static str,
-    username: Option<String>,
+#[derive(Deserialize)]
+struct ChatsIn {
+    #[serde(default)]
+    label: String,
+    /// Search text; without it, a page of the chat list.
+    #[serde(default)]
+    query: String,
+    #[serde(default)]
+    offset: usize,
 }
 
-fn chat_view(entity: &Entity, id: i64, title: String) -> ChatView {
-    let (kind, username) = match entity {
-        Entity::User(u) => (
-            if u.is_self {
-                "saved"
-            } else if u.bot {
-                "bot"
-            } else {
-                "user"
-            },
-            u.username.clone(),
-        ),
-        Entity::Chat(enums::Chat::Channel(c)) => (
-            if c.megagroup { "group" } else { "channel" },
-            c.username.clone(),
-        ),
-        Entity::Chat(enums::Chat::ChannelForbidden(c)) => {
-            (if c.megagroup { "group" } else { "channel" }, None)
-        }
-        Entity::Chat(_) => ("group", None),
-    };
-    ChatView {
-        id,
-        title,
-        kind,
-        username,
-    }
-}
-
-async fn chats(State(app): State<Arc<App>>, Json(input): Json<LabelIn>) -> Reply {
+/// A page of the chat list, or the chats matching `query`.
+async fn chats(State(app): State<Arc<App>>, Json(input): Json<ChatsIn>) -> Reply {
     let label = text::canonical_label(&input.label);
     let client = chat_client(&app, &label).await?;
-    let params = tg_client::DialogParams {
-        limit: Some(DIALOG_LIMIT),
-        ..tg_client::DialogParams::default()
-    };
-    let dialogs = match client.iter_dialogs(params).await {
-        Ok(it) => it.collect().await,
-        Err(e) => Err(e),
+    let pager = {
+        let mut setup = app.setup.lock().await;
+        let fresh = setup
+            .pager
+            .as_ref()
+            .is_none_or(|p| !p.serves(&label, &client));
+        if fresh {
+            setup.pager = Some(Arc::new(chats::Pager::start(label.clone(), client)));
+        }
+        setup.pager.clone()
     }
-    .map_err(|e| Failure::unavailable(format!("The chat list could not be loaded: {e}")))?;
-    let list: Vec<ChatView> = dialogs
-        .iter()
-        .filter(|d| d.id() != 0)
-        .map(|d| chat_view(&d.entity, d.id(), d.name()))
-        .collect();
-    Ok(Json(json!({ "chats": list })))
+    .ok_or_else(|| Failure::unavailable("The chat list could not be started."))?;
+    let page = if input.query.trim().is_empty() {
+        pager.page(input.offset, chats::PAGE).await
+    } else {
+        pager.search(input.query).await
+    }
+    .map_err(Failure::unavailable)?;
+    Ok(Json(serde_json::to_value(page).unwrap_or(Value::Null)))
 }
 
 #[derive(Deserialize)]
@@ -876,6 +902,25 @@ async fn set_access(State(app): State<Arc<App>>, Json(input): Json<AccessIn>) ->
         changes.iter().map(|(k, v)| (*k, v.as_deref())).collect();
     settings::save(&app, &changes).await?;
     Ok(Json(settings::access(&settings::read(&app))))
+}
+
+#[derive(Deserialize)]
+struct FoldersIn {
+    folders: Vec<String>,
+}
+
+/// Saves the folders the assistant may use; new ones must exist.
+async fn set_folders(State(app): State<Arc<App>>, Json(input): Json<FoldersIn>) -> Reply {
+    let changes = folders::changes(&settings::read(&app), &input.folders, |k| {
+        std::env::var(k).ok()
+    })
+    .map_err(Failure::bad)?;
+    let changes: Vec<(&str, Option<&str>)> =
+        changes.iter().map(|(k, v)| (*k, v.as_deref())).collect();
+    settings::save(&app, &changes).await?;
+    Ok(Json(
+        json!({ "folders": folders::saved(&settings::read(&app)) }),
+    ))
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -918,6 +963,27 @@ async fn connect_client(State(app): State<Arc<App>>, UrlPath(id): UrlPath<String
     ))
 }
 
+async fn disconnect_client(State(app): State<Arc<App>>, UrlPath(id): UrlPath<String>) -> Reply {
+    let target = clients::targets(&*app.vars)
+        .into_iter()
+        .find(|t| t.id() == id)
+        .ok_or_else(|| Failure::bad("Unknown client."))?;
+    let message = target.disconnect().await?;
+    Ok(Json(
+        json!({ "message": message, "client": target.view().await }),
+    ))
+}
+
+/// A newer release, if there is one; the page asks once when it loads.
+async fn update_notice(State(app): State<Arc<App>>) -> Reply {
+    let found = if update::disabled(app.env.get(update::OPT_OUT).as_deref()) {
+        None
+    } else {
+        update::check(update::LATEST, env!("CARGO_PKG_VERSION"), update::TIMEOUT).await
+    };
+    Ok(Json(json!({ "update": found })))
+}
+
 async fn finish(State(app): State<Arc<App>>) -> Reply {
     app.stop.notify_one();
     Ok(Json(Value::Null))
@@ -935,6 +1001,32 @@ mod tests {
         assert!(bundled_credentials(Some("123"), None).is_none());
         assert!(bundled_credentials(Some("-1"), Some(&hash)).is_none());
         assert!(bundled_credentials(Some("123"), Some("invalid")).is_none());
+    }
+
+    #[test]
+    fn another_account_must_use_the_saved_pair() {
+        let creds = |id, hash: &str| Credentials {
+            api_id: id,
+            api_hash: hash.to_owned(),
+        };
+        let hash = "a".repeat(32);
+        assert_eq!(mismatch(None, &creds(5, &hash)), None);
+        assert_eq!(
+            mismatch(Some(&(5, Some(hash.clone()))), &creds(5, &hash)),
+            None
+        );
+        assert_eq!(
+            mismatch(Some(&(5, Some(hash.to_uppercase()))), &creds(5, &hash)),
+            None
+        );
+        // An unreadable hash compares by the ID alone.
+        assert_eq!(mismatch(Some(&(5, None)), &creds(5, &hash)), None);
+        assert!(
+            mismatch(Some(&(5, Some(hash.clone()))), &creds(6, &hash))
+                .is_some_and(|m| m.contains("API ID 5"))
+        );
+        assert!(mismatch(Some(&(5, Some(hash))), &creds(5, &"b".repeat(32))).is_some());
+        assert!(mismatch(Some(&(5, None)), &creds(6, "x")).is_some());
     }
 
     #[test]

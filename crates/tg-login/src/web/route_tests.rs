@@ -1824,7 +1824,7 @@ async fn a_saved_session_lists_the_account_and_its_chats() {
             { "id": -1_000_000_000_100_i64, "title": "News", "kind": "channel", "username": "news" },
             { "id": -1_000_000_000_200_i64, "title": "Team", "kind": "group", "username": null },
             { "id": -300, "title": "Family", "kind": "group", "username": null },
-        ] })
+        ], "more": false })
     );
     // One connection serves both: the session was checked once, then its client kept.
     assert_eq!(tg.sent("users.getUsers").len(), 2);

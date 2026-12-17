@@ -88,6 +88,10 @@ export interface State {
   credentials: { api_id: number; from: 'page' | 'saved' | 'app' } | null;
   accounts: { label: string }[];
   access: Access;
+  // Folders the assistant may read and save files in, as saved.
+  folders: string[];
+  // Common folders that exist on this computer.
+  folder_suggestions: { name: string; path: string }[];
   login: Step | null;
   server: { path: string; found: boolean };
   // The first read of the saved secrets from the system keychain.
@@ -112,6 +116,8 @@ export interface Client {
   name: string;
   detected: boolean;
   connected: boolean;
+  // The entry starts telegram-mcp; another program's entry is never removed.
+  ours: boolean;
   location: string;
 }
 

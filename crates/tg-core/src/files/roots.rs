@@ -381,26 +381,32 @@ pub fn decide_effective_roots(config: &RootsConfig, outcome: RootsOutcome) -> Ef
     }
 }
 
-/// The refusal text when no roots are available, by status.
+/// What a refusal tells the user to do: choose the folders on the setup page.
+const OPEN_SETUP: &str = "To choose the folders the assistant may read and save files in, run \
+                          `telegram-mcp-login --web` in a terminal and add them under Folders, \
+                          then restart this app.";
+
+/// The refusal text when no roots are available, by status. The assistant usually passes it
+/// on, so it is written for the person at the keyboard.
 #[must_use]
 pub fn roots_error_message(tool: &str, status: RootsStatus) -> String {
     match status {
         RootsStatus::ClientDenyAll => format!(
-            "{tool} is disabled because the client provided an empty MCP Roots list (deny-all)."
+            "{tool} cannot use files: this app shares no folders with telegram-mcp. {OPEN_SETUP} \
+             (Technical: the client sent an empty MCP Roots list.)"
         ),
         RootsStatus::Error => format!(
-            "{tool} is disabled because MCP Roots could not be verified safely. Check MCP \
-             client/server logs."
+            "{tool} cannot use files: telegram-mcp could not check which folders this app \
+             shares, so it uses none. {OPEN_SETUP} (Technical: the MCP roots/list request \
+             failed; see the server log.)"
         ),
         RootsStatus::Timeout => format!(
-            "{tool} is disabled because the MCP client never answered the roots/list request. \
-             Configure server CLI roots and set TELEGRAM_SERVER_ROOTS_ONLY=1 (skip roots/list) \
-             or TELEGRAM_ALLOW_SERVER_ROOTS_FALLBACK=1, or raise \
-             TELEGRAM_ROOTS_TIMEOUT_SECONDS."
+            "{tool} cannot use files: this app did not say which folders it shares. \
+             {OPEN_SETUP} (Technical: the client never answered roots/list; \
+             TELEGRAM_ROOTS_TIMEOUT_SECONDS sets how long to wait.)"
         ),
         _ => format!(
-            "{tool} is disabled until allowed roots are configured. Provide server CLI roots \
-             and/or client MCP Roots."
+            "{tool} cannot use files yet: no folders are shared with telegram-mcp. {OPEN_SETUP}"
         ),
     }
 }
@@ -714,22 +720,28 @@ mod tests {
     #[test]
     fn error_messages() {
         let msg = |s| roots_error_message("send_file", s);
-        assert_eq!(
-            msg(RootsStatus::ClientDenyAll),
-            "send_file is disabled because the client provided an empty MCP Roots list (deny-all)."
-        );
-        assert_eq!(
-            msg(RootsStatus::Error),
-            "send_file is disabled because MCP Roots could not be verified safely. Check MCP client/server logs."
-        );
-        assert_eq!(
-            msg(RootsStatus::Timeout),
-            "send_file is disabled because the MCP client never answered the roots/list request. Configure server CLI roots and set TELEGRAM_SERVER_ROOTS_ONLY=1 (skip roots/list) or TELEGRAM_ALLOW_SERVER_ROOTS_FALLBACK=1, or raise TELEGRAM_ROOTS_TIMEOUT_SECONDS."
-        );
+        let setup = "To choose the folders the assistant may read and save files in, run \
+                     `telegram-mcp-login --web` in a terminal and add them under Folders, then \
+                     restart this app.";
         assert_eq!(
             msg(RootsStatus::NotConfigured),
-            "send_file is disabled until allowed roots are configured. Provide server CLI roots and/or client MCP Roots."
+            format!(
+                "send_file cannot use files yet: no folders are shared with telegram-mcp. {setup}"
+            )
         );
+        assert_eq!(
+            msg(RootsStatus::ClientDenyAll),
+            format!(
+                "send_file cannot use files: this app shares no folders with telegram-mcp. {setup} \
+                 (Technical: the client sent an empty MCP Roots list.)"
+            )
+        );
+        assert!(msg(RootsStatus::Error).contains("could not check which folders"));
+        assert!(msg(RootsStatus::Timeout).contains("TELEGRAM_ROOTS_TIMEOUT_SECONDS"));
+        for status in [RootsStatus::Error, RootsStatus::Timeout] {
+            assert!(msg(status).starts_with("send_file cannot use files: "));
+            assert!(msg(status).contains(setup));
+        }
         let statuses = [
             RootsStatus::Ready,
             RootsStatus::NotConfigured,

@@ -8,6 +8,7 @@ license.workspace = true
 publish = false
 
 [dependencies]
+tg-perms.workspace = true
 tg-crypto.workspace = true
 tokio = { workspace = true, features = ["rt", "sync", "time", "macros"] }
 redb = { workspace = true, features = ["std"] }

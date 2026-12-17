@@ -1214,6 +1214,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "jsonc-parser"
+version = "0.34.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "37d02357f104f0cb7ef2b2d8c18b814af0350311618e8741ffb201d834fcc3f7"
+
+[[package]]
 name = "keyring-core"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2346,7 +2352,9 @@ dependencies = [
  "axum",
  "getrandom 0.4.4",
  "hex",
+ "jsonc-parser",
  "qrcode",
+ "reqwest",
  "serde",
  "serde_json",
  "tempfile",
@@ -2424,6 +2432,7 @@ dependencies = [
  "serde",
  "serde_json",
  "tempfile",
+ "tg-perms",
  "thiserror",
  "tl-api",
  "tracing",
@@ -2516,6 +2525,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "tg-perms"
+version = "0.3.1"
+dependencies = [
+ "tempfile",
+ "tracing",
+]
+
+[[package]]
 name = "tg-session"
 version = "0.3.1"
 dependencies = [
@@ -2530,6 +2547,7 @@ dependencies = [
  "serde_json",
  "tempfile",
  "tg-crypto",
+ "tg-perms",
  "thiserror",
  "tokio",
  "tracing",

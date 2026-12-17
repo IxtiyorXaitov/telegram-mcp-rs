@@ -6,6 +6,7 @@
   import Check from '@lucide/svelte/icons/check';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import Copy from '@lucide/svelte/icons/copy';
+  import Folder from '@lucide/svelte/icons/folder';
   import FolderLock from '@lucide/svelte/icons/folder-lock';
   import Moon from '@lucide/svelte/icons/moon';
   import Phone from '@lucide/svelte/icons/phone';
@@ -15,6 +16,7 @@
   import Sun from '@lucide/svelte/icons/sun';
   import Terminal from '@lucide/svelte/icons/terminal';
   import Trash from '@lucide/svelte/icons/trash';
+  import Unplug from '@lucide/svelte/icons/unplug';
   import X from '@lucide/svelte/icons/x';
   import Avatar from '../components/Avatar.svelte';
   import Button from '../components/Button.svelte';
@@ -36,6 +38,7 @@
     type State,
   } from '../lib/api';
   import { kindText } from '../lib/chats';
+  import { newerVersion, type Update } from '../lib/update';
   import { theme, toggleTheme } from '../lib/theme.svelte';
 
   interface Props {
@@ -56,26 +59,46 @@
   let accounts = $state<Record<string, Account | { error: string; status: number }>>({});
   let access = $state<Access>({ mode: 'all', chats: [] });
   let chats = $state<Chat[] | null>(null);
+  let moreChats = $state(false);
+  let loadingMore = $state(false);
+  // Every chat seen so far (pages and searches), so chosen chats keep their names.
+  let known = $state(new Map<number, Chat>());
   let chatsError = $state('');
   let picker = $state(false);
   let clients = $state<Client[] | null>(null);
   let snippet = $state('');
   let showSnippet = $state(false);
   let connecting = $state('');
+  let disconnecting = $state<Client | null>(null);
+  let disconnectBusy = $state(false);
   let adding = $state(false);
   let newLabel = $state('');
   let removing = $state<string | null>(null);
   let removeBusy = $state(false);
   let removeFailed = $state<{ label: string; message: string } | null>(null);
   let advanced = $state(false);
+  let update = $state<Update | null>(null);
+  let folders = $state<string[]>([]);
+  let addingFolder = $state(false);
+  let folderPath = $state('');
+  let folderError = $state('');
+  let folderBusy = $state(false);
   let finishing = $state(false);
 
   $effect.pre(() => {
     access = { ...info.access, chats: [...info.access.chats] };
   });
 
+  $effect.pre(() => {
+    folders = [...info.folders];
+  });
+
+  const folderChoices = $derived(
+    info.folder_suggestions.filter((s) => !folders.includes(s.path)),
+  );
+
   const me = $derived(accounts[main]);
-  const chatById = $derived(new Map((chats ?? []).map((c) => [c.id, c])));
+  const chatById = $derived(known);
   const chosenIds = $derived(access.chats.filter((c): c is number => typeof c === 'number'));
   // Entries such as @team or -100123:4 that were written by hand: the picker does not list
   // them, so they are kept as they are.
@@ -92,13 +115,46 @@
     }
   }
 
+  type ChatPage = { chats: Chat[]; more: boolean };
+
+  function remember(list: Chat[]) {
+    const next = new Map(known);
+    for (const c of list) next.set(c.id, c);
+    known = next;
+  }
+
   async function loadChats() {
     chatsError = '';
     try {
-      chats = (await post<{ chats: Chat[] }>('/chats', { label: main })).chats;
+      const page = await post<ChatPage>('/chats', { label: main, offset: 0 });
+      chats = page.chats;
+      moreChats = page.more;
+      remember(page.chats);
     } catch (err) {
       chatsError = (err as Error).message;
     }
+  }
+
+  async function loadMoreChats() {
+    if (loadingMore || !moreChats || chats === null) return;
+    loadingMore = true;
+    try {
+      const page = await post<ChatPage>('/chats', { label: main, offset: chats.length });
+      const seen = new Set(chats.map((c) => c.id));
+      chats = [...chats, ...page.chats.filter((c) => !seen.has(c.id))];
+      moreChats = page.more;
+      remember(page.chats);
+    } catch (err) {
+      toast((err as Error).message, true);
+    } finally {
+      loadingMore = false;
+    }
+  }
+
+  async function searchChats(query: string): Promise<Chat[]> {
+    const page = await post<ChatPage>('/chats', { label: main, query });
+    remember(page.chats);
+    return page.chats;
   }
 
   async function loadClients() {
@@ -111,6 +167,7 @@
     for (const label of labels) loadAccount(label);
     loadClients().catch((err) => toast((err as Error).message, true));
     if (access.mode !== 'all') loadChats();
+    newerVersion().then((u) => (update = u));
   });
 
   async function saveAccess(mode: Access['mode'], ids: (number | string)[]) {
@@ -160,6 +217,59 @@
       toast((err as Error).message, true);
     } finally {
       connecting = '';
+    }
+  }
+
+  async function disconnect(client: Client) {
+    disconnectBusy = true;
+    try {
+      const res = await post<{ message: string; client: Client }>(
+        `/clients/${client.id}/disconnect`,
+      );
+      clients = (clients ?? []).map((c) => (c.id === client.id ? res.client : c));
+      toast(res.message);
+    } catch (err) {
+      toast((err as Error).message, true);
+    } finally {
+      disconnectBusy = false;
+      disconnecting = null;
+    }
+  }
+
+  // Saves the folder list; returns the error message, if any.
+  async function saveFolders(list: string[]): Promise<string> {
+    folderBusy = true;
+    try {
+      folders = (await post<{ folders: string[] }>('/folders', { folders: list })).folders;
+      toast('Saved. Restart your AI apps to use it.');
+      onchanged();
+      return '';
+    } catch (err) {
+      return (err as Error).message;
+    } finally {
+      folderBusy = false;
+    }
+  }
+
+  async function addFolder(path: string) {
+    folderError = await saveFolders([...folders, path]);
+    if (!folderError) {
+      addingFolder = false;
+      folderPath = '';
+    }
+  }
+
+  async function removeFolder(path: string) {
+    const error = await saveFolders(folders.filter((f) => f !== path));
+    if (error) toast(error, true);
+  }
+
+  async function copyText(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast('Copied to clipboard');
+    } catch {
+      toast('Select the text and copy it.', true);
     }
   }
 
@@ -236,6 +346,7 @@
   };
 
   function clientSubtitle(c: Client): string {
+    if (c.connected && !c.ours) return 'Uses another server named telegram';
     if (c.connected) return 'Connected';
     return c.detected ? 'Found on this computer' : 'Not found on this computer';
   }
@@ -263,6 +374,23 @@
   </header>
 
   <div class="scroll">
+    {#if update}
+      <section class="update" transition:slide={{ duration: 200 }} aria-live="polite">
+        <p>
+          <strong>A newer version is available: {update.version}</strong> (this one is {info.version}).
+          To update, run this in a terminal, then open this page again:
+        </p>
+        <pre>{update.command}</pre>
+        <div class="update-actions">
+          <Button variant="tint" size="small" onclick={() => update && copyText(update.command)}>
+            <Copy size={18} /> Copy
+          </Button>
+          {#if update.url}
+            <a href={update.url} target="_blank" rel="noreferrer">What's new</a>
+          {/if}
+        </div>
+      </section>
+    {/if}
     <section class="profile">
       {#if me && 'name' in me}
         <Avatar title={me.name} id={me.id} size={7.5} />
@@ -382,6 +510,43 @@
       <p class="footnote">{accessText[access.mode]}</p>
     </section>
 
+    <section class="section" aria-labelledby="folders-title">
+      <h3 class="section-title" id="folders-title">Folders the assistant may read and save files in</h3>
+      {#each folders as folder (folder)}
+        <ListItem title={folder.split(/[\\/]/).filter(Boolean).pop() ?? folder} subtitle={folder}>
+          {#snippet icon()}<Folder />{/snippet}
+          {#snippet trailing()}
+            <Button
+              variant="text"
+              round
+              aria-label="Stop sharing {folder}"
+              disabled={folderBusy}
+              onclick={() => removeFolder(folder)}
+            >
+              <X size={20} />
+            </Button>
+          {/snippet}
+        </ListItem>
+      {/each}
+      <ListItem
+        primary
+        onclick={() => {
+          folderError = '';
+          addingFolder = true;
+        }}
+        title="Add folder"
+      >
+        {#snippet icon()}<Plus />{/snippet}
+      </ListItem>
+      <p class="footnote">
+        {folders.length
+          ? 'The assistant can open files in these folders to send them, and saves downloads there. Nothing outside them.'
+          : 'No folders yet, so the assistant cannot send or save files. Add one, such as Downloads.'}
+        An app that shares its own folders with telegram-mcp, such as an open project, uses those
+        instead.
+      </p>
+    </section>
+
     <section class="section" aria-labelledby="apps-title">
       <h3 class="section-title" id="apps-title">Connect your AI apps</h3>
       {#if !info.server.found}
@@ -399,8 +564,17 @@
               <Avatar title={client.name} id={client.name.length * 3 + client.id.length} size={2.625} />
             {/snippet}
             {#snippet trailing()}
-              {#if client.connected}
+              {#if client.connected && client.ours}
                 <span class="connected" aria-label="Connected"><Check size={22} /></span>
+                <Button
+                  variant="text"
+                  round
+                  aria-label="Disconnect {client.name}"
+                  title="Disconnect"
+                  onclick={() => (disconnecting = client)}
+                >
+                  <Unplug size={20} />
+                </Button>
               {:else if client.detected}
                 <Button
                   variant="tint"
@@ -409,7 +583,7 @@
                   disabled={!info.server.found || (!!connecting && connecting !== client.id)}
                   onclick={() => connect(client)}
                 >
-                  Connect
+                  {client.connected ? 'Replace' : 'Connect'}
                 </Button>
               {/if}
             {/snippet}
@@ -432,8 +606,9 @@
         {/if}
       {/if}
       <p class="footnote">
-        Each app gets one entry named telegram that starts telegram-mcp. Your session stays on this
-        computer.
+        Each app gets one entry named telegram that starts telegram-mcp; comments and other
+        settings in its file stay as they are, and the file's first version is kept as a .bak
+        copy. Your session stays on this computer.
       </p>
     </section>
 
@@ -505,6 +680,11 @@
               ? 'Your session is kept in the system keychain. The settings file holds only the other settings.'
               : 'Your session is kept in a private file that only you can read.'}
           </p>
+          <p class="footnote">
+            To remove telegram-mcp from this computer, run <code>telegram-mcp-login --uninstall</code>
+            in a terminal. It takes telegram-mcp out of your AI apps and deletes its settings and
+            keychain items, then lists what is left to delete by hand.
+          </p>
         </div>
       {/if}
     </section>
@@ -515,10 +695,15 @@
   open={picker}
   title={access.mode === 'block' ? 'Hidden chats' : 'Chosen chats'}
   {chats}
+  more={moreChats}
+  {loadingMore}
+  {known}
   error={chatsError}
   chosen={chosenIds}
   onclose={closePicker}
   onretry={loadChats}
+  onmore={loadMoreChats}
+  onsearch={searchChats}
   onsave={(ids) => {
     picker = false;
     saveAccess(access.mode === 'all' ? 'allow' : access.mode, [...ids, ...writtenEntries]);
@@ -553,6 +738,60 @@
   {/snippet}
 </Modal>
 
+<Modal open={addingFolder} title="Add folder" onclose={() => !folderBusy && (addingFolder = false)}>
+  {#if folderChoices.length}
+    <div class="folder-choices">
+      {#each folderChoices as choice (choice.path)}
+        <ListItem
+          title={choice.name}
+          subtitle={choice.path}
+          disabled={folderBusy}
+          onclick={() => addFolder(choice.path)}
+        >
+          {#snippet icon()}<Folder />{/snippet}
+        </ListItem>
+      {/each}
+    </div>
+  {/if}
+  <form
+    class="modal-form"
+    onsubmit={(e) => {
+      e.preventDefault();
+      if (folderPath.trim()) addFolder(folderPath);
+    }}
+  >
+    <p class="modal-text">
+      {folderChoices.length ? 'Or type' : 'Type'} the full path of a folder on this computer, such as
+      {info.os === 'windows' ? 'C:\\Users\\you\\Documents' : '~/Documents'}. Folders inside it are
+      included.
+    </p>
+    <Input
+      label="Folder path"
+      bind:value={folderPath}
+      error={folderError ? 'Folder path' : ''}
+      autocomplete="off"
+      spellcheck="false"
+    />
+    {#if folderError}
+      <p class="folder-error" role="alert">{folderError}</p>
+    {/if}
+  </form>
+  {#snippet footer()}
+    <Button variant="text" size="small" disabled={folderBusy} onclick={() => (addingFolder = false)}>
+      Cancel
+    </Button>
+    <Button
+      variant="text"
+      size="small"
+      loading={folderBusy}
+      disabled={!folderPath.trim()}
+      onclick={() => addFolder(folderPath)}
+    >
+      Add
+    </Button>
+  {/snippet}
+</Modal>
+
 <Modal open={removing !== null} title="Remove account" onclose={() => !removeBusy && (removing = null)}>
   <p class="modal-text">
     Log out of {removing !== null ? accountName(removing) : ''} and remove it from this computer? Telegram
@@ -569,6 +808,35 @@
       onclick={() => removing !== null && removeAccount(removing)}
     >
       Remove
+    </Button>
+  {/snippet}
+</Modal>
+
+<Modal
+  open={disconnecting !== null}
+  title="Disconnect app"
+  onclose={() => !disconnectBusy && (disconnecting = null)}
+>
+  <p class="modal-text">
+    Remove telegram-mcp from {disconnecting?.name}? Only its telegram entry is removed; the app's
+    other settings stay as they are. You can connect it again at any time.
+  </p>
+  {#snippet footer()}
+    <Button
+      variant="text"
+      size="small"
+      disabled={disconnectBusy}
+      onclick={() => (disconnecting = null)}
+    >
+      Cancel
+    </Button>
+    <Button
+      variant="danger-text"
+      size="small"
+      loading={disconnectBusy}
+      onclick={() => disconnecting && disconnect(disconnecting)}
+    >
+      Disconnect
     </Button>
   {/snippet}
 </Modal>
@@ -645,6 +913,38 @@
 
   .scroll {
     flex: 1;
+  }
+
+  .update {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0.5rem 1rem 0.75rem;
+    padding: 0.875rem 1rem;
+    border-radius: var(--radius-default);
+    background: var(--color-primary-tint);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  .update strong {
+    font-weight: 500;
+  }
+
+  .update-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .update a {
+    color: var(--color-primary);
+    font-size: 0.9375rem;
+    text-decoration: none;
+  }
+
+  .update a:hover {
+    text-decoration: underline;
   }
 
   .profile {
@@ -775,6 +1075,18 @@
 
   .section.last {
     padding-bottom: 0.5rem;
+  }
+
+  .folder-error {
+    margin: -0.75rem 0 1rem;
+    color: var(--color-error);
+    font-size: 0.875rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .folder-choices {
+    margin: 0 0 0.75rem;
   }
 
   .modal-form,

@@ -146,7 +146,10 @@ fn create_private_file(path: &Path) -> Result<(), StoreError> {
         opts.mode(0o600);
     }
     match opts.open(path) {
-        Ok(file) => file.sync_all().map_err(|e| StoreError::io(path, e)),
+        Ok(file) => {
+            tg_perms::restrict_or_warn(path);
+            file.sync_all().map_err(|e| StoreError::io(path, e))
+        }
         Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => Ok(()),
         Err(e) => Err(StoreError::io(path, e)),
     }
@@ -172,6 +175,7 @@ fn backup(path: &Path, version: u32) -> Result<(), StoreError> {
         std::fs::set_permissions(&dest, std::fs::Permissions::from_mode(0o600))
             .map_err(|e| StoreError::io(&dest, e))?;
     }
+    tg_perms::restrict_or_warn(&dest);
     OpenOptions::new()
         .read(true)
         .open(&dest)
