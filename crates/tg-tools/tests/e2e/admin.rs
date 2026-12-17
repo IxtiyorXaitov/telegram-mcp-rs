@@ -1855,7 +1855,7 @@ async fn edit_chat_photo_uploads_and_sets_the_photo() {
             json!({"chat_id": SG, "file_path": photo}),
         )
         .await;
-    let shown = std::fs::canonicalize(photo).unwrap();
+    let shown = tg_core::files::canonicalize(std::path::Path::new(photo)).unwrap();
     assert_eq!(
         out.ok(),
         format!("Chat {SG} photo updated from {}.", shown.display())
