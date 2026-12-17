@@ -430,6 +430,24 @@ async fn report_spam_needs_user_id_for_message_ids() {
 
 #[tokio::test]
 #[ignore = "run by the sandbox test"]
+async fn set_default_chat_permissions_refuses_an_until_date_past_2038() {
+    let h = Harness::new().await;
+    let out = h
+        .call(
+            "set_default_chat_permissions",
+            json!({"chat_id": SG, "send_media": false, "until_date": 4_102_444_800_i64}),
+        )
+        .await;
+    assert_eq!(
+        out.err(),
+        "Error: until_date is out of range. Telegram accepts dates up to \
+         2038-01-19T03:14:07+00:00."
+    );
+    h.assert_nothing_sent();
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
 async fn set_default_chat_permissions_bans_what_is_not_allowed() {
     let h = Harness::new().await;
     h.tg.on("messages.editChatDefaultBannedRights", &empty_updates());

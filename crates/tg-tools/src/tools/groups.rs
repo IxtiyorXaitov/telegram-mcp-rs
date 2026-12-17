@@ -1868,9 +1868,14 @@ async fn set_default_perms_on(app: &App, acc: &Account, args: &Args) -> Result<S
         allowed.insert(name, args.get::<bool>(name)?);
     }
     let until: i64 = args.get("until_date")?;
+    let Ok(until) = i32::try_from(until) else {
+        return Ok(format!(
+            "Error: until_date is out of range. Telegram accepts dates up to {}.",
+            tg_core::time::isoformat_utc(tg_core::time::TL_DATE_MAX)
+        ));
+    };
     let res: Result<(), Fail> = async {
         let entity = resolve(app, acc, &chat).await?;
-        let until = i32::try_from(until).map_err(|_| Fail::Other)?;
         let rights = banned_rights(until, |n| allowed.get(n).is_some_and(|allow| !allow));
         acc.client
             .invoke(&functions::messages::EditChatDefaultBannedRights {

@@ -417,18 +417,35 @@ pub fn parse_schedule_date(value: &ScheduleDate<'_>, now: DateTime) -> Result<Da
     };
     let Some(dt) = parsed else {
         return Err(
-            "schedule_date could not be parsed. Use an ISO-8601 date/time or Unix timestamp."
+            "Error: schedule_date could not be parsed. Use an ISO-8601 date/time or Unix \
+             timestamp."
                 .to_owned(),
         );
     };
     if dt.unix_micros() <= now.unix_micros() {
         return Err(format!(
-            "schedule_date must be in the future (got {}, now {}).",
+            "Error: schedule_date must be in the future (got {}, now {}).",
             dt.isoformat(),
             now.isoformat()
         ));
     }
+    if dt.msg_timestamp() > TL_DATE_MAX {
+        return Err(too_late("schedule_date", &dt));
+    }
     Ok(dt)
+}
+
+/// The latest moment a Telegram date (a signed 32-bit number of seconds) can hold.
+pub const TL_DATE_MAX: i64 = 2_147_483_647;
+
+/// The refusal for a date past [`TL_DATE_MAX`].
+#[must_use]
+pub fn too_late(name: &str, dt: &DateTime) -> String {
+    format!(
+        "Error: {name} is too far in the future (got {}). Telegram accepts dates up to {}.",
+        dt.isoformat(),
+        isoformat_utc(TL_DATE_MAX)
+    )
 }
 
 #[cfg(test)]
@@ -473,12 +490,22 @@ mod tests {
         assert_eq!(future.unix, 1_900_000_000);
         assert_eq!(
             parse_schedule_date(&ScheduleDate::Timestamp(1), now).unwrap_err(),
-            "schedule_date must be in the future (got 1970-01-01T00:00:01+00:00, now \
+            "Error: schedule_date must be in the future (got 1970-01-01T00:00:01+00:00, now \
              2027-01-15T08:00:00.123456+00:00)."
         );
         assert_eq!(
             parse_schedule_date(&ScheduleDate::Text("nope"), now).unwrap_err(),
-            "schedule_date could not be parsed. Use an ISO-8601 date/time or Unix timestamp."
+            "Error: schedule_date could not be parsed. Use an ISO-8601 date/time or Unix \
+             timestamp."
+        );
+        assert_eq!(
+            parse_schedule_date(&ScheduleDate::Timestamp(i128::from(TL_DATE_MAX) + 1), now)
+                .unwrap_err(),
+            "Error: schedule_date is too far in the future (got 2038-01-19T03:14:08+00:00). \
+             Telegram accepts dates up to 2038-01-19T03:14:07+00:00."
+        );
+        assert!(
+            parse_schedule_date(&ScheduleDate::Timestamp(i128::from(TL_DATE_MAX)), now).is_ok()
         );
         let z = parse_schedule_date(&ScheduleDate::Text("2030-01-02T03:04:05Z"), now).unwrap();
         assert_eq!(z.isoformat(), "2030-01-02T03:04:05+00:00");

@@ -369,6 +369,79 @@ async fn send_message_with_schedule_protect_silent_and_reply() {
     assert_eq!(req["reply_to"]["reply_to_msg_id"], 5);
 }
 
+/// A date Telegram's 32-bit dates cannot hold (2100-01-01).
+const TOO_LATE: i64 = 4_102_444_800;
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn dates_past_2038_are_refused_with_nothing_sent() {
+    let h = Harness::new().await;
+    let calls = [
+        (
+            "send_message",
+            json!({"chat_id": ALICE, "message": "x", "schedule_date": TOO_LATE}),
+        ),
+        (
+            "send_scheduled_message",
+            json!({"chat_id": ALICE, "message": "x", "schedule_date": "2100-01-01T00:00:00Z"}),
+        ),
+        (
+            "forward_messages",
+            json!({"from_chat_id": BOB, "message_ids": [1], "to_chat_id": ALICE,
+                "schedule_date": TOO_LATE}),
+        ),
+        (
+            "forward_message",
+            json!({"from_chat_id": BOB, "message_id": 1, "to_chat_id": ALICE,
+                "schedule_date": TOO_LATE}),
+        ),
+        (
+            "reschedule_message",
+            json!({"chat_id": ALICE, "message_id": 30, "schedule_date": TOO_LATE}),
+        ),
+    ];
+    let file = files_root().join("late.txt");
+    std::fs::write(&file, b"x").unwrap();
+    let file = file.to_str().unwrap();
+    let calls = calls.into_iter().chain([
+        (
+            "send_file",
+            json!({"chat_id": ALICE, "file_path": file, "schedule_date": TOO_LATE}),
+        ),
+        (
+            "send_album",
+            json!({"chat_id": ALICE, "file_paths": [file, file], "schedule_date": TOO_LATE}),
+        ),
+    ]);
+    for (tool, args) in calls {
+        let out = h.call(tool, args).await;
+        assert!(
+            out.is_error
+                && out
+                    .text
+                    .starts_with("Error: schedule_date is too far in the future")
+                && out.text.contains("2038-01-19T03:14:07+00:00"),
+            "{tool}: {}",
+            out.text
+        );
+        h.assert_no_writes();
+    }
+    let out = h
+        .call(
+            "create_poll",
+            json!({"chat_id": ALICE, "question": "Q?", "options": ["a", "b"],
+                "close_date": "2100-01-01 00:00:00"}),
+        )
+        .await;
+    assert!(
+        out.err()
+            .starts_with("Error: close_date is too far in the future"),
+        "{}",
+        out.text
+    );
+    h.assert_no_writes();
+}
+
 #[tokio::test]
 #[ignore = "run by the sandbox test"]
 async fn send_message_refuses_a_past_schedule_date() {
@@ -380,7 +453,8 @@ async fn send_message_refuses_a_past_schedule_date() {
         )
         .await;
     assert!(
-        out.text.starts_with("schedule_date must be in the future"),
+        out.err()
+            .starts_with("Error: schedule_date must be in the future"),
         "{}",
         out.text
     );
@@ -824,7 +898,8 @@ async fn send_scheduled_message_refuses_rich_mode_and_past_dates() {
         )
         .await;
     assert!(
-        out.text.starts_with("schedule_date must be in the future"),
+        out.err()
+            .starts_with("Error: schedule_date must be in the future"),
         "{}",
         out.text
     );

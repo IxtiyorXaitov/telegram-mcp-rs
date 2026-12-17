@@ -910,14 +910,10 @@ fn poll_options(options: &Value) -> Result<Vec<String>, &'static str> {
     Ok(out)
 }
 
-/// A TL date: seconds since the epoch (naive = UTC), wrapped to a 32-bit `int`.
-#[allow(
-    clippy::cast_possible_truncation,
-    clippy::cast_possible_wrap,
-    clippy::cast_sign_loss
-)]
+/// A TL date bound: seconds since the epoch (naive = UTC), held to the 32-bit range (a later
+/// bound means no bound).
 fn tl_date(ts: i64) -> i32 {
-    (ts as u32) as i32
+    i32::try_from(ts).unwrap_or(if ts < 0 { i32::MIN } else { i32::MAX })
 }
 
 /// The correct answer of a quiz and its optional explanation.
@@ -1073,7 +1069,10 @@ async fn create_poll(ctx: ToolContext<App>, args: Args) -> Result<String, ToolEr
             let mut close = None;
             if let Some(cd) = close_date.as_deref().filter(|s| !s.is_empty()) {
                 match tg_core::time::parse_isoformat(&cd.replace('Z', "+00:00")) {
-                    Some((dt, _)) => close = Some(tl_date(dt.msg_timestamp())),
+                    Some((dt, _)) => match i32::try_from(dt.msg_timestamp()) {
+                        Ok(at) => close = Some(at),
+                        Err(_) => return Ok(tg_core::time::too_late("close_date", &dt)),
+                    },
                     None => {
                         return Ok(
                             "Invalid close_date format. Use YYYY-MM-DD HH:MM:SS format.".into()
