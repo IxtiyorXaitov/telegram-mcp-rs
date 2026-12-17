@@ -763,7 +763,10 @@ async fn create_group_reports_peer_flood() {
             json!({"title": "Team", "user_ids": [ALICE]}),
         )
         .await;
-    assert!(out.err().contains("PEER_FLOOD"), "{}", out.text);
+    assert_eq!(
+        out.err(),
+        "Error: Cannot create group due to Telegram limits. Try again later."
+    );
     assert_eq!(h.sent("messages.createChat").len(), 1);
 }
 

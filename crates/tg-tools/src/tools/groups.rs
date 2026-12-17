@@ -690,7 +690,7 @@ async fn create_group_on(app: &App, acc: &Account, args: &Args) -> Result<String
         Ok(_) => None,
         Err(e) => {
             let fail = Fail::from(e);
-            if fail.text("messages.createChat").contains("PEER_FLOOD") {
+            if fail.rpc().is_some_and(|r| r.message == "PEER_FLOOD") {
                 return Ok(
                     "Error: Cannot create group due to Telegram limits. Try again later.".into(),
                 );
