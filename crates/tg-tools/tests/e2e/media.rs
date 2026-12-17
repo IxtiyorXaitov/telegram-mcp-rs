@@ -400,7 +400,7 @@ async fn delete_profile_photo_with_an_unknown_id_deletes_nothing() {
     let out = h
         .call("delete_profile_photo", json!({"photo_id": 99}))
         .await;
-    assert_eq!(out.text, "No profile photo with id 99.");
+    assert_eq!(out.err(), "Error: No profile photo with id 99.");
     assert_eq!(h.sent("photos.deletePhotos"), Vec::<Value>::new());
 }
 
@@ -1025,7 +1025,10 @@ async fn send_album_needs_at_least_two_files() {
             json!({"chat_id": ALICE, "file_paths": [a.to_str().unwrap()]}),
         )
         .await;
-    assert_eq!(out.text, "Albums must contain between 2 and 10 files.");
+    assert_eq!(
+        out.err(),
+        "Error: Albums must contain between 2 and 10 files."
+    );
     h.assert_no_writes();
 }
 
@@ -1068,7 +1071,7 @@ async fn send_gif_with_an_unknown_id_sends_nothing() {
         .call("send_gif", json!({"chat_id": ALICE, "gif_id": 12345}))
         .await;
     assert!(
-        out.text.contains("GIF 12345 is unknown to this session"),
+        out.err().contains("GIF 12345 is unknown to this session"),
         "{}",
         out.text
     );

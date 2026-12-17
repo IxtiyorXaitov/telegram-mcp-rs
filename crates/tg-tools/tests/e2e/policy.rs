@@ -1,4 +1,5 @@
-//! The chat policy: a blocked chat is refused before anything reaches Telegram.
+//! The chat policy: a blocked chat is refused before anything reaches Telegram; refusals are
+//! marked as errors.
 
 use serde_json::{Value, json};
 
@@ -143,4 +144,108 @@ async fn the_allowlist_refuses_other_chats() {
         .await;
     assert!(out.is_error, "{}", out.text);
     h.assert_no_writes();
+}
+
+/// Refusals across the modules come back marked as errors, and nothing is changed.
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn refusals_are_marked_as_errors() {
+    let h = Harness::new().await;
+    h.tg.on(
+        "messages.getMessages",
+        &messages_json(vec![message_json(7, &peer_user(ALICE), "no media here")]),
+    );
+    let not_voice = files_root().join("not-voice.txt");
+    std::fs::write(&not_voice, b"x").unwrap();
+    let not_voice = not_voice.to_str().unwrap();
+    let sg = marked_channel(SUPERGROUP);
+    let cases = [
+        (
+            "resolve_username",
+            json!({"username": "@"}),
+            "Error: Invalid username",
+        ),
+        (
+            "edit_forum_topic",
+            json!({"chat_id": sg, "topic_id": 1}),
+            "Error: Nothing to change",
+        ),
+        (
+            "get_contact_chats",
+            json!({"contact_id": -GROUP}),
+            "Error: ID -201 is not a user/contact.",
+        ),
+        (
+            "delete_contact_alias",
+            json!({"alias": "nobody"}),
+            "Error: Alias 'nobody' not found.",
+        ),
+        (
+            "set_contact_alias",
+            json!({"alias": " ", "chat_id": "@alice"}),
+            "Error: Alias must not be empty.",
+        ),
+        (
+            "get_custom_emoji_pack",
+            json!({"pack": ""}),
+            "Error: Invalid pack name",
+        ),
+        (
+            "edit_chat_title",
+            json!({"chat_id": ALICE, "title": "x"}),
+            "Error: Cannot edit title for this entity type",
+        ),
+        (
+            "delete_chat_photo",
+            json!({"chat_id": ALICE}),
+            "Error: Cannot delete photo for this entity type",
+        ),
+        (
+            "send_voice",
+            json!({"chat_id": ALICE, "file_path": not_voice}),
+            "File extension is not allowed for send_voice.",
+        ),
+        (
+            "download_media",
+            json!({"chat_id": ALICE, "message_id": 7}),
+            "Error: No media found in the specified message.",
+        ),
+        (
+            "send_message",
+            json!({"chat_id": ALICE, "message": "on 13/09", "parse_mode": "md",
+                "custom_emojis": [{"emoji": "👍", "id": 5}]}),
+            "Error: custom_emojis needs plain-text messages",
+        ),
+        (
+            "transcribe_voice",
+            json!({"chat_id": ALICE, "message_id": 7, "engine": "nope"}),
+            "Error: Invalid engine 'nope'",
+        ),
+        (
+            "transcribe_voice",
+            json!({"chat_id": ALICE, "message_id": 7, "engine": "groq"}),
+            "Error: Message 7 has no voice message or video note to transcribe.",
+        ),
+    ];
+    for (tool, args, start) in cases {
+        let out = h.call(tool, args.clone()).await;
+        assert!(
+            out.is_error && out.text.starts_with(start),
+            "{tool} {args}: {}",
+            out.text
+        );
+    }
+    // Only lookups and reads went out.
+    let reads = [
+        "users.getUsers",
+        "channels.getChannels",
+        "messages.getChats",
+        "contacts.resolveUsername",
+        "messages.getMessages",
+    ];
+    let names = h.names();
+    assert!(
+        names.iter().all(|n| reads.contains(&n.as_str())),
+        "{names:?}"
+    );
 }

@@ -282,7 +282,7 @@ async fn get_custom_emoji_pack(ctx: ToolContext<App>, args: Args) -> Result<Stri
         let short_name = short_name.clone();
         async move {
             if short_name.is_empty() {
-                return Ok("Invalid pack name or URL provided.".to_owned());
+                return Ok("Error: Invalid pack name or URL provided.".to_owned());
             }
             let req = functions::messages::GetStickerSet {
                 stickerset: enums::InputStickerSet::ShortName(Box::new(
@@ -296,7 +296,7 @@ async fn get_custom_emoji_pack(ctx: ToolContext<App>, args: Args) -> Result<Stri
                 Ok(r) => r,
                 Err(tg_client::Error::Rpc(rpc)) if rpc.message == "STICKERSET_INVALID" => {
                     return Ok(format!(
-                        "Emoji pack '{short_name}' not found or is invalid."
+                        "Error: Emoji pack '{short_name}' not found or is invalid."
                     ));
                 }
                 Err(e) => return Ok(error_reply(TOOL, &ResolveError::Rpc(e))),
@@ -353,7 +353,7 @@ async fn preview_custom_emoji(ctx: ToolContext<App>, args: Args) -> Result<ToolO
         async move {
             let Some(doc_id) = doc_id else {
                 return Ok(Reply::Text(
-                    "Invalid document_id: must be a positive integer.".into(),
+                    "Error: Invalid document_id: must be a positive integer.".into(),
                 ));
             };
             let run = async {
@@ -365,12 +365,12 @@ async fn preview_custom_emoji(ctx: ToolContext<App>, args: Args) -> Result<ToolO
                     .await?;
                 let Some(doc) = docs.into_iter().next() else {
                     return Ok(Reply::Text(format!(
-                        "Custom emoji with document ID {doc_id} not found."
+                        "Error: Custom emoji with document ID {doc_id} not found."
                     )));
                 };
                 let enums::Document::Document(doc) = doc else {
                     return Ok(Reply::Text(format!(
-                        "Failed to download media for custom emoji {doc_id}."
+                        "Error: Failed to download media for custom emoji {doc_id}."
                     )));
                 };
                 let mut data = None;
@@ -385,7 +385,7 @@ async fn preview_custom_emoji(ctx: ToolContext<App>, args: Args) -> Result<ToolO
                 }
                 let Some(data) = data.filter(|d| !d.is_empty()) else {
                     return Ok(Reply::Text(format!(
-                        "Failed to download media for custom emoji {doc_id}."
+                        "Error: Failed to download media for custom emoji {doc_id}."
                     )));
                 };
                 let (ext, img_format) = sniff(&data);
@@ -420,8 +420,8 @@ async fn preview_custom_emoji(ctx: ToolContext<App>, args: Args) -> Result<ToolO
                     )));
                 }
                 Ok::<_, ResolveError>(Reply::Text(format!(
-                    "Custom emoji {doc_id} has format '{}' ({}) which cannot be rendered as a \
-                     static image without thumbnail. Please call with thumbnail=True or provide \
+                    "Error: Custom emoji {doc_id} has format '{}' ({}) which cannot be rendered as \
+                     a static image without thumbnail. Please call with thumbnail=True or provide \
                      save_path to download.",
                     ext.trim_start_matches('.'),
                     doc.mime_type

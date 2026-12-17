@@ -1217,10 +1217,12 @@ fn engine_arg(args: &Args) -> Option<String> {
 async fn body(app: &App, acc: &Account, args: &Args, target: &Target) -> Result<String, ToolError> {
     let mode = transcribe_mode().map_err(ToolError::Failed)?;
     if mode == Mode::Off {
-        return Ok(dumps(&json!({
+        let text = dumps(&json!({
             "transcribed": false,
             "reason": "transcription_disabled",
-        })));
+        }));
+        crate::app::record_error(&text);
+        return Ok(text);
     }
     let message_id = args
         .raw("message_id")
@@ -1240,7 +1242,7 @@ async fn body(app: &App, acc: &Account, args: &Args, target: &Target) -> Result<
             Err(e) => return Ok(error_reply(TOOL, &e)),
         };
         let Some(msg) = msg else {
-            return Ok(format!("Message {message_id} not found."));
+            return Ok(format!("Error: Message {message_id} not found."));
         };
         if !in_allowed_topics(&msg, &allowed) {
             return Ok(topic_refusal(
@@ -1267,7 +1269,9 @@ async fn body(app: &App, acc: &Account, args: &Args, target: &Target) -> Result<
             .map(|n| format!("'{n}'"))
             .collect::<Vec<_>>()
             .join(", ");
-        return Ok(format!("Invalid engine '{shown}'. Use one of: {accepted}."));
+        return Ok(format!(
+            "Error: Invalid engine '{shown}'. Use one of: {accepted}."
+        ));
     };
 
     // Pinned to the chosen engine: a cached telegram transcript must not answer a request for
@@ -1292,15 +1296,15 @@ async fn body(app: &App, acc: &Account, args: &Args, target: &Target) -> Result<
         Err(e) => return Ok(error_reply(TOOL, &e)),
     };
     let Some(msg) = msg else {
-        return Ok(format!("Message {message_id} not found."));
+        return Ok(format!("Error: Message {message_id} not found."));
     };
     if !is_transcribable(&msg) {
         return Ok(format!(
-            "Message {message_id} has no voice message or video note to transcribe."
+            "Error: Message {message_id} has no voice message or video note to transcribe."
         ));
     }
     if let Some(error) = engine_config_error(engine) {
-        return Ok(error.to_owned());
+        return Ok(format!("Error: {error}"));
     }
 
     let duration = voice_duration(&msg);

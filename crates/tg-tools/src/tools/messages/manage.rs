@@ -310,7 +310,7 @@ async fn delete_scheduled_message(ctx: ToolContext<App>, args: Args) -> Result<S
 
 async fn delete_scheduled_body(acc: &Account, chat: &Target, ids: &[i64]) -> Result<String, Fail> {
     if ids.is_empty() {
-        return Ok("message_ids must be a non-empty list.".into());
+        return Ok("Error: message_ids must be a non-empty list.".into());
     }
     let entity = resolve_entity(acc, chat).await?;
     let req = functions::messages::DeleteScheduledMessages {
@@ -937,7 +937,7 @@ async fn delete_message_body(
         .is_empty()
     {
         return Ok(Some(format!(
-            "Message {message_id} is not in chat {chat}; nothing was deleted."
+            "Error: Message {message_id} is not in chat {chat}; nothing was deleted."
         )));
     }
     acc.client
@@ -1013,7 +1013,7 @@ async fn delete_chat_history(ctx: ToolContext<App>, args: Args) -> Result<String
                         Some(revoke),
                         Some(extra),
                     );
-                    "Cannot delete chat history: admin privileges are required.".into()
+                    "Error: Cannot delete chat history: admin privileges are required.".into()
                 }
                 Some(f) => {
                     record_audit(
@@ -1180,7 +1180,7 @@ async fn delete_messages_bulk(ctx: ToolContext<App>, args: Args) -> Result<Strin
                     );
                     let listed: Vec<String> = outside.iter().map(ToString::to_string).collect();
                     format!(
-                        "Message(s) {} are not in chat {chat}; nothing was deleted.",
+                        "Error: Message(s) {} are not in chat {chat}; nothing was deleted.",
                         listed.join(", ")
                     )
                 }
@@ -1199,11 +1199,11 @@ async fn delete_messages_bulk(ctx: ToolContext<App>, args: Args) -> Result<Strin
                 }
                 Err(f) => {
                     let refusal = match f.rpc_class() {
-                        Some("MessageIdInvalidError") => {
-                            Some("Cannot delete messages: one or more message IDs are invalid.")
-                        }
+                        Some("MessageIdInvalidError") => Some(
+                            "Error: Cannot delete messages: one or more message IDs are invalid.",
+                        ),
                         Some("ChatAdminRequiredError") => {
-                            Some("Cannot delete messages: admin privileges are required.")
+                            Some("Error: Cannot delete messages: admin privileges are required.")
                         }
                         _ => None,
                     };
@@ -1235,6 +1235,7 @@ async fn delete_messages_bulk(ctx: ToolContext<App>, args: Args) -> Result<Strin
                             progress.acknowledged,
                             ids.len()
                         );
+                        crate::app::record_error(&reply);
                     }
                     reply
                 }
@@ -1359,7 +1360,7 @@ async fn unpin_all_messages(ctx: ToolContext<App>, args: Args) -> Result<String,
             let reply = match result {
                 Ok(()) => format!("All messages unpinned in chat {chat}."),
                 Err(f) if f.rpc_class() == Some("ChatAdminRequiredError") => {
-                    "Cannot unpin messages: admin privileges are required.".into()
+                    "Error: Cannot unpin messages: admin privileges are required.".into()
                 }
                 Err(f) => f.reply(TOOL)?,
             };
@@ -1445,7 +1446,7 @@ async fn send_typing_body(
     };
     let Some(seconds) = seconds.filter(|s| (0.5..=TYPING_MAX_SECONDS).contains(s)) else {
         return Ok(format!(
-            "seconds must be between 0.5 and {}.",
+            "Error: seconds must be between 0.5 and {}.",
             tg_core::strconv::format_g(TYPING_MAX_SECONDS)
         ));
     };

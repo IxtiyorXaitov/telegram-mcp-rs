@@ -1228,7 +1228,7 @@ async fn edit_chat_title_on(app: &App, acc: &Account, args: &Args) -> Result<Str
                 .await?;
         } else {
             return Err(Fail::Ask(format!(
-                "Cannot edit title for this entity type ({}).",
+                "Error: Cannot edit title for this entity type ({}).",
                 type_repr(&entity)
             )));
         }
@@ -1297,7 +1297,7 @@ async fn delete_chat_photo_on(app: &App, acc: &Account, args: &Args) -> Result<S
                 .await?;
         } else {
             return Err(Fail::Ask(format!(
-                "Cannot delete photo for this entity type ({}).",
+                "Error: Cannot delete photo for this entity type ({}).",
                 type_repr(&entity)
             )));
         }
@@ -1347,7 +1347,7 @@ async fn edit_chat_photo(ctx: ToolContext<App>, args: Args) -> Result<String, To
                     .await?;
             } else {
                 return Err(Fail::Ask(format!(
-                    "Cannot edit photo for this entity type ({}).",
+                    "Error: Cannot edit photo for this entity type ({}).",
                     type_repr(&entity)
                 )));
             }
@@ -2528,7 +2528,7 @@ async fn get_invite_link_on(app: &App, acc: &Account, args: &Args) -> Result<Str
         Err(_) => {}
     }
     tracing::warn!("ExportChatInviteRequest failed; trying alternative method");
-    Ok("Could not retrieve invite link for this chat.".into())
+    Ok("Error: Could not retrieve invite link for this chat.".into())
 }
 
 tool!(export_chat_invite, export_chat_invite_on, true);
@@ -2653,9 +2653,9 @@ async fn join_chat_by_link_on(app: &App, acc: &Account, args: &Args) -> Result<S
         Err(f) => {
             let err = tg_core::strconv::lower(&f.text(caused_by));
             if err.contains("expired") {
-                "The invite hash has expired and is no longer valid.".into()
+                "Error: The invite hash has expired and is no longer valid.".into()
             } else if err.contains("invalid") {
-                "The invite hash is invalid or malformed.".into()
+                "Error: The invite hash is invalid or malformed.".into()
             } else if err.contains("already") && err.contains("participant") {
                 "You are already a member of this chat.".into()
             } else {
@@ -2682,15 +2682,16 @@ async fn import_chat_invite_on(app: &App, acc: &Account, args: &Args) -> Result<
         Err(f) => {
             let err = tg_core::strconv::lower(&f.text("messages.importChatInvite"));
             if err.contains("expired") {
-                "The invite hash has expired and is no longer valid.".into()
+                "Error: The invite hash has expired and is no longer valid.".into()
             } else if err.contains("invalid") {
-                "The invite hash is invalid or malformed.".into()
+                "Error: The invite hash is invalid or malformed.".into()
             } else if err.contains("already") && err.contains("participant") {
                 "You are already a member of this chat.".into()
             } else if err.contains("admin") {
-                "Cannot join this chat - requires admin approval.".into()
+                "Error: Cannot join this chat - requires admin approval.".into()
             } else if err.contains("too much") || err.contains("too many") {
-                "Cannot join this chat - it has reached maximum number of participants.".into()
+                "Error: Cannot join this chat - it has reached maximum number of participants."
+                    .into()
             } else {
                 reply(T, &f)
             }

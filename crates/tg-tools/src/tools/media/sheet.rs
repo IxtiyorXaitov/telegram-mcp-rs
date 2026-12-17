@@ -316,7 +316,7 @@ pub(super) async fn get_photo_sheet(
                 }
                 let Some(sheet) = build_contact_sheet(&tiles, columns) else {
                     return Ok(Reply::Text(format!(
-                        "No {source} photos could be downloaded for chat {target}."
+                        "Error: No {source} photos could be downloaded for chat {target}."
                     )));
                 };
                 let sheet = sheet.map_err(|e| super::local(e.to_string()))?;

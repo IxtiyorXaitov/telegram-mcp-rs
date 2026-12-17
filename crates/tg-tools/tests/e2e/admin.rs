@@ -1023,8 +1023,8 @@ async fn import_chat_invite_expired() {
     h.tg.fail("messages.importChatInvite", 400, "INVITE_HASH_EXPIRED");
     let out = h.call("import_chat_invite", json!({"hash": "Abc"})).await;
     assert_eq!(
-        out.text,
-        "The invite hash has expired and is no longer valid."
+        out.err(),
+        "Error: The invite hash has expired and is no longer valid."
     );
     assert_eq!(h.sent("messages.importChatInvite").len(), 1);
 }
@@ -1312,7 +1312,7 @@ async fn create_forum_topic_needs_a_forum() {
         .call("create_forum_topic", json!({"chat_id": SG, "title": "x"}))
         .await;
     assert!(
-        out.text.contains("does not have forum topics enabled"),
+        out.err().contains("does not have forum topics enabled"),
         "{}",
         out.text
     );
@@ -1320,7 +1320,7 @@ async fn create_forum_topic_needs_a_forum() {
     let out = h
         .call("create_forum_topic", json!({"chat_id": GRP, "title": "x"}))
         .await;
-    assert_eq!(out.text, "The specified chat is not a supergroup.");
+    assert_eq!(out.err(), "Error: The specified chat is not a supergroup.");
     h.assert_no_writes();
 }
 
@@ -1813,7 +1813,8 @@ async fn delete_folder_refuses_system_folders() {
     let h = Harness::new().await;
     let out = h.call("delete_folder", json!({"folder_id": 1})).await;
     assert!(
-        out.text.starts_with("Cannot delete system folder (ID 1)"),
+        out.err()
+            .starts_with("Error: Cannot delete system folder (ID 1)"),
         "{}",
         out.text
     );
@@ -1830,7 +1831,10 @@ async fn reorder_folders_needs_every_id() {
     );
     h.tg.on("messages.updateDialogFiltersOrder", &json!(true));
     let out = h.call("reorder_folders", json!({"folder_ids": [3]})).await;
-    assert_eq!(out.text, "All folder IDs must be included. Missing: {2}");
+    assert_eq!(
+        out.err(),
+        "Error: All folder IDs must be included. Missing: {2}"
+    );
     assert_eq!(
         h.sent("messages.updateDialogFiltersOrder"),
         Vec::<Value>::new()
