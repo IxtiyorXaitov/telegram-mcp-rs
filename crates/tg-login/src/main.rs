@@ -9,6 +9,7 @@ mod args;
 mod keychain;
 mod term;
 mod text;
+mod uninstall;
 mod web;
 
 use std::collections::BTreeMap;
@@ -476,6 +477,7 @@ fn main() -> ExitCode {
     let method = match args::parse(std::env::args().skip(1)) {
         Command::Run(m) => m,
         Command::Web { open } => return web::run(Env::files(), open),
+        Command::Uninstall { yes } => return uninstall::run(yes),
         Command::Help(t) => {
             print!("{t}");
             return ExitCode::SUCCESS;

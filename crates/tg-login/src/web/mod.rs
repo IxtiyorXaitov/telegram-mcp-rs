@@ -6,8 +6,8 @@
 //! carries a token that exists only in the address printed (and opened) at start.
 
 mod chats;
-mod clients;
-mod config_file;
+pub(crate) mod clients;
+pub(crate) mod config_file;
 mod folders;
 mod login;
 pub(crate) mod settings;

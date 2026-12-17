@@ -136,6 +136,40 @@ address instead of opening a browser.
 
 Prefer the terminal? `telegram-mcp-login --qr` or `--phone` prints a session string instead.
 
+## Uninstall
+
+```sh
+telegram-mcp-login --uninstall
+```
+
+It lists what it will remove and asks first (`--yes` skips the question):
+
+- the `telegram` entry in each AI app the setup page knows, when that entry starts
+  `telegram-mcp` (an entry of that name that starts another program stays);
+- the keychain items the settings file names (service `telegram-mcp`);
+- the settings file, and its `telegram-mcp` folder when that is left empty.
+
+Your Telegram sessions stay active until you end them in Telegram under Settings, Devices; to
+log them out as well, remove the accounts on the setup page first. Then it prints what is left
+to delete by hand, those that exist:
+
+- the two programs, `telegram-mcp` and `telegram-mcp-login` (`~/.local/bin`, or
+  `%LOCALAPPDATA%\Programs\telegram-mcp` on Windows);
+- the state folder with the audit log, saved chat names, the incoming feed and lock files:
+  `~/.local/state/telegram-mcp` (or under `$XDG_STATE_HOME`), `%LOCALAPPDATA%\telegram-mcp`
+  on Windows;
+- the transcript cache: `~/Library/Caches/telegram-mcp` on macOS, `~/.cache/telegram-mcp` (or
+  under `$XDG_CACHE_HOME`) on Linux;
+- session stores and the key file named by `TELEGRAM_SESSION_NAME*` and
+  `TELEGRAM_STORE_KEY_FILE`, if you set them;
+- the `.bak` copies of your apps' configuration files.
+
+Files you pointed elsewhere with `TELEGRAM_ALIASES_FILE`, `TELEGRAM_AUDIT_LOG`,
+`TELEGRAM_EVENT_FEED_FILE`, `TELEGRAM_TRANSCRIPT_CACHE_DIR` or
+`TELEGRAM_RESOLVE_PHONE_STATE_FILE` are not listed (see [docs/configuration.md](docs/configuration.md)).
+On macOS, a keychain item saved by an older build may refuse to be deleted; remove it with
+Keychain Access (service `telegram-mcp`).
+
 ## Connecting an app by hand
 
 The server is a command your app starts. With the settings file in place, the entry needs only

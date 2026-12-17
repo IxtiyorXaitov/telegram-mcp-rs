@@ -680,6 +680,11 @@
               ? 'Your session is kept in the system keychain. The settings file holds only the other settings.'
               : 'Your session is kept in a private file that only you can read.'}
           </p>
+          <p class="footnote">
+            To remove telegram-mcp from this computer, run <code>telegram-mcp-login --uninstall</code>
+            in a terminal. It takes telegram-mcp out of your AI apps and deletes its settings and
+            keychain items, then lists what is left to delete by hand.
+          </p>
         </div>
       {/if}
     </section>

@@ -192,7 +192,7 @@ fn names_our_server(output: &str) -> bool {
 
 impl Target {
     /// Who owns the client's `telegram` entry, `None` without one.
-    async fn owner(&self) -> Option<Owner> {
+    pub(crate) async fn owner(&self) -> Option<Owner> {
         match &self.how {
             How::Json { path, key, .. } => {
                 let text = config_file::read(path).ok().flatten()?;
@@ -343,6 +343,34 @@ impl Target {
     /// The client id.
     pub(crate) const fn id(&self) -> &'static str {
         self.id
+    }
+
+    /// The client's name.
+    pub(crate) const fn name(&self) -> &'static str {
+        self.name
+    }
+
+    /// The configuration file, for clients that have one.
+    pub(crate) fn file(&self) -> Option<&Path> {
+        match &self.how {
+            How::Json { path, .. } => Some(path),
+            How::Command { .. } => None,
+        }
+    }
+
+    /// A client configured through the JSON file at `path`, for tests.
+    #[cfg(test)]
+    pub(crate) fn json_file(path: &Path) -> Self {
+        Self {
+            id: "t",
+            name: "Test app",
+            how: How::Json {
+                path: path.to_path_buf(),
+                key: "mcpServers",
+                typed: false,
+            },
+            after: "",
+        }
     }
 }
 
