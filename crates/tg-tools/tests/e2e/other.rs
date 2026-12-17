@@ -299,8 +299,13 @@ async fn telegram_transcription_needs_premium() {
             json!({"chat_id": ALICE, "message_id": 6, "engine": "telegram"}),
         )
         .await;
-    let out = parse(out.ok());
-    assert_eq!(out["reason"], "telegram_premium_required");
+    assert!(
+        out.err()
+            .starts_with("Error: engine='telegram' transcribes with Telegram's own speech"),
+        "{}",
+        out.text
+    );
+    assert!(out.text.contains("needs Telegram Premium"), "{}", out.text);
     assert!(
         h.sent("messages.transcribeAudio").is_empty(),
         "{:?}",
@@ -308,10 +313,8 @@ async fn telegram_transcription_needs_premium() {
     );
 }
 
-#[tokio::test]
-#[ignore = "run by the sandbox test"]
-async fn telegram_transcription_with_premium() {
-    let h = Harness::new().await;
+/// Answers `users.getUsers` with the world's users, the own one with Premium.
+fn premium_me(h: &Harness) {
     h.tg.on_fn("users.getUsers", |req| {
         let users: Vec<Value> = req.params["id"]
             .as_array()
@@ -330,6 +333,33 @@ async fn telegram_transcription_with_premium() {
             .collect();
         Reply::tl(&Value::Array(users))
     });
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn telegram_transcription_refused_by_telegram_for_premium() {
+    let h = Harness::new().await;
+    premium_me(&h);
+    h.tg.on(
+        "messages.getMessages",
+        &messages_json(vec![voice_message(4)]),
+    );
+    h.tg.fail("messages.transcribeAudio", 400, "PREMIUM_ACCOUNT_REQUIRED");
+    let out = h
+        .call(
+            "transcribe_voice",
+            json!({"chat_id": ALICE, "message_id": 4, "engine": "telegram"}),
+        )
+        .await;
+    assert!(out.err().contains("needs Telegram Premium"), "{}", out.text);
+    assert_eq!(h.sent("messages.transcribeAudio").len(), 1);
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn telegram_transcription_with_premium() {
+    let h = Harness::new().await;
+    premium_me(&h);
     h.tg.on(
         "messages.getMessages",
         &messages_json(vec![voice_message(5)]),

@@ -18,7 +18,6 @@ use std::time::Duration;
 use serde_json::{Value, json};
 use tg_client::{Entity, Message, ResolveError};
 use tg_core::errors::{CodePrefix, Failure, format_error, is_premium_rpc_error};
-use tg_core::format::premium_required_result;
 use tg_core::policy::PolicyAction;
 use tg_core::strconv;
 use tg_mcp::{Args, RegistryError, ToolContext, ToolError, ToolRegistry};
@@ -1166,6 +1165,11 @@ pub(crate) async fn transcribe_cached(
 // ---------------------------------------------------------------------------------------------
 
 /// The generic error reply for a failure that is not a Telegram error.
+/// The reply when the telegram engine is asked for on an account without Premium.
+const PREMIUM_REQUIRED: &str = "Error: engine='telegram' transcribes with Telegram's own \
+     speech recognition, which needs Telegram Premium on this account. Use engine='groq' (needs \
+     GROQ_API_KEY) or engine='openai' (needs TELEGRAM_TRANSCRIBE_OPENAI_API_KEY) instead.";
+
 fn other_error() -> String {
     format_error(TOOL, &Failure::Other, CodePrefix::Auto, None, |_, _| {
         String::new()
@@ -1306,7 +1310,7 @@ async fn body(app: &App, acc: &Account, args: &Args, target: &Target) -> Result<
             Err(e) => return Ok(escaped_reply(&e)),
         };
     Ok(match result {
-        Outcome::PremiumRequired => premium_required_result("transcribe_voice (engine='telegram')"),
+        Outcome::PremiumRequired => PREMIUM_REQUIRED.to_owned(),
         Outcome::Pending => dumps(&json!({
             "transcribed": false,
             "reason": "pending",
