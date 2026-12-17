@@ -58,6 +58,10 @@
   let accounts = $state<Record<string, Account | { error: string; status: number }>>({});
   let access = $state<Access>({ mode: 'all', chats: [] });
   let chats = $state<Chat[] | null>(null);
+  let moreChats = $state(false);
+  let loadingMore = $state(false);
+  // Every chat seen so far (pages and searches), so chosen chats keep their names.
+  let known = $state(new Map<number, Chat>());
   let chatsError = $state('');
   let picker = $state(false);
   let clients = $state<Client[] | null>(null);
@@ -92,7 +96,7 @@
   );
 
   const me = $derived(accounts[main]);
-  const chatById = $derived(new Map((chats ?? []).map((c) => [c.id, c])));
+  const chatById = $derived(known);
   const chosenIds = $derived(access.chats.filter((c): c is number => typeof c === 'number'));
   // Entries such as @team or -100123:4 that were written by hand: the picker does not list
   // them, so they are kept as they are.
@@ -109,13 +113,46 @@
     }
   }
 
+  type ChatPage = { chats: Chat[]; more: boolean };
+
+  function remember(list: Chat[]) {
+    const next = new Map(known);
+    for (const c of list) next.set(c.id, c);
+    known = next;
+  }
+
   async function loadChats() {
     chatsError = '';
     try {
-      chats = (await post<{ chats: Chat[] }>('/chats', { label: main })).chats;
+      const page = await post<ChatPage>('/chats', { label: main, offset: 0 });
+      chats = page.chats;
+      moreChats = page.more;
+      remember(page.chats);
     } catch (err) {
       chatsError = (err as Error).message;
     }
+  }
+
+  async function loadMoreChats() {
+    if (loadingMore || !moreChats || chats === null) return;
+    loadingMore = true;
+    try {
+      const page = await post<ChatPage>('/chats', { label: main, offset: chats.length });
+      const seen = new Set(chats.map((c) => c.id));
+      chats = [...chats, ...page.chats.filter((c) => !seen.has(c.id))];
+      moreChats = page.more;
+      remember(page.chats);
+    } catch (err) {
+      toast((err as Error).message, true);
+    } finally {
+      loadingMore = false;
+    }
+  }
+
+  async function searchChats(query: string): Promise<Chat[]> {
+    const page = await post<ChatPage>('/chats', { label: main, query });
+    remember(page.chats);
+    return page.chats;
   }
 
   async function loadClients() {
@@ -624,10 +661,15 @@
   open={picker}
   title={access.mode === 'block' ? 'Hidden chats' : 'Chosen chats'}
   {chats}
+  more={moreChats}
+  {loadingMore}
+  {known}
   error={chatsError}
   chosen={chosenIds}
   onclose={closePicker}
   onretry={loadChats}
+  onmore={loadMoreChats}
+  onsearch={searchChats}
   onsave={(ids) => {
     picker = false;
     saveAccess(access.mode === 'all' ? 'allow' : access.mode, [...ids, ...writtenEntries]);

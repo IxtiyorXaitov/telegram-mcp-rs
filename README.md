@@ -106,6 +106,8 @@ nothing else does. `telegram-mcp --version` prints the installed version.
   taken by the main account). A session that stopped working gets **Log in again**, and
   removing an account logs it out on Telegram too.
 - **Choose the chats**: all of them, only the ones you pick, or all except the ones you pick.
+  The list loads as you scroll, and the search box also finds older chats and people by name
+  or username.
   The assistant cannot see or touch anything outside that choice.
 - **Choose the folders** the assistant may read and save files in: Downloads, Desktop and
   Documents are a click away, any other folder can be typed (it must exist). An app that

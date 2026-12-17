@@ -5,6 +5,7 @@
 //! on the loopback address, answers only requests for its own host name, and every API call
 //! carries a token that exists only in the address printed (and opened) at start.
 
+mod chats;
 mod clients;
 mod config_file;
 mod folders;
@@ -27,7 +28,6 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use tg_client::Entity;
 use tg_core::secrets::SecretStore;
 use tl_api::{enums, functions};
 use tokio::sync::{Mutex, Notify};
@@ -38,8 +38,6 @@ include!(concat!(env!("OUT_DIR"), "/assets.rs"));
 
 /// The page stops after this long without a request.
 const IDLE_LIMIT: Duration = Duration::from_hours(1);
-/// Most dialogs listed for the chat picker.
-const DIALOG_LIMIT: i64 = 1000;
 /// How long connecting and logging out may each take before the page offers to remove the
 /// account locally.
 const LOGOUT_LIMIT: Duration = Duration::from_secs(15);
@@ -89,6 +87,8 @@ pub(crate) struct Setup {
     next_login: u64,
     /// A logged-in client for the chat picker, with its account label.
     chats: Option<(String, Arc<TgClient>)>,
+    /// The chat list of the picker, loaded as the user scrolls.
+    pager: Option<Arc<chats::Pager>>,
 }
 
 /// Shared state of the page.
@@ -204,6 +204,7 @@ async fn serve(env: Env, open: bool) -> ExitCode {
     if let Some(l) = setup.login.take() {
         l.stop(true);
     }
+    setup.pager = None;
     if let Some((_, client)) = setup.chats.take() {
         client.disconnect().await;
     }
@@ -700,6 +701,9 @@ async fn remove_account(State(app): State<Arc<App>>, Json(input): Json<RemoveIn>
     let var = text::env_var_name(&label);
     let client = {
         let mut setup = app.setup.lock().await;
+        if setup.pager.as_ref().is_some_and(|p| p.label == label) {
+            setup.pager = None;
+        }
         if setup.chats.as_ref().is_some_and(|(l, _)| *l == label) {
             setup.chats.take().map(|(_, c)| c)
         } else {
@@ -827,61 +831,40 @@ async fn chat_client(app: &Arc<App>, label: &str) -> Result<Arc<TgClient>, Failu
     Ok(client)
 }
 
-#[derive(Serialize)]
-struct ChatView {
-    id: i64,
-    title: String,
-    kind: &'static str,
-    username: Option<String>,
+#[derive(Deserialize)]
+struct ChatsIn {
+    #[serde(default)]
+    label: String,
+    /// Search text; without it, a page of the chat list.
+    #[serde(default)]
+    query: String,
+    #[serde(default)]
+    offset: usize,
 }
 
-fn chat_view(entity: &Entity, id: i64, title: String) -> ChatView {
-    let (kind, username) = match entity {
-        Entity::User(u) => (
-            if u.is_self {
-                "saved"
-            } else if u.bot {
-                "bot"
-            } else {
-                "user"
-            },
-            u.username.clone(),
-        ),
-        Entity::Chat(enums::Chat::Channel(c)) => (
-            if c.megagroup { "group" } else { "channel" },
-            c.username.clone(),
-        ),
-        Entity::Chat(enums::Chat::ChannelForbidden(c)) => {
-            (if c.megagroup { "group" } else { "channel" }, None)
-        }
-        Entity::Chat(_) => ("group", None),
-    };
-    ChatView {
-        id,
-        title,
-        kind,
-        username,
-    }
-}
-
-async fn chats(State(app): State<Arc<App>>, Json(input): Json<LabelIn>) -> Reply {
+/// A page of the chat list, or the chats matching `query`.
+async fn chats(State(app): State<Arc<App>>, Json(input): Json<ChatsIn>) -> Reply {
     let label = text::canonical_label(&input.label);
     let client = chat_client(&app, &label).await?;
-    let params = tg_client::DialogParams {
-        limit: Some(DIALOG_LIMIT),
-        ..tg_client::DialogParams::default()
-    };
-    let dialogs = match client.iter_dialogs(params).await {
-        Ok(it) => it.collect().await,
-        Err(e) => Err(e),
+    let pager = {
+        let mut setup = app.setup.lock().await;
+        let fresh = setup
+            .pager
+            .as_ref()
+            .is_none_or(|p| p.label != label || !p.alive());
+        if fresh {
+            setup.pager = Some(Arc::new(chats::Pager::start(label.clone(), client)));
+        }
+        setup.pager.clone()
     }
-    .map_err(|e| Failure::unavailable(format!("The chat list could not be loaded: {e}")))?;
-    let list: Vec<ChatView> = dialogs
-        .iter()
-        .filter(|d| d.id() != 0)
-        .map(|d| chat_view(&d.entity, d.id(), d.name()))
-        .collect();
-    Ok(Json(json!({ "chats": list })))
+    .ok_or_else(|| Failure::unavailable("The chat list could not be started."))?;
+    let page = if input.query.trim().is_empty() {
+        pager.page(input.offset, chats::PAGE).await
+    } else {
+        pager.search(input.query).await
+    }
+    .map_err(Failure::unavailable)?;
+    Ok(Json(serde_json::to_value(page).unwrap_or(Value::Null)))
 }
 
 #[derive(Deserialize)]
