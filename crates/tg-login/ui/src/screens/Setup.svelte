@@ -768,10 +768,13 @@
     <Input
       label="Folder path"
       bind:value={folderPath}
-      error={folderError}
+      error={folderError ? 'Folder path' : ''}
       autocomplete="off"
       spellcheck="false"
     />
+    {#if folderError}
+      <p class="folder-error" role="alert">{folderError}</p>
+    {/if}
   </form>
   {#snippet footer()}
     <Button variant="text" size="small" disabled={folderBusy} onclick={() => (addingFolder = false)}>
@@ -1072,6 +1075,14 @@
 
   .section.last {
     padding-bottom: 0.5rem;
+  }
+
+  .folder-error {
+    margin: -0.75rem 0 1rem;
+    color: var(--color-error);
+    font-size: 0.875rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
   }
 
   .folder-choices {

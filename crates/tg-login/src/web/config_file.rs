@@ -110,6 +110,8 @@ pub(crate) fn with_entry(
     let not_object = || format!("\"{key}\" in {} is not an object", path.display());
     match entry {
         Some(value) => {
+            // A file written on one line gets lines, so the new entry is indented sensibly.
+            object.ensure_multiline();
             let servers = object.object_value_or_create(key).ok_or_else(not_object)?;
             match servers.get(name) {
                 Some(prop) => prop.set_value(value),
@@ -277,6 +279,18 @@ mod tests {
         assert_eq!(
             serde_json::from_str::<serde_json::Value>(&text).unwrap(),
             serde_json::json!({"mcpServers": {"telegram": {"type": "stdio", "command": "x"}}})
+        );
+        let text = with_entry(
+            "{\"mcpServers\": {}}",
+            path,
+            "mcpServers",
+            "telegram",
+            Some(entry("x")),
+        )
+        .unwrap();
+        assert_eq!(
+            text,
+            "{\n  \"mcpServers\": {\n    \"telegram\": {\n      \"type\": \"stdio\",\n      \"command\": \"x\"\n    }\n  }\n}\n"
         );
         // Removing from a file without the entry changes nothing.
         let text = "{\"a\": 1}\n";
