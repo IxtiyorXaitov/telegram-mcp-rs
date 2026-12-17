@@ -1,0 +1,33 @@
+# Prepares a runner to build for one release target: the Rust target itself and the C compiler
+# the bundled C code (aws-lc, SQLite, mimalloc) needs for it. ci.yml and release.yml both use
+# it, so a CI build is set up exactly like the release build.
+name: Rust target
+description: Adds a Rust target and the C toolchain it needs
+inputs:
+  target:
+    description: Target triple
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Rust target
+      shell: bash
+      run: rustup target add "${{ inputs.target }}"
+    # The *-linux-musl builds are static. They are built on a runner of the same architecture,
+    # with musl-gcc compiling the C code against musl instead of glibc.
+    - name: musl C toolchain
+      if: endsWith(inputs.target, '-linux-musl')
+      shell: bash
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq musl-tools
+        echo "CC_$(echo '${{ inputs.target }}' | tr '-' '_')=musl-gcc" >> "$GITHUB_ENV"
+    # aws-lc needs clang-cl for ARM64 Windows; the x64 Windows image ships it with LLVM.
+    - name: clang-cl for ARM64 Windows
+      if: inputs.target == 'aarch64-pc-windows-msvc'
+      shell: pwsh
+      run: |
+        if (-not (Get-Command clang-cl -ErrorAction SilentlyContinue)) {
+          $llvm = Join-Path $env:ProgramFiles 'LLVM\bin'
+          if (Test-Path (Join-Path $llvm 'clang-cl.exe')) { Add-Content -Path $env:GITHUB_PATH -Value $llvm }
+        }

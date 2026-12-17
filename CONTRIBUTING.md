@@ -33,6 +33,11 @@ cargo deny check
 ## Branches
 git-flow: `main` (releases), `develop` (integration), `feature/*`, `release/*`, `hotfix/*`.
 
+## CI
+`ci-ok` is the check to require. It also builds every release target, so a tag never meets a
+build that fails. When a macOS or Windows job fails only because GitHub never assigned it a
+runner, rerun the failed jobs: `gh run rerun <run-id> --failed`.
+
 ## Web login in distributed builds
 
 Set the GitHub Actions secrets `TGMCP_APP_ID` and `TGMCP_APP_HASH` to the Telegram app

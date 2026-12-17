@@ -76,16 +76,24 @@ irm https://tgmcp.github.io/install.ps1 | iex          # Windows (PowerShell)
 The scripts download the latest release for your system, check it against the release's
 `SHA256SUMS`, and put both programs in `~/.local/bin` (`%LOCALAPPDATA%\Programs\telegram-mcp`
 on Windows, added to your `PATH`). Set `TELEGRAM_MCP_INSTALL_DIR` to install elsewhere, or
-`TELEGRAM_MCP_VERSION=v0.3.1` to pin a version.
+`TELEGRAM_MCP_VERSION=v0.3.1` to pin a version; only the newest release stays published, so an
+older version can no longer be installed this way. On Linux the script takes the glibc build when
+the system has glibc 2.39 or newer, and the static musl build otherwise (Alpine, older
+distributions). Running the script again updates in place, also while the server is running:
+the running copy keeps its old file until it restarts.
 
 Or take an archive yourself:
 
 | System | Archive |
 |---|---|
 | macOS (Apple silicon) | [telegram-mcp-aarch64-apple-darwin.tar.gz](https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-aarch64-apple-darwin.tar.gz) |
-| Linux x86_64 | [telegram-mcp-x86_64-unknown-linux-gnu.tar.gz](https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-x86_64-unknown-linux-gnu.tar.gz) |
-| Linux ARM64 | [telegram-mcp-aarch64-unknown-linux-gnu.tar.gz](https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-aarch64-unknown-linux-gnu.tar.gz) |
+| macOS (Intel) | [telegram-mcp-x86_64-apple-darwin.tar.gz](https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-x86_64-apple-darwin.tar.gz) |
+| Linux x86_64 (glibc 2.39 or newer) | [telegram-mcp-x86_64-unknown-linux-gnu.tar.gz](https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-x86_64-unknown-linux-gnu.tar.gz) |
+| Linux ARM64 (glibc 2.39 or newer) | [telegram-mcp-aarch64-unknown-linux-gnu.tar.gz](https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-aarch64-unknown-linux-gnu.tar.gz) |
+| Linux x86_64, static (Alpine, older glibc) | [telegram-mcp-x86_64-unknown-linux-musl.tar.gz](https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-x86_64-unknown-linux-musl.tar.gz) |
+| Linux ARM64, static (Alpine, older glibc) | [telegram-mcp-aarch64-unknown-linux-musl.tar.gz](https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-aarch64-unknown-linux-musl.tar.gz) |
 | Windows x86_64 | [telegram-mcp-x86_64-pc-windows-msvc.zip](https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-x86_64-pc-windows-msvc.zip) |
+| Windows ARM64 | [telegram-mcp-aarch64-pc-windows-msvc.zip](https://github.com/IxtiyorXaitov/telegram-mcp-rs/releases/latest/download/telegram-mcp-aarch64-pc-windows-msvc.zip) |
 
 or build from source:
 
