@@ -543,10 +543,11 @@ async fn get_full_user_shows_the_bio() {
 #[ignore = "run by the sandbox test"]
 async fn add_contact_by_username() {
     let h = Harness::new().await;
+    // The answer carries other users before the one the peer names.
     h.tg.on(
         "contacts.resolveUsername",
         &json!({"_": "contacts.resolvedPeer", "peer": peer_user(ALICE),
-            "users": [user_json(ALICE)], "chats": []}),
+            "users": world_users(), "chats": []}),
     );
     h.tg.on("contacts.addContact", &sent_updates());
     let out = h
@@ -566,6 +567,25 @@ async fn add_contact_by_username() {
     assert_eq!(add["first_name"], "Alice");
     assert_eq!(add["last_name"], "S");
     assert_eq!(add["phone"], "");
+}
+
+#[tokio::test]
+#[ignore = "run by the sandbox test"]
+async fn add_contact_refuses_a_username_of_a_channel() {
+    let h = Harness::new().await;
+    h.tg.on(
+        "contacts.resolveUsername",
+        &json!({"_": "contacts.resolvedPeer", "peer": peer_channel(CHANNEL),
+            "users": world_users(), "chats": world_chats()}),
+    );
+    let out = h
+        .call(
+            "add_contact",
+            json!({"username": "channel", "first_name": "C"}),
+        )
+        .await;
+    assert_eq!(out.err(), "Error: Resolved entity is not a user.");
+    assert!(h.sent("contacts.addContact").is_empty(), "{:?}", h.names());
 }
 
 #[tokio::test]

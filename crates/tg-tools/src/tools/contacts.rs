@@ -1059,11 +1059,16 @@ async fn add_contact(ctx: ToolContext<App>, args: Args) -> Result<String, ToolEr
                 Ok(_) => return Ok(other_reply(TOOL)),
                 Err(e) => return Ok(rpc_reply(TOOL, e)),
             };
-            let Some(first) = resolved.users.first() else {
-                return Ok(format!("Error: User with username @{clean} not found."));
-            };
-            let enums::User::User(user) = first else {
+            // The answer may carry other users too: take the one the peer names.
+            let enums::Peer::User(peer) = &resolved.peer else {
                 return Ok("Error: Resolved entity is not a user.".to_owned());
+            };
+            let Some(enums::User::User(user)) = resolved
+                .users
+                .iter()
+                .find(|u| matches!(u, enums::User::User(u) if u.id == peer.user_id))
+            else {
+                return Ok(format!("Error: User with username @{clean} not found."));
             };
             let req = functions::contacts::AddContact {
                 add_phone_privacy_exception: false,
