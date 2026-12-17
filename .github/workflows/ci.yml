@@ -1,8 +1,14 @@
 # CI: every push to main or develop and every pull request into them.
-# `changes` decides what to check: Rust code runs lint, tests and the release builds on all four
-# targets; the site checks that its tool table matches the catalog; the setup page checks its
-# types and that the built copy in the repository matches its sources; a change under .github/
-# runs everything. `ci-ok` is the one status to require in branch protection.
+# `changes` decides what to check: Rust code runs lint and tests on Linux, the tests again on
+# macOS and Windows, and the release build of every release target (the matrix in release.yml);
+# the site checks that its tool table matches the catalog and runs the install scripts; the
+# setup page checks its types and that the built copy in the repository matches its sources; a
+# change under .github/ runs everything. `ci-ok` is the one status to require in branch
+# protection.
+#
+# Now and then GitHub never assigns a macOS or Windows runner and drops the job after a while;
+# ci-ok then fails like for any other failure. Rerun only the failed jobs:
+#   gh run rerun <run-id> --failed
 name: CI
 
 on:
@@ -71,6 +77,35 @@ jobs:
       - name: generated TL code is up to date
         run: cargo run -p tl-gen --locked -- --check
 
+  test:
+    name: test on ${{ matrix.os }}
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
+    # A cold cache builds the workspace in about 15 minutes; the rest is headroom.
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      # Test fixtures are compared byte for byte: keep LF line endings on Windows.
+      - name: Keep line endings
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v5
+      - name: Toolchain (rust-toolchain.toml)
+        shell: bash
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest
+      - name: test
+        run: cargo nextest run --workspace --locked --no-fail-fast
+      - name: doc tests
+        run: cargo test --workspace --doc --locked
+
+  # The same builds as release.yml, so a tag never meets a target that does not build.
   build:
     name: build ${{ matrix.target }}
     needs: changes
@@ -82,19 +117,26 @@ jobs:
         include:
           - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu }
           - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu }
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-musl }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl }
           - { os: macos-latest, target: aarch64-apple-darwin }
+          - { os: macos-latest, target: x86_64-apple-darwin }
           - { os: windows-latest, target: x86_64-pc-windows-msvc }
+          - { os: windows-latest, target: aarch64-pc-windows-msvc }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
-      - name: Toolchain
-        shell: bash
-        run: rustup target add ${{ matrix.target }}
+      - uses: ./.github/actions/rust-target
+        with:
+          target: ${{ matrix.target }}
       - uses: Swatinem/rust-cache@v2
         with:
           key: ${{ matrix.target }}
       - name: release build
         run: cargo build --release --locked --target ${{ matrix.target }} -p telegram-mcp -p telegram-mcp-login
+      - name: check the programs
+        shell: bash
+        run: sh .github/scripts/check-build.sh ${{ matrix.target }} target/${{ matrix.target }}/release
 
   site:
     name: site
@@ -139,39 +181,61 @@ jobs:
           test -z "$(git status --porcelain -- dist)"
 
   # The install scripts fetch the latest published release, so this checks the scripts
-  # themselves, not the code of this commit.
+  # themselves, not the code of this commit: each runner must get the build named in `target`
+  # (or, while the latest release predates that build, a clear message that it has none). The
+  # containers run on the Ubuntu runner: Alpine is a musl system and Debian 12 has glibc 2.36,
+  # so both must get the static musl build.
   install-scripts:
-    name: install script on ${{ matrix.os }}
+    name: install script on ${{ matrix.name }}
     needs: changes
     if: needs.changes.outputs.site == 'true'
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+        include:
+          - { name: Linux x86_64, os: ubuntu-latest, target: x86_64-unknown-linux-gnu }
+          - { name: Linux ARM64, os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu }
+          - name: Alpine
+            os: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            image: alpine:3.22
+            # Nothing to add: the script gets by with busybox wget, sha256sum and tar.
+            setup: 'true'
+          - name: Debian 12
+            os: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            image: debian:12
+            setup: apt-get update -qq && apt-get install -y -qq curl ca-certificates > /dev/null
+          - { name: macOS Apple silicon, os: macos-latest, target: aarch64-apple-darwin }
+          - { name: macOS Intel, os: macos-15-intel, target: x86_64-apple-darwin }
+          - { name: Windows x64, os: windows-latest, target: x86_64-pc-windows-msvc }
+          - { name: Windows ARM64, os: windows-11-arm, target: aarch64-pc-windows-msvc }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
       - name: install.sh
         if: runner.os != 'Windows'
+        env:
+          TARGET: ${{ matrix.target }}
+          IMAGE: ${{ matrix.image }}
+          SETUP: ${{ matrix.setup }}
         run: |
-          if command -v shellcheck >/dev/null; then shellcheck site/install.sh; fi
-          TELEGRAM_MCP_INSTALL_DIR="$RUNNER_TEMP/bin" sh site/install.sh
-          "$RUNNER_TEMP/bin/telegram-mcp-login" --help
-          test -x "$RUNNER_TEMP/bin/telegram-mcp"
-      - name: install.ps1
+          if command -v shellcheck >/dev/null; then shellcheck site/install.sh .github/scripts/*.sh; fi
+          if [ -n "$IMAGE" ]; then
+            docker run --rm -v "$PWD:/repo:ro" -w /repo -e TARGET -e SETUP "$IMAGE" \
+              sh -c 'eval "$SETUP" && sh .github/scripts/test-install.sh "$TARGET"'
+          else
+            sh .github/scripts/test-install.sh "$TARGET"
+          fi
+      - name: install.ps1, also over running programs
         if: runner.os == 'Windows'
         shell: pwsh
-        run: |
-          $env:TELEGRAM_MCP_INSTALL_DIR = Join-Path $env:RUNNER_TEMP 'bin'
-          Get-Content -Raw site/install.ps1 | Invoke-Expression
-          & (Join-Path $env:TELEGRAM_MCP_INSTALL_DIR 'telegram-mcp-login.exe') --help
-          if (-not (Test-Path (Join-Path $env:TELEGRAM_MCP_INSTALL_DIR 'telegram-mcp.exe'))) { exit 1 }
-          if (([Environment]::GetEnvironmentVariable('Path', 'User') -split ';') -notcontains $env:TELEGRAM_MCP_INSTALL_DIR) { exit 1 }
+        run: ./.github/scripts/test-install.ps1 -Target '${{ matrix.target }}'
 
   ci-ok:
     if: always()
-    needs: [changes, check, build, site, setup-page, install-scripts]
+    needs: [changes, check, test, build, site, setup-page, install-scripts]
     timeout-minutes: 5
     runs-on: ubuntu-latest
     steps:
