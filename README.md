@@ -107,6 +107,9 @@ nothing else does. `telegram-mcp --version` prints the installed version.
   removing an account logs it out on Telegram too.
 - **Choose the chats**: all of them, only the ones you pick, or all except the ones you pick.
   The assistant cannot see or touch anything outside that choice.
+- **Choose the folders** the assistant may read and save files in: Downloads, Desktop and
+  Documents are a click away, any other folder can be typed (it must exist). An app that
+  shares its own folders, such as an open project, uses those instead.
 - **Connect your apps**: Claude Desktop, Claude Code, Cursor, Codex, VS Code and Windsurf are
   set up with one click, and **Disconnect** takes them off again. Only the `telegram` entry
   changes: comments, trailing commas and the other servers in the app's file stay as they are,

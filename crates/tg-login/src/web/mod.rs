@@ -7,6 +7,7 @@
 
 mod clients;
 mod config_file;
+mod folders;
 mod login;
 pub(crate) mod settings;
 
@@ -249,6 +250,7 @@ fn routes(app: Arc<App>) -> Router {
         .route("/accounts/remove", post(remove_account))
         .route("/chats", post(chats))
         .route("/access", post(set_access))
+        .route("/folders", post(set_folders))
         .route("/clients", get(client_list))
         .route("/clients/{id}", post(connect_client))
         .route("/clients/{id}/disconnect", post(disconnect_client))
@@ -445,6 +447,8 @@ async fn state(State(app): State<Arc<App>>) -> Reply {
         "credentials": creds.as_ref().map(|(c, from)| json!({ "api_id": c.api_id, "from": from })),
         "accounts": accounts,
         "access": settings::access(&saved),
+        "folders": folders::saved(&saved),
+        "folder_suggestions": folders::suggestions(|k| std::env::var(k).ok()),
         "login": login,
         "server": { "path": server.display().to_string(), "found": server.is_file() },
         "keychain_read": reading,
@@ -895,6 +899,25 @@ async fn set_access(State(app): State<Arc<App>>, Json(input): Json<AccessIn>) ->
         changes.iter().map(|(k, v)| (*k, v.as_deref())).collect();
     settings::save(&app, &changes).await?;
     Ok(Json(settings::access(&settings::read(&app))))
+}
+
+#[derive(Deserialize)]
+struct FoldersIn {
+    folders: Vec<String>,
+}
+
+/// Saves the folders the assistant may use; new ones must exist.
+async fn set_folders(State(app): State<Arc<App>>, Json(input): Json<FoldersIn>) -> Reply {
+    let changes = folders::changes(&settings::read(&app), &input.folders, |k| {
+        std::env::var(k).ok()
+    })
+    .map_err(Failure::bad)?;
+    let changes: Vec<(&str, Option<&str>)> =
+        changes.iter().map(|(k, v)| (*k, v.as_deref())).collect();
+    settings::save(&app, &changes).await?;
+    Ok(Json(
+        json!({ "folders": folders::saved(&settings::read(&app)) }),
+    ))
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -6,6 +6,7 @@
   import Check from '@lucide/svelte/icons/check';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import Copy from '@lucide/svelte/icons/copy';
+  import Folder from '@lucide/svelte/icons/folder';
   import FolderLock from '@lucide/svelte/icons/folder-lock';
   import Moon from '@lucide/svelte/icons/moon';
   import Phone from '@lucide/svelte/icons/phone';
@@ -71,11 +72,24 @@
   let removeBusy = $state(false);
   let removeFailed = $state<{ label: string; message: string } | null>(null);
   let advanced = $state(false);
+  let folders = $state<string[]>([]);
+  let addingFolder = $state(false);
+  let folderPath = $state('');
+  let folderError = $state('');
+  let folderBusy = $state(false);
   let finishing = $state(false);
 
   $effect.pre(() => {
     access = { ...info.access, chats: [...info.access.chats] };
   });
+
+  $effect.pre(() => {
+    folders = [...info.folders];
+  });
+
+  const folderChoices = $derived(
+    info.folder_suggestions.filter((s) => !folders.includes(s.path)),
+  );
 
   const me = $derived(accounts[main]);
   const chatById = $derived(new Map((chats ?? []).map((c) => [c.id, c])));
@@ -180,6 +194,34 @@
       disconnectBusy = false;
       disconnecting = null;
     }
+  }
+
+  // Saves the folder list; returns the error message, if any.
+  async function saveFolders(list: string[]): Promise<string> {
+    folderBusy = true;
+    try {
+      folders = (await post<{ folders: string[] }>('/folders', { folders: list })).folders;
+      toast('Saved. Restart your AI apps to use it.');
+      onchanged();
+      return '';
+    } catch (err) {
+      return (err as Error).message;
+    } finally {
+      folderBusy = false;
+    }
+  }
+
+  async function addFolder(path: string) {
+    folderError = await saveFolders([...folders, path]);
+    if (!folderError) {
+      addingFolder = false;
+      folderPath = '';
+    }
+  }
+
+  async function removeFolder(path: string) {
+    const error = await saveFolders(folders.filter((f) => f !== path));
+    if (error) toast(error, true);
   }
 
   async function copySnippet() {
@@ -402,6 +444,43 @@
       <p class="footnote">{accessText[access.mode]}</p>
     </section>
 
+    <section class="section" aria-labelledby="folders-title">
+      <h3 class="section-title" id="folders-title">Folders the assistant may read and save files in</h3>
+      {#each folders as folder (folder)}
+        <ListItem title={folder.split(/[\\/]/).filter(Boolean).pop() ?? folder} subtitle={folder}>
+          {#snippet icon()}<Folder />{/snippet}
+          {#snippet trailing()}
+            <Button
+              variant="text"
+              round
+              aria-label="Stop sharing {folder}"
+              disabled={folderBusy}
+              onclick={() => removeFolder(folder)}
+            >
+              <X size={20} />
+            </Button>
+          {/snippet}
+        </ListItem>
+      {/each}
+      <ListItem
+        primary
+        onclick={() => {
+          folderError = '';
+          addingFolder = true;
+        }}
+        title="Add folder"
+      >
+        {#snippet icon()}<Plus />{/snippet}
+      </ListItem>
+      <p class="footnote">
+        {folders.length
+          ? 'The assistant can open files in these folders to send them, and saves downloads there. Nothing outside them.'
+          : 'No folders yet, so the assistant cannot send or save files. Add one, such as Downloads.'}
+        An app that shares its own folders with telegram-mcp, such as an open project, uses those
+        instead.
+      </p>
+    </section>
+
     <section class="section" aria-labelledby="apps-title">
       <h3 class="section-title" id="apps-title">Connect your AI apps</h3>
       {#if !info.server.found}
@@ -579,6 +658,57 @@
     <Button variant="text" size="small" onclick={() => (adding = false)}>Cancel</Button>
     <Button variant="text" size="small" disabled={!newName || !!newNameProblem} onclick={addAccount}>
       Next
+    </Button>
+  {/snippet}
+</Modal>
+
+<Modal open={addingFolder} title="Add folder" onclose={() => !folderBusy && (addingFolder = false)}>
+  {#if folderChoices.length}
+    <div class="folder-choices">
+      {#each folderChoices as choice (choice.path)}
+        <ListItem
+          title={choice.name}
+          subtitle={choice.path}
+          disabled={folderBusy}
+          onclick={() => addFolder(choice.path)}
+        >
+          {#snippet icon()}<Folder />{/snippet}
+        </ListItem>
+      {/each}
+    </div>
+  {/if}
+  <form
+    class="modal-form"
+    onsubmit={(e) => {
+      e.preventDefault();
+      if (folderPath.trim()) addFolder(folderPath);
+    }}
+  >
+    <p class="modal-text">
+      {folderChoices.length ? 'Or type' : 'Type'} the full path of a folder on this computer, such as
+      {info.os === 'windows' ? 'C:\\Users\\you\\Documents' : '~/Documents'}. Folders inside it are
+      included.
+    </p>
+    <Input
+      label="Folder path"
+      bind:value={folderPath}
+      error={folderError}
+      autocomplete="off"
+      spellcheck="false"
+    />
+  </form>
+  {#snippet footer()}
+    <Button variant="text" size="small" disabled={folderBusy} onclick={() => (addingFolder = false)}>
+      Cancel
+    </Button>
+    <Button
+      variant="text"
+      size="small"
+      loading={folderBusy}
+      disabled={!folderPath.trim()}
+      onclick={() => addFolder(folderPath)}
+    >
+      Add
     </Button>
   {/snippet}
 </Modal>
@@ -834,6 +964,10 @@
 
   .section.last {
     padding-bottom: 0.5rem;
+  }
+
+  .folder-choices {
+    margin: 0 0 0.75rem;
   }
 
   .modal-form,
