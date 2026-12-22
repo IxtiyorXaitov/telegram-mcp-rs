@@ -268,7 +268,7 @@ The most used:
 |---|---|
 | `TELEGRAM_API_ID`, `TELEGRAM_API_HASH` | API credentials from [my.telegram.org](https://my.telegram.org/apps) |
 | `TELEGRAM_SESSION_STRING`, `TELEGRAM_SESSION_STRING_<NAME>` | Session strings, one per account |
-| `TELEGRAM_SESSION_NAME`, `TELEGRAM_SESSION_NAME_<NAME>` | Encrypted session files instead of strings (with `TELEGRAM_STORE_KEY_FILE`) |
+| `TELEGRAM_SESSION_NAME`, `TELEGRAM_SESSION_NAME_<NAME>` | Encrypted session files instead of strings (with `TELEGRAM_STORE_KEY_FILE` or `TELEGRAM_STORE_PASSPHRASE`) |
 | `TELEGRAM_ALLOWED_CHAT_IDS`, `TELEGRAM_BLOCKED_CHAT_IDS` | Chats the assistant may use, or must not |
 | `TELEGRAM_PROXY_TYPE`, `TELEGRAM_PROXY_HOST`, `TELEGRAM_PROXY_PORT`, ... | SOCKS4/5, HTTP or MTProxy (fake-TLS `ee` secrets included) |
 | `MCP_TRANSPORT`, `MCP_HOST`, `MCP_PORT` | `stdio` (default) or `http` |

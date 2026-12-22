@@ -64,7 +64,7 @@ pub enum KeyError {
     /// No configured key source produced a key.
     #[error(
         "no encryption key for the session store: set TELEGRAM_STORE_KEY_FILE to a key file \
-         (it is created on first use)"
+         (it is created on first use), or TELEGRAM_STORE_PASSPHRASE to a passphrase"
     )]
     Missing,
     /// The key file exists but could not be read.
@@ -86,9 +86,9 @@ pub enum KeyError {
     /// The key file content is not a 32-byte key.
     #[error("key file {0} does not contain a 32-byte key (raw, hex or base64)")]
     Malformed(PathBuf),
-    /// The key source exists but this build cannot use it.
-    #[error("key source {0} is not supported by this build")]
-    Unsupported(&'static str),
+    /// The key could not be derived from the passphrase.
+    #[error("cannot derive the store key from the passphrase: {0}")]
+    Derive(String),
     /// The system random number generator failed.
     #[error("system random number generator failed")]
     Rng,

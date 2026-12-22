@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `TELEGRAM_STORE_PASSPHRASE` encrypts file-backed session stores with a key derived from a
+  passphrase (Argon2id), so no key has to be kept on disk. It was refused at start-up before.
+
 ## 0.4.0 - 2026-12-17
 
 More systems, a setup page that does more, and fixes found by a new set of tests that run every
