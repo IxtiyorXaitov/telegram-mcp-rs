@@ -19,7 +19,7 @@ mod sqlite_file;
 mod store;
 mod string_session;
 
-pub use crypto::{KeyChain, KeyContext, KeyFile, KeyProvider, StaticKey, StoreKey};
+pub use crypto::{KeyChain, KeyContext, KeyFile, KeyProvider, Passphrase, StaticKey, StoreKey};
 pub use error::{CodecError, ImportError, KeyError, StoreError, StringSessionError};
 pub use model::{
     DcAuth, DcOption, FutureSalt, LoginToken, PeerEntry, SelfUser, SentFile, SentFileKey,

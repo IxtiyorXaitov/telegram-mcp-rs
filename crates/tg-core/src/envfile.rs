@@ -206,7 +206,7 @@ fn create_private_dir(dir: &Path) -> io::Result<()> {
 /// Variables `./.env` may not set while a per-user settings file exists. Every
 /// `TELEGRAM_SESSION_STRING*` (`TELEGRAM_SESSION_STRINGS` included) and `TELEGRAM_SESSION_NAME*`
 /// variable is protected as well.
-pub const PROTECTED: [&str; 15] = [
+pub const PROTECTED: [&str; 16] = [
     "TELEGRAM_API_ID",
     "TELEGRAM_API_HASH",
     "TELEGRAM_ALLOWED_CHAT_IDS",
@@ -222,6 +222,7 @@ pub const PROTECTED: [&str; 15] = [
     "MCP_ALLOWED_HOSTS",
     "MCP_ALLOWED_ORIGINS",
     "TELEGRAM_STORE_KEY_FILE",
+    "TELEGRAM_STORE_PASSPHRASE",
 ];
 
 /// Whether `./.env` may not set `key` while a settings file exists (compared in upper case, as
@@ -424,7 +425,8 @@ mod tests {
              TELEGRAM_ALLOWED_ROOTS=/\nTELEGRAM_TRANSCRIBE_OPENAI_URL=http://x\n\
              TELEGRAM_TRANSCRIBE_OPENAI_API_KEY=k\nGROQ_API_KEY=k\n\
              TELEGRAM_MCP_HTTP_TOKEN=t\nMCP_HOST=0.0.0.0\nMCP_ALLOWED_HOSTS=*\n\
-             MCP_ALLOWED_ORIGINS=*\nTELEGRAM_STORE_KEY_FILE=/k\nTELEGRAM_LOG_FORMAT=json\n",
+             MCP_ALLOWED_ORIGINS=*\nTELEGRAM_STORE_KEY_FILE=/k\n\
+             TELEGRAM_STORE_PASSPHRASE=p\nTELEGRAM_LOG_FORMAT=json\n",
         );
         let (vars, ignored) = merge_local(Some(BTreeMap::new()), local.clone());
         assert_eq!(vars.keys().collect::<Vec<_>>(), ["TELEGRAM_LOG_FORMAT"]);

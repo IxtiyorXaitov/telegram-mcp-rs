@@ -9,7 +9,7 @@ use zeroize::Zeroizing;
 use super::disk::test_support::{AUTH_TABLE, META_TABLE, PEERS_TABLE, SCHEMA_KEY, SESSION_TABLE};
 use super::disk::{Migration, backup_path};
 use super::*;
-use crate::crypto::{KeyChain, StaticKey, StoreKey};
+use crate::crypto::{KeyChain, Passphrase, StaticKey, StoreKey};
 use crate::error::KeyError;
 use crate::model::{FutureSalt, SentFileKind};
 use crate::peer::PeerKind;
@@ -406,6 +406,23 @@ async fn wrong_key_is_a_clear_error() {
 
     // The original key still works and nothing was lost.
     let store = Store::open(config(&path, 1)).await.unwrap();
+    assert_critical(&store);
+    store.shutdown().await.unwrap();
+}
+
+#[tokio::test]
+async fn passphrase_unlocks_only_its_own_store() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = store_path(&dir);
+    let with = |passphrase: &str| StoreConfig::new(&path, Passphrase::new(passphrase));
+    let store = Store::open(with("open sesame")).await.unwrap();
+    fill_critical(&store).await;
+    store.shutdown().await.unwrap();
+
+    let err = Store::open(with("open sesame ")).await.unwrap_err();
+    assert!(matches!(err, StoreError::WrongKey(_)), "{err}");
+
+    let store = Store::open(with("open sesame")).await.unwrap();
     assert_critical(&store);
     store.shutdown().await.unwrap();
 }

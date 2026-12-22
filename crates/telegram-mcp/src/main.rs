@@ -37,19 +37,6 @@ fn env(name: &str) -> Option<String> {
     std::env::var(name).ok()
 }
 
-/// Settings this build accepts but cannot honour; refused before anything connects so they do
-/// not fail later, one tool call at a time.
-fn unsupported_settings(get: impl Fn(&str) -> Option<String>) -> Result<(), String> {
-    if get("TELEGRAM_STORE_PASSPHRASE").is_some_and(|v| !v.trim().is_empty()) {
-        return Err(
-            "Error: TELEGRAM_STORE_PASSPHRASE is not supported by this build. Remove it and set \
-             TELEGRAM_STORE_KEY_FILE to a key file instead (it is created on first use)."
-                .to_owned(),
-        );
-    }
-    Ok(())
-}
-
 /// Connects the Telegram accounts the environment names.
 async fn start_accounts() -> Result<App, String> {
     // Secrets the keychain did not give in time at start-up (see `dotenv`): their accounts are
@@ -148,10 +135,6 @@ async fn run(settings: Settings) -> ExitCode {
                 return ExitCode::FAILURE;
             }
         };
-    if let Err(e) = unsupported_settings(env) {
-        report(&e);
-        return ExitCode::FAILURE;
-    }
     // A bad transcription toggle fails at start-up.
     if let Err(e) = tg_tools::tools::transcription::validate_config() {
         report(&format!("Error: {e}"));
@@ -276,17 +259,6 @@ fn main() -> ExitCode {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn passphrase_is_refused() {
-        let with = |v: &'static str| {
-            move |k: &str| (k == "TELEGRAM_STORE_PASSPHRASE").then(|| v.to_owned())
-        };
-        let err = unsupported_settings(with("secret")).unwrap_err();
-        assert!(err.contains("TELEGRAM_STORE_KEY_FILE"), "{err}");
-        assert!(unsupported_settings(with(" ")).is_ok());
-        assert!(unsupported_settings(|_| None).is_ok());
-    }
 
     #[test]
     fn version_flag() {

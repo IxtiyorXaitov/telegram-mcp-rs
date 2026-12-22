@@ -14,6 +14,7 @@ use std::fmt;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
+use argon2::{Algorithm, Argon2, Params, Version};
 use base64::Engine as _;
 use chacha20poly1305::aead::{Aead, KeyInit, Payload};
 use chacha20poly1305::{ChaCha20Poly1305, Key, Nonce};
@@ -192,13 +193,45 @@ impl KeyProvider for KeyFile {
     }
 }
 
-/// Stand-in for a configured source that needs support this build does not include.
-#[derive(Debug, Clone, Copy)]
-pub struct Unsupported(pub &'static str);
+/// Argon2id memory cost in KiB (64 MiB). With the two costs below, this is the second
+/// recommended option of RFC 9106. Existing stores depend on these values: changing any of
+/// them makes every store created with a passphrase unreadable.
+const ARGON2_MEMORY_KIB: u32 = 64 * 1024;
+/// Argon2id passes over the memory.
+const ARGON2_PASSES: u32 = 3;
+/// Argon2id lanes.
+const ARGON2_LANES: u32 = 4;
 
-impl KeyProvider for Unsupported {
-    fn load(&self, _ctx: &KeyContext<'_>) -> Result<Option<StoreKey>, KeyError> {
-        Err(KeyError::Unsupported(self.0))
+/// A key derived from a passphrase with Argon2id, salted with the store id.
+///
+/// Nothing derived from the passphrase is written down, so a store cannot be opened without
+/// it. The passphrase is used byte for byte, wiped on drop and never printed.
+#[derive(Clone)]
+pub struct Passphrase(Zeroizing<String>);
+
+impl Passphrase {
+    /// A provider deriving keys from the given passphrase.
+    #[must_use]
+    pub fn new(passphrase: impl Into<String>) -> Self {
+        Self(Zeroizing::new(passphrase.into()))
+    }
+}
+
+impl fmt::Debug for Passphrase {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("Passphrase(***)")
+    }
+}
+
+impl KeyProvider for Passphrase {
+    fn load(&self, ctx: &KeyContext<'_>) -> Result<Option<StoreKey>, KeyError> {
+        let params = Params::new(ARGON2_MEMORY_KIB, ARGON2_PASSES, ARGON2_LANES, Some(32))
+            .map_err(|e| KeyError::Derive(e.to_string()))?;
+        let mut key = Zeroizing::new([0_u8; 32]);
+        Argon2::new(Algorithm::Argon2id, Version::V0x13, params)
+            .hash_password_into(self.0.as_bytes(), ctx.store_id, key.as_mut_slice())
+            .map_err(|e| KeyError::Derive(e.to_string()))?;
+        Ok(Some(StoreKey(key)))
     }
 }
 
@@ -235,8 +268,7 @@ impl KeyChain {
 
     /// Builds the standard chain from an environment lookup function:
     /// `TELEGRAM_STORE_KEY_FILE` first, then `TELEGRAM_STORE_PASSPHRASE`. Empty values count as
-    /// unset. Passphrase derivation needs argon2id, which this build does not include, so a set
-    /// passphrase yields a clear "unsupported" error rather than being ignored.
+    /// unset. When both are set the key file is used, with a warning that the passphrase is not.
     #[must_use]
     pub fn from_env_with(lookup: impl Fn(&str) -> Option<String>) -> Self {
         let set = |name: &str| lookup(name).filter(|v| !v.trim().is_empty());
@@ -244,8 +276,11 @@ impl KeyChain {
         if let Some(path) = set(KEY_FILE_ENV) {
             chain = chain.with(KeyFile::new(path.trim()));
         }
-        if set(PASSPHRASE_ENV).is_some() {
-            chain = chain.with(Unsupported("TELEGRAM_STORE_PASSPHRASE (argon2id)"));
+        if let Some(passphrase) = set(PASSPHRASE_ENV) {
+            if !chain.providers.is_empty() {
+                tracing::warn!("{KEY_FILE_ENV} is set, so {PASSPHRASE_ENV} is not used");
+            }
+            chain = chain.with(Passphrase::new(passphrase));
         }
         chain
     }
@@ -422,9 +457,40 @@ mod tests {
         assert!(chain.load(&ctx(&path, &id, true)).unwrap().is_some());
 
         let pass = KeyChain::from_env_with(|name| (name == PASSPHRASE_ENV).then(|| "x".into()));
-        assert!(matches!(
-            pass.load(&ctx(&path, &id, false)),
-            Err(KeyError::Unsupported(_))
-        ));
+        let derived = pass.load(&ctx(&path, &id, false)).unwrap().unwrap();
+        let direct = Passphrase::new("x").load(&ctx(&path, &id, false)).unwrap();
+        assert_eq!(derived.as_bytes(), direct.unwrap().as_bytes());
+
+        let blank = KeyChain::from_env_with(|name| (name == PASSPHRASE_ENV).then(|| " ".into()));
+        assert!(blank.load(&ctx(&path, &id, false)).unwrap().is_none());
+
+        // With both set, the key file wins.
+        let both = KeyChain::from_env_with(|name| match name {
+            KEY_FILE_ENV => Some(key_path.clone()),
+            PASSPHRASE_ENV => Some("x".into()),
+            _ => None,
+        });
+        let file = KeyFile::new(&path).load(&ctx(&path, &id, false)).unwrap();
+        let chosen = both.load(&ctx(&path, &id, false)).unwrap().unwrap();
+        assert_eq!(chosen.as_bytes(), file.unwrap().as_bytes());
+    }
+
+    #[test]
+    fn passphrase_derivation_is_pinned() {
+        // Expected value from `openssl kdf ... ARGON2ID`; a change here locks users out of
+        // their stores.
+        let id: [u8; 16] = *b"0123456789abcdef";
+        let provider = Passphrase::new("correct horse battery staple");
+        let derive = |id: &[u8; 16]| {
+            let key = provider.load(&ctx(Path::new("s"), id, false));
+            hex::encode(key.unwrap().unwrap().as_bytes())
+        };
+        assert_eq!(
+            derive(&id),
+            "efb51f9a76584f6dd6a4f7942a1a2f6ae5a6e4ec5142ff674dfd5d27eb45e446"
+        );
+        // Another store id gives another key.
+        assert_ne!(derive(&[0; 16]), derive(&id));
+        assert_eq!(format!("{provider:?}"), "Passphrase(***)");
     }
 }
